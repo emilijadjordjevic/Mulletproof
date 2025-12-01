@@ -10,6 +10,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         {
         }
         public DbSet<User> Users { get; set; } = null!;
+        public DbSet<Category> Categories { get; set; } = null!;
+        public DbSet<Option> Options { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
