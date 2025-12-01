@@ -1,0 +1,25 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MulletProof.ByStudents4Students.Domain.Entities;
+
+namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
+{
+    public class CategoryConfiguration : IEntityTypeConfiguration<Category>
+    {
+        public void Configure(EntityTypeBuilder<Category> builder)
+        {
+            builder.ToTable("Category");
+            
+            builder.HasKey(c => c.Id);
+
+            builder.Property(c => c.Name)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            builder.HasMany(c => c.Options)
+                .WithOne(o => o.Category)
+                .HasForeignKey(o => o.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+}
