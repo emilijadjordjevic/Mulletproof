@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- selektovano -->
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#E9DAF7"/> <!-- svetlo ljubičasta -->
+            <corners android:radius="24dp"/>
+            <stroke android:width="2dp" android:color="#4A148C"/>
+        </shape>
+    </item>
+
+    <!-- nije selektovano -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF"/>
+            <corners android:radius="24dp"/>
+            <stroke android:width="2dp" android:color="#4A148C"/>
+        </shape>
+    </item>
+
+</selector>

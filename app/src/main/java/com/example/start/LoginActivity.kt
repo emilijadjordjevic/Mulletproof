@@ -26,7 +26,7 @@ class LoginActivity : AppCompatActivity() {
         logo.startAnimation(pulseLogo)
 
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
-
+        //ovde promeniti da ne vodi na klik do Tipova
         btnLogin.setOnClickListener {
             val intent = Intent(this, TipoviActivity::class.java)
             startActivity(intent)
