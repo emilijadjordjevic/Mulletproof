@@ -14,6 +14,24 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             _context = context;
         }
 
+        public async Task AddAsync(User user)
+        {
+            try
+            {
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                // Log to console for debugging
+                Console.WriteLine($"Error saving User: {ex.Message}");
+                Console.WriteLine($"Inner Exception: {ex.InnerException?.Message}");
+
+                // Optionally rethrow so you see the full stack trace
+                throw;
+            }
+        }
+
         public async Task<User> CreateAsync(User user)
         {
             await _context.Users.AddAsync(user);
@@ -23,7 +41,16 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 
         public async Task<bool> EmailExistsAsync(string email)
         {
-            return await _context.Users.AnyAsync(u => u.Email == email);
+            try
+            {
+                return await _context.Users.AnyAsync(u => u.Email == email);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception somewhere, e.g., console for now
+                Console.WriteLine(ex);
+                throw; // rethrow to keep behavior but see details in output
+            }
         }
 
         public async Task<User?> GetByEmailAsync(string email)
@@ -32,15 +59,21 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .FirstOrDefaultAsync(u => u.Email == email);
         }
 
-        public async Task<User?> GetByIdAsync(int id)
+        public async Task<User?> GetByIdAsync(Guid id)
         {
-            return await _context.Users.FindAsync(id);
+            return await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
         }
 
         public async Task<User?> GetByUsernameAsync(string username)
         {
             return await _context.Users
                 .FirstOrDefaultAsync(u => u.Username == username);
+        }
+
+        public async Task UpdateAsync(User user)
+        {
+            _context.Users.Update(user);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<bool> UsernameExistsAsync(string username)

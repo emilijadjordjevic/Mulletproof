@@ -16,13 +16,19 @@ namespace MulletProof.ByStudents4Students.Common.Config
 
         #endregion
 
-        //#region Cloudinary 
+        #region SMTP
 
-        //public static string CloudinaryCloudName { get; private set; } = string.Empty;
-        //public static string CloudinaryApiKey { get; private set; } = string.Empty;
-        //public static string CloudinaryApiSecret { get; private set; } = string.Empty;
+        public static string SmtpHost { get; private set; } = string.Empty;
+        public static int SmtpPort { get; private set; } = 0;
+        public static string SmtpUser { get; private set; } = string.Empty;
+        public static string SmtpPass { get; private set; } = string.Empty;
 
-        //#endregion
+        #endregion
+
+        #region AppSettings
+        public static string FrontendUrl { get; private set; } = string.Empty;
+
+        #endregion
 
         #region CORS
         public static string[] AllowUrls { get; private set; } = Array.Empty<string>();
@@ -51,13 +57,20 @@ namespace MulletProof.ByStudents4Students.Common.Config
 
             #endregion
 
-            //#region Cloudinary
+            #region AppSettings
 
-            //CloudinaryCloudName = configuration["Cloudinary:CloudName"] ?? string.Empty;
-            //CloudinaryApiKey = configuration["Cloudinary:ApiKey"] ?? string.Empty;
-            //CloudinaryApiSecret = configuration["Cloudinary:ApiSecret"] ?? string.Empty;
+            FrontendUrl = configuration["AppSettings:FrontendUrl"] ?? string.Empty;
 
-            //#endregion
+            #endregion
+
+            #region SMTP
+
+            SmtpHost = configuration["Smtp:Host"] ?? string.Empty;
+            SmtpPort = int.Parse(configuration["Smtp:Port"] ?? "25");
+            SmtpUser = configuration["Smtp:User"] ?? string.Empty;
+            SmtpPass = configuration["Smtp:Pass"] ?? string.Empty;
+
+            #endregion
 
             #region CORS 
 

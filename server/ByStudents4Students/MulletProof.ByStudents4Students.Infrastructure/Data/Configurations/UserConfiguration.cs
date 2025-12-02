@@ -30,8 +30,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
 
             builder.HasIndex(u => u.Username).IsUnique();
 
-            builder.Property(u => u.PasswordHash)
-                .IsRequired();
+            builder.Property(u => u.PasswordHash);
 
             builder.Property(u => u.ProfileImageUrl)
                 .HasMaxLength(500);

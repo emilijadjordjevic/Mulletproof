@@ -12,6 +12,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<Category> Categories { get; set; } = null!;
         public DbSet<Option> Options { get; set; } = null!;
+        public DbSet<EmailVerificationToken> EmailVerificationTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

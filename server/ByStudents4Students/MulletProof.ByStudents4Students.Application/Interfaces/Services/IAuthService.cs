@@ -1,10 +1,16 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs.Auth;
+﻿using Microsoft.AspNetCore.Http;
+using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
 {
     public interface IAuthService
     {
-        Task<AuthResponse> LoginAsync(LoginDto loginDto);
-        Task<AuthResponse> RegisterAsync(RegisterDto registerDto);
+        Task StartRegistrationAsync(string email);
+        Task VerifyEmailAsync(VerificationDto dto);
+        Task ResendVerificationAsync(string email);
+        Task SetPasswordAsync(LoginDto dto);
+        Task<AuthResponse> LoginAsync(LoginDto dto);
+        Task<string> UploadProfilePictureAsync(string email, IFormFile image);
+        Task CompleteProfileAsync(CompleteProfileDto dto);
     }
 }
