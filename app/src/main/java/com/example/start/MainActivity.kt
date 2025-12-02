@@ -1,6 +1,7 @@
 package com.example.start
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,8 +27,8 @@ class MainActivity : AppCompatActivity() {
         val btnStart: MaterialButton = findViewById(R.id.btnStart)
  //ovde je stavljeno ovo da izbaci Krecemo cisto da bi nesto radilo na klik
         btnStart.setOnClickListener {
-
-            Toast.makeText(this, "Krećemo!", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, LoginActivity::class.java)
+            startActivity(intent)
         }
 
         val logoCard: CardView = findViewById(R.id.logoCard)
