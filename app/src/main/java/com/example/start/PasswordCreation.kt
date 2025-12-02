@@ -16,32 +16,65 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
     // TODO effects
     private lateinit var emailInput: TextInputEditText
-    private lateinit var sendEmailBtn: MaterialButton
-    private lateinit var emailErrorText: TextView
+    private lateinit var btn: MaterialButton
+    private lateinit var passwordInput: TextInputEditText
+    private lateinit var passwordConfirmationInput: TextInputEditText
+    private lateinit var passwordErrorText: TextView
+    private var receivedEmail: String? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 1. Initialize the views using the 'view' parameter
-        // The 'view' here is the root view of your inflated fragment layout.
         emailInput = view.findViewById(R.id.emailInput)
-        sendEmailBtn = view.findViewById(R.id.btnStart)
-        emailErrorText = view.findViewById(R.id.emailError)
+        btn = view.findViewById(R.id.continueRegister)
+        passwordInput = view.findViewById(R.id.passwordInput)
+        passwordConfirmationInput = view.findViewById(R.id.passwordConfirmationInput)
+        passwordErrorText = view.findViewById(R.id.passwordError)
 
-        // 2. Set up the click listener
-        sendEmailBtn.setOnClickListener {
+        if (!receivedEmail.isNullOrEmpty()) {
+            emailInput.setText(receivedEmail)
+            emailInput.isEnabled = false
+        }
+
+        btn.setOnClickListener {
             val emailText = emailInput.text.toString()
 
-            if (emailText.isEmpty()) {
-                // To set visibility, use View.VISIBLE, View.INVISIBLE, or View.GONE
-                emailErrorText.visibility = View.VISIBLE
+            // todo password
+            val passwordText = passwordInput.text.toString()
+            val passwordConfirmationText = passwordConfirmationInput.text.toString()
+
+            if (passwordText.isEmpty() || passwordConfirmationText.isEmpty() || passwordText != passwordConfirmationText) {
+                passwordErrorText.visibility = View.VISIBLE
             } else {
-                emailErrorText.visibility = View.GONE
-                // Use requireContext() or context for the Toast
-                Toast.makeText(requireContext(), "Krećemo!", Toast.LENGTH_SHORT).show()
-                // TODO: Start the actual email verification process here (e.g., API call)
+                passwordErrorText.visibility = View.GONE
+
+                val bundle = Bundle().apply {
+                    putString("ARG_EMAIL", emailText)
+                    putString("ARG_PASSWORD", passwordText)
+                }
+
+                val fragmentManager = requireActivity().supportFragmentManager
+                val nextFragment = PersonalInfo()
+
+                nextFragment.arguments = bundle
+
+                fragmentManager.beginTransaction().apply {
+                    replace(R.id.flFragment, nextFragment)
+                    addToBackStack(null)
+                    commit()
+                }
             }
+
+
         }
-        
+
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        arguments?.let {
+            receivedEmail = it.getString("ARG_EMAIL")
+        }
     }
 }

@@ -27,21 +27,23 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
             val emailText = emailInput.text.toString()
 
             if (emailText.isEmpty()) {
-                // To set visibility, use View.VISIBLE, View.INVISIBLE, or View.GONE
                 emailErrorText.visibility = View.VISIBLE
             } else {
                 emailErrorText.visibility = View.GONE
                 // Toast.makeText(requireContext(), "Krećemo!", Toast.LENGTH_SHORT).show()
 
-                val fragmentManager = requireActivity().supportFragmentManager
+                val bundle = Bundle().apply {
+                    putString("ARG_EMAIL", emailText)
+                }
 
+                val fragmentManager = requireActivity().supportFragmentManager
                 val nextFragment = PasswordCreation()
+
+                nextFragment.arguments = bundle
 
                 fragmentManager.beginTransaction().apply {
                     replace(R.id.flFragment, nextFragment)
-
                     addToBackStack(null)
-
                     commit()
                 }
 

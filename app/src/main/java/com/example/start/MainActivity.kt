@@ -14,14 +14,10 @@ class MainActivity : AppCompatActivity() {
 
         val btnStart: MaterialButton = findViewById(R.id.btnStart)
 
-//      ovde je stavljeno ovo da izbaci Krecemo cisto da bi nesto radilo na klik
         btnStart.setOnClickListener {
-
 //            Toast.makeText(this, "Krećemo!", Toast.LENGTH_SHORT).show()
 
-
-
-//          ovde ce biti login kad mergujemo
+//          todo - ovde ce biti login kad mergujemo
             Intent(this, Register::class.java).also {
                 startActivity(it)
             }

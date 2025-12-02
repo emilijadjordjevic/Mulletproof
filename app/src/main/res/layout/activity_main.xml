@@ -94,7 +94,7 @@
             android:textStyle="bold"
             android:textColor="@android:color/white"
             android:backgroundTint="#4A148C"
-            app:cornerRadius="24dp"
+            app:cornerRadius="12dp"
             android:paddingTop="12dp"
             android:paddingBottom="12dp" />
 
