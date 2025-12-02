@@ -8,6 +8,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.widget.ImageView
 import android.content.Intent
+import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 
 
@@ -30,6 +31,13 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             val intent = Intent(this, TipoviActivity::class.java)
             startActivity(intent)
+        }
+
+        val toRegister: TextView = findViewById(R.id.tvRegister)
+
+        toRegister.setOnClickListener {
+            val registerIntent = Intent(this, Register::class.java)
+            startActivity(registerIntent)
         }
 
     }

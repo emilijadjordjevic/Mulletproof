@@ -24,8 +24,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".TipoviActivity" />
 
+        <activity android:name=".TipoviActivity" />
+        <activity android:name=".Register" />
     </application>
 
 </manifest>
