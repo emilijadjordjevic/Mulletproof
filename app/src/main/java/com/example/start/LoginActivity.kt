@@ -7,6 +7,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.widget.ImageView
+import android.content.Intent
+import com.google.android.material.button.MaterialButton
+
+
 class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,5 +24,13 @@ class LoginActivity : AppCompatActivity() {
         val logo = findViewById<ImageView>(R.id.logoImage)
         val pulseLogo = AnimationUtils.loadAnimation(this, R.anim.puls)
         logo.startAnimation(pulseLogo)
+
+        val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
+
+        btnLogin.setOnClickListener {
+            val intent = Intent(this, TipoviActivity::class.java)
+            startActivity(intent)
+        }
+
     }
 }

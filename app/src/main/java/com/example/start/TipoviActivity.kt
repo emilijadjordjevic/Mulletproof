@@ -1,0 +1,26 @@
+package com.example.start
+
+import android.os.Bundle
+import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.start.ui.theme.StartTheme
+import androidx.appcompat.app.AppCompatActivity
+import android.widget.Toast
+import com.google.android.material.button.MaterialButton
+import androidx.cardview.widget.CardView
+import android.view.animation.AnimationUtils
+class TipoviActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_tipovi_aktivnosti)
+    }
+}
