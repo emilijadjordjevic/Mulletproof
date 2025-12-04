@@ -1,20 +1,14 @@
 package com.example.start
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment // Crucial import for requireContext()
+import androidx.fragment.app.Fragment
 
 
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
-import android.widget.TextView
-import android.widget.Toast
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
 
-//  todo - add image upload
-//  todo - finish registration
-//  todo - acitvity_register.xml - style todo's
+
 class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
 
     private var receivedEmail: String? = null
@@ -24,6 +18,10 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
     private var receivedCity: String? = null
     private var receivedFaculty: String? = null
     private var receivedStudyLevel: String? = null
+
+    private lateinit var uploadBtn: MaterialButton
+
+    private lateinit var registerBtn: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +44,23 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             println(receivedEmail)
         }
 
+        uploadBtn = view.findViewById(R.id.btnUploadImage)
+
+        uploadBtn.setOnClickListener {
+            // todo + validacija slike
+
+        }
+
+        registerBtn = view.findViewById(R.id.register)
+
+        registerBtn.setOnClickListener {
+
+            Intent(requireContext(), TipoviActivity::class.java).apply {
+                startActivity(this)
+            }
+
+
+        }
     }
 
 }

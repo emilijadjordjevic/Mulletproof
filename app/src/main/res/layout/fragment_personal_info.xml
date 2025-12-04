@@ -112,7 +112,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/facultyLayout"
 
-        android:hint="Nivo i godina studija"
 
         app:boxBackgroundMode="outline"
         app:boxStrokeColor="@android:color/transparent"
@@ -131,10 +130,11 @@
             android:id="@+id/studyLevelDropdown"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:inputType="none"
+            android:inputType="text"
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
+            android:hint="Nivo i godina studija"
             />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -151,7 +151,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/cityLayout"
 
-        android:hint="Fakultet"
+
 
         app:boxBackgroundMode="outline"
         app:boxStrokeColor="@android:color/transparent"
@@ -170,11 +170,11 @@
             android:id="@+id/facultyDropdown"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:inputType="none"
+            android:inputType="text"
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
-            />
+            android:hint="Fakultet"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -190,7 +190,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/universityLayout"
 
-        android:hint="Grad"
+
 
         app:boxBackgroundMode="outline"
         app:boxStrokeColor="@android:color/transparent"
@@ -209,10 +209,11 @@
             android:id="@+id/cityDropdown"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:inputType="none"
+            android:inputType="text"
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
+            android:hint="Grad"
             />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -229,7 +230,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/nameLayout"
 
-        android:hint="Univerzitet"
+
 
         app:boxBackgroundMode="outline"
         app:boxStrokeColor="@android:color/transparent"
@@ -248,10 +249,11 @@
             android:id="@+id/universityDropdown"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:inputType="none"
+            android:inputType="text"
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
+            android:hint="Univerzitet"
             />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -263,7 +265,7 @@
         android:layout_marginTop="16dp"
         android:text="Sva polja moraju biti popunjena."
         android:textColor="@color/red"
-        android:textSize="16dp"
+        android:textSize="16sp"
         android:visibility="invisible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"

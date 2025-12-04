@@ -11,6 +11,8 @@ class Register : AppCompatActivity() {
 
         val emailVerificationFragment = EmailVerification()
 
+//        val emailVerificationFragment = PersonalInfo()
+
         supportFragmentManager.beginTransaction().apply {
             replace(R.id.flFragment, emailVerificationFragment)
             commit()

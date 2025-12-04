@@ -18,6 +18,19 @@ import com.google.android.material.button.MaterialButton
 import androidx.cardview.widget.CardView
 import android.view.animation.AnimationUtils
 
+
+//  todo - add image upload
+//  todo - acitvity_register.xml - style todo's
+//  todo - pocetna logo gradient
+//  todo - pocetna i login background gradient
+//  todo - login: polja i oko za password
+//  todo - hint za polja da bude bold
+//  todo - outfit font
+//  todo - activity kontra gradient
+//  todo - activity clan animacija
+//  todo - radius na button da bude 12dp
+//  todo - change buttons color
+
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

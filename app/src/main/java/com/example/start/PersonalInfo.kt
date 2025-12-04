@@ -93,7 +93,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         }
 
 
-        val dropdownTextView: AutoCompleteTextView = view.findViewById(R.id.universityDropdown)
+        val universityDropdown: AutoCompleteTextView = view.findViewById(R.id.universityDropdown)
 
         val universities = listOf("Univerzitet u Beogradu", "Univerzitet u Novom Sadu", "Univerzitet u Nišu", "Univerzitet u Kragujevcu")
         val adapter = ArrayAdapter(
@@ -101,12 +101,14 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
             android.R.layout.simple_list_item_1,
             universities
         )
-
-        dropdownTextView.setAdapter(adapter)
-        dropdownTextView.setOnItemClickListener { parent, _, position, _ ->
+//android.R.layout.simple_dropdown_item_1line,
+        universityDropdown.setAdapter(adapter)
+        universityDropdown.setOnItemClickListener { parent, _, position, _ ->
             val selectedUniversity = parent.getItemAtPosition(position).toString()
             println("Selected: $selectedUniversity")
         }
+
+        universityDropdown.threshold = 1
 
         val cityDropdown: AutoCompleteTextView = view.findViewById(R.id.cityDropdown)
 
