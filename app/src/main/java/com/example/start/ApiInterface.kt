@@ -2,8 +2,16 @@ package com.example.start
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 
 interface ApiInterface {
-    @GET("end/point")
-    fun getExampleData(): Call<ExampleResponse>
+    @POST("api/auth/start-registration")
+
+    fun startRegistration(
+
+        @Body emailRequest: EmailRequest
+
+    ): Call<VerifyResponse>
+
+
 }

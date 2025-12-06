@@ -1,12 +1,16 @@
 package com.example.start
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment // Crucial import for requireContext()
+import androidx.fragment.app.Fragment
 
 import android.view.View
 import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import android.widget.Toast
 
 
 class EmailVerification : Fragment(R.layout.fragment_email_verification) {
@@ -16,12 +20,39 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
     private lateinit var sendEmailBtn: MaterialButton
     private lateinit var emailErrorText: TextView
 
+    private fun startRegistration(email: String) {
+
+        val request = EmailRequest(email)
+
+        RetrofitInstance.api.startRegistration(request)
+            .enqueue(object : Callback<VerifyResponse> {
+
+                override fun onResponse(
+                    call: Call<VerifyResponse>,
+                    response: Response<VerifyResponse>
+                ) {
+                    if (response.isSuccessful) {
+                        val msg = response.body()?.message ?: "Success"
+                        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(requireContext(), "Error: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                    Toast.makeText(requireContext(), "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         emailInput = view.findViewById(R.id.emailInput)
         sendEmailBtn = view.findViewById(R.id.btnStart)
         emailErrorText = view.findViewById(R.id.emailError)
+
+
 
         sendEmailBtn.setOnClickListener {
             val emailText = emailInput.text.toString()

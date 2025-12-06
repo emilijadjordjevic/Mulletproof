@@ -3,11 +3,20 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitInstance{
-    private const val BASE_URL ="https://example.com/"
+    private const val BASE_URL ="http://localhost:5000"
 
-    fun getInstance(): Retrofit {
-        return Retrofit.Builder().baseUrl(BASE_URL)
+    val api: ApiInterface by lazy {
+
+        Retrofit.Builder()
+
+            .baseUrl(BASE_URL)
+
             .addConverterFactory(GsonConverterFactory.create())
-                .build()
+
+            .build()
+
+            .create(ApiInterface::class.java)
+
     }
+
 }
