@@ -1,7 +1,6 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs.Auth;
+﻿using Microsoft.AspNetCore.Mvc;
+using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity.Data;
 using MulletProof.ByStudents4Students.Common.Helpers; // This is REQUIRED for User.GetEmail()
 
 namespace MulletProof.ByStudents4Students.API.Controllers
