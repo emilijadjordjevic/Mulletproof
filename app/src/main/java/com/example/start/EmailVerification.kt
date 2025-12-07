@@ -1,6 +1,7 @@
 package com.example.start
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 
 import android.view.View
@@ -24,6 +25,7 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
 
         val request = EmailRequest(email)
 
+
         RetrofitInstance.api.startRegistration(request)
             .enqueue(object : Callback<VerifyResponse> {
 
@@ -31,6 +33,9 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                     call: Call<VerifyResponse>,
                     response: Response<VerifyResponse>
                 ) {
+                    Log.d("API", "Success: ${response.code()}")
+                    Log.d("API", "Body: ${response.body()}")
+
                     if (response.isSuccessful) {
                         val msg = response.body()?.message ?: "Success"
                         Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
@@ -40,6 +45,10 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                 }
 
                 override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                    Log.e("API", "FAILED REQUEST")
+                    Log.e("API", "Message: ${t.message}")
+                    Log.e("API", "Cause: ${t.cause}")
+                    Log.e("API", "Stacktrace:", t)
                     Toast.makeText(requireContext(), "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
                 }
             })
@@ -63,20 +72,21 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                 emailErrorText.visibility = View.GONE
                 // Toast.makeText(requireContext(), "Krećemo!", Toast.LENGTH_SHORT).show()
 
-                val bundle = Bundle().apply {
-                    putString("ARG_EMAIL", emailText)
-                }
-
-                val fragmentManager = requireActivity().supportFragmentManager
-                val nextFragment = PasswordCreation()
-
-                nextFragment.arguments = bundle
-
-                fragmentManager.beginTransaction().apply {
-                    replace(R.id.flFragment, nextFragment)
-                    addToBackStack(null)
-                    commit()
-                }
+//                val bundle = Bundle().apply {
+//                    putString("ARG_EMAIL", emailText)
+//                }
+//
+//                val fragmentManager = requireActivity().supportFragmentManager
+//                val nextFragment = PasswordCreation()
+//
+//                nextFragment.arguments = bundle
+//
+//                fragmentManager.beginTransaction().apply {
+//                    replace(R.id.flFragment, nextFragment)
+//                    addToBackStack(null)
+//                    commit()
+//                }
+                startRegistration(emailText)
 
             }
         }
