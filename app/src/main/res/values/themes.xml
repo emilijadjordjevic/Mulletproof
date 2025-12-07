@@ -2,7 +2,8 @@
 <resources>
 
     <style name="Theme.Start" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-
+        <item name="android:fontFamily">@font/outfit</item>
+        <item name="fontFamily">@font/outfit</item>
     </style>
 
 </resources>
