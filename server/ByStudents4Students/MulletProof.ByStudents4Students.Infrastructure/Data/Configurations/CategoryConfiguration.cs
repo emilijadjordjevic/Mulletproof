@@ -8,7 +8,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Category> builder)
         {
-            builder.ToTable("Category");
+            builder.ToTable("Categories");
             
             builder.HasKey(c => c.Id);
 
@@ -20,6 +20,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 .WithOne(o => o.Category)
                 .HasForeignKey(o => o.CategoryId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasData(
+                new Category { Id = 1, Name = "Tipovi aktivnosti" },
+                new Category { Id = 2, Name = "Akademska interesovanja" },
+                new Category { Id = 3, Name = "Stil učenja/druženja" }
+            );
         }
     }
 }

@@ -6,7 +6,7 @@ using MulletProof.ByStudents4Students.Domain.Entities;
 
 namespace MulletProof.ByStudents4Students.Application.Services
 {
-    internal class CategoryService : ICategoryService
+    public class CategoryService : ICategoryService
     {
         private readonly ICategoryRepository _categoryRepository;
         private readonly IMapper _mapper;
@@ -22,6 +22,13 @@ namespace MulletProof.ByStudents4Students.Application.Services
             var categories = await _categoryRepository.GetAllCategoriesWithOptionsAsync();
 
             return _mapper.Map<IEnumerable<CategoryDto>>(categories);
+        }
+
+        public async Task<IEnumerable<OptionDto>> GetOptionsByCategoryIdAsync(int categoryId)
+        {
+            var options = await _categoryRepository.GetOptionsByCategoryIdAsync(categoryId);
+
+            return _mapper.Map<IEnumerable<OptionDto>>(options);
         }
     }
 }

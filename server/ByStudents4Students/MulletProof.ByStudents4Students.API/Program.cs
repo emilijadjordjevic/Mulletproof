@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.ConfigurationSetup();
 builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -19,9 +20,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(ConfigProvider.ConnectionString));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 IServiceCollection serviceCollection = builder.Services.AddScoped<IAuthService, MulletProof.ByStudents4Students.Application.Services.AuthService>();
 builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddCors(options =>
 {
@@ -36,6 +39,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<AuthMappingProfile>();
+    cfg.AddProfile<CategoryMappingProfile>();
 });
 var app = builder.Build();
 
@@ -52,5 +56,7 @@ app.UseMiddleware<MulletProof.ByStudents4Students.API.Middleware.ErrorHandlingMi
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.UseStaticFiles();
 
 app.Run();

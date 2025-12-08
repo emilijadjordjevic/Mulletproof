@@ -4,7 +4,7 @@ using MulletProof.ByStudents4Students.Domain.Entities;
 
 namespace MulletProof.ByStudents4Students.Application.Mapping
 {
-    internal class CategoryMappingProfile : Profile
+    public class CategoryMappingProfile : Profile
     {
         public CategoryMappingProfile()
         {

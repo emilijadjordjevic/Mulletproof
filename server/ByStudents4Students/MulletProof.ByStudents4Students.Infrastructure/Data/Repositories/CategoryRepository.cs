@@ -20,5 +20,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Include(c => c.Options)
                 .ToListAsync();
         }
+
+        public async Task<IEnumerable<Option>> GetOptionsByCategoryIdAsync(int categoryId)
+        {
+            return await _context.Options
+                .Include(o => o.Category)
+                .Where(o => o.Category != null && o.CategoryId == categoryId)
+                .ToListAsync();
+        }
     }
 }
