@@ -1,4 +1,6 @@
-﻿namespace MulletProof.ByStudents4Students.Domain.Entities
+﻿using MulletProof.ByStudents4Students.Domain.Entities.User;
+
+namespace MulletProof.ByStudents4Students.Domain.Entities.Category
 {
     public class Option
     {
@@ -9,5 +11,6 @@
 
         public int CategoryId { get; set; }
         public Category Category { get; set; } = null!;
+        public ICollection<UserOption> UserOptions { get; set; } = new List<UserOption>();
     }
 }

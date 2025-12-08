@@ -1,5 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Domain.Entities;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Domain.Entities.University;
+using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
 {
@@ -12,6 +15,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<Category> Categories { get; set; } = null!;
         public DbSet<Option> Options { get; set; } = null!;
+        public DbSet<Faculty> Faculties { get; set; } = null!;
+        public DbSet<EmailVerificationToken> EmailVerificationTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

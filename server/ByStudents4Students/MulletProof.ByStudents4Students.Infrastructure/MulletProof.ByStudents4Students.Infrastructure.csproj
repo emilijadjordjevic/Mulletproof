@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Data\Context\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\MulletProof.ByStudents4Students.Application\MulletProof.ByStudents4Students.Application.csproj" />
   </ItemGroup>
 

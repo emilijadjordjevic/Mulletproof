@@ -1,4 +1,4 @@
-﻿namespace MulletProof.ByStudents4Students.Domain.Entities
+﻿namespace MulletProof.ByStudents4Students.Domain.Entities.Category
 {
     public class Category
     {

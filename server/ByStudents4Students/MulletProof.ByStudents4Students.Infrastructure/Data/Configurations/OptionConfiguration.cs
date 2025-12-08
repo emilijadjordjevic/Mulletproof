@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MulletProof.ByStudents4Students.Domain.Entities;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
 {
