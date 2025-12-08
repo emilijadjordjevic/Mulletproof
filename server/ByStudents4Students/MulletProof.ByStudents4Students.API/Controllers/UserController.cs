@@ -21,9 +21,5 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             await _userService.UpdateGender(id, dto);
             return Ok(new { message = "Gender updated successfully" });
         }
-        public IActionResult Index()
-        {
-            return View();
-        }
     }
 }

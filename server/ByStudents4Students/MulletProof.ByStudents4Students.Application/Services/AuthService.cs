@@ -16,14 +16,14 @@ public class AuthService : IAuthService
     private readonly IVerificationRepository _verificationRepo;
     private readonly IEmailService _emailService;
     private readonly IImageService _imageService;
-    private readonly UniversityFacultyService _facultyService;
+    private readonly IFacultyUniversityService _facultyService;
 
     public AuthService(
         IUserRepository userRepo,
         IVerificationRepository verificationRepo,
         IEmailService emailService,
         IImageService imageService,
-        UniversityFacultyService facultyService)
+        IFacultyUniversityService facultyService)
     {
         _userRepo = userRepo;
         _verificationRepo = verificationRepo;

@@ -18,10 +18,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(ConfigProvider.ConnectionString));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IFacultyRepository, FacultyRepository>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<IVerificationRepository, VerificationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IFacultyUniversityService, UniversityFacultyService>();
 builder.Services.AddScoped<IAuthService, AuthService>(); builder.Services.AddScoped<IImageService, ImageService>();
 
 builder.Services.AddCors(options =>
@@ -37,6 +39,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<AuthMappingProfile>();
+    cfg.AddProfile<FacultyUniversityProfile>();
 });
 var app = builder.Build();
 
