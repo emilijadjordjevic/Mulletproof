@@ -22,7 +22,7 @@
             android:id="@+id/icon"
             android:layout_width="26dp"
             android:layout_height="26dp"
-            android:tint="@color/purple_top"/>
+            android:tint="@color/purple_figma"/>
 
         <TextView
             android:id="@+id/title"
@@ -31,7 +31,7 @@
             android:layout_weight="1"
             android:layout_marginStart="16dp"
             android:text="Naslov"
-            android:textColor="#111111"
+            android:textColor="@color/purple_figma"
             android:textSize="16sp"
             android:textStyle="bold"/>
 
@@ -40,7 +40,7 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@drawable/arrow_right"
-            android:tint="#AAAAAA"/>
+            android:tint="@color/purple_figma"/>
 
     </LinearLayout>
 

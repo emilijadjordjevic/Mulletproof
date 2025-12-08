@@ -21,7 +21,7 @@
     <color name="text_secondary">#555555</color>
     <color name="icon_purple">#6B0FFF</color>
     <color name="arrow_gray">#C8C8C8</color>
-
+    <color name="purple_figma">#540863</color>
     <color name="card_bg">#FFFFFF</color>
 
 </resources>
