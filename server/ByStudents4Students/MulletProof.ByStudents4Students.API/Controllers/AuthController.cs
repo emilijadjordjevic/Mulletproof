@@ -47,14 +47,6 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Profile completed!" });
         }
 
-        [HttpPost("upload-picture")]
-        public async Task<IActionResult> UploadPicture(IFormFile image)
-        {
-            var email = User.GetEmail();
-            var url = await _authService.UploadProfilePictureAsync(email, image);
-            return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
-        }
-
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {

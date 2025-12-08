@@ -1,4 +1,5 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs;
+﻿using Microsoft.AspNetCore.Http;
+using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
@@ -56,9 +57,25 @@ namespace MulletProof.ByStudents4Students.Application.Services
             await _userRepo.UpdateAsync(user);
         }
 
-        public Task UploadAvatarAsync(Guid userId, Stream fileStream, string fileName)
+        public async Task<string> UploadAvatarAsync(Guid userId, IFormFile file)
         {
-            throw new NotImplementedException();
+            if(file == null || file.Length == 0)
+                throw new BadRequestException("No image uploaded.");
+
+            var user = await _userRepo.GetByIdAsync(userId)
+                       ?? throw new NotFoundException("User not found");
+
+            if (!string.IsNullOrEmpty(user.ProfileImageUrl))
+            {
+                await _imageService.DeleteImageAsync(user.ProfileImageUrl);
+            }
+
+            var url = await _imageService.UploadImageAsync(file);
+            user.ProfileImageUrl = url;
+
+            await _userRepo.UpdateAsync(user);
+
+            return url;
         }
     }
 }

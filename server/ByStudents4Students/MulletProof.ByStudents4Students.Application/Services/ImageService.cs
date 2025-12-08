@@ -30,7 +30,10 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
         public async Task<string> UploadImageAsync(IFormFile file)
         {
-            FileHelper.ValidateImageFile(file, ApplicationConstants.AllowedExtensions, ApplicationConstants.MaxFileSize);
+            FileHelper.ValidateImageFile(
+            file,
+            ApplicationConstants.AllowedExtensions,
+            ApplicationConstants.MaxFileSize);
 
             var fileName = FileHelper.GenerateUniqueFileName(file);
             var filePath = FileHelper.CombinePath(_folderPath, fileName);

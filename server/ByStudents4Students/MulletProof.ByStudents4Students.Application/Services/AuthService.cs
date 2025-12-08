@@ -77,7 +77,7 @@ public class AuthService : IAuthService
         if (user == null)
         {
             user = new User { Email = email, EmailConfirmed = true, CreatedAt = DateTime.UtcNow };
-            await _userRepo.AddAsync(user);
+            await _userRepo.AddAsync(user); 
         }
         else if (!user.EmailConfirmed)
         {
@@ -93,6 +93,8 @@ public class AuthService : IAuthService
                    ?? throw new NotFoundException("User not found.");
 
         if (!user.EmailConfirmed)
+
+
             throw new UnauthorizedException("Please verify your email first.");
 
         if (!string.IsNullOrEmpty(user.PasswordHash))
