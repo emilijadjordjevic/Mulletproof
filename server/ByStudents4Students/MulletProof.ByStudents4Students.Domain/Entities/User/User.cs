@@ -1,4 +1,4 @@
-﻿namespace MulletProof.ByStudents4Students.Domain.Entities
+﻿namespace MulletProof.ByStudents4Students.Domain.Entities.User
 {
     public class User
     {
@@ -13,5 +13,14 @@
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string? ProfileImageUrl { get; set; }
         public bool EmailConfirmed { get; set; } = false;
+        public Gender Gender { get; set; }
+
+
+        public Guid? UniversityId { get; set; }
+        public Guid? FacultyId { get; set; }
+        public Guid? StudyProgramId { get; set; }
+        public Guid? StudyYearId { get; set; }
+
+        public ICollection<UserOption> UserOptions { get; set; } = new List<UserOption>();
     }
 }

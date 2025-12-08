@@ -1,7 +1,7 @@
 ﻿using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
-using MulletProof.ByStudents4Students.Domain.Entities;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
+using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {

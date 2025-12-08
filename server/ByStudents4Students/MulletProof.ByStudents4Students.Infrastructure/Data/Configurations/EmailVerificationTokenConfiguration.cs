@@ -1,6 +1,7 @@
 ﻿using MulletProof.ByStudents4Students.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 public class EmailVerificationTokenConfiguration : IEntityTypeConfiguration<EmailVerificationToken>
 {

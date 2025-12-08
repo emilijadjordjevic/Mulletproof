@@ -1,9 +1,9 @@
 ﻿using MulletProof.ByStudents4Students.Common.Config;
-using MulletProof.ByStudents4Students.Domain.Entities;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.Common.Helpers
 {

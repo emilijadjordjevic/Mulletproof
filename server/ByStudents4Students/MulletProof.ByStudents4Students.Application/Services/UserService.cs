@@ -1,4 +1,5 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs.Auth;
+﻿using MulletProof.ByStudents4Students.Application.DTOs;
+using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
@@ -39,6 +40,20 @@ namespace MulletProof.ByStudents4Students.Application.Services
                 FirstName = u.FirstName,
                 ProfileImageUrl = u.ProfileImageUrl
             };
+        }
+
+        public async Task UpdateGender(Guid userId, UpdateGenderDto dto)
+        {
+            var user = await _userRepo.GetByIdAsync(userId);
+
+            if (user == null)
+            {
+                throw new NotFoundException("User not found");
+            }
+
+            user.Gender = dto.Gender;
+
+            await _userRepo.UpdateAsync(user);
         }
 
         public Task UploadAvatarAsync(Guid userId, Stream fileStream, string fileName)
