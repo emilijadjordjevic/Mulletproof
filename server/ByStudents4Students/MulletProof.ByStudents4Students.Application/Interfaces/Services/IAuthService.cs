@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
+using MulletProof.ByStudents4Students.Application.DTOs.University;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
 {
@@ -12,5 +13,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task<AuthResponse> LoginAsync(LoginDto dto);
         Task<string> UploadProfilePictureAsync(string email, IFormFile image);
         Task CompleteProfileAsync(CompleteProfileDto dto);
+        public Task<UniversityFacultyDto> GetUniversityAndFaculty(string email);
     }
 }
