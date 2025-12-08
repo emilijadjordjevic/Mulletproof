@@ -1,0 +1,37 @@
+package com.example.start
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import android.widget.ImageView
+import android.widget.TextView
+
+
+class PodesavanjaActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_podesavanja)
+
+        val rv = findViewById<RecyclerView>(R.id.rvSettings)
+
+        val items = listOf(
+            SettingItem("Informacije o korisniku", R.drawable.user_icon),
+            SettingItem("Korisničke preference", R.drawable.preference_icon),
+            SettingItem("Promena lozinke", R.drawable.lock_icon),
+            SettingItem("Jezik", R.drawable.language_icon),
+            SettingItem("Blokirani korisnici", R.drawable.block_icon),
+            SettingItem("Promena statusa", R.drawable.status_icon)
+        )
+
+        rv.layoutManager = LinearLayoutManager(this)
+        rv.adapter = PodesavanjaAdapter(items) {
+            Toast.makeText(this, "Klik: ${it.title}", Toast.LENGTH_SHORT).show()
+        }
+    }
+}

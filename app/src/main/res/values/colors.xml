@@ -8,4 +8,20 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="red">#FF0000</color>
+
+    <!-- FIGMA BOJE  -->
+
+    <color name="purple_top">#6B0FFF</color>
+    <color name="purple_mid">#B56CFF</color>
+    <color name="purple_light">#F0DFFF</color>
+    <color name="bg_very_light">#F6EEFF</color>
+    <color name="bg_page">#FAF7FF</color>
+
+    <color name="text_primary">#1E1E1E</color>
+    <color name="text_secondary">#555555</color>
+    <color name="icon_purple">#6B0FFF</color>
+    <color name="arrow_gray">#C8C8C8</color>
+
+    <color name="card_bg">#FFFFFF</color>
+
 </resources>

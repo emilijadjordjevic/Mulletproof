@@ -31,7 +31,7 @@ class StilUcenjaActivity : AppCompatActivity() {
 
         val sledece = findViewById<MaterialButton>(R.id.btnNext)
         preskoci.setOnClickListener {
-            val intent = Intent(this, StilUcenjaActivity::class.java)
+            val intent = Intent(this, PodesavanjaActivity::class.java)
             startActivity(intent)
         }
         sledece.setOnClickListener {
@@ -41,7 +41,7 @@ class StilUcenjaActivity : AppCompatActivity() {
             }
 
 
-            startActivity(Intent(this, StilUcenjaActivity::class.java))
+            startActivity(Intent(this, PodesavanjaActivity::class.java))
         }
 
         val rv = findViewById<RecyclerView>(R.id.rvActivities)

@@ -29,6 +29,7 @@
         <activity android:name=".Register" />
         <activity android:name=".AkademskaInteresovanjaActivity" />
         <activity android:name=".StilUcenjaActivity"/>
+        <activity android:name=".PodesavanjaActivity"/>
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
 
