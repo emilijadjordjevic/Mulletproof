@@ -47,4 +47,8 @@ class AktivnostiAdapter(private val items: List<AktivnostiClan>) :
     }
 
     override fun getItemCount(): Int = items.size
+
+    fun hasSelection(): Boolean {
+        return selectedItems.isNotEmpty()
+    }
 }
