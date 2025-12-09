@@ -76,6 +76,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddAutoMapper(cfg =>
 {
     cfg.AddProfile<AuthMappingProfile>();
+    cfg.AddProfile<UserMappingProfile>();
     cfg.AddProfile<FacultyUniversityProfile>();
 });
 

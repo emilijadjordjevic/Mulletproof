@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
@@ -11,11 +12,13 @@ namespace MulletProof.ByStudents4Students.Application.Services
     {
         private readonly IUserRepository _userRepo;
         private readonly IImageService _imageService;
+        private readonly IMapper _mapper;
 
-        public UserService(IUserRepository userRepo, IImageService imageService)
+        public UserService(IUserRepository userRepo, IImageService imageService, IMapper mapper)
         {
             _userRepo = userRepo;
             _imageService = imageService;
+            _mapper = mapper;
         }
         public async Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId)
         {
@@ -34,13 +37,9 @@ namespace MulletProof.ByStudents4Students.Application.Services
             var u = await _userRepo.GetByIdAsync(userId);
             if (u == null) throw new NotFoundException("User not found");
 
-            return new UserDto
-            {
-                Id = Guid.NewGuid(),
-                Email = u.Email,
-                FirstName = u.FirstName,
-                ProfileImageUrl = u.ProfileImageUrl
-            };
+            var res = _mapper.Map<UserDto>(u);
+
+            return res;
         }
 
         public async Task UpdateGender(Guid userId, UpdateGenderDto dto)

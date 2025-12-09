@@ -2,9 +2,7 @@
 using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
-using MulletProof.ByStudents4Students.Application.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {

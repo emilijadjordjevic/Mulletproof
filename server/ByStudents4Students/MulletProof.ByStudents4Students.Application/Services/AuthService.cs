@@ -1,13 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
-using MulletProof.ByStudents4Students.Application.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities;
-using MulletProof.ByStudents4Students.Domain.Entities.University;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 public class AuthService : IAuthService
@@ -17,19 +15,22 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly IImageService _imageService;
     private readonly IFacultyUniversityService _facultyService;
+    IMapper _mapper;
 
     public AuthService(
         IUserRepository userRepo,
         IVerificationRepository verificationRepo,
         IEmailService emailService,
         IImageService imageService,
-        IFacultyUniversityService facultyService)
+        IFacultyUniversityService facultyService,
+        IMapper mapper)
     {
         _userRepo = userRepo;
         _verificationRepo = verificationRepo;
         _emailService = emailService;
         _imageService = imageService;
         _facultyService = facultyService;
+        _mapper = mapper;
     }
 
     public async Task StartRegistrationAsync(string email)
@@ -41,15 +42,6 @@ public class AuthService : IAuthService
 
         if (await _userRepo.EmailExistsAsync(email))
             throw new BadRequestException("Email already registered.");
-
-        //var user = new User
-        //{
-        //    Email = email,
-        //    EmailConfirmed = false,
-        //    CreatedAt = DateTime.UtcNow,
-        //};
-
-        //await _userRepo.AddAsync(user);
 
         await _emailService.SendVerificationEmailAsync(email);
     }
@@ -152,15 +144,9 @@ public class AuthService : IAuthService
 
         var token = TokenHelper.CreateToken(user);
 
-        return new AuthResponse
-        {
-            UserId = user.Id,
-            Email = user.Email,
-            Token = token,
-            FirstName = user.FirstName ?? "",
-            LastName = user.LastName ?? "",
-            PictureUrl = user.ProfileImageUrl ?? ""
-        };
+        var res = _mapper.Map<AuthResponse>(user);
+
+        return res;
     }
 
     public async Task<UniversityFacultyDto> GetUniversityAndFaculty(string email)

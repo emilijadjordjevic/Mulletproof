@@ -28,14 +28,6 @@ namespace MulletProof.ByStudents4Students.Application.Services
                 IsUsed = false
             };
 
-            //await _verificationRepository.AddAsync(record);
-            //var frontendUrl = ConfigProvider.FrontendUrl;
-            //var link = $"{frontendUrl}?token={token}&email={Uri.EscapeDataString(user.Email)}";
-
-            //var subject = "Verify your email";
-            //var body = $"Click to verify: {link}";
-
-            //await _emailSender.SendAsync(user.Email, subject, body);
             await SendVerificationEmailAsync(user.Email);
         }
 
@@ -61,20 +53,123 @@ namespace MulletProof.ByStudents4Students.Application.Services
             var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}/verify-email?token={token}&email={Uri.EscapeDataString(email)}";
 
             var subject = "Verify your MulletProof account";
+            var logoUrl = "https://raw.githubusercontent.com/emilijadjordjevic/mulletproof-assets/main/logo-true.png"; // << PNG here
+
             var htmlBody = $@"
-            <h2>Welcome to MulletProof!</h2>
-            <p>Please verify your email by clicking the button below:</p>
-            <p>
-                <a href='{verificationLink}' 
-                   style='display:inline-block;padding:12px 24px;background:#8B5CF6;color:white;text-decoration:none;border-radius:8px;font-weight:bold;'>
-                   Verify Email Address
-                </a>
-            </p>
-            <p>Or copy this link:<br><code>{verificationLink}</code></p>
-            <p>This link expires in 24 hours.</p>
-            <hr>
-            <small>If you didn't request this, you can safely ignore this email.</small>
-        ";
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <meta charset='UTF-8' />
+              <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+            </head>
+            <body style='margin:0;padding:0;background-color:#2b2b2b;
+                         font-family:-apple-system,BlinkMacSystemFont,""Segoe UI"",Roboto,Helvetica,Arial,sans-serif;'>
+  
+              <div style='padding:32px 16px;'>
+                <div style='max-width:540px;margin:0 auto;
+                            background-color:#1f1f1f;
+                            border-radius:18px;
+                            box-shadow:0 14px 40px rgba(0,0,0,0.45);
+                            overflow:hidden;'>
+
+                  <!-- Header -->
+                  <div style='padding:32px 24px 24px;text-align:center;'>
+                    <img src='{logoUrl}'
+                         alt='MulletProof logo'
+                         style='
+                           display:block;
+                           margin:0 auto 20px auto;
+                           max-width:140px;
+                           width:140px;
+                           height:auto;
+                         ' />
+
+                    <h1 style='margin:0;
+                               font-size:28px;
+                               font-weight:700;
+                               letter-spacing:0.4px;
+                               color:#ffffff;'>
+                      MulletProof
+                    </h1>
+
+                    <p style='margin:10px 0 0;
+                              font-size:14px;
+                              color:#b5b5b5;'>
+                      Potvrdite svoju email adresu kako biste nastavili sa korišćenjem aplikacije
+                    </p>
+                  </div>
+
+                  <!-- Content -->
+                  <div style='padding:26px 24px 30px;
+                              font-size:15px;
+                              line-height:1.65;
+                              color:#e6e6e6;'>
+
+                    <p style='margin-top:0;margin-bottom:14px;'>
+                      Zdravo 👋,
+                    </p>
+
+                    <p style='margin:0 0 24px;'>
+                      Hvala ti što si se pridružio/la aplikaciji <strong>MulletProof</strong>!  
+                      Klikni na dugme ispod kako bi potvrdio/la svoju email adresu i nastavio/la
+                      sa korišćenjem aplikacije.
+                    </p>
+
+                    <div style='text-align:center;margin:28px 0 30px;'>
+                      <a href='{verificationLink}'
+                         style='background:#6f3bf5;
+                                color:#ffffff;
+                                text-decoration:none;
+                                padding:14px 34px;
+                                border-radius:999px;
+                                font-size:15px;
+                                font-weight:600;
+                                display:inline-block;'>
+                        Potvrdi email i nastavi
+                      </a>
+                    </div>
+
+                    <p style='margin:0 0 8px;font-size:13px;color:#b5b5b5;'>
+                      Ako dugme ne radi, kopiraj sledeći link i otvori ga u svom pregledaču:
+                    </p>
+
+                    <div style='background:#2b2b2b;
+                                border-radius:10px;
+                                padding:12px 14px;
+                                font-family:ui-monospace,Menlo,Monaco,monospace;
+                                font-size:12px;
+                                word-break:break-all;
+                                color:#d1d1ff;
+                                margin-bottom:18px;'>
+                      {verificationLink}
+                    </div>
+
+                    <p style='margin:0 0 22px;font-size:13px;color:#c7c7c7;'>
+                      ⏰ Ovaj link važi <strong>24 sata</strong>.
+                    </p>
+
+                    <div style='height:1px;background:#2f2f2f;margin:22px 0;'></div>
+
+                    <p style='margin:0;font-size:12px;color:#9a9a9a;'>
+                      Ako nisi ti pokušao/la da se prijaviš ili napraviš nalog u aplikaciji MulletProof,
+                      slobodno ignoriši ovu poruku.
+                    </p>
+                  </div>
+
+                  <!-- Footer -->
+                  <div style='background:#181818;
+                              padding:14px 18px;
+                              text-align:center;
+                              font-size:11px;
+                              color:#7b7b7b;'>
+                    © {DateTime.UtcNow.Year} MulletProof · Od studenata, za studente
+                  </div>
+
+                </div>
+              </div>
+            </body>
+            </html>
+            ";
 
             await _emailSender.SendAsync(email, subject, htmlBody);
         }
