@@ -15,30 +15,5 @@ class Register : AppCompatActivity() {
         intent?.data?.let {
             navController.handleDeepLink(intent)
         }
-
-
-//        val navController = supportFragmentManager
-//            .findFragmentById(R.id.nav_host_fragment)!!
-//            .findNavController()
-//
-//        // Handle deep link if activity opened via intent
-//        if (intent != null && intent.data != null) {
-//            navController.handleDeepLink(intent)
-//        }
-
-
-        val emailVerificationFragment = EmailVerification()
-
-//        val emailVerificationFragment = PersonalInfo()
-
-//        intent?.data?.let { uri ->
-//            findNavController(R.id.nav_host_fragment).handleDeepLink(intent)
-//        }
-
-//        supportFragmentManager.beginTransaction().apply {
-//            replace(R.id.flFragment, emailVerificationFragment)
-//            commit()
-//        }
-
     }
 }

@@ -67,26 +67,8 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
                 sendPasswordToBackend(emailText, passwordText)
 
-//                val bundle = Bundle().apply {
-//                    putString("ARG_EMAIL", emailText)
-//                    putString("ARG_PASSWORD", passwordText)
-//                }
-
-//                val fragmentManager = requireActivity().supportFragmentManager
-//                val nextFragment = PersonalInfo()
-//
-//                nextFragment.arguments = bundle
-
-//                fragmentManager.beginTransaction().apply {
-//                    replace(R.id.flFragment, nextFragment)
-//                    addToBackStack(null)
-//                    commit()
-//                }
             }
-
-
         }
-
     }
 
     private fun sendPasswordToBackend(email: String, password: String) {

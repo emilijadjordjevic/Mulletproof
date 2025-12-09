@@ -40,14 +40,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 //    private var receivedPassword: String? = null
     private var lastSentName: String? = null
 
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//        super.onCreate(savedInstanceState)
-//
-//        arguments?.let {
-//            receivedEmail = it.getString("ARG_EMAIL")
-//            receivedPassword = it.getString("ARG_PASSWORD")
-//        }
-//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -79,9 +71,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         }
 
 
-
-
-
         btn.setOnClickListener {
             val nameText = nameInput.text.toString()
             val selectedUniversity = universityInput.text.toString()
@@ -94,119 +83,57 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                 selectedUniversity.isEmpty() ||
                 selectedCity.isEmpty() ||
                 selectedFaculty.isEmpty() ||
-                selectedStudyLevel.isEmpty()) {
+                selectedStudyLevel.isEmpty()
+            ) {
 
                 errorText.visibility = View.VISIBLE
             } else {
                 errorText.visibility = View.GONE
 
-//                val bundle = Bundle().apply {
-//                    putString("ARG_EMAIL", receivedEmail)
-//                    putString("ARG_PASSWORD", receivedPassword)
-//                    putString("ARG_NAME", nameText)
-//                    putString("ARG_UNIVERSITY", selectedUniversity)
-//                    putString("ARG_CITY", selectedCity)
-//                    putString("ARG_FACULTY", selectedFaculty)
-//                    putString("ARG_STUDY_LEVEL", selectedStudyLevel)
-//                }
 
-//                val fragmentManager = requireActivity().supportFragmentManager
-//                val nextFragment = GenderAndImage()
-//
-//                nextFragment.arguments = bundle
-//
-//                fragmentManager.beginTransaction().apply {
-//                    replace(R.id.flFragment, nextFragment)
-//                    addToBackStack(null)
-//                    commit()
-//                }
+                val cityDropdown: AutoCompleteTextView = view.findViewById(R.id.cityDropdown)
+
+                val cities = listOf("Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Čačak")
+
+                val cityAdapter = ArrayAdapter(
+                    requireContext(),
+                    android.R.layout.simple_list_item_1,
+                    cities
+                )
+
+                cityDropdown.setAdapter(cityAdapter)
+
+                cityDropdown.setOnItemClickListener { parent, _, position, _ ->
+                    val selectedCity = parent.getItemAtPosition(position).toString()
+                    println("Selected City: $selectedCity")
+                }
+
+
+                val studyLevelDropdown: AutoCompleteTextView =
+                    view.findViewById(R.id.studyLevelDropdown)
+
+                val studyLevelCodes = listOf(
+                    "OAS1", "OAS2", "OAS3", "OAS4", "OAS5", "OAS6",
+                    "MAS1", "MAS2",
+                    "DAS1", "DAS2", "DAS3"
+                )
+
+                val studyLevelAdapter = ArrayAdapter(
+                    requireContext(),
+                    android.R.layout.simple_list_item_1,
+                    studyLevelCodes // Uses the codes for display
+                )
+
+                studyLevelDropdown.setAdapter(studyLevelAdapter)
+
+                studyLevelDropdown.setOnItemClickListener { parent, _, position, _ ->
+                    val selectedCode = parent.getItemAtPosition(position).toString()
+                    println("Selected Code: $selectedCode")
+                }
+                // todo - make a function for populating dropdowns
             }
-
         }
-
-
-//        val universityDropdown: AutoCompleteTextView = view.findViewById(R.id.universityDropdown)
-//
-//        val universities = listOf("Univerzitet u Beogradu", "Univerzitet u Novom Sadu", "Univerzitet u Nišu", "Univerzitet u Kragujevcu")
-//        val adapter = ArrayAdapter(
-//            requireContext(),
-//            android.R.layout.simple_list_item_1,
-//            universities
-//        )
-//android.R.layout.simple_dropdown_item_1line,
-//        universityDropdown.setAdapter(adapter)
-//        universityDropdown.setOnItemClickListener { parent, _, position, _ ->
-//            val selectedUniversity = parent.getItemAtPosition(position).toString()
-//            println("Selected: $selectedUniversity")
-//        }
-//
-//        universityDropdown.threshold = 1
-
-        val cityDropdown: AutoCompleteTextView = view.findViewById(R.id.cityDropdown)
-
-        val cities = listOf("Beograd", "Novi Sad", "Niš", "Kragujevac", "Subotica", "Čačak")
-
-        val cityAdapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_list_item_1,
-            cities
-        )
-
-        cityDropdown.setAdapter(cityAdapter)
-
-        cityDropdown.setOnItemClickListener { parent, _, position, _ ->
-            val selectedCity = parent.getItemAtPosition(position).toString()
-            println("Selected City: $selectedCity")
-        }
-
-
-//        val facultyDropdown: AutoCompleteTextView = view.findViewById(R.id.facultyDropdown)
-
-//        val faculties = listOf(
-//            "Fakultet organizacionih nauka",
-//            "Elektrotehnički fakultet",
-//            "Mašinski fakultet",
-//            "Pravni fakultet",
-//            "Medicinski fakultet"
-//        )
-//
-//        val facultyAdapter = ArrayAdapter(
-//            requireContext(),
-//            android.R.layout.simple_list_item_1,
-//            faculties
-//        )
-//
-//        facultyDropdown.setAdapter(facultyAdapter)
-//
-//        facultyDropdown.setOnItemClickListener { parent, _, position, _ ->
-//            val selectedFaculty = parent.getItemAtPosition(position).toString()
-//            println("Selected Faculty: $selectedFaculty")
-//        }
-
-
-        val studyLevelDropdown: AutoCompleteTextView = view.findViewById(R.id.studyLevelDropdown)
-
-        val studyLevelCodes = listOf(
-            "OAS1", "OAS2", "OAS3", "OAS4", "OAS5", "OAS6",
-            "MAS1", "MAS2",
-            "DAS1", "DAS2", "DAS3"
-        )
-
-        val studyLevelAdapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_list_item_1,
-            studyLevelCodes // Uses the codes for display
-        )
-
-        studyLevelDropdown.setAdapter(studyLevelAdapter)
-
-        studyLevelDropdown.setOnItemClickListener { parent, _, position, _ ->
-            val selectedCode = parent.getItemAtPosition(position).toString()
-            println("Selected Code: $selectedCode")
-        }
-        // todo - make a function for populating dropdowns
     }
-
     private fun sendProfileIfValid() {
 
         val fullName = nameInput.text.toString().trim()
@@ -309,49 +236,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
             })
     }
 
-
-//    private fun fetchUniversityAndFaculty(
-//        email: String,
-//        universityInput: AutoCompleteTextView,
-//        facultyInput: AutoCompleteTextView
-//    ) {
-//        RetrofitInstance.api.getUniversityAndFaculty(email)
-//            .enqueue(object : Callback<UniversityFacultyDto> {
-//                override fun onResponse(
-//                    call: Call<UniversityFacultyDto>,
-//                    response: Response<UniversityFacultyDto>
-//                ) {
-//                    if (response.isSuccessful) {
-//                        val data = response.body()
-//                        data?.let {
-//                            // Set university
-//                            val uniAdapter = ArrayAdapter(
-//                                requireContext(),
-//                                android.R.layout.simple_dropdown_item_1line,
-//                                listOf(it.universityName) // can be multiple if you have options
-//                            )
-//                            universityInput.setAdapter(uniAdapter)
-//                            universityInput.setText(it.universityName, false) // prefill value
-//
-//                            // Set faculty
-//                            val facultyAdapter = ArrayAdapter(
-//                                requireContext(),
-//                                android.R.layout.simple_dropdown_item_1line,
-//                                listOf(it.facultyName)
-//                            )
-//                            facultyInput.setAdapter(facultyAdapter)
-//                            facultyInput.setText(it.facultyName, false) // prefill value
-//                        }
-//                    } else {
-//                        Toast.makeText(requireContext(), "Error fetching data", Toast.LENGTH_SHORT).show()
-//                    }
-//                }
-//
-//                override fun onFailure(call: Call<UniversityFacultyDto>, t: Throwable) {
-//                    Toast.makeText(requireContext(), "Network error: ${t.message}", Toast.LENGTH_SHORT).show()
-//                }
-//            })
-//    }
 
 
 }

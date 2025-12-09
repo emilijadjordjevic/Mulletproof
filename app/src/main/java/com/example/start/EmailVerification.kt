@@ -61,13 +61,9 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
-
         emailInput = view.findViewById(R.id.emailInput)
         sendEmailBtn = view.findViewById(R.id.btnStart)
         emailErrorText = view.findViewById(R.id.emailError)
-
-
 
         sendEmailBtn.setOnClickListener {
 
@@ -79,44 +75,9 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                 emailErrorText.visibility = View.GONE
                 // Toast.makeText(requireContext(), "Krećemo!", Toast.LENGTH_SHORT).show()
 
-//                val bundle = Bundle().apply {
-//                    putString("ARG_EMAIL", emailText)
-//                }
-//
-//                val fragmentManager = requireActivity().supportFragmentManager
-//                val nextFragment = PasswordCreation()
-//
-//                nextFragment.arguments = bundle
-//
-//                fragmentManager.beginTransaction().apply {
-//                    replace(R.id.flFragment, nextFragment)
-//                    addToBackStack(null)
-//                    commit()
-//                }
                 startRegistration(emailText)
 
             }
         }
-
-        // Deep link handling
-//        val token = arguments?.getString("token")
-//        val email = arguments?.getString("email")
-//
-//        if (!token.isNullOrEmpty() && !email.isNullOrEmpty()) {
-//            // Postpone navigation until view is fully created
-//            view.post {
-//                try {
-//                    findNavController().navigate(
-//                        R.id.passwordCreationFragment,
-//                        bundleOf("token" to token, "email" to email)
-//                    )
-//                } catch (e: Exception) {
-//                    Log.e("Navigation", "Failed to navigate via deep link", e)
-//                }
-//            }
-//        }
-
-
-
     }
 }
