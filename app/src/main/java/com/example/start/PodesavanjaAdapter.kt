@@ -25,10 +25,19 @@ class PodesavanjaAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
+
+        if (position < items.size - 1) {
+            holder.itemView.setBackgroundResource(R.drawable.item_bottom_border)
+        } else {
+            holder.itemView.setBackgroundResource(android.R.color.transparent)
+        }
+
         holder.icon.setImageResource(item.icon)
         holder.title.text = item.title
+
         holder.itemView.setOnClickListener { onClick(item) }
     }
+
 
     override fun getItemCount() = items.size
 }

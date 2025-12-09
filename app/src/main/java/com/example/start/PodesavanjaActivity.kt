@@ -29,9 +29,25 @@ class PodesavanjaActivity : AppCompatActivity() {
             SettingItem("Promena statusa", R.drawable.status_icon)
         )
 
+
+
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = PodesavanjaAdapter(items) {
             Toast.makeText(this, "Klik: ${it.title}", Toast.LENGTH_SHORT).show()
         }
+
+        val rvSecondary = findViewById<RecyclerView>(R.id.rvSettingsSecondary)
+
+        val secondaryItems = listOf(
+            SettingItem("Tamna tema", R.drawable.dark_theme),
+            SettingItem("Notifikacije", R.drawable.notifications),
+            SettingItem("O nama", R.drawable.about_us)
+        )
+
+        rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) {
+            Toast.makeText(this, "Klik: ${it.title}", Toast.LENGTH_SHORT).show()
+        }
+
+        rvSecondary.layoutManager = LinearLayoutManager(this)
     }
 }
