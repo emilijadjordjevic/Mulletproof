@@ -7,8 +7,12 @@ import androidx.fragment.app.Fragment // Crucial import for requireContext()
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 
 class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
@@ -25,16 +29,29 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
+        val token = arguments?.getString("token")
+        val email = arguments?.getString("email")
+
+
+
         emailInput = view.findViewById(R.id.emailInput)
         btn = view.findViewById(R.id.continueRegister)
         passwordInput = view.findViewById(R.id.passwordInput)
         passwordConfirmationInput = view.findViewById(R.id.passwordConfirmationInput)
         passwordErrorText = view.findViewById(R.id.passwordError)
 
-        if (!receivedEmail.isNullOrEmpty()) {
-            emailInput.setText(receivedEmail)
+
+        // Now you can call backend or prefill email field
+        if (!token.isNullOrEmpty() && !email.isNullOrEmpty()) {
+            emailInput.setText(email)
             emailInput.isEnabled = false
         }
+
+//        if (!receivedEmail.isNullOrEmpty()) {
+//            emailInput.setText(receivedEmail)
+//            emailInput.isEnabled = false
+//        }
 
         btn.setOnClickListener {
             val emailText = emailInput.text.toString()
@@ -48,21 +65,23 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
             } else {
                 passwordErrorText.visibility = View.GONE
 
-                val bundle = Bundle().apply {
-                    putString("ARG_EMAIL", emailText)
-                    putString("ARG_PASSWORD", passwordText)
-                }
+                sendPasswordToBackend(emailText, passwordText)
 
-                val fragmentManager = requireActivity().supportFragmentManager
-                val nextFragment = PersonalInfo()
+//                val bundle = Bundle().apply {
+//                    putString("ARG_EMAIL", emailText)
+//                    putString("ARG_PASSWORD", passwordText)
+//                }
 
-                nextFragment.arguments = bundle
+//                val fragmentManager = requireActivity().supportFragmentManager
+//                val nextFragment = PersonalInfo()
+//
+//                nextFragment.arguments = bundle
 
-                fragmentManager.beginTransaction().apply {
-                    replace(R.id.flFragment, nextFragment)
-                    addToBackStack(null)
-                    commit()
-                }
+//                fragmentManager.beginTransaction().apply {
+//                    replace(R.id.flFragment, nextFragment)
+//                    addToBackStack(null)
+//                    commit()
+//                }
             }
 
 
@@ -70,11 +89,44 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    private fun sendPasswordToBackend(email: String, password: String) {
 
-        arguments?.let {
-            receivedEmail = it.getString("ARG_EMAIL")
-        }
+        val request = LoginDto(email, password)
+
+        RetrofitInstance.api.setPassword(request)
+            .enqueue(object : Callback<VerifyResponse> {
+
+                override fun onResponse(
+                    call: Call<VerifyResponse>,
+                    response: Response<VerifyResponse>
+                ) {
+                    if (response.isSuccessful) {
+
+                        Toast.makeText(requireContext(),
+                            "Password set successfully!",
+                            Toast.LENGTH_SHORT).show()
+
+                        // Navigate to PersonalInfoFragment
+                        findNavController().navigate(
+                            R.id.action_passwordCreation_to_personalInfo,
+                            Bundle().apply {
+                                putString("email", email)
+                            }
+                        )
+
+                    } else {
+                        Toast.makeText(requireContext(),
+                            "Error: ${response.code()}",
+                            Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                    Toast.makeText(requireContext(),
+                        "Network error: ${t.message}",
+                        Toast.LENGTH_SHORT).show()
+                }
+            })
     }
+
 }

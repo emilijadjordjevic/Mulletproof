@@ -12,6 +12,8 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import android.widget.Toast
+import androidx.core.os.bundleOf
+import androidx.navigation.fragment.findNavController
 
 
 class EmailVerification : Fragment(R.layout.fragment_email_verification) {
@@ -20,6 +22,8 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
     private lateinit var emailInput: TextInputEditText
     private lateinit var sendEmailBtn: MaterialButton
     private lateinit var emailErrorText: TextView
+
+
 
     private fun startRegistration(email: String) {
 
@@ -57,6 +61,8 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
+
         emailInput = view.findViewById(R.id.emailInput)
         sendEmailBtn = view.findViewById(R.id.btnStart)
         emailErrorText = view.findViewById(R.id.emailError)
@@ -64,6 +70,7 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
 
 
         sendEmailBtn.setOnClickListener {
+
             val emailText = emailInput.text.toString()
 
             if (emailText.isEmpty()) {
@@ -90,6 +97,26 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
 
             }
         }
+
+        // Deep link handling
+//        val token = arguments?.getString("token")
+//        val email = arguments?.getString("email")
+//
+//        if (!token.isNullOrEmpty() && !email.isNullOrEmpty()) {
+//            // Postpone navigation until view is fully created
+//            view.post {
+//                try {
+//                    findNavController().navigate(
+//                        R.id.passwordCreationFragment,
+//                        bundleOf("token" to token, "email" to email)
+//                    )
+//                } catch (e: Exception) {
+//                    Log.e("Navigation", "Failed to navigate via deep link", e)
+//                }
+//            }
+//        }
+
+
 
     }
 }
