@@ -2,22 +2,48 @@
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Common.Exceptions;
 
 namespace MulletProof.ByStudents4Students.Application.Services
 {
     public class UniversityFacultyService : IFacultyUniversityService
     {
         IFacultyRepository _repo;
+        IStudyProgramRepository _studyProgramRepository;
+        IStudyYearRepository _studyYearRepository;
         IMapper _mapper;
 
-        public UniversityFacultyService(IFacultyRepository repo, IMapper mapper)
+        public UniversityFacultyService(IFacultyRepository repo, IMapper mapper, IStudyProgramRepository studyProgramRepository, IStudyYearRepository studyYearRepository)
         {
             _repo = repo;
             _mapper = mapper;
+            _studyProgramRepository = studyProgramRepository;
+            _studyYearRepository = studyYearRepository;
         }
+
+        public async Task<List<StudyProgramDto>> GetStudyProgramsForFacultyAsync(Guid facultyId)
+        {
+            var faculty = await _repo.GetByIdAsync(facultyId);
+
+            if (faculty == null)
+                throw new NotFoundException("Faculty not found.");
+
+            var programs = await _studyProgramRepository.GetByFacultyIdAsync(facultyId);
+            return _mapper.Map<List<StudyProgramDto>>(programs);
+        }
+
+        public async Task<List<StudyYearDto>> GetStudyYearsForProgramAsync(Guid studyProgramId)
+        {
+            var program = await _studyProgramRepository.GetByIdAsync(studyProgramId);
+            if (program == null)
+                throw new NotFoundException("Study program not found.");
+
+            var years = await _studyYearRepository.GetByStudyProgramIdAsync(studyProgramId);
+            return _mapper.Map<List<StudyYearDto>>(years);
+        }
+
         public async Task<UniversityFacultyDto> GetUniversityAndFaculty(string email)
         {
-
             var domain = email.Split('@').Last().Trim().ToLowerInvariant();
 
             var faculty = await _repo.GetByDomainAsync(domain);

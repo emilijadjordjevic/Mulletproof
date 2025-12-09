@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
@@ -36,14 +37,18 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             if (req.Password != req.Password)
                 return BadRequest("Passwords do not match.");
 
-            await _authService.SetPasswordAsync(req);
-            return Ok(new { message = "Password set successfully!" });
+            var res = await _authService.SetPasswordAsync(req);
+            return Ok(res);
+
         }
 
+        [Authorize]
         [HttpPost("complete-profile")]
         public async Task<IActionResult> CompleteProfile([FromBody] CompleteProfileDto req)
         {
-            await _authService.CompleteProfileAsync(req);
+            Console.WriteLine("bljef");
+            var userId = User.GetUserId();
+            await _authService.CompleteProfileAsync(req, userId);
             return Ok(new { message = "Profile completed!" });
         }
 

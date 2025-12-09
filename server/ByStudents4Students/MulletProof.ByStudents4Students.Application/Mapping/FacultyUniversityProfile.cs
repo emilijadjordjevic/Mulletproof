@@ -14,6 +14,13 @@ namespace MulletProof.ByStudents4Students.Application.Mapping
                 .ForMember(dest => dest.UniversityId, opt => opt.MapFrom(src => src.UniversityId))
                 .ForMember(dest => dest.UniversityName, opt => opt.MapFrom(src => src.University.Name))
                 .ReverseMap();
+
+            CreateMap<StudyProgram, StudyProgramDto>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name));
+            //.ForMember(dest => dest.Years, opt => opt.MapFrom(src => src.Years));
+
+            CreateMap<StudyYear, StudyYearDto>();
         }
     }
 }

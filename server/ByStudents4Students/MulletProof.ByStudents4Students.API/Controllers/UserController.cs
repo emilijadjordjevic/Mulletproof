@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs;
+using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {
@@ -11,10 +11,12 @@ namespace MulletProof.ByStudents4Students.API.Controllers
     public class UserController : Controller
     {
         private readonly IUserService _userService;
+        private readonly IStudySelectionService _studySelection;
 
-        public UserController(IUserService userService)
+        public UserController(IUserService userService, IStudySelectionService studySelectionService)
         {
             _userService = userService;
+            _studySelection = studySelectionService;
         }
 
         [HttpPatch("{id}/gender")]
@@ -57,6 +59,30 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             await _userService.RemoveUserOption(userOption);
 
             return Ok(new { message = "User option removed successfully." });
+        }
+
+        [HttpPost("study-program")]
+        public async Task<IActionResult> SelectStudyProgram([FromBody] SelectStudyProgramDto dto)
+        {
+            if (dto.StudyProgramId == Guid.Empty)
+                return BadRequest("StudyProgramId is required.");
+
+            var userId = User.GetUserId();
+            await _studySelection.SelectStudyProgramAsync(userId, dto.StudyProgramId);
+
+            return Ok(new { message = "Study program selected successfully." });
+        }
+
+        [HttpPost("study-year")]
+        public async Task<IActionResult> SelectStudyYear([FromBody] SelectStudyYearDto dto)
+        {
+            if (dto.StudyYearId == Guid.Empty)
+                return BadRequest("StudyYearId is required.");
+
+            var userId = User.GetUserId();
+            await _studySelection.SelectStudyYearAsync(userId, dto.StudyYearId);
+
+            return Ok(new { message = "Study year selected successfully." });
         }
     }
 }

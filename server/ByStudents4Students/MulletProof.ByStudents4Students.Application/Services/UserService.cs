@@ -40,13 +40,9 @@ namespace MulletProof.ByStudents4Students.Application.Services
             var u = await _userRepo.GetByIdAsync(userId);
             if (u == null) throw new NotFoundException("User not found");
 
-            return new UserDto
-            {
-                Id = Guid.NewGuid(),
-                Email = u.Email,
-                FirstName = u.FirstName,
-                ProfileImageUrl = u.ProfileImageUrl
-            };
+            var res = _mapper.Map<UserDto>(u);
+
+            return res;
         }
 
         public async Task UpdateGender(Guid userId, UpdateGenderDto dto)

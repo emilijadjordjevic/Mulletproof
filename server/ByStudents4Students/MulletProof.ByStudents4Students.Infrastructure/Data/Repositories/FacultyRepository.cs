@@ -22,5 +22,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Include(f => f.University)
                 .FirstOrDefaultAsync(f => f.EmailDomain == domain);
         }
+
+        public async Task<Faculty?> GetByIdAsync(Guid id)
+        {
+            return await _context.Faculties
+                .Include(f => f.University)
+                .Include(f => f.StudyPrograms)
+                    .ThenInclude(sp => sp.Years)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.Id == id);
+        }
     }
 }
