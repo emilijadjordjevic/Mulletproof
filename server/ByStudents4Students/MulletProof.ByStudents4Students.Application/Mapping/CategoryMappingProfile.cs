@@ -11,7 +11,7 @@ namespace MulletProof.ByStudents4Students.Application.Mapping
             CreateMap<Option, OptionDto>();
 
             CreateMap<Category, CategoryDto>()
-                .ForMember(dest => dest.Options, opt => opt.MapFrom(src => src.Options.Select(o => new OptionDto { Name = o.Name })));
+                .ForMember(dest => dest.Options, opt => opt.MapFrom(src => src.Options.Select(o => new OptionDto { Name = o.Name, ImageUrl = o.ImageUrl })));
         }
     }
 }

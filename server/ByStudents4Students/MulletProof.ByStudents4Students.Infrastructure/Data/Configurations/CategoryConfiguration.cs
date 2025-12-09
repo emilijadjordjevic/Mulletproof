@@ -8,7 +8,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Category> builder)
         {
-            builder.ToTable("Categories");
+            builder.ToTable("categories");
             
             builder.HasKey(c => c.Id);
 

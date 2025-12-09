@@ -2,6 +2,7 @@
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
@@ -79,6 +80,26 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
         public async Task<bool> UsernameExistsAsync(string username)
         {
             return await _context.Users.AnyAsync(u => u.Username == username);
+        }
+
+        public async Task<IEnumerable<Option>> GetUserOptionsAsync(Guid id)
+        {
+            return await _context.UserOptions
+                .Where(uo => uo.UserId == id)
+                .Select(uo => uo.Option)
+                .ToListAsync();
+        }
+
+        public async Task AddUserOptionAsync(UserOption userOption)
+        {
+            await _context.UserOptions.AddAsync(userOption);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task RemoveUserOptionAsync(UserOption userOption)
+        {
+            _context.UserOptions.Remove(userOption);
+            await _context.SaveChangesAsync();
         }
     }
 }

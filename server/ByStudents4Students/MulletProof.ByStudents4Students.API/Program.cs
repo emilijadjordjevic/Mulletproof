@@ -19,16 +19,18 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(ConfigProvider.ConnectionString));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
-builder.Services.AddScoped<IImageService, ImageService>();
-
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IFacultyRepository, FacultyRepository>();
-builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<IVerificationRepository, VerificationRepository>();
-builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IFacultyUniversityService, UniversityFacultyService>();
 builder.Services.AddScoped<IAuthService, AuthService>(); builder.Services.AddScoped<IImageService, ImageService>();
+
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 builder.Services.AddCors(options =>
 {
@@ -45,6 +47,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<AuthMappingProfile>();
     cfg.AddProfile<CategoryMappingProfile>();
     cfg.AddProfile<FacultyUniversityProfile>();
+    cfg.AddProfile<UserMappingProfile>();
 });
 var app = builder.Build();
 

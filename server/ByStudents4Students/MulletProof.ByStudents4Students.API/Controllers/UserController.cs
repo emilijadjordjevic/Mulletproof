@@ -34,5 +34,29 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var url = await _userService.UploadAvatarAsync(userId, image);
             return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
         }
+
+        [HttpGet("{id}/options")]
+        public async Task<IActionResult> GetUserOptions(Guid id)
+        {
+            var options = await _userService.GetUserOptionsAsync(id);
+
+            return Ok(options);
+        }
+
+        [HttpPost("{id}/options/add")]
+        public async Task<IActionResult> AddUserOption([FromBody] UserOption userOption)
+        {
+            await _userService.AddUserOptionAsync(userOption);
+
+            return Ok(new { message = "User option added successfully." });
+        }
+
+        [HttpPost("{id}/options/remove")]
+        public async Task<IActionResult> RemoveUserOption([FromBody] UserOption userOption)
+        {
+            await _userService.RemoveUserOption(userOption);
+
+            return Ok(new { message = "User option removed successfully." });
+        }
     }
 }

@@ -14,6 +14,14 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _categoryService = categoryService;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAllCategories()
+        {
+            var categories = await _categoryService.GetAllCategoriesAsync();
+
+            return Ok(categories);
+        }
+
         [HttpGet("{categoryId}/options")]
         public async Task<IActionResult> GetOptionsByCategoryId(int categoryId)
         {

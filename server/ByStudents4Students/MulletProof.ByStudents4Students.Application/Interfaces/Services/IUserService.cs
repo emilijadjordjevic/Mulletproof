@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Http;
 using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
+using MulletProof.ByStudents4Students.Application.DTOs.Other;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
+using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
 {
@@ -10,5 +13,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task<string> UploadAvatarAsync(Guid userId, IFormFile file);
         Task<UserDto> GetMeAsync(Guid userId);
         Task UpdateGender(Guid userId, UpdateGenderDto dto);
+        Task<IEnumerable<OptionDto>> GetUserOptionsAsync(Guid userId);
+        Task AddUserOptionAsync(UserOption userOption);
+        Task RemoveUserOption(UserOption userOption);
     }
 }
