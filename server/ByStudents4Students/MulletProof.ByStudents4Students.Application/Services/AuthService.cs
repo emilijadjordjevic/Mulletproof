@@ -86,22 +86,27 @@ public class AuthService : IAuthService
         }
     }
 
-    public async Task SetPasswordAsync(LoginDto dto)
+    public async Task<LoginResponse> SetPasswordAsync(LoginDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
         var user = await _userRepo.GetByEmailAsync(email)
                    ?? throw new NotFoundException("User not found.");
 
         if (!user.EmailConfirmed)
-
-
             throw new UnauthorizedException("Please verify your email first.");
 
         if (!string.IsNullOrEmpty(user.PasswordHash))
             throw new BadRequestException("Password already set.");
 
+        var token = TokenHelper.CreateToken(user);
+
         user.PasswordHash = PasswordHelper.HashPassword(dto.Password);
         await _userRepo.UpdateAsync(user);
+
+        return new LoginResponse
+        {
+            Jwt = token
+        };
     }
 
     public async Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId)

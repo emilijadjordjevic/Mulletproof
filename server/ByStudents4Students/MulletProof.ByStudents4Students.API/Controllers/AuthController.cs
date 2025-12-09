@@ -31,15 +31,15 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Email verified! You can now set your password." });
         }
 
-        [Authorize]
         [HttpPost("set-password")]
         public async Task<IActionResult> SetPassword([FromBody] LoginDto req)
         {
             if (req.Password != req.Password)
                 return BadRequest("Passwords do not match.");
 
-            await _authService.SetPasswordAsync(req);
-            return Ok(new { message = "Password set successfully!" });
+            var res = await _authService.SetPasswordAsync(req);
+            return Ok(res);
+
         }
 
         [Authorize]
