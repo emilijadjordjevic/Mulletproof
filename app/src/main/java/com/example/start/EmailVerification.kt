@@ -12,6 +12,8 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import android.widget.Toast
+import androidx.core.os.bundleOf
+import androidx.navigation.fragment.findNavController
 
 
 class EmailVerification : Fragment(R.layout.fragment_email_verification) {
@@ -20,6 +22,8 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
     private lateinit var emailInput: TextInputEditText
     private lateinit var sendEmailBtn: MaterialButton
     private lateinit var emailErrorText: TextView
+
+
 
     private fun startRegistration(email: String) {
 
@@ -61,9 +65,8 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
         sendEmailBtn = view.findViewById(R.id.btnStart)
         emailErrorText = view.findViewById(R.id.emailError)
 
-
-
         sendEmailBtn.setOnClickListener {
+
             val emailText = emailInput.text.toString()
 
             if (emailText.isEmpty()) {
@@ -72,24 +75,9 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                 emailErrorText.visibility = View.GONE
                 // Toast.makeText(requireContext(), "Krećemo!", Toast.LENGTH_SHORT).show()
 
-//                val bundle = Bundle().apply {
-//                    putString("ARG_EMAIL", emailText)
-//                }
-//
-//                val fragmentManager = requireActivity().supportFragmentManager
-//                val nextFragment = PasswordCreation()
-//
-//                nextFragment.arguments = bundle
-//
-//                fragmentManager.beginTransaction().apply {
-//                    replace(R.id.flFragment, nextFragment)
-//                    addToBackStack(null)
-//                    commit()
-//                }
                 startRegistration(emailText)
 
             }
         }
-
     }
 }
