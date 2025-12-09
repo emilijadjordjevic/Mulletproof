@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
@@ -30,6 +31,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Email verified! You can now set your password." });
         }
 
+        [Authorize]
         [HttpPost("set-password")]
         public async Task<IActionResult> SetPassword([FromBody] LoginDto req)
         {
@@ -40,10 +42,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Password set successfully!" });
         }
 
+        [Authorize]
         [HttpPost("complete-profile")]
         public async Task<IActionResult> CompleteProfile([FromBody] CompleteProfileDto req)
         {
-            await _authService.CompleteProfileAsync(req);
+            Console.WriteLine("bljef");
+            var userId = User.GetUserId();
+            await _authService.CompleteProfileAsync(req, userId);
             return Ok(new { message = "Profile completed!" });
         }
 

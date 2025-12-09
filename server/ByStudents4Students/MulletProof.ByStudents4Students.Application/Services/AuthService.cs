@@ -104,9 +104,9 @@ public class AuthService : IAuthService
         await _userRepo.UpdateAsync(user);
     }
 
-    public async Task CompleteProfileAsync(CompleteProfileDto dto)
+    public async Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId)
     {
-        var user = await _userRepo.GetByEmailAsync(dto.Email)
+        var user = await _userRepo.GetByIdAsync(userId)
                    ?? throw new NotFoundException("User not found.");
 
         if (string.IsNullOrEmpty(user.PasswordHash))
@@ -114,6 +114,8 @@ public class AuthService : IAuthService
 
         user.FirstName = dto.FirstName.Trim();
         user.LastName = dto.LastName.Trim();
+        user.City = dto.City.Trim();
+        user.StudyYearId = dto.StudyYearId;
 
         await _userRepo.UpdateAsync(user);
     }

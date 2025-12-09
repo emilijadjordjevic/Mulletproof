@@ -16,4 +16,8 @@
     <ProjectReference Include="..\MulletProof.ByStudents4Students.Domain\MulletProof.ByStudents4Students.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DTOs\User\" />
+  </ItemGroup>
+
 </Project>
