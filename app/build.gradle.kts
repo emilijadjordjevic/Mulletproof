@@ -55,11 +55,11 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
-<<<<<<< app/build.gradle.kts
+
     implementation("com.google.android.flexbox:flexbox:3.0.0")
-=======
+
     implementation("de.hdodenhof:circleimageview:3.1.0")
->>>>>>> app/build.gradle.kts
+
     // retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
 // gson converter

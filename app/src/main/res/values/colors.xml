@@ -24,4 +24,6 @@
     <color name="purple_figma">#540863</color>
     <color name="card_bg">#FFFFFF</color>
 
+    <color name="text_color">#E9DAF7</color>
+
 </resources>
