@@ -27,14 +27,26 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
         {
             await _authService.VerifyEmailAsync(req);
-            return Ok(new { message = "Email verified! You can now set your password." });
+            var appLink = $"mulletproof://verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
+            return Redirect(appLink);
+
+            //return Ok(new { message = "Email verified! You can now set your password." });
         }
+
+        //[HttpGet("redirect")]
+        //public IActionResult RedirectToApp([FromQuery] string token, [FromQuery] string email)
+        //{
+        //    // Redirect to the custom URI scheme
+        //    var appLink = $"mulletproof://verify-email?token={token}&email={Uri.EscapeDataString(email)}";
+        //    return Redirect(appLink);
+        //}
+
 
         [HttpPost("set-password")]
         public async Task<IActionResult> SetPassword([FromBody] LoginDto req)
         {
-            if (req.Password != req.Password)
-                return BadRequest("Passwords do not match.");
+            //if (req.Password != req.Password)
+            //    return BadRequest("Passwords do not match.");
 
             await _authService.SetPasswordAsync(req);
             return Ok(new { message = "Password set successfully!" });

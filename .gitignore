@@ -5,3 +5,6 @@
 **/bin/
 **/obj/
 **/.vs/
+*.crt
+*.cer
+*.pfx

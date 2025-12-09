@@ -58,7 +58,11 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             await _verificationRepository.AddAsync(record);
 
-            var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}/verify-email?token={token}&email={Uri.EscapeDataString(email)}";
+            //var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}/verify-email?token={token}&email={Uri.EscapeDataString(email)}";
+            
+            var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}?token={token}&email={Uri.EscapeDataString(email)}";
+            // http://localhost:7208/api/auth/redirect
+
 
             var subject = "Verify your MulletProof account";
             var htmlBody = $@"
@@ -86,9 +90,9 @@ namespace MulletProof.ByStudents4Students.Application.Services
             if (record.IsUsed) return false;
             if (record.ExpiresAt < DateTime.UtcNow) return false;
 
-            record.IsUsed = true;
+            record.IsUsed = true;     
             await _verificationRepository.UpdateAsync(record);
             return true;
         }
-    }
+    } // 54-2022@pmf.kg.ac.rs
 }
