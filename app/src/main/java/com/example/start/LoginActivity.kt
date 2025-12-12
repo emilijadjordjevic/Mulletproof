@@ -35,7 +35,7 @@ class LoginActivity : AppCompatActivity() {
 
                     if (response.isSuccessful) {
                         val msg = response.body()?.message ?: "Success"
-                        val homeIntent = Intent(this, Home::class.java)
+                        val homeIntent = Intent(this@LoginActivity, TipoviActivity::class.java)
                         startActivity(homeIntent)
                         //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                     } else {
