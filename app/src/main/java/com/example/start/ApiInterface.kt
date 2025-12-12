@@ -26,4 +26,6 @@ interface ApiInterface {
     @GET("api/faculty/by-email")
     fun getUniversityAndFaculty(@Query("email") email: String): Call<UniversityFacultyDto>
 
+    @POST("api/auth/login")
+    fun login(@Body req: LoginDto): Call<VerifyResponse>
 }

@@ -8,11 +8,51 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.widget.ImageView
 import android.content.Intent
+import android.util.Log
 import android.widget.TextView
+import android.widget.Toast
 import com.google.android.material.button.MaterialButton
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 
 class LoginActivity : AppCompatActivity() {
+    private fun startLogin(email: String, password: String) {
+
+        val request = LoginDto(email, password)
+
+
+        RetrofitInstance.api.login(request)
+            .enqueue(object : Callback<VerifyResponse> {
+
+                override fun onResponse(
+                    call: Call<VerifyResponse>,
+                    response: Response<VerifyResponse>
+                ) {
+                    Log.d("API", "Success: ${response.code()}")
+                    Log.d("API", "Body: ${response.body()}")
+
+                    if (response.isSuccessful) {
+                        val msg = response.body()?.message ?: "Success"
+                        val homeIntent = Intent(this, Home::class.java)
+                        startActivity(homeIntent)
+                        //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    } else {
+                        //Toast.makeText(this, "Error: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                    Log.e("API", "FAILED REQUEST")
+                    Log.e("API", "Message: ${t.message}")
+                    Log.e("API", "Cause: ${t.cause}")
+                    Log.e("API", "Stacktrace:", t)
+                    //Toast.maketext(this@LoginActivity, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
+
+                }
+            })
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -29,8 +69,12 @@ class LoginActivity : AppCompatActivity() {
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
         //ovde promeniti da ne vodi na klik do Tipova
         btnLogin.setOnClickListener {
-            val intent = Intent(this, TipoviActivity::class.java)
-            startActivity(intent)
+            //val intent = Intent(this, TipoviActivity::class.java)
+            //startActivity(intent)
+            startLogin("31-2022@pmf.kg.ac.rs", "Ana123.")
+
+
+
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)
