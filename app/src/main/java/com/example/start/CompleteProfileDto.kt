@@ -3,5 +3,7 @@ package com.example.start
 data class CompleteProfileDto(
     val email: String,
     val firstName: String,
-    val lastName: String
+    val lastName: String,
+    val city: String,
+    val studyYearId: String
 )

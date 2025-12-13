@@ -34,6 +34,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
     private lateinit var cityInput: AutoCompleteTextView
     private lateinit var facultyInput: AutoCompleteTextView
     private lateinit var studyLevelInput: AutoCompleteTextView
+    private lateinit var studyProgramInput: AutoCompleteTextView
     private lateinit var errorText: TextView
 
     private var receivedEmail: String? = null
@@ -52,6 +53,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         cityInput =  view.findViewById(R.id.cityDropdown)
         facultyInput =  view.findViewById(R.id.facultyDropdown)
         studyLevelInput =  view.findViewById(R.id.studyLevelDropdown)
+        studyProgramInput = view.findViewById(R.id.studyProgramDropdown)
 
         errorText = view.findViewById(R.id.error)
 
@@ -77,13 +79,15 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
             val selectedCity = cityInput.text.toString()
             val selectedFaculty = facultyInput.text.toString()
             val selectedStudyLevel = studyLevelInput.text.toString()
+            val selectedStudyProgram = studyProgramInput.text.toString()
 
 
             if (nameText.isEmpty() ||
                 selectedUniversity.isEmpty() ||
                 selectedCity.isEmpty() ||
                 selectedFaculty.isEmpty() ||
-                selectedStudyLevel.isEmpty()
+                selectedStudyLevel.isEmpty() ||
+                selectedStudyProgram.isEmpty()
             ) {
 
                 errorText.visibility = View.VISIBLE
@@ -157,7 +161,10 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         val request = CompleteProfileDto(
             email = receivedEmail!!,
             firstName = firstName,
-            lastName = lastName
+            lastName = lastName,
+            city = "A",
+            studyYearId = "A"
+            // todo add study program, and add study program to backend
         )
 
         RetrofitInstance.api.completeProfile(request)
@@ -224,6 +231,10 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             facultyInput.setAdapter(facultyAdapter)
                             facultyInput.setText(it.facultyName, false)
                             facultyInput.threshold = 1
+
+
+                            fetchStudyPrograms(it.facultyId)
+
                         }
                     } else {
                         Toast.makeText(requireContext(), "Error fetching data", Toast.LENGTH_SHORT).show()
@@ -235,6 +246,62 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                 }
             })
     }
+
+
+    private fun fetchStudyPrograms(facultyId: String) {
+        RetrofitInstance.api.getStudyPrograms(facultyId)
+            .enqueue(object : Callback<List<StudyProgramDto>> {
+
+                override fun onResponse(
+                    call: Call<List<StudyProgramDto>>,
+                    response: Response<List<StudyProgramDto>>
+                ) {
+                    if (!response.isSuccessful) {
+                        Toast.makeText(requireContext(), "Failed to load study years", Toast.LENGTH_SHORT).show()
+                        return
+                    }
+
+                    val studyPrograms = response.body() ?: return
+
+                    setupStudyProgramDropdown(studyPrograms)
+                }
+
+                override fun onFailure(call: Call<List<StudyProgramDto>>, t: Throwable) {
+                    Toast.makeText(requireContext(), "Network error: ${t.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
+    }
+
+    private var selectedStudyProgramId: String? = null
+
+    // todo fetch studyYear after selecting studyProgram
+    // todo city?
+    //
+    private fun setupStudyProgramDropdown(studyPrograms: List<StudyProgramDto>) {
+
+        val studyProgramDropdown: AutoCompleteTextView =
+            requireView().findViewById(R.id.studyProgramDropdown)
+
+        // Display only names
+        val names = studyPrograms.map { it.name }
+
+        val adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_dropdown_item_1line,
+            names
+        )
+
+        studyProgramDropdown.setAdapter(adapter)
+
+        // Map selected name → ID
+        studyProgramDropdown.setOnItemClickListener { _, _, position, _ ->
+            val selectedStudyProgram = studyPrograms[position]
+            selectedStudyProgramId = selectedStudyProgram.id
+
+            Log.d("StudyYear", "Selected: ${selectedStudyProgram.name}, ID: ${selectedStudyProgram.id}")
+        }
+    }
+
 
 
 
