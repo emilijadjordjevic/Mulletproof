@@ -27,13 +27,12 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Gender updated successfully" });
         }
 
-        [HttpPost("upload-picture")]
-        public async Task<IActionResult> UploadPicture(IFormFile image)
+        [HttpPost("{userId}/upload-picture")]
+        public async Task<IActionResult> UploadPicture(Guid userId, IFormFile image)
         {
             if (image == null || image.Length == 0)
                 return BadRequest("No image uploaded.");
 
-            var userId = User.GetUserId();
             var url = await _userService.UploadAvatarAsync(userId, image);
             return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
         }
@@ -62,25 +61,23 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "User option removed successfully." });
         }
 
-        [HttpPost("study-program")]
-        public async Task<IActionResult> SelectStudyProgram([FromBody] SelectStudyProgramDto dto)
+        [HttpPost("{userId}/study-program")]
+        public async Task<IActionResult> SelectStudyProgram(Guid userId, [FromBody] SelectStudyProgramDto dto)
         {
             if (dto.StudyProgramId == Guid.Empty)
                 return BadRequest("StudyProgramId is required.");
 
-            var userId = User.GetUserId();
             await _studySelection.SelectStudyProgramAsync(userId, dto.StudyProgramId);
 
             return Ok(new { message = "Study program selected successfully." });
         }
 
-        [HttpPost("study-year")]
-        public async Task<IActionResult> SelectStudyYear([FromBody] SelectStudyYearDto dto)
+        [HttpPost("{userId}/study-year")]
+        public async Task<IActionResult> SelectStudyYear(Guid userId, [FromBody] SelectStudyYearDto dto)
         {
             if (dto.StudyYearId == Guid.Empty)
                 return BadRequest("StudyYearId is required.");
 
-            var userId = User.GetUserId();
             await _studySelection.SelectStudyYearAsync(userId, dto.StudyYearId);
 
             return Ok(new { message = "Study year selected successfully." });
