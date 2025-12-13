@@ -1,1 +1,37 @@
-.idea
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Built application files
+*.apk
+*.aar
+*.ap_
+
+# Files for the Android tool suite
+build/
+.gradle/
+
+# Android Studio (IntelliJ IDEA) files
+.idea/workspace.xml
+.idea/libraries/
+.idea/modules.xml
+.idea/caches/
+
+# Kotlin / Class files
+**/*.class
+**/kotlin-tooling-metadata.json
+
+# Crashlytics/Fabric
+crashlytics-build.properties

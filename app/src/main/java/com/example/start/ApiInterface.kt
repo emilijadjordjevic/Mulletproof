@@ -1,0 +1,31 @@
+package com.example.start
+import retrofit2.Call
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Headers
+import retrofit2.http.POST
+import retrofit2.http.Query
+
+interface ApiInterface {
+    @Headers("Content-Type: application/json")
+    @POST("api/auth/start-registration")
+    fun startRegistration(
+
+        @Body emailRequest: EmailRequest
+
+    ): Call<VerifyResponse>
+
+
+    @POST("api/auth/set-password")
+    fun setPassword(@Body req: LoginDto): Call<VerifyResponse>
+
+
+    @POST("api/auth/complete-profile")
+    fun completeProfile(@Body dto: CompleteProfileDto): Call<VerifyResponse>
+
+    @GET("api/faculty/by-email")
+    fun getUniversityAndFaculty(@Query("email") email: String): Call<UniversityFacultyDto>
+
+    @POST("api/auth/login")
+    fun login(@Body req: LoginDto): Call<VerifyResponse>
+}
