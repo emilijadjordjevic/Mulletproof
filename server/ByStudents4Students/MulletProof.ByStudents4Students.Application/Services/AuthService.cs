@@ -1,13 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
-using MulletProof.ByStudents4Students.Application.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities;
-using MulletProof.ByStudents4Students.Domain.Entities.University;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 public class AuthService : IAuthService
@@ -17,19 +15,22 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly IImageService _imageService;
     private readonly IFacultyUniversityService _facultyService;
+    IMapper _mapper;
 
     public AuthService(
         IUserRepository userRepo,
         IVerificationRepository verificationRepo,
         IEmailService emailService,
         IImageService imageService,
-        IFacultyUniversityService facultyService)
+        IFacultyUniversityService facultyService,
+        IMapper mapper)
     {
         _userRepo = userRepo;
         _verificationRepo = verificationRepo;
         _emailService = emailService;
         _imageService = imageService;
         _facultyService = facultyService;
+        _mapper = mapper;
     }
 
     public async Task StartRegistrationAsync(string email)
@@ -41,15 +42,6 @@ public class AuthService : IAuthService
 
         if (await _userRepo.EmailExistsAsync(email))
             throw new BadRequestException("Email already registered.");
-
-        //var user = new User
-        //{
-        //    Email = email,
-        //    EmailConfirmed = false,
-        //    CreatedAt = DateTime.UtcNow,
-        //};
-
-        //await _userRepo.AddAsync(user);
 
         await _emailService.SendVerificationEmailAsync(email);
     }
@@ -86,27 +78,32 @@ public class AuthService : IAuthService
         }
     }
 
-    public async Task SetPasswordAsync(LoginDto dto)
+    public async Task<LoginResponse> SetPasswordAsync(LoginDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
         var user = await _userRepo.GetByEmailAsync(email)
                    ?? throw new NotFoundException("User not found.");
 
         if (!user.EmailConfirmed)
-
-
             throw new UnauthorizedException("Please verify your email first.");
 
         if (!string.IsNullOrEmpty(user.PasswordHash))
             throw new BadRequestException("Password already set.");
 
+        var token = TokenHelper.CreateToken(user);
+
         user.PasswordHash = PasswordHelper.HashPassword(dto.Password);
         await _userRepo.UpdateAsync(user);
+
+        return new LoginResponse
+        {
+            Jwt = token
+        };
     }
 
-    public async Task CompleteProfileAsync(CompleteProfileDto dto)
+    public async Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId)
     {
-        var user = await _userRepo.GetByEmailAsync(dto.Email)
+        var user = await _userRepo.GetByIdAsync(userId)
                    ?? throw new NotFoundException("User not found.");
 
         if (string.IsNullOrEmpty(user.PasswordHash))
@@ -114,6 +111,8 @@ public class AuthService : IAuthService
 
         user.FirstName = dto.FirstName.Trim();
         user.LastName = dto.LastName.Trim();
+        user.City = dto.City.Trim();
+        user.StudyYearId = dto.StudyYearId;
 
         await _userRepo.UpdateAsync(user);
     }
@@ -145,15 +144,9 @@ public class AuthService : IAuthService
 
         var token = TokenHelper.CreateToken(user);
 
-        return new AuthResponse
-        {
-            UserId = user.Id,
-            Email = user.Email,
-            Token = token,
-            FirstName = user.FirstName ?? "",
-            LastName = user.LastName ?? "",
-            PictureUrl = user.ProfileImageUrl ?? ""
-        };
+        var res = _mapper.Map<AuthResponse>(user);
+
+        return res;
     }
 
     public async Task<UniversityFacultyDto> GetUniversityAndFaculty(string email)

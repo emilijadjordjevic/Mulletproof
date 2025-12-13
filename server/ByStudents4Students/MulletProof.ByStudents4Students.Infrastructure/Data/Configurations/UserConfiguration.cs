@@ -12,15 +12,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             builder.HasKey(u => u.Id);
 
             builder.Property(u => u.Gender)
-                .IsRequired()
                 .HasConversion<string>();
 
             builder.Property(u => u.FirstName)
-                .IsRequired()
                 .HasMaxLength(50);
 
             builder.Property(u => u.LastName)
-                .IsRequired()
                 .HasMaxLength(50);
 
             builder.Property(u => u.Email)
@@ -30,18 +27,23 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             builder.HasIndex(u => u.Email).IsUnique();
 
             builder.Property(u => u.Username)
-                .IsRequired()
                 .HasMaxLength(100);
+
+            builder.Property(u => u.EmailConfirmed)
+                .IsRequired()
+                .HasDefaultValue(false);
 
             builder.HasIndex(u => u.Username).IsUnique();
 
             builder.Property(u => u.PasswordHash);
 
+            builder.Property(u => u.City);
+
             builder.Property(u => u.ProfileImageUrl)
                 .HasMaxLength(500);
 
             builder.Property(u => u.CreatedAt)
-                .IsRequired();
+                .HasDefaultValueSql("NOW()");
 
             builder.HasOne<University>()
                 .WithMany()                 

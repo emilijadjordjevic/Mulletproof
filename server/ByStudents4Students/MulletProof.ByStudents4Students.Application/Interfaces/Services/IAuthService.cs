@@ -9,10 +9,10 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task StartRegistrationAsync(string email);
         Task VerifyEmailAsync(VerificationDto dto);
         Task ResendVerificationAsync(string email);
-        Task SetPasswordAsync(LoginDto dto);
+        Task<LoginResponse> SetPasswordAsync(LoginDto dto);
         Task<AuthResponse> LoginAsync(LoginDto dto);
         Task<string> UploadProfilePictureAsync(string email, IFormFile image);
-        Task CompleteProfileAsync(CompleteProfileDto dto);
+        Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId);
         public Task<UniversityFacultyDto> GetUniversityAndFaculty(string email);
     }
 }

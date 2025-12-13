@@ -4,16 +4,17 @@
     {
         public Guid Id { get; set; } = Guid.NewGuid();
 
-        public string FirstName { get; set; } = "Unknown";
-        public string LastName { get; set; } = "Unknown";
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
 
-        public string Email { get; set; } = "Unknown";
-        public string Username { get; set; } = "Unknown";
+        public string Email { get; set; } = null!;
+        public string? Username { get; set; }
         public string? PasswordHash { get; set; } = null;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string? ProfileImageUrl { get; set; }
         public bool EmailConfirmed { get; set; } = false;
-        public Gender Gender { get; set; }
+        public Gender? Gender { get; set; }
+        public string? City { get; set; }
 
 
         public Guid? UniversityId { get; set; }
