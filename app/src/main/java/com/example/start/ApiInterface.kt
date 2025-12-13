@@ -5,6 +5,7 @@ import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.http.Path
 
 interface ApiInterface {
     @Headers("Content-Type: application/json")
@@ -28,4 +29,11 @@ interface ApiInterface {
 
     @POST("api/auth/login")
     fun login(@Body req: LoginDto): Call<VerifyResponse>
+
+    @GET("api/options/by-category/{categoryId}")
+    suspend fun getOptionsByCategory(
+        @Path("categoryId") categoryId: Int
+    ): List<OptionDto>
+
+
 }
