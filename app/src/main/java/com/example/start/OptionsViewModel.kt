@@ -22,7 +22,7 @@ class OptionsViewModel : ViewModel() {
 
                 val data = RetrofitInstance.api.getOptionsByCategory(categoryId)
 
-                Log.d("OPTIONS_VM", "API VRATIO: ${data.size} itema")
+                Log.d("OPTIONS_VM", "API VRATIO: ${data.size} podataka")
                 Log.d("OPTIONS_VM", data.toString())
 
                 _options.postValue(data)
