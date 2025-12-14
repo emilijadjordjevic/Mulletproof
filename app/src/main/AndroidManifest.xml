@@ -34,6 +34,7 @@
         <activity android:name=".AkademskaInteresovanjaActivity" />
         <activity android:name=".StilUcenjaActivity"/>
         <activity android:name=".PodesavanjaActivity"/>
+        <activity android:name=".BlokiraniKorisnikActivity" />
 
         <activity android:name=".Register"
             android:exported="true">
