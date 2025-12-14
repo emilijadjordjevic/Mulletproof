@@ -29,11 +29,8 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
         val token = arguments?.getString("token")
         val email = arguments?.getString("email")
-
-
 
         emailInput = view.findViewById(R.id.emailInput)
         btn = view.findViewById(R.id.continueRegister)

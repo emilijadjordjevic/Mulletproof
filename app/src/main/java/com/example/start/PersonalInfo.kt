@@ -161,6 +161,9 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                         response: Response<VerifyResponse>
                     ) {
                         if (response.isSuccessful) {
+                            Log.d("zare", response.body().toString())
+
+                            val userId = response.body()?.message
 //                            Toast.makeText(
 //                                requireContext(),
 //                                "Profile updated",
@@ -169,6 +172,9 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
                             findNavController().navigate(
                                 R.id.action_personalInfo_to_genderImage,
+                                Bundle().apply {
+                                    putString("userId", userId)
+                                }
                             )
 
                         } else {
