@@ -36,10 +36,12 @@ class AktivnostiAdapter(
 
         holder.title.text = item.name
 
-        // slika iz baze (ImageUrl)
+        val fullImageUrl = "http://192.168.1.12:5050/" + item.imageUrl
+
         Glide.with(holder.itemView)
-            .load(item.imageUrl)
+            .load(fullImageUrl)
             .into(holder.icon)
+
 
         val selected = selectedIds.contains(item.id)
         val color = if (selected) "#F6EEFF" else "#FFFFFF"
