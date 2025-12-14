@@ -70,7 +70,7 @@
         app:boxCornerRadiusTopEnd="12dp"
         app:boxCornerRadiusTopStart="12dp"
 
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
 
         app:boxStrokeColor="@android:color/transparent"
         app:boxStrokeWidth="0dp"
@@ -101,7 +101,7 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/studyLevelLayout"
+        android:id="@+id/studyYearLayout"
         android:layout_width="354dp"
         android:layout_height="wrap_content"
 
@@ -127,7 +127,7 @@
         >
 
         <AutoCompleteTextView
-            android:id="@+id/studyLevelDropdown"
+            android:id="@+id/studyYearDropdown"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:inputType="text"
@@ -301,7 +301,7 @@
         android:id="@+id/error"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="0dp"
         android:text="Sva polja moraju biti popunjena."
         android:textColor="@color/red"
         android:textSize="16sp"
@@ -309,6 +309,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/studyLevelLayout" />
+        app:layout_constraintTop_toBottomOf="@+id/studyYearLayout" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

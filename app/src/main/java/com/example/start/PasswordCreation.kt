@@ -76,17 +76,23 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         val request = LoginDto(email, password)
 
         RetrofitInstance.api.setPassword(request)
-            .enqueue(object : Callback<VerifyResponse> {
+            .enqueue(object : Callback<JwtResponse> {
 
                 override fun onResponse(
-                    call: Call<VerifyResponse>,
-                    response: Response<VerifyResponse>
+                    call: Call<JwtResponse>,
+                    response: Response<JwtResponse>
                 ) {
                     if (response.isSuccessful) {
 
-                        Toast.makeText(requireContext(),
-                            "Password set successfully!",
-                            Toast.LENGTH_SHORT).show()
+//                        Toast.makeText(requireContext(),
+//                            "Password set successfully!",
+//                            Toast.LENGTH_SHORT).show()
+
+                        // fetch jwt from response
+                        val jwt = response.body()?.jwt
+
+                        // put it in sharedPreferences
+                        SessionManager(requireContext()).saveToken(jwt!!)
 
                         // Navigate to PersonalInfoFragment
                         findNavController().navigate(
@@ -103,7 +109,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
                     }
                 }
 
-                override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                override fun onFailure(call: Call<JwtResponse>, t: Throwable) {
                     Toast.makeText(requireContext(),
                         "Network error: ${t.message}",
                         Toast.LENGTH_SHORT).show()

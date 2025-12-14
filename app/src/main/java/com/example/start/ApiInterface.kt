@@ -18,7 +18,7 @@ interface ApiInterface {
 
 
     @POST("api/auth/set-password")
-    fun setPassword(@Body req: LoginDto): Call<VerifyResponse>
+    fun setPassword(@Body req: LoginDto): Call<JwtResponse>
 
 
     @POST("api/auth/complete-profile")
@@ -31,6 +31,11 @@ interface ApiInterface {
     fun getStudyPrograms(
         @Path("facultyId") facultyId: String
     ): Call<List<StudyProgramDto>>
+
+    @GET("/api/faculty/programs/{studyProgramId}/years")
+    fun getStudyYearsByProgram(
+        @Path("studyProgramId") studyProgramId: String
+    ): Call<List<StudyYearDto>>
 
 
     @POST("api/auth/login")

@@ -37,7 +37,19 @@
             android:name="email"
             app:argType="string" />
 
+        <argument
+            android:name="jwt"
+            app:argType="string" />
+
+        <action
+            android:id="@+id/action_personalInfo_to_genderImage"
+            app:destination="@id/genderImageFragment" />
     </fragment>
 
+    <fragment
+        android:id="@+id/genderImageFragment"
+        android:name="com.example.start.GenderAndImage"
+        android:label="Gender And Image">
+    </fragment>
 
 </navigation>

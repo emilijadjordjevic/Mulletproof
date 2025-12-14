@@ -5,5 +5,6 @@ data class CompleteProfileDto(
     val firstName: String,
     val lastName: String,
     val city: String,
+    val studyProgramId: String,
     val studyYearId: String
 )
