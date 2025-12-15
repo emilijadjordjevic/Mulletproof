@@ -26,6 +26,25 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasOne(u => u.University)
+                      .WithMany()
+                      .HasForeignKey(u => u.UniversityId);
+
+                entity.HasOne(u => u.Faculty)
+                      .WithMany()
+                      .HasForeignKey(u => u.FacultyId);
+
+                entity.HasOne(u => u.StudyProgram)
+                      .WithMany()
+                      .HasForeignKey(u => u.StudyProgramId);
+
+                entity.HasOne(u => u.StudyYear)
+                      .WithMany()
+                      .HasForeignKey(u => u.StudyYearId);
+            });
         }
     }
 }
