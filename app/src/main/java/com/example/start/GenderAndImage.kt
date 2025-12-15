@@ -143,8 +143,8 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         ).enqueue(object : Callback<VerifyResponse> {
             override fun onResponse(call: Call<VerifyResponse>, response: Response<VerifyResponse>) {
                 if (response.isSuccessful) {
-                    val homeIntent = Intent(requireActivity(), Home::class.java)
-                    startActivity(homeIntent)
+                    val activityIntent = Intent(requireActivity(), TipoviActivity::class.java)
+                    startActivity(activityIntent)
                     requireActivity().finish()
                 } else {
                     toast("Gender update failed: ${response.code()}")

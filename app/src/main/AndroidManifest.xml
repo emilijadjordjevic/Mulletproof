@@ -6,21 +6,23 @@
 
     <application
         android:name=".MyApp"
-        android:label="@string/app_name"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/logo_start"
+        android:label="@string/app_name"
         android:roundIcon="@mipmap/logo_start_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Start"
         android:usesCleartextTraffic="true">
+
         <activity
-            android:name=".Home"
+            android:name=".HomeActivity"
             android:exported="false" />
         <activity
             android:name=".LoginActivity"
             android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -31,24 +33,26 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
         <activity android:name=".TipoviActivity" />
-
         <activity android:name=".AkademskaInteresovanjaActivity" />
-        <activity android:name=".StilUcenjaActivity"/>
-        <activity android:name=".PodesavanjaActivity"/>
+        <activity android:name=".StilUcenjaActivity" />
+        <activity android:name=".PodesavanjaActivity" />
 
-        <activity android:name=".Register"
+        <activity
+            android:name=".Register"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
+
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+
                 <data
-                    android:scheme="mulletproof"
-                    android:host="verify-email" />
+                    android:host="verify-email"
+                    android:scheme="mulletproof" />
             </intent-filter>
         </activity>
 
     </application>
-
 </manifest>
