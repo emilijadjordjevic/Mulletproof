@@ -112,6 +112,7 @@ public class AuthService : IAuthService
         user.FirstName = dto.FirstName.Trim();
         user.LastName = dto.LastName.Trim();
         user.City = dto.City.Trim();
+        user.StudyProgramId = dto.StudyProgramId; // added
         user.StudyYearId = dto.StudyYearId;
 
         await _userRepo.UpdateAsync(user);

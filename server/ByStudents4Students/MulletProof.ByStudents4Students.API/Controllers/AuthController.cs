@@ -61,7 +61,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             Console.WriteLine("bljef");
             var userId = User.GetUserId();
             await _authService.CompleteProfileAsync(req, userId);
-            return Ok(new { message = "Profile completed!" });
+            return Ok(new { message = userId }); // return userId
         }
 
         [HttpPost("login")]
