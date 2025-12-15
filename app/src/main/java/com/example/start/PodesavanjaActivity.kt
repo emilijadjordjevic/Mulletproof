@@ -47,6 +47,11 @@ class PodesavanjaActivity : AppCompatActivity() {
                     )
                 }
 
+                "Promena lozinke" -> {
+                    startActivity(
+                        Intent(this, PromenaLozinkeActivity::class.java)
+                    )
+                }
                 else -> {
                     Toast.makeText(
                         this,
