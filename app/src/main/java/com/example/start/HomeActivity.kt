@@ -20,7 +20,7 @@ class HomeActivity : AppCompatActivity() {
                 R.id.navigation_home -> HomeFragment()
                 R.id.navigation_search -> SearchFragment()
 //                R.id.navigation_meetings -> MeetingsFragment()
-//                R.id.navigation_settings -> SettingsFragment()
+                R.id.navigation_settings -> PodesavanjaFragment()
                 else -> null
             }
 

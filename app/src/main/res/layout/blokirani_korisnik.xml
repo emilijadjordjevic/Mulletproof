@@ -22,6 +22,7 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp">
 
+                <!-- User avatar -->
                 <ImageView
                     android:id="@+id/userAvatar"
                     android:layout_width="64dp"
@@ -29,18 +30,38 @@
                     android:src="@drawable/user_image"
                     android:scaleType="centerCrop"/>
 
-                <!-- svg bedz -->
-                <ImageView
-                    android:id="@+id/blockedBadge"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="bottom|end"
-                    android:layout_margin="2dp"
-                    android:background="@drawable/badge_background_white"
-                    android:padding="4dp"
+                <!-- Badge overlay -->
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    >
+
+                    <!-- Background/block image (adjust size to fit avatar) -->
+
+
+                    <!-- Small white badge overlay -->
+                    <ImageView
+                        android:id="@+id/blockedBadge"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_margin="40dp"
+
+                        android:background="@drawable/badge_background_white"
+                        />
+                    <ImageView
+                    android:id="@+id/blockedBadgee"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:padding="2dp"
+                    android:layout_marginTop="38dp"
+                    android:layout_marginLeft="34dp"
                     android:src="@drawable/ic_blocked_svg"
-                    android:scaleType="centerInside"/>
+                    />
+
+                </FrameLayout>
+
             </FrameLayout>
+
 
 
             <LinearLayout
@@ -92,7 +113,7 @@
             android:text="Odblokiraj"
             android:textAllCaps="false"
             android:textColor="@color/purple_figma"
-            android:backgroundTint="@android:color/transparent"
+            android:backgroundTint="@android:color/white"
             card_view:cornerRadius="14dp"
             card_view:strokeWidth="2dp"
             card_view:strokeColor="@color/purple_figma"/>

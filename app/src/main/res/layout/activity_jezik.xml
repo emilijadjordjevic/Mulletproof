@@ -27,6 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginBottom="16dp"
+            android:layout_marginHorizontal="8dp"
             app:cardCornerRadius="16dp"
             app:cardElevation="4dp"
             app:strokeWidth="2dp"
@@ -58,7 +59,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_check"
-                    android:tint="@color/purple_figma"/>
+                    />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -67,6 +68,7 @@
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginBottom="24dp"
+            android:layout_marginHorizontal="8dp"
             app:cardCornerRadius="16dp"
             app:cardElevation="4dp">
 

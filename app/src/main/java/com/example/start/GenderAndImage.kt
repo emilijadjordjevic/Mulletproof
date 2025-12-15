@@ -22,7 +22,8 @@ import retrofit2.Response
 import okhttp3.RequestBody
 import okhttp3.MultipartBody
 import okhttp3.MediaType
-
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 
 class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
@@ -171,10 +172,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             .use { it.readBytes() }
 
         // Create RequestBody with correct type
-        val requestBody = RequestBody.create(
-            MediaType.parse(mimeType),
-            bytes
-        )
+        val requestBody = bytes.toRequestBody(contentType = mimeType.toMediaType())
 
         // Create multipart part with name "image"
         return MultipartBody.Part.createFormData(
