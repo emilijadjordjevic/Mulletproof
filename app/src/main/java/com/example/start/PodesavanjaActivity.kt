@@ -41,6 +41,11 @@ class PodesavanjaActivity : AppCompatActivity() {
                         Intent(this, BlokiraniKorisnikActivity::class.java)
                     )
                 }
+                "Jezik" -> {
+                    startActivity(
+                        Intent(this, JezikActivity::class.java)
+                    )
+                }
 
                 else -> {
                     Toast.makeText(

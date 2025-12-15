@@ -36,6 +36,7 @@
         <activity android:name=".PodesavanjaActivity"/>
         <activity android:name=".BlokiraniKorisnikActivity" />
 
+        <activity android:name=".JezikActivity" />
         <activity android:name=".Register"
             android:exported="true">
             <intent-filter>
