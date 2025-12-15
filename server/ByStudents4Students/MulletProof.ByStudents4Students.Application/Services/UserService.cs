@@ -96,5 +96,11 @@ namespace MulletProof.ByStudents4Students.Application.Services
         {
             await _userRepo.RemoveUserOptionAsync(userOption);
         }
+
+        public async Task<UserProfileDto> GetUserProfileAsync(Guid userId)
+        {
+            var user = await _userRepo.GetByIdWithProfileRefsAsync(userId);
+            return _mapper.Map<UserProfileDto>(user);
+        }
     }
 }

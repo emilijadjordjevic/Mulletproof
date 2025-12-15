@@ -101,5 +101,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             _context.UserOptions.Remove(userOption);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<User?> GetByIdWithProfileRefsAsync(Guid id)
+        {
+            return await _context.Users
+                .Include(u => u.University)
+                .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)
+                .Include(u => u.StudyYear)
+                .FirstOrDefaultAsync(u => u.Id == id);
+        }
     }
 }

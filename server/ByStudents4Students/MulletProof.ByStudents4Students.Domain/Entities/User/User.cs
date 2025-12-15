@@ -1,4 +1,6 @@
-﻿namespace MulletProof.ByStudents4Students.Domain.Entities.User
+﻿using MulletProof.ByStudents4Students.Domain.Entities.Universities;
+
+namespace MulletProof.ByStudents4Students.Domain.Entities.User
 {
     public class User
     {
@@ -18,9 +20,13 @@
 
 
         public Guid? UniversityId { get; set; }
+        public University? University { get; set; }
         public Guid? FacultyId { get; set; }
+        public Faculty? Faculty { get; set; }
         public Guid? StudyProgramId { get; set; }
+        public StudyProgram? StudyProgram { get; set; }
         public Guid? StudyYearId { get; set; }
+        public StudyYear? StudyYear { get; set; }
 
         public ICollection<UserOption> UserOptions { get; set; } = new List<UserOption>();
     }
