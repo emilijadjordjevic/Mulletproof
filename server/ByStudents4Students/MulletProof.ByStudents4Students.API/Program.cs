@@ -74,6 +74,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowConfiguredOrigins", policy =>
     {
         policy.WithOrigins(ConfigProvider.AllowUrls)
+              .AllowAnyOrigin()
               .AllowAnyHeader()
               .AllowAnyMethod();
     });

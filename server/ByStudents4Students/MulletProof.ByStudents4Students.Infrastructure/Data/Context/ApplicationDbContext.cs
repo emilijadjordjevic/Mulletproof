@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Domain.Entities;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
-using MulletProof.ByStudents4Students.Domain.Entities.University;
+using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context

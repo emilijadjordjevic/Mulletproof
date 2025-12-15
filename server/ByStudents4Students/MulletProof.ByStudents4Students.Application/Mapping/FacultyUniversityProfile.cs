@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
-using MulletProof.ByStudents4Students.Domain.Entities.University;
+using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 
 namespace MulletProof.ByStudents4Students.Application.Mapping
 {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
@@ -18,6 +19,21 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         {
             _userService = userService;
             _studySelection = studySelectionService;
+        }
+
+        [HttpGet("me")]
+        public async Task<ActionResult<UserProfileDto>> GetMe()
+        {
+            var userId = User.GetUserId();
+            var dto = await _userService.GetUserProfileAsync(userId);
+            return Ok(dto);
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult<UserProfileDto>> GetById(Guid id)
+        {
+            var dto = await _userService.GetUserProfileAsync(id);
+            return Ok(dto);
         }
 
         [HttpPatch("{id}/gender")]

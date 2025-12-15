@@ -16,5 +16,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task<IEnumerable<OptionDto>> GetUserOptionsAsync(Guid userId);
         Task AddUserOptionAsync(UserOption userOption);
         Task RemoveUserOption(UserOption userOption);
+        Task<UserProfileDto> GetUserProfileAsync(Guid userId);
     }
 }
