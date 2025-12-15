@@ -10,26 +10,24 @@ import retrofit2.Response
 import android.util.Log
 
 
-class OptionsViewModel: ViewModel() {
+class OptionsViewModel : ViewModel() {
+
     private val _options = MutableLiveData<List<OptionDto>>()
     val options: LiveData<List<OptionDto>> = _options
 
     fun load(categoryId: Int) {
-        Log.d("OPTIONS_VM", "load() pozvan, categoryId=$categoryId")
-
         viewModelScope.launch {
             try {
+                Log.d("OPTIONS_VM", "Poziv API za categoryId=$categoryId")
+
                 val data = RetrofitInstance.api.getOptionsByCategory(categoryId)
 
-                Log.d("OPTIONS_VM", "API vratio ${data.size} itema")
-                data.forEach {
-                    Log.d("OPTIONS_VM", "Item: id=${it.id}, name=${it.name}, image=${it.imageUrl}")
-                }
+                Log.d("OPTIONS_VM", "API VRATIO: ${data.size} podataka")
+                Log.d("OPTIONS_VM", data.toString())
 
                 _options.postValue(data)
-
             } catch (e: Exception) {
-                Log.e("OPTIONS_VM", "GRESKA PRI POZIVU API-ja", e)
+                Log.e("OPTIONS_VM", "API ERROR", e)
             }
         }
     }

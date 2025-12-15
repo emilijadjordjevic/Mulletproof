@@ -59,10 +59,11 @@ interface ApiInterface {
     @POST("api/auth/login")
     fun login(@Body req: LoginDto): Call<VerifyResponse>
 
-    @GET("api/options/by-category/{categoryId}")
+    @GET("api/category/{categoryId}/options")
     suspend fun getOptionsByCategory(
         @Path("categoryId") categoryId: Int
     ): List<OptionDto>
+
 
 
 }
