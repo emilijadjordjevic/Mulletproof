@@ -1,5 +1,6 @@
 package com.example.start
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -32,8 +33,33 @@ class PodesavanjaActivity : AppCompatActivity() {
 
 
         rv.layoutManager = LinearLayoutManager(this)
-        rv.adapter = PodesavanjaAdapter(items) {
-            Toast.makeText(this, "Klik: ${it.title}", Toast.LENGTH_SHORT).show()
+        rv.adapter = PodesavanjaAdapter(items) { item ->
+            when (item.title) {
+
+                "Blokirani korisnici" -> {
+                    startActivity(
+                        Intent(this, BlokiraniKorisnikActivity::class.java)
+                    )
+                }
+                "Jezik" -> {
+                    startActivity(
+                        Intent(this, JezikActivity::class.java)
+                    )
+                }
+
+                "Promena lozinke" -> {
+                    startActivity(
+                        Intent(this, PromenaLozinkeActivity::class.java)
+                    )
+                }
+                else -> {
+                    Toast.makeText(
+                        this,
+                        "Klik: ${item.title}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
 
         val rvSecondary = findViewById<RecyclerView>(R.id.rvSettingsSecondary)

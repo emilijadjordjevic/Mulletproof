@@ -1,9 +1,9 @@
-package com.example.start;
-import com.google.gson.annotations.SerializedName;
+package com.example.start
 
 data class StudyYearDto(
-    @SerializedName("id") val id: String,
-    @SerializedName("code") val code: String,
-    @SerializedName("yearNumber") val yearNumber: Int,
-    @SerializedName("level") val level: StudyLevel
+    val id: String,
+    val code: String,
+    val yearNumber: Int,
+    val level: Int
 )
+

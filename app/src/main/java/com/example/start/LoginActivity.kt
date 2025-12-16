@@ -35,8 +35,11 @@ class LoginActivity : AppCompatActivity() {
 
                     if (response.isSuccessful) {
                         val msg = response.body()?.message ?: "Success"
-                        val homeIntent = Intent(this@LoginActivity, TipoviActivity::class.java)
+                        val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
                         startActivity(homeIntent)
+                        this@LoginActivity.finish()
+
+
                         //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                     } else {
                         //Toast.makeText(this, "Error: ${response.code()}", Toast.LENGTH_SHORT).show()
@@ -71,7 +74,7 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             //val intent = Intent(this, TipoviActivity::class.java)
             //startActivity(intent)
-            startLogin("31-2022@pmf.kg.ac.rs", "Ana123.")
+            startLogin("54-2022@pmf.kg.ac.rs", "zare")
 
 
 

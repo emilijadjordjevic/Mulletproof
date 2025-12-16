@@ -37,7 +37,20 @@
             android:name="email"
             app:argType="string" />
 
+        <action
+            android:id="@+id/action_personalInfo_to_genderImage"
+            app:destination="@id/genderImageFragment" />
     </fragment>
 
+    <fragment
+        android:id="@+id/genderImageFragment"
+        android:name="com.example.start.GenderAndImage"
+        android:label="Gender And Image">
+
+        <argument
+            android:name="userId"
+            app:argType="string" />
+
+    </fragment>
 
 </navigation>

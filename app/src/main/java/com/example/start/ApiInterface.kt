@@ -1,17 +1,22 @@
 package com.example.start
+import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Headers
+import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Query
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.Part
-import retrofit2.http.Path
 
+import retrofit2.http.Path
 
 interface ApiInterface {
     @Headers("Content-Type: application/json")
@@ -24,7 +29,7 @@ interface ApiInterface {
 
 
     @POST("api/auth/set-password")
-    fun setPassword(@Body req: LoginDto): Call<VerifyResponse>
+    fun setPassword(@Body req: LoginDto): Call<JwtResponse>
 
 
     @POST("api/auth/complete-profile")
@@ -32,6 +37,30 @@ interface ApiInterface {
 
     @GET("api/faculty/by-email")
     fun getUniversityAndFaculty(@Query("email") email: String): Call<UniversityFacultyDto>
+
+    @GET("/api/faculty/{facultyId}/programs")
+    fun getStudyPrograms(
+        @Path("facultyId") facultyId: String
+    ): Call<List<StudyProgramDto>>
+
+    @GET("/api/faculty/programs/{studyProgramId}/years")
+    fun getStudyYearsByProgram(
+        @Path("studyProgramId") studyProgramId: String
+    ): Call<List<StudyYearDto>>
+
+    @Multipart
+    @POST("/api/users/{userId}/upload-picture")
+    fun uploadProfileImage(
+        @Path("userId") userId: String,
+        @Part file: MultipartBody.Part
+    ): Call<UploadImageResponse>
+
+    @PATCH("/api/users/{id}/gender")
+    fun setGender(
+        @Path("id") userId: String,
+        @Body request: GenderRequest
+    ): Call<VerifyResponse>
+
 
     @POST("api/auth/login")
     fun login(@Body req: LoginDto): Call<VerifyResponse>
@@ -75,4 +104,11 @@ interface ApiInterface {
         @Path("userId") userId: String,
         @Part image: MultipartBody.Part
     ): Response<UploadPictureResponse>
+    @GET("api/category/{categoryId}/options")
+    suspend fun getOptionsByCategory(
+        @Path("categoryId") categoryId: Int
+    ): List<OptionDto>
+
+
+
 }

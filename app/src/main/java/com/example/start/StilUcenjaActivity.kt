@@ -12,54 +12,46 @@ import android.util.Log
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.button.MaterialButton
+import kotlin.getValue
 
 class StilUcenjaActivity : AppCompatActivity() {
     private lateinit var adapter: AktivnostiAdapter
+    private val viewModel: OptionsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_stil_ucenja)
 
-        val nazad = findViewById<ImageView>(R.id.btnBack)
-
-        nazad.setOnClickListener {
-            finish()
-        }
+        val rv = findViewById<RecyclerView>(R.id.rvActivities)
+        val sledece = findViewById<MaterialButton>(R.id.btnNext)
         val preskoci = findViewById<TextView>(R.id.tvSkip)
 
-        val sledece = findViewById<MaterialButton>(R.id.btnNext)
-        preskoci.setOnClickListener {
-            val intent = Intent(this, PodesavanjaActivity::class.java)
-            startActivity(intent)
+        rv.layoutManager = GridLayoutManager(this, 3)
+
+        viewModel.options.observe(this) { list ->
+            adapter = AktivnostiAdapter(list)
+            rv.adapter = adapter
         }
+
+        viewModel.load(categoryId = 3)
+
         sledece.setOnClickListener {
             if (!adapter.hasSelection()) {
-                Toast.makeText(this, "Izaberite barem jedan stil učenja/druženja", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Izaberite barem jednu aktivnost", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
+            val selectedIds = adapter.getSelectedIds()
+            Log.d("SELECTED_IDS", selectedIds.toString())
 
             startActivity(Intent(this, PodesavanjaActivity::class.java))
         }
 
-        val rv = findViewById<RecyclerView>(R.id.rvActivities)
-
-        rv.layoutManager = GridLayoutManager(this, 3)
-
-        val data = listOf(
-            AktivnostiClan("Mala grupa", R.drawable.ucenje),
-            AktivnostiClan("Veća grupa", R.drawable.projekti),
-            AktivnostiClan("Online", R.drawable.kaf),
-            AktivnostiClan("Uživo", R.drawable.bioskop),
-            AktivnostiClan("1 na 1", R.drawable.sport),
-            AktivnostiClan("Tim", R.drawable.muzika),
-            AktivnostiClan("Hibridno", R.drawable.shopping),
-            AktivnostiClan("Radionica", R.drawable.restoran),
-            AktivnostiClan("Drugo", android.R.drawable.ic_menu_more)
-        )
-        adapter = AktivnostiAdapter(items = data)
-        rv.adapter = adapter
+        preskoci.setOnClickListener {
+            startActivity(Intent(this, PodesavanjaActivity::class.java))
+        }
     }
 }
