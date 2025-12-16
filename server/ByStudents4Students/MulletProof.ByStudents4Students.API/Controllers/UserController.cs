@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
@@ -23,6 +24,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _userRecommendationService = userRecommendationService;
         }
 
+        [Authorize]
         [HttpGet("me")]
         public async Task<ActionResult<UserProfileDto>> GetMe()
         {
@@ -31,6 +33,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(dto);
         }
 
+        [Authorize]
         [HttpPatch("me/profile")]
         public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileDto dto)
         {
