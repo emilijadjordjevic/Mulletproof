@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 
 class UserAdapter(
-    private val users: List<User>
+    private val users: List<UserProfileDto>
 ) : RecyclerView.Adapter<UserAdapter.UserViewHolder>() {
 
     class UserViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -28,10 +28,12 @@ class UserAdapter(
     override fun onBindViewHolder(holder: UserViewHolder, position: Int) {
         val user = users[position]
 
-        holder.name.text = user.name
-        holder.year.text = user.year
-        holder.faculty.text = user.faculty
+        holder.name.text = user.firstName + " " + user.lastName
+        holder.year.text = user.studyYearCode
+        holder.faculty.text = user.facultyName
         holder.city.text = user.city
+
+
 
         holder.button.setOnClickListener {
             // open profile

@@ -65,5 +65,18 @@ interface ApiInterface {
     ): List<OptionDto>
 
 
+    @GET("api/users/exclude/{id}")
+    fun getUsersExceptMe(
+        @Path("id") userId: String
+    ): Call<List<UserProfileDto>>
 
+    @GET("api/users/filter")
+    fun getFilteredUsers(
+        @Query("excludedUserId") excludedUserId: String,
+        @Query("city") city: String?,
+        @Query("universityId") universityId: String?
+    ): Call<List<UserProfileDto>>
+
+    @GET("api/users/{id}")
+    fun getUserById(@Path("id") userId: String): Call<UserProfileDto>
 }
