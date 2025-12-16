@@ -37,7 +37,24 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Category", (string)null);
+                    b.ToTable("categories", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Tipovi aktivnosti"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Akademska interesovanja"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Stil učenja/druženja"
+                        });
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Category.Option", b =>
@@ -51,6 +68,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -60,7 +81,205 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Options", (string)null);
+                    b.ToTable("options", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/ucenje.svg",
+                            Name = "Učenje"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/projekti.svg",
+                            Name = "Projekti"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/kafa.svg",
+                            Name = "Kafa"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/bioskop.svg",
+                            Name = "Bioskop"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/sport.svg",
+                            Name = "Sport"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/muzika.svg",
+                            Name = "Muzika"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/shopping.svg",
+                            Name = "Shopping"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/restoran.svg",
+                            Name = "Restoran"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CategoryId = 1,
+                            ImageUrl = "uploads/aktivnosti/igrice.svg",
+                            Name = "Igrice"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/matematika.svg",
+                            Name = "Matematika"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/informatika.svg",
+                            Name = "Informatika"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/programiranje.svg",
+                            Name = "Programiranje"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/ekonomija.svg",
+                            Name = "Ekonomija"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/medicina.svg",
+                            Name = "Medicina"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/hemija.svg",
+                            Name = "Hemija"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/pravo.svg",
+                            Name = "Pravo"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/umetnost.svg",
+                            Name = "Umetnost"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/geografija.svg",
+                            Name = "Geografija"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/fizika.svg",
+                            Name = "Fizika"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CategoryId = 2,
+                            ImageUrl = "uploads/aktivnosti/jezici.svg",
+                            Name = "Jezici"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/mala_grupa.svg",
+                            Name = "Mala grupa"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/veca_grupa.svg",
+                            Name = "Veća grupa"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/online.svg",
+                            Name = "Online"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/uzivo.svg",
+                            Name = "Uživo"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/1_na_1.svg",
+                            Name = "1 na 1"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/tim.svg",
+                            Name = "Tim"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/hibridno.svg",
+                            Name = "Hibridno"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CategoryId = 3,
+                            ImageUrl = "uploads/aktivnosti/radionica.svg",
+                            Name = "Radionica"
+                        });
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.EmailVerificationToken", b =>

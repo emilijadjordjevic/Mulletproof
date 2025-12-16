@@ -24,11 +24,18 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Verification email sent!" });
         }
 
+        //public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
+        //{
+        //    await _authService.VerifyEmailAsync(req);
+        //    return Ok(new { message = "Email verified! You can now set your password." });
+        //}
+
         [HttpGet("verify-email")]
         public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
         {
             await _authService.VerifyEmailAsync(req);
-            return Ok(new { message = "Email verified! You can now set your password." });
+            var appLink = $"mulletproof://verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
+            return Redirect(appLink);
         }
 
         [HttpPost("set-password")]
