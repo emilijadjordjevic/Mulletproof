@@ -14,14 +14,16 @@ namespace MulletProof.ByStudents4Students.Application.Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepo;
+        private readonly IStudySelectionService _studySelection;
         private readonly IImageService _imageService;
         private readonly IMapper _mapper;
 
-        public UserService(IUserRepository userRepo, IImageService imageService, IMapper mapper)
+        public UserService(IUserRepository userRepo, IImageService imageService, IMapper mapper, IStudySelectionService studySelectionService)
         {
             _userRepo = userRepo;
             _imageService = imageService;
             _mapper = mapper;
+            _studySelection = studySelectionService;
         }
         public async Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId)
         {
@@ -101,6 +103,32 @@ namespace MulletProof.ByStudents4Students.Application.Services
         {
             var user = await _userRepo.GetByIdWithProfileRefsAsync(userId);
             return _mapper.Map<UserProfileDto>(user);
+        }
+
+        public async Task UpdateUserProfileAsync(Guid userId, UpdateUserProfileDto dto)
+        {
+            var user = await _userRepo.GetByIdAsync(userId)
+               ?? throw new NotFoundException("User not found.");
+
+            if (!string.IsNullOrWhiteSpace(dto.FirstName))
+                user.FirstName = dto.FirstName.Trim();
+
+            if (!string.IsNullOrWhiteSpace(dto.LastName))
+                user.LastName = dto.LastName.Trim();
+
+            if (dto.Gender.HasValue)
+                user.Gender = dto.Gender.Value;
+
+            if (dto.City != null) 
+                user.City = dto.City.Trim();
+
+            await _userRepo.UpdateAsync(user);
+
+            if (dto.StudyProgramId.HasValue && dto.StudyProgramId.Value != Guid.Empty)
+                await _studySelection.SelectStudyProgramAsync(userId, dto.StudyProgramId.Value);
+
+            if (dto.StudyYearId.HasValue && dto.StudyYearId.Value != Guid.Empty)
+                await _studySelection.SelectStudyYearAsync(userId, dto.StudyYearId.Value);
         }
     }
 }
