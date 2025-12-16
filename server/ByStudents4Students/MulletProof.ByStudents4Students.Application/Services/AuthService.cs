@@ -7,6 +7,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
+using System.IdentityModel.Tokens.Jwt;
 
 public class AuthService : IAuthService
 {
@@ -133,7 +134,7 @@ public class AuthService : IAuthService
         return url;
     }
 
-    public async Task<AuthResponse> LoginAsync(LoginDto dto)
+    public async Task<LoginResponse> LoginAsync(LoginDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
         var user = await _userRepo.GetByEmailAsync(email)
@@ -145,7 +146,11 @@ public class AuthService : IAuthService
 
         var token = TokenHelper.CreateToken(user);
 
-        var res = _mapper.Map<AuthResponse>(user);
+        //var res = _mapper.Map<AuthResponse>(user);
+        var res = new LoginResponse
+        {
+            Jwt = token
+        };
 
         return res;
     }
