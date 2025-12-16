@@ -46,7 +46,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         )
 
         rvSettingsSecondary.layoutManager = LinearLayoutManager(requireContext())
-        rvSettingsSecondary.adapter = PodesavanjaAdapter(items) { item ->
+        rvSettingsSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
             when (item.title) {
                 "O nama" -> startActivity(Intent(requireContext(), ONamaActivity::class.java))
                 else -> Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
