@@ -46,8 +46,11 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         )
 
         rvSettingsSecondary.layoutManager = LinearLayoutManager(requireContext())
-        rvSettingsSecondary.adapter = PodesavanjaAdapter(secondaryItems) {
-            Toast.makeText(requireContext(), "Klik: ${it.title}", Toast.LENGTH_SHORT).show()
+        rvSettingsSecondary.adapter = PodesavanjaAdapter(items) { item ->
+            when (item.title) {
+                "O nama" -> startActivity(Intent(requireContext(), ONamaActivity::class.java))
+                else -> Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
+            }
         }
 
         // Back button inside fragment
