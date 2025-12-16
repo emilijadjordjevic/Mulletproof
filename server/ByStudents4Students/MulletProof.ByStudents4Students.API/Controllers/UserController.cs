@@ -29,6 +29,21 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(dto);
         }
 
+        [HttpPatch("me/profile")]
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileDto dto)
+        {
+            var userId = User.GetUserId();
+            await _userService.UpdateUserProfileAsync(userId, dto);
+            return Ok(new { message = "Profile updated successfully" });
+        }
+
+        [HttpPatch("{id:guid}/profile")]
+        public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateUserProfileDto dto)
+        {
+            await _userService.UpdateUserProfileAsync(id, dto);
+            return Ok(new { message = "Profile updated successfully" });
+        }
+
         [HttpGet("{id:guid}")]
         public async Task<ActionResult<UserProfileDto>> GetById(Guid id)
         {
