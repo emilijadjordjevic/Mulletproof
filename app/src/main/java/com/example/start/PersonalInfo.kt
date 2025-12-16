@@ -169,12 +169,16 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 //                                "Profile updated",
 //                                Toast.LENGTH_SHORT
 //                            ).show()
+                            if (userId != null) {
+                                SessionManager(requireContext()).saveUserId(userId)
+                            }
 
                             findNavController().navigate(
-                                R.id.action_personalInfo_to_genderImage,
-                                Bundle().apply {
-                                    putString("userId", userId)
-                                }
+                                R.id.action_personalInfo_to_genderImage
+                                //,
+//                                Bundle().apply {
+//                                    putString("userId", userId)
+//                                }
                             )
 
                         } else {

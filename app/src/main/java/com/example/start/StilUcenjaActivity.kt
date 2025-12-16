@@ -47,7 +47,10 @@ class StilUcenjaActivity : AppCompatActivity() {
             val selectedIds = adapter.getSelectedIds()
             Log.d("SELECTED_IDS", selectedIds.toString())
 
-            startActivity(Intent(this, PodesavanjaActivity::class.java))
+
+            val intent = Intent(this, HomeActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
         }
 
         preskoci.setOnClickListener {

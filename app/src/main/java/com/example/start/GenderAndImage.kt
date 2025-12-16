@@ -50,7 +50,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        userId = arguments?.getString("userId")
+        userId = SessionManager(requireContext()).getUserId()
 
         uploadBtn = view.findViewById(R.id.btnUploadImage)
 
@@ -68,19 +68,13 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         }
 
         uploadBtn.setOnClickListener {
-            // todo + validacija slike
             pickImageLauncher.launch("image/*")
         }
 
         registerBtn = view.findViewById(R.id.register)
 
         registerBtn.setOnClickListener {
-            // todo if gender set and image uploaded
             submitData()
-
-//            val homeIntent = Intent(requireActivity(), Home::class.java)
-//            startActivity(homeIntent)
-//            requireActivity().finish() // to close this activity (so you cannot go back once you finish registration)
         }
     }
 
@@ -113,7 +107,6 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     Log.e("imageZ", response.errorBody()?.string() ?: "no error body")
 
                     if (response.isSuccessful) {
-                        // todo imageUrl?
                         setGender()
                     } else {
                         toast("Image upload failed: ${response.code()}")
@@ -159,35 +152,28 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
     }
 
 
-
     private fun createImagePart(uri: Uri): MultipartBody.Part {
 
-        // Get MIME type of the file (png, jpeg, etc.)
         val mimeType = requireContext().contentResolver.getType(uri) ?: "image/png"
 
-        // Read bytes safely
         val bytes = requireContext()
             .contentResolver
             .openInputStream(uri)!!
             .use { it.readBytes() }
 
-        // Create RequestBody with correct type
         val requestBody = bytes.toRequestBody(contentType = mimeType.toMediaType())
 
-        // Create multipart part with name "image"
         return MultipartBody.Part.createFormData(
-            "image",           // <-- must match backend
-            "profile.${mimeType.substringAfter("/")}", // profile.png or profile.jpeg
+            "image",
+            "profile.${mimeType.substringAfter("/")}",
             requestBody
         )
     }
 
 
-
     private fun toast(msg: String) {
         Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
     }
-
 
 
 }
