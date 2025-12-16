@@ -9,6 +9,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task<User?> GetByIdAsync(Guid id);
         Task AddAsync(User user);
         Task UpdateAsync(User user);
+        Task<IEnumerable<User>> GetAllExceptAsync(Guid excludedUserId);
+        Task<IEnumerable<User>> GetFilteredAsync(Guid excludedUserId, string? city, Guid? universityId);
         Task<bool> EmailExistsAsync(string email);
         Task<bool> UsernameExistsAsync(string username);
         Task<IEnumerable<Option>> GetUserOptionsAsync(Guid id);
