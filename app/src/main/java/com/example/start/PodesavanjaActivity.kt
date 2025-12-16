@@ -70,10 +70,22 @@ class PodesavanjaActivity : AppCompatActivity() {
             SettingItem("O nama", R.drawable.about_us)
         )
 
-        rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) {
-            Toast.makeText(this, "Klik: ${it.title}", Toast.LENGTH_SHORT).show()
+        rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
+            when (item.title) {
+                "O nama" -> {
+                    startActivity(
+                        Intent(this, ONamaActivity::class.java)
+                    )
+                }
+                else -> {
+                    Toast.makeText(
+                        this,
+                        "Klik: ${item.title}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
-
         rvSecondary.layoutManager = LinearLayoutManager(this)
     }
 }

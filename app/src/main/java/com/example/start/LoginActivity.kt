@@ -72,9 +72,9 @@ class LoginActivity : AppCompatActivity() {
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
         //ovde promeniti da ne vodi na klik do Tipova
         btnLogin.setOnClickListener {
-            //val intent = Intent(this, TipoviActivity::class.java)
-            //startActivity(intent)
-            startLogin("54-2022@pmf.kg.ac.rs", "zare")
+            val intent = Intent(this, TipoviActivity::class.java)
+            startActivity(intent)
+            //startLogin("54-2022@pmf.kg.ac.rs", "zare")
 
 
 

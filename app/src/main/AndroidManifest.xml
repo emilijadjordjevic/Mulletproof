@@ -35,7 +35,7 @@
         </activity>
 
         <activity android:name=".TipoviActivity" />
-
+        <activity android:name=".ONamaActivity" />
         <activity android:name=".AkademskaInteresovanjaActivity" />
         <activity android:name=".StilUcenjaActivity"/>
         <activity android:name=".PodesavanjaActivity"/>
