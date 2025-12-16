@@ -40,7 +40,7 @@
                 android:layout_gravity="end|bottom"
                 android:background="@drawable/bg_circle_edit"
                 android:src="@android:drawable/ic_menu_edit"
-                android:tint="@color/white"
+                app:tint="@color/white"
                 android:padding="6dp"
                 android:scaleType="centerInside"
                 android:contentDescription="@string/change_photo" />
@@ -140,6 +140,43 @@
             android:clipChildren="false"
             android:clipToPadding="false">
 
+            <AutoCompleteTextView
+                android:id="@+id/actvCity"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_card_white"
+                android:elevation="4dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:inputType="none"
+                android:singleLine="true"
+                android:fontFamily="@font/outfit"
+                android:textColor="@color/text_primary"
+                android:drawableEnd="@drawable/ic_arrow_drop_down"
+                android:drawableTint="@color/purple_figma"
+                android:drawablePadding="8dp"
+                />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/FloatingLabel"
+                android:text="@string/city"
+                android:inputType="text"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="12dp"
+                android:translationY="-8dp"
+                android:elevation="8dp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:paddingTop="10dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
             <EditText
                 android:id="@+id/etUniversity"
                 android:layout_width="match_parent"
@@ -164,41 +201,7 @@
                 android:elevation="8dp" />
         </FrameLayout>
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:paddingTop="10dp"
-            android:clipChildren="false"
-            android:clipToPadding="false">
 
-            <AutoCompleteTextView
-                android:id="@+id/actvCity"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_card_white"
-                android:elevation="4dp"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:inputType="none"
-                android:singleLine="true"
-                android:fontFamily="@font/outfit"
-                android:textColor="@color/text_primary"
-                android:drawableEnd="@drawable/ic_arrow_drop_down"
-                android:drawableTint="@color/purple_figma"
-                android:drawablePadding="8dp"
-                />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                style="@style/FloatingLabel"
-                android:text="@string/city"
-                android:layout_gravity="top|start"
-                android:layout_marginStart="12dp"
-                android:translationY="-8dp"
-                android:elevation="8dp" />
-        </FrameLayout>
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -226,6 +229,40 @@
                 android:layout_height="wrap_content"
                 style="@style/FloatingLabel"
                 android:text="@string/faculty"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="12dp"
+                android:translationY="-8dp"
+                android:elevation="8dp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:paddingTop="10dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <AutoCompleteTextView
+                android:id="@+id/actvStudyProgram"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_card_white"
+                android:elevation="4dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:drawableEnd="@drawable/ic_arrow_drop_down"
+                android:drawableTint="@color/purple_figma"
+                android:inputType="none"
+                android:singleLine="true"
+                android:fontFamily="@font/outfit"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/FloatingLabel"
+                android:text="@string/study_program"
                 android:layout_gravity="top|start"
                 android:layout_marginStart="12dp"
                 android:translationY="-8dp"

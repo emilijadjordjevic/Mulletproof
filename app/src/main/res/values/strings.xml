@@ -12,6 +12,7 @@
     <string name="city">Grad</string>
     <string name="faculty">Fakultet</string>
     <string name="study_level">Nivo i godina studija</string>
+    <string name="study_program">Studijski program</string>
     <string name="edit">Uredi</string>
     <string name="profile_image">Profilna slika</string>
     <string name="change_photo">Promeni sliku</string>

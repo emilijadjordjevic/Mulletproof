@@ -5,6 +5,13 @@ import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Query
+import okhttp3.MultipartBody
+import retrofit2.Response
+import retrofit2.http.Multipart
+import retrofit2.http.PATCH
+import retrofit2.http.Part
+import retrofit2.http.Path
+
 
 interface ApiInterface {
     @Headers("Content-Type: application/json")
@@ -28,4 +35,44 @@ interface ApiInterface {
 
     @POST("api/auth/login")
     fun login(@Body req: LoginDto): Call<VerifyResponse>
+
+    @GET("api/users/me")
+    suspend fun getMe(): Response<UserProfileDto>
+
+    @GET("api/users/{id}")
+    suspend fun getUserById(@Path("id") id: String): Response<UserProfileDto>
+
+    @PATCH("api/users/{id}/gender")
+    suspend fun updateGender(
+        @Path("id") id: String,
+        @Body dto: UpdateGenderDto
+    ): Response<ApiResponse>
+
+    @PATCH("api/users/me/profile")
+    suspend fun updateMyProfile(
+        @Body dto: UpdateUserProfileDto
+    ): Response<ApiResponse>
+
+    @PATCH("api/users/{id}/profile")
+    suspend fun updateProfile(
+        @Path("id") id: String,
+        @Body dto: UpdateUserProfileDto
+    ): Response<ApiResponse>
+
+    @GET("api/university/faculties/{facultyId}/programs")
+    suspend fun getStudyPrograms(
+        @Path("facultyId") facultyId: String
+    ): Response<List<StudyProgramDto>>
+
+    @GET("api/university/programs/{studyProgramId}/years")
+    suspend fun getStudyYears(
+        @Path("studyProgramId") studyProgramId: String
+    ): Response<List<StudyYearDto>>
+
+    @Multipart
+    @POST("api/users/{userId}/upload-picture")
+    suspend fun uploadPicture(
+        @Path("userId") userId: String,
+        @Part image: MultipartBody.Part
+    ): Response<UploadPictureResponse>
 }

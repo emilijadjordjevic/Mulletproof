@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import android.view.animation.AnimationUtils
 import androidx.cardview.widget.CardView
 import androidx.core.graphics.toColorInt
+import com.google.gson.annotations.SerializedName
 
 class AktivnostiAdapter(private val items: List<AktivnostiClan>) :
     RecyclerView.Adapter<AktivnostiAdapter.ActivityViewHolder>() {
