@@ -1,0 +1,17 @@
+package com.example.start
+
+import android.graphics.drawable.PictureDrawable
+import com.bumptech.glide.load.engine.Resource
+import com.bumptech.glide.load.resource.transcode.ResourceTranscoder
+import com.bumptech.glide.load.resource.SimpleResource
+
+class SvgDrawableTranscoder :
+    ResourceTranscoder<PictureDrawable, PictureDrawable> {
+
+    override fun transcode(
+        toTranscode: Resource<PictureDrawable>,
+        options: com.bumptech.glide.load.Options
+    ): Resource<PictureDrawable> {
+        return SimpleResource(toTranscode.get())
+    }
+}

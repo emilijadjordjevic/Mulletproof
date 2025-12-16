@@ -35,6 +35,7 @@ class AktivnostiAdapter(
         val item = items[position]
 
         holder.title.text = item.name
+        holder.icon.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
 
         val fullImageUrl = "http://192.168.1.12:5050/" + item.imageUrl
 
