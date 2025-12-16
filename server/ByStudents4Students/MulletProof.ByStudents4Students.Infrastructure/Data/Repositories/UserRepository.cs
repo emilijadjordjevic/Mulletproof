@@ -33,6 +33,36 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             }
         }
 
+        public async Task<IEnumerable<User>> GetAllExceptAsync(Guid excludedUserId)
+        {
+            return await _context.Users
+                .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)
+                .Include(u => u.StudyYear)
+                .Include(u => u.University)
+                .Where(u => u.Id != excludedUserId)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<User>> GetFilteredAsync(Guid excludedUserId, string? city, Guid? universityId)
+        {
+            var query = _context.Users
+                .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)
+                .Include(u => u.StudyYear)
+                .Include(u => u.University)
+                .Where(u => u.Id != excludedUserId);
+
+            if (!string.IsNullOrEmpty(city))
+                query = query.Where(u => u.City == city);
+
+            if (universityId.HasValue)
+                query = query.Where(u => u.UniversityId == universityId);
+
+            return await query.ToListAsync();
+        }
+
+
         public async Task<User> CreateAsync(User user)
         {
             await _context.Users.AddAsync(user);
@@ -100,6 +130,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
         {
             _context.UserOptions.Remove(userOption);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<User?> GetByIdWithProfileRefsAsync(Guid id)
+        {
+            return await _context.Users
+                .Include(u => u.University)
+                .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)
+                .Include(u => u.StudyYear)
+                .FirstOrDefaultAsync(u => u.Id == id);
+            
         }
     }
 }

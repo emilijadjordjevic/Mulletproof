@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
@@ -22,6 +23,54 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _userRecommendationService = userRecommendationService;
         }
 
+        [HttpGet("me")]
+        public async Task<ActionResult<UserProfileDto>> GetMe()
+        {
+            var userId = User.GetUserId();
+            var dto = await _userService.GetUserProfileAsync(userId);
+            return Ok(dto);
+        }
+
+        [HttpPatch("me/profile")]
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileDto dto)
+        {
+            var userId = User.GetUserId();
+            await _userService.UpdateUserProfileAsync(userId, dto);
+            return Ok(new { message = "Profile updated successfully" });
+        }
+
+        [HttpPatch("{id:guid}/profile")]
+        public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateUserProfileDto dto)
+        {
+            await _userService.UpdateUserProfileAsync(id, dto);
+            return Ok(new { message = "Profile updated successfully" });
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult<UserProfileDto>> GetById(Guid id)
+        {
+            var dto = await _userService.GetUserProfileAsync(id);
+            return Ok(dto);
+        }
+
+        [HttpGet("exclude/{id:guid}")]
+        public async Task<ActionResult<IEnumerable<UserProfileDto>>> GetAllExcept(Guid id)
+        {
+            var users = await _userService.GetAllExceptAsync(id);
+            return Ok(users);
+        }
+
+        [HttpGet("filter")]
+        public async Task<ActionResult<IEnumerable<UserProfileDto>>> GetUsersFiltered(
+        [FromQuery] Guid excludedUserId,
+        [FromQuery] string? city = null,
+        [FromQuery] Guid? universityId = null)
+        {
+            var users = await _userService.GetFilteredUsersAsync(excludedUserId, city, universityId);
+            return Ok(users);
+        }
+
+
         [HttpPatch("{id}/gender")]
         public async Task<IActionResult> UpdateGender(Guid id, [FromBody] UpdateGenderDto dto)
         {
@@ -29,13 +78,12 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Gender updated successfully" });
         }
 
-        [HttpPost("upload-picture")]
-        public async Task<IActionResult> UploadPicture(IFormFile image)
+        [HttpPost("{userId}/upload-picture")]
+        public async Task<IActionResult> UploadPicture(Guid userId, IFormFile image)
         {
             if (image == null || image.Length == 0)
                 return BadRequest("No image uploaded.");
 
-            var userId = User.GetUserId();
             var url = await _userService.UploadAvatarAsync(userId, image);
             return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
         }
@@ -64,25 +112,23 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "User option removed successfully." });
         }
 
-        [HttpPost("study-program")]
-        public async Task<IActionResult> SelectStudyProgram([FromBody] SelectStudyProgramDto dto)
+        [HttpPost("{userId}/study-program")]
+        public async Task<IActionResult> SelectStudyProgram(Guid userId, [FromBody] SelectStudyProgramDto dto)
         {
             if (dto.StudyProgramId == Guid.Empty)
                 return BadRequest("StudyProgramId is required.");
 
-            var userId = User.GetUserId();
             await _studySelection.SelectStudyProgramAsync(userId, dto.StudyProgramId);
 
             return Ok(new { message = "Study program selected successfully." });
         }
 
-        [HttpPost("study-year")]
-        public async Task<IActionResult> SelectStudyYear([FromBody] SelectStudyYearDto dto)
+        [HttpPost("{userId}/study-year")]
+        public async Task<IActionResult> SelectStudyYear(Guid userId, [FromBody] SelectStudyYearDto dto)
         {
             if (dto.StudyYearId == Guid.Empty)
                 return BadRequest("StudyYearId is required.");
 
-            var userId = User.GetUserId();
             await _studySelection.SelectStudyYearAsync(userId, dto.StudyYearId);
 
             return Ok(new { message = "Study year selected successfully." });

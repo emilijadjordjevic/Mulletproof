@@ -24,12 +24,6 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Verification email sent!" });
         }
 
-        //public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
-        //{
-        //    await _authService.VerifyEmailAsync(req);
-        //    return Ok(new { message = "Email verified! You can now set your password." });
-        //}
-
         [HttpGet("verify-email")]
         public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
         {
@@ -41,12 +35,8 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         [HttpPost("set-password")]
         public async Task<IActionResult> SetPassword([FromBody] LoginDto req)
         {
-            if (req.Password != req.Password)
-                return BadRequest("Passwords do not match.");
-
             var res = await _authService.SetPasswordAsync(req);
             return Ok(res);
-
         }
 
         [Authorize]
@@ -56,7 +46,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             Console.WriteLine("bljef");
             var userId = User.GetUserId();
             await _authService.CompleteProfileAsync(req, userId);
-            return Ok(new { message = "Profile completed!" });
+            return Ok(new { message = userId }); // return userId
         }
 
         [HttpPost("login")]

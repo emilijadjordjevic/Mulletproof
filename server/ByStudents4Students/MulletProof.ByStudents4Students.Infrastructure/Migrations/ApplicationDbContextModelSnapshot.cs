@@ -312,7 +312,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.ToTable("EmailVerificationTokens", (string)null);
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.Faculty", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -537,7 +537,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.StudyProgram", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyProgram", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -580,7 +580,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.StudyYear", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyYear", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -682,7 +682,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.University", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.University", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -853,9 +853,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.Faculty", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
                 {
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.University.University", "University")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.University", "University")
                         .WithMany("Faculties")
                         .HasForeignKey("UniversityId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -864,9 +864,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("University");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.StudyProgram", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyProgram", b =>
                 {
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.University.Faculty", "Faculty")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", "Faculty")
                         .WithMany("StudyPrograms")
                         .HasForeignKey("FacultyId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -875,9 +875,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("Faculty");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.StudyYear", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyYear", b =>
                 {
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.University.StudyProgram", "StudyProgram")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyProgram", "StudyProgram")
                         .WithMany("Years")
                         .HasForeignKey("StudyProgramId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -888,25 +888,33 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.User", b =>
                 {
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.University.Faculty", null)
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", "Faculty")
                         .WithMany()
                         .HasForeignKey("FacultyId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.University.StudyProgram", null)
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyProgram", "StudyProgram")
                         .WithMany()
                         .HasForeignKey("StudyProgramId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.University.StudyYear", null)
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyYear", "StudyYear")
                         .WithMany()
                         .HasForeignKey("StudyYearId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.University.University", null)
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.University", "University")
                         .WithMany()
                         .HasForeignKey("UniversityId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("StudyProgram");
+
+                    b.Navigation("StudyYear");
+
+                    b.Navigation("University");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserOption", b =>
@@ -938,17 +946,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("UserOptions");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.Faculty", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
                 {
                     b.Navigation("StudyPrograms");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.StudyProgram", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.StudyProgram", b =>
                 {
                     b.Navigation("Years");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.University.University", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.University", b =>
                 {
                     b.Navigation("Faculties");
                 });

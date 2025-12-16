@@ -1,4 +1,4 @@
-﻿using MulletProof.ByStudents4Students.Domain.Entities.University;
+using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 
 namespace MulletProof.ByStudents4Students.Domain.Entities.User
 {
@@ -20,7 +20,7 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.User
 
 
         public Guid? UniversityId { get; set; }
-        public University.University? University { get; set; }
+        public University? University { get; set; }
         public Guid? FacultyId { get; set; }
         public Faculty? Faculty { get; set; }
         public Guid? StudyProgramId { get; set; }
