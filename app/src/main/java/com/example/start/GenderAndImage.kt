@@ -29,6 +29,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
 
     private lateinit var uploadBtn: MaterialButton
+
     private lateinit var registerBtn: MaterialButton
     private lateinit var genderRadioGroup: RadioGroup
     private lateinit var profileImage: ImageView

@@ -5,7 +5,7 @@ data class UserProfileDto(
     val firstName: String,
     val lastName: String,
     val profileImageUrl: String?,
-    val gender: String,
+    val gender: Gender,
     val city: String,
     val universityId: String?,
     val universityName: String,

@@ -42,6 +42,7 @@
         <activity android:name=".BlokiraniKorisnikActivity" />
         <activity android:name=".PromenaLozinkeActivity" />
         <activity android:name=".JezikActivity" />
+        <activity android:name=".UserProfileActivity" />
 
         <activity
             android:name=".Register"

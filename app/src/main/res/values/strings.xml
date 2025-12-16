@@ -2,4 +2,18 @@
     <string name="app_name">Start</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="basic_info">Osnovne informacije</string>
+    <string name="full_name">Ime i prezime</string>
+    <string name="gender">Pol</string>
+    <string name="female">Ženski</string>
+    <string name="male">Muški</string>
+    <string name="other">Ništa od navedenog</string>
+    <string name="university">Univerzitet</string>
+    <string name="city">Grad</string>
+    <string name="faculty">Fakultet</string>
+    <string name="study_level">Nivo i godina studija</string>
+    <string name="study_program">Studijski program</string>
+    <string name="edit">Uredi</string>
+    <string name="profile_image">Profilna slika</string>
+    <string name="change_photo">Promeni sliku</string>
 </resources>

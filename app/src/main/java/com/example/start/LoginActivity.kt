@@ -24,17 +24,28 @@ class LoginActivity : AppCompatActivity() {
 
 
         RetrofitInstance.api.login(request)
-            .enqueue(object : Callback<VerifyResponse> {
+            .enqueue(object : Callback<JwtResponse> {
 
                 override fun onResponse(
-                    call: Call<VerifyResponse>,
-                    response: Response<VerifyResponse>
+                    call: Call<JwtResponse>,
+                    response: Response<JwtResponse>
                 ) {
                     Log.d("API", "Success: ${response.code()}")
                     Log.d("API", "Body: ${response.body()}")
 
                     if (response.isSuccessful) {
-                        val msg = response.body()?.message ?: "Success"
+                        val jwt = response.body()?.jwt
+                        if (jwt.isNullOrBlank()) {
+                            Log.e("API", "JWT is missing in response body: ${response.body()}")
+                            Toast.makeText(
+                                this@LoginActivity,
+                                "JWT missing in response",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            return
+                        }
+                        SessionManager(this@LoginActivity).saveToken(jwt)
+                        Log.d("API", "JWT saved, len=${jwt.length}")
                         val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
                         startActivity(homeIntent)
                         this@LoginActivity.finish()
@@ -46,7 +57,7 @@ class LoginActivity : AppCompatActivity() {
                     }
                 }
 
-                override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                override fun onFailure(call: Call<JwtResponse>, t: Throwable) {
                     Log.e("API", "FAILED REQUEST")
                     Log.e("API", "Message: ${t.message}")
                     Log.e("API", "Cause: ${t.cause}")
@@ -72,9 +83,9 @@ class LoginActivity : AppCompatActivity() {
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
         //ovde promeniti da ne vodi na klik do Tipova
         btnLogin.setOnClickListener {
-            val intent = Intent(this, HomeActivity::class.java)
-            startActivity(intent)
-            //startLogin("54-2022@pmf.kg.ac.rs", "zare")
+            //val intent = Intent(this, TipoviActivity::class.java)
+            //startActivity(intent)
+            startLogin("54-2022@pmf.kg.ac.rs", "zare")
 
 
 

@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import android.view.animation.AnimationUtils
 import androidx.cardview.widget.CardView
 import androidx.core.graphics.toColorInt
+import com.google.gson.annotations.SerializedName
 import com.bumptech.glide.Glide
 
 class AktivnostiAdapter(
@@ -48,6 +49,8 @@ class AktivnostiAdapter(
         val color = if (selected) "#F6EEFF" else "#FFFFFF"
         holder.card.setCardBackgroundColor(color.toColorInt())
 
+//        holder.icon.imageTintList = ColorStateList.valueOf(color.toColorInt())
+
         holder.itemView.setOnClickListener {
             if (selectedIds.contains(item.id)) selectedIds.remove(item.id)
             else selectedIds.add(item.id)
@@ -55,11 +58,38 @@ class AktivnostiAdapter(
             holder.itemView.startAnimation(
                 AnimationUtils.loadAnimation(holder.itemView.context, R.anim.select_animacija)
             )
+
             holder.itemView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
 
             notifyItemChanged(position)
         }
     }
+
+//    override fun onBindViewHolder(holder: ActivityViewHolder, position: Int) {
+//        val item = items[position]
+//        holder.icon.setImageResource(item.icon)
+//        holder.title.text = item.title
+//        holder.itemView.isSelected = selectedItems.contains(position)
+//
+//        holder.itemView.setOnClickListener {
+//            if (selectedItems.contains(position)) {
+//                selectedItems.remove(position)
+//            } else {
+//                selectedItems.add(position)
+//            }
+//
+//            holder.itemView.startAnimation(
+//                AnimationUtils.loadAnimation(holder.itemView.context, R.anim.select_animacija)
+//            )
+//
+//            holder.itemView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+//
+//            notifyItemChanged(position)
+//        }
+//
+//    }
+
+
 
     override fun getItemCount(): Int = items.size
 

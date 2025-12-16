@@ -10,6 +10,8 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Query
+import retrofit2.Response
+
 import retrofit2.http.Path
 
 interface ApiInterface {
@@ -57,7 +59,50 @@ interface ApiInterface {
 
 
     @POST("api/auth/login")
-    fun login(@Body req: LoginDto): Call<VerifyResponse>
+    fun login(@Body req: LoginDto): Call<JwtResponse>
+
+    @GET("api/users/me")
+    suspend fun getMe(): Response<UserProfileDto>
+
+    @GET("api/users/{id}")
+    suspend fun getUserById1(@Path("id") id: String): Response<UserProfileDto>
+
+    @GET("api/users/{id}")
+    fun getUserById(@Path("id") userId: String): Call<UserProfileDto>
+
+    @PATCH("api/users/{id}/gender")
+    suspend fun updateGender(
+        @Path("id") id: String,
+        @Body dto: UpdateGenderDto
+    ): Response<ApiResponse>
+
+    @PATCH("api/users/me/profile")
+    suspend fun updateMyProfile(
+        @Body dto: UpdateUserProfileDto
+    ): Response<ApiResponse>
+
+    @PATCH("api/users/{id}/profile")
+    suspend fun updateProfile(
+        @Path("id") id: String,
+        @Body dto: UpdateUserProfileDto
+    ): Response<ApiResponse>
+
+    @GET("api/faculty/{facultyId}/programs")
+    suspend fun getStudyProgramsCall(
+        @Path("facultyId") facultyId: String
+    ): Response<List<StudyProgramDto>>
+
+    @GET("api/university/programs/{studyProgramId}/years")
+    suspend fun getStudyYears(
+        @Path("studyProgramId") studyProgramId: String
+    ): Response<List<StudyYearDto>>
+
+    @Multipart
+    @POST("api/users/{userId}/upload-picture")
+    suspend fun uploadPicture(
+        @Path("userId") userId: String,
+        @Part image: MultipartBody.Part
+    ): Response<UploadPictureResponse>
 
     @GET("api/category/{categoryId}/options")
     suspend fun getOptionsByCategory(
@@ -77,6 +122,5 @@ interface ApiInterface {
         @Query("universityId") universityId: String?
     ): Call<List<UserProfileDto>>
 
-    @GET("api/users/{id}")
-    fun getUserById(@Path("id") userId: String): Call<UserProfileDto>
+
 }

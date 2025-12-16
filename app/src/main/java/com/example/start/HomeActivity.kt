@@ -14,8 +14,6 @@ class HomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
 
-//        Log.d("userid", SessionManager(this).getUserId().orEmpty())
-
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
 
         bottomNav.setOnItemSelectedListener {

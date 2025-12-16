@@ -49,6 +49,9 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
     implementation("androidx.cardview:cardview:1.0.0")
+    implementation("com.google.android.flexbox:flexbox:3.0.0")
+    implementation("io.coil-kt:coil:2.6.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -69,9 +72,10 @@ dependencies {
 // gson converter
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
-    implementation("io.coil-kt:coil:2.4.0")
-   // implementation("io.coil-kt:coil-svg:2.4.0")
 
+    implementation("io.coil-kt:coil:2.4.0")
+//    implementation("io.coil-kt:coil-svg:2.4.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.navigation.fragment.ktx)
