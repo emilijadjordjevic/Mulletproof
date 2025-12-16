@@ -10,11 +10,7 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Query
-import okhttp3.MultipartBody
 import retrofit2.Response
-import retrofit2.http.Multipart
-import retrofit2.http.PATCH
-import retrofit2.http.Part
 
 import retrofit2.http.Path
 
@@ -63,7 +59,7 @@ interface ApiInterface {
 
 
     @POST("api/auth/login")
-    fun login(@Body req: LoginDto): Call<VerifyResponse>
+    fun login(@Body req: LoginDto): Call<JwtResponse>
 
     @GET("api/users/me")
     suspend fun getMe(): Response<UserProfileDto>
@@ -88,8 +84,8 @@ interface ApiInterface {
         @Body dto: UpdateUserProfileDto
     ): Response<ApiResponse>
 
-    @GET("api/university/faculties/{facultyId}/programs")
-    suspend fun getStudyPrograms(
+    @GET("api/faculty/{facultyId}/programs")
+    suspend fun getStudyProgramsCall(
         @Path("facultyId") facultyId: String
     ): Response<List<StudyProgramDto>>
 

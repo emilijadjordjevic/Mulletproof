@@ -1,6 +1,6 @@
 package com.example.start
+import android.util.Log
 
-import UserRepository
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -45,6 +45,9 @@ class UserProfileActivity : AppCompatActivity() {
         "Zrenjanin", "Pančevo", "Čačak", "Kruševac", "Leskovac"
     )
 
+    private fun log(msg: String) = Log.d("USER_PROFILE", msg)
+    private fun logE(msg: String, t: Throwable? = null) = Log.e("USER_PROFILE", msg, t)
+
     private val imagePickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -61,11 +64,66 @@ class UserProfileActivity : AppCompatActivity() {
         setContentView(R.layout.fragment_profile)
 
         initViews()
-        setupViewModel()
+        val repo = UserRepository(RetrofitInstance.api)
+        viewModel = ViewModelProvider(this, UserViewModelFactory(repo))[UserViewModel::class.java]
+
+//        setupViewModel()
         setupCityDropdown()
+        setupObservers()
         setupListeners()
 
         viewModel.getMe()
+    }
+
+    private fun setupObservers() {
+        viewModel.userProfile.observe(this) { res ->
+            when (res) {
+                is Resource.Loading -> setButtonLoading("Loading...")
+                is Resource.Success -> {
+                    setButtonIdle()
+                    val user = res.data
+                    currentUserId = user.id
+                    displayUserProfile(user)
+
+                    user.facultyId?.takeIf { it.isNotBlank() }?.let { viewModel.loadStudyPrograms(it) }
+                    user.studyProgramId?.takeIf { it.isNotBlank() }?.let { viewModel.loadStudyYears(it) }
+                }
+                is Resource.Error -> {
+                    setButtonIdle()
+                    toast(res.message)
+                }
+            }
+        }
+
+        viewModel.programs.observe(this) { res ->
+            when (res) {
+                is Resource.Success -> bindPrograms(res.data)
+                is Resource.Error -> toast(res.message)
+                else -> {}
+            }
+        }
+
+        viewModel.years.observe(this) { res ->
+            when (res) {
+                is Resource.Success -> bindYears(res.data)
+                is Resource.Error -> toast(res.message)
+                else -> {}
+            }
+        }
+
+        viewModel.updateResult.observe(this) { res ->
+            when (res) {
+                is Resource.Loading -> setButtonLoading("Saving...")
+                is Resource.Success -> {
+                    setButtonIdle()
+                    toast(res.data)
+                }
+                is Resource.Error -> {
+                    setButtonIdle()
+                    toast(res.message)
+                }
+            }
+        }
     }
 
     private fun initViews() {
@@ -85,7 +143,7 @@ class UserProfileActivity : AppCompatActivity() {
     }
 
     private fun setupViewModel() {
-        val repository = UserRepository(RetrofitInstance.api) // ensure JWT header exists
+        val repository = UserRepository(RetrofitInstance.api)
         val factory = UserViewModelFactory(repository)
         viewModel = ViewModelProvider(this, factory)[UserViewModel::class.java]
 
@@ -162,8 +220,9 @@ class UserProfileActivity : AppCompatActivity() {
             actvStudyLevel.setText("", false)
             yearLabelToId = emptyMap()
 
-            val pid = selectedProgramId
-            if (!pid.isNullOrBlank()) viewModel.loadStudyYears(pid)
+            selectedProgramId?.takeIf { it.isNotBlank() }?.let { pid ->
+                viewModel.loadStudyYears(pid)
+            }
         }
 
         actvStudyLevel.setOnItemClickListener { _, _, _, _ ->
@@ -173,6 +232,8 @@ class UserProfileActivity : AppCompatActivity() {
         }
 
         btnUpdate.setOnClickListener {
+            val (firstName, lastName) = splitName(etFullName.text?.toString())
+
             val gender = when (rgGender.checkedRadioButtonId) {
                 R.id.rbMale -> Gender.Male
                 R.id.rbFemale -> Gender.Female
@@ -181,16 +242,26 @@ class UserProfileActivity : AppCompatActivity() {
             }
 
             val dto = UpdateUserProfileDto(
-                firstName = null,
-                lastName = null,
+                firstName = firstName,
+                lastName = lastName,
                 gender = gender,
                 city = actvCity.text?.toString()?.trim()?.takeIf { it.isNotBlank() },
                 studyProgramId = selectedProgramId,
                 studyYearId = selectedYearId
             )
-
+            log("SAVE clicked -> dto= first=$firstName last=$lastName gender=$gender city=${dto.city} programId=${dto.studyProgramId} yearId=${dto.studyYearId}")
             viewModel.updateMyProfile(dto)
         }
+    }
+
+    private fun splitName(raw: String?): Pair<String?, String?> {
+        val s = raw?.trim().orEmpty()
+        if (s.isBlank()) return null to null
+
+        val parts = s.split("\\s+".toRegex())
+        val first = parts.firstOrNull()
+        val last = if (parts.size >= 2) parts.drop(1).joinToString(" ") else null
+        return first to last
     }
 
     private fun displayUserProfile(user: UserProfileDto) {

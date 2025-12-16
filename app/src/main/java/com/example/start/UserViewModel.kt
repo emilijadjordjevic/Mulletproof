@@ -1,6 +1,5 @@
 package com.example.start
 
-import UserRepository
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -24,100 +23,86 @@ class UserViewModel(private val repository: UserRepository) : ViewModel() {
 
     fun getMe() = viewModelScope.launch {
         _userProfile.postValue(Resource.Loading)
-        try {
-            val response = repository.getMe()
-            val body = response.body()
-
-            if (response.isSuccessful && body != null) {
-                _userProfile.postValue(Resource.Success(body))
-            } else {
-                _userProfile.postValue(
-                    Resource.Error("Error: ${response.code()} - ${response.message()}")
-                )
-            }
-        } catch (e: Exception) {
-            _userProfile.postValue(Resource.Error("Network error: ${e.localizedMessage ?: e.message}"))
-        }
-    }
-
-    fun updateGender(userId: String, gender: Gender) = viewModelScope.launch {
-        _updateResult.postValue(Resource.Loading)
-        try {
-            val response = repository.updateGender(userId, gender)
-            val body = response.body()
-
-            if (response.isSuccessful) {
-                _updateResult.postValue(Resource.Success(body?.message ?: "Gender updated successfully"))
-                getMe()
-            } else {
-                _updateResult.postValue(
-                    Resource.Error("Error: ${response.code()} - ${response.message()}")
-                )
-            }
-        } catch (e: Exception) {
-            _updateResult.postValue(Resource.Error("Network error: ${e.localizedMessage ?: e.message}"))
-        }
+        safeCall(
+            call = { repository.getMe() },
+            onSuccess = { _userProfile.postValue(Resource.Success(it)) },
+            onError = { _userProfile.postValue(Resource.Error(it)) }
+        )
     }
 
     fun loadStudyPrograms(facultyId: String) = viewModelScope.launch {
         _programs.postValue(Resource.Loading)
-        try {
-            val res = repository.getStudyPrograms(facultyId)
-            val body = res.body()
-            if (res.isSuccessful && body != null) {
-                _programs.postValue(Resource.Success(body))
-            } else {
-                _programs.postValue(Resource.Error("Programs error: ${res.code()} ${res.message()}"))
-            }
-        } catch (e: Exception) {
-            _programs.postValue(Resource.Error("Programs network error: ${e.message}"))
-        }
+        safeCall(
+            call = { repository.getStudyPrograms(facultyId) },
+            onSuccess = { _programs.postValue(Resource.Success(it)) },
+            onError = { _programs.postValue(Resource.Error(it)) }
+        )
     }
 
     fun loadStudyYears(programId: String) = viewModelScope.launch {
         _years.postValue(Resource.Loading)
-        try {
-            val res = repository.getStudyYears(programId)
-            val body = res.body()
-            if (res.isSuccessful && body != null) {
-                _years.postValue(Resource.Success(body))
-            } else {
-                _years.postValue(Resource.Error("Years error: ${res.code()} ${res.message()}"))
-            }
-        } catch (e: Exception) {
-            _years.postValue(Resource.Error("Years network error: ${e.message}"))
-        }
+        safeCall(
+            call = { repository.getStudyYears(programId) },
+            onSuccess = { _years.postValue(Resource.Success(it)) },
+            onError = { _years.postValue(Resource.Error(it)) }
+        )
     }
 
-    fun uploadPicture(userId: String, imageFile: File) = viewModelScope.launch {
+    fun updateGender(userId: String, gender: Gender) = viewModelScope.launch {
         _updateResult.postValue(Resource.Loading)
-        try {
-            val response = repository.uploadPicture(userId, imageFile)
-            val body = response.body()
-
-            if (response.isSuccessful) {
-                _updateResult.postValue(Resource.Success(body?.message ?: "Picture uploaded successfully"))
-                getMe()
-            } else {
-                _updateResult.postValue(
-                    Resource.Error("Error: ${response.code()} - ${response.message()}")
-                )
-            }
-        } catch (e: Exception) {
-            _updateResult.postValue(Resource.Error("Network error: ${e.localizedMessage ?: e.message}"))
-        }
+        safeCallMessage(
+            call = { repository.updateGender(userId, gender) },
+            successFallback = "Gender updated successfully"
+        )
     }
 
     fun updateMyProfile(dto: UpdateUserProfileDto) = viewModelScope.launch {
         _updateResult.postValue(Resource.Loading)
+        safeCallMessage(
+            call = { repository.updateMyProfile(dto) },
+            successFallback = "Profile updated successfully"
+        )
+    }
+
+    fun uploadPicture(userId: String, imageFile: File) = viewModelScope.launch {
+        _updateResult.postValue(Resource.Loading)
+        safeCallMessage(
+            call = { repository.uploadPicture(userId, imageFile) },
+            successFallback = "Picture uploaded successfully"
+        )
+    }
+
+    private suspend fun <T> safeCall(
+        call: suspend () -> retrofit2.Response<T>,
+        onSuccess: (T) -> Unit,
+        onError: (String) -> Unit
+    ) {
         try {
-            val res = repository.updateMyProfile(dto)
+            val res = call()
             val body = res.body()
+            if (res.isSuccessful && body != null) onSuccess(body)
+            else onError("Error: ${res.code()} - ${res.message()}")
+        } catch (e: Exception) {
+            onError("Network error: ${e.localizedMessage ?: e.message}")
+        }
+    }
+
+    private suspend fun <T> safeCallMessage(
+        call: suspend () -> retrofit2.Response<T>,
+        successFallback: String
+    ) {
+        try {
+            val res = call()
             if (res.isSuccessful) {
-                _updateResult.postValue(Resource.Success(body?.message ?: "Profile updated successfully"))
+                val msg = when (val body = res.body()) {
+                    is ApiResponse -> body.message
+                    is UploadPictureResponse -> body.message
+                    else -> null
+                }
+                _updateResult.postValue(Resource.Success(msg ?: successFallback))
                 getMe()
             } else {
-                _updateResult.postValue(Resource.Error("Update error: ${res.code()} - ${res.message()}"))
+                _updateResult.postValue(Resource.Error("Error: ${res.code()} - ${res.message()}"))
             }
         } catch (e: Exception) {
             _updateResult.postValue(Resource.Error("Network error: ${e.localizedMessage ?: e.message}"))
