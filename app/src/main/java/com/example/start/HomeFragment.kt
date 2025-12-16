@@ -3,9 +3,12 @@ package com.example.start
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.Callback
@@ -27,7 +30,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         recyclerView = view.findViewById(R.id.usersRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        // Step 1: Get current user
+
+
+        // Get current user
         RetrofitInstance.api.getUserById(userId)
             .enqueue(object : Callback<UserProfileDto> {
                 override fun onResponse(
@@ -36,6 +41,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 ) {
                     if (response.isSuccessful) {
                         val currentUser = response.body() ?: return
+
+                        val headerLayout = view.findViewById<LinearLayout>(R.id.headerLayout)
+                        val profileImage = headerLayout.findViewById<de.hdodenhof.circleimageview.CircleImageView>(R.id.profileImage)
+                        val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
+                        usernameText.text = currentUser.firstName
+
+                        val profileImageUrl = "http://192.168.1.50:5050${currentUser.profileImageUrl}"
+
+//                        Log.d("Imggg", profileImageUrl)
+
+                        Glide.with(requireContext())
+                            .load(profileImageUrl)
+                            .into(profileImage)
+
 
                         val city = currentUser.city
                         val universityId = currentUser.universityId

@@ -3,9 +3,12 @@ package com.example.start
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -26,6 +29,41 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
 
         recyclerView = view.findViewById(R.id.usersRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
+
+
+        RetrofitInstance.api.getUserById(userId)
+            .enqueue(object : Callback<UserProfileDto> {
+                override fun onResponse(
+                    call: Call<UserProfileDto>,
+                    response: Response<UserProfileDto>
+                ) {
+                    if (response.isSuccessful) {
+                        val currentUser = response.body() ?: return
+
+                        val headerLayout = view.findViewById<LinearLayout>(R.id.headerLayout)
+                        val profileImage = headerLayout.findViewById<de.hdodenhof.circleimageview.CircleImageView>(R.id.profileImage)
+                        val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
+                        usernameText.text = currentUser.firstName
+
+                        val profileImageUrl = "http://192.168.1.50:5050${currentUser.profileImageUrl}"
+
+//                        Log.d("Imggg", profileImageUrl)
+
+                        Glide.with(requireContext())
+                            .load(profileImageUrl)
+                            .into(profileImage)
+
+                    } else {
+                        Log.e("CurrentUser", "Error: ${response.code()}")
+                    }
+                }
+
+                override fun onFailure(call: Call<UserProfileDto>, t: Throwable) {
+                    Log.e("CurrentUser", "Failed to load user", t)
+                }
+            })
+
 
         RetrofitInstance.api.getUsersExceptMe(userId)
             .enqueue(object : Callback<List<UserProfileDto>> {
