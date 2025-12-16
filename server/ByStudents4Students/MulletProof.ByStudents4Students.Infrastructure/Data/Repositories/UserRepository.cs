@@ -110,6 +110,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Include(u => u.StudyProgram)
                 .Include(u => u.StudyYear)
                 .FirstOrDefaultAsync(u => u.Id == id);
+            
         }
     }
 }
