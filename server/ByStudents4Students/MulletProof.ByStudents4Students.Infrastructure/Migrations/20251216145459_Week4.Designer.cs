@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251215192038_YourMigrationName")]
-    partial class YourMigrationName
+    [Migration("20251216145459_Week4")]
+    partial class Week4
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -819,7 +819,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("users", (string)null);
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserOption", b =>
@@ -835,6 +835,33 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasIndex("OptionId");
 
                     b.ToTable("user_options", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserRelationship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SourceUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TargetUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceUserId");
+
+                    b.HasIndex("TargetUserId");
+
+                    b.ToTable("user_relationships", (string)null);
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Category.Option", b =>
@@ -939,6 +966,25 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserRelationship", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", "SourceUser")
+                        .WithMany("RelationshipsInitiated")
+                        .HasForeignKey("SourceUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", "TargetUser")
+                        .WithMany("RelationshipsReceived")
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SourceUser");
+
+                    b.Navigation("TargetUser");
+                });
+
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Category.Category", b =>
                 {
                     b.Navigation("Options");
@@ -966,6 +1012,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.User", b =>
                 {
+                    b.Navigation("RelationshipsInitiated");
+
+                    b.Navigation("RelationshipsReceived");
+
                     b.Navigation("UserOptions");
                 });
 #pragma warning restore 612, 618
