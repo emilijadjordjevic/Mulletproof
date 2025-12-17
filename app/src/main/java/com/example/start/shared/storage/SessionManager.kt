@@ -1,0 +1,30 @@
+package com.example.start.shared.storage
+
+import android.content.Context
+import androidx.core.content.edit
+
+class SessionManager(context: Context) {
+
+    private val prefs =
+        context.getSharedPreferences("auth", Context.MODE_PRIVATE)
+
+    fun saveToken(token: String) {
+        prefs.edit { putString("jwt_token", token) }
+    }
+
+    fun getToken(): String? {
+        return prefs.getString("jwt_token", null)
+    }
+
+    fun saveUserId(userId: String) {
+        prefs.edit { putString("user_id", userId) }
+    }
+
+    fun getUserId(): String? {
+        return prefs.getString("user_id", null)
+    }
+
+    fun clear() {
+        prefs.edit { clear() }
+    }
+}

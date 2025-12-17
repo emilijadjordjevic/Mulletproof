@@ -6,13 +6,13 @@
 
     <fragment
         android:id="@+id/emailVerificationFragment"
-        android:name="com.example.start.EmailVerification"
+        android:name="com.example.start.auth.register.EmailVerification"
         android:label="Email Verification" >
     </fragment>
 
     <fragment
         android:id="@+id/passwordCreationFragment"
-        android:name="com.example.start.PasswordCreation"
+        android:name="com.example.start.auth.register.PasswordCreation"
         android:label="Create Password" >
         <argument
             android:name="token"
@@ -30,7 +30,7 @@
 
     <fragment
         android:id="@+id/personalInfoFragment"
-        android:name="com.example.start.PersonalInfo"
+        android:name="com.example.start.auth.register.PersonalInfo"
         android:label="Personal Info">
 
         <argument
@@ -44,7 +44,7 @@
 
     <fragment
         android:id="@+id/genderImageFragment"
-        android:name="com.example.start.GenderAndImage"
+        android:name="com.example.start.auth.register.GenderAndImage"
         android:label="Gender And Image">
 
         <argument

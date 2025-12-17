@@ -1,0 +1,141 @@
+package com.example.start.shared.api
+
+import com.example.start.shared.data_classes.responses.ApiResponse
+import com.example.start.shared.data_classes.dtos.CompleteProfileDto
+import com.example.start.shared.data_classes.dtos.EmailRequest
+import com.example.start.shared.data_classes.dtos.GenderRequest
+import com.example.start.shared.data_classes.responses.JwtResponse
+import com.example.start.shared.data_classes.dtos.OptionDto
+import com.example.start.shared.data_classes.dtos.StudyProgramDto
+import com.example.start.shared.data_classes.dtos.StudyYearDto
+import com.example.start.shared.data_classes.dtos.UniversityFacultyDto
+import com.example.start.shared.data_classes.dtos.UpdateGenderDto
+import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
+import com.example.start.shared.data_classes.responses.UploadImageResponse
+import com.example.start.shared.data_classes.responses.UploadPictureResponse
+import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.responses.VerifyResponse
+import com.example.start.auth.login.LoginDto
+import okhttp3.MultipartBody
+import retrofit2.Call
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Headers
+import retrofit2.http.Multipart
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.Part
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface ApiInterface {
+    @Headers("Content-Type: application/json")
+    @POST("api/auth/start-registration")
+    fun startRegistration(
+
+        @Body emailRequest: EmailRequest
+
+    ): Call<VerifyResponse>
+
+
+    @POST("api/auth/set-password")
+    fun setPassword(@Body req: LoginDto): Call<JwtResponse>
+
+
+    @POST("api/auth/complete-profile")
+    fun completeProfile(@Body dto: CompleteProfileDto): Call<VerifyResponse>
+
+    @GET("api/faculty/by-email")
+    fun getUniversityAndFaculty(@Query("email") email: String): Call<UniversityFacultyDto>
+
+    @GET("/api/faculty/{facultyId}/programs")
+    fun getStudyPrograms(
+        @Path("facultyId") facultyId: String
+    ): Call<List<StudyProgramDto>>
+
+    @GET("/api/faculty/programs/{studyProgramId}/years")
+    fun getStudyYearsByProgram(
+        @Path("studyProgramId") studyProgramId: String
+    ): Call<List<StudyYearDto>>
+
+    @Multipart
+    @POST("/api/users/{userId}/upload-picture")
+    fun uploadProfileImage(
+        @Path("userId") userId: String,
+        @Part file: MultipartBody.Part
+    ): Call<UploadImageResponse>
+
+    @PATCH("/api/users/{id}/gender")
+    fun setGender(
+        @Path("id") userId: String,
+        @Body request: GenderRequest
+    ): Call<VerifyResponse>
+
+
+    @POST("api/auth/login")
+    fun login(@Body req: LoginDto): Call<JwtResponse>
+
+    @GET("api/users/me")
+    suspend fun getMe(): Response<UserProfileDto>
+
+    @GET("api/users/{id}")
+    suspend fun getUserById1(@Path("id") id: String): Response<UserProfileDto>
+
+    @GET("api/users/{id}")
+    fun getUserById(@Path("id") userId: String): Call<UserProfileDto>
+
+    @PATCH("api/users/{id}/gender")
+    suspend fun updateGender(
+        @Path("id") id: String,
+        @Body dto: UpdateGenderDto
+    ): Response<ApiResponse>
+
+    @PATCH("api/users/me/profile")
+    suspend fun updateMyProfile(
+        @Body dto: UpdateUserProfileDto
+    ): Response<ApiResponse>
+
+    @PATCH("api/users/{id}/profile")
+    suspend fun updateProfile(
+        @Path("id") id: String,
+        @Body dto: UpdateUserProfileDto
+    ): Response<ApiResponse>
+
+    @GET("api/faculty/{facultyId}/programs")
+    suspend fun getStudyProgramsCall(
+        @Path("facultyId") facultyId: String
+    ): Response<List<StudyProgramDto>>
+
+    @GET("api/university/programs/{studyProgramId}/years")
+    suspend fun getStudyYears(
+        @Path("studyProgramId") studyProgramId: String
+    ): Response<List<StudyYearDto>>
+
+    @Multipart
+    @POST("api/users/{userId}/upload-picture")
+    suspend fun uploadPicture(
+        @Path("userId") userId: String,
+        @Part image: MultipartBody.Part
+    ): Response<UploadPictureResponse>
+
+    @GET("api/category/{categoryId}/options")
+    suspend fun getOptionsByCategory(
+        @Path("categoryId") categoryId: Int
+    ): List<OptionDto>
+
+
+    @GET("api/users/exclude/{id}")
+    fun getUsersExceptMe(
+        @Path("id") userId: String
+    ): Call<List<UserProfileDto>>
+
+    @GET("api/users/filter")
+    fun getFilteredUsers(
+        @Query("excludedUserId") excludedUserId: String,
+        @Query("city") city: String?,
+        @Query("universityId") universityId: String?
+    ): Call<List<UserProfileDto>>
+
+
+}

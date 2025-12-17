@@ -1,0 +1,39 @@
+package com.example.start.profile.repositories
+
+import com.example.start.shared.api.ApiInterface
+import com.example.start.shared.data_classes.dtos.StudyProgramDto
+import com.example.start.shared.data_classes.dtos.StudyYearDto
+import com.example.start.shared.data_classes.dtos.UpdateGenderDto
+import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
+import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.enums.Gender
+import com.example.start.shared.data_classes.responses.ApiResponse
+import com.example.start.shared.data_classes.responses.UploadPictureResponse
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import retrofit2.Response
+import java.io.File
+
+class UserRepository(private val api: ApiInterface) {
+
+    suspend fun getMe(): Response<UserProfileDto> = api.getMe()
+
+    suspend fun updateGender(id: String, gender: Gender): Response<ApiResponse> =
+        api.updateGender(id, UpdateGenderDto(gender))
+
+    suspend fun getStudyPrograms(facultyId: String): Response<List<StudyProgramDto>> =
+        api.getStudyProgramsCall(facultyId)
+
+    suspend fun getStudyYears(studyProgramId: String): Response<List<StudyYearDto>> =
+        api.getStudyYears(studyProgramId)
+
+    suspend fun updateMyProfile(dto: UpdateUserProfileDto): Response<ApiResponse> =
+        api.updateMyProfile(dto)
+
+    suspend fun uploadPicture(userId: String, imageFile: File): Response<UploadPictureResponse> {
+        val requestFile = imageFile.asRequestBody("image/*".toMediaType())
+        val part = MultipartBody.Part.createFormData("image", imageFile.name, requestFile)
+        return api.uploadPicture(userId, part)
+    }
+}

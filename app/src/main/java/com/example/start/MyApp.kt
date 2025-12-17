@@ -1,6 +1,7 @@
 package com.example.start
 
 import android.app.Application
+import com.example.start.shared.api.RetrofitInstance
 
 class MyApp : Application() {
     override fun onCreate() {
