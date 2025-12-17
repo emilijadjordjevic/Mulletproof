@@ -66,16 +66,12 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         studyProgramInput = view.findViewById(R.id.studyProgramDropdown)
 
         errorText = view.findViewById(R.id.error)
-        errorText.visibility = View.GONE
+        errorText.visibility = View.INVISIBLE
 
         btn = view.findViewById(R.id.continueRegister)
 
         // when user stops typing, first and last name get updated in db
-        nameInput.setOnFocusChangeListener { _, hasFocus ->
-            if (!hasFocus) {
-                sendProfileIfValid()
-            }
-        }
+
 
         receivedEmail = arguments?.getString("email")
 
@@ -129,7 +125,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         ) {
             errorText.visibility = View.VISIBLE
         } else {
-            errorText.visibility = View.GONE
+            errorText.visibility = View.INVISIBLE
 
             // POST request to /api/auth/complete-profile
             // CompleteProfileDto
