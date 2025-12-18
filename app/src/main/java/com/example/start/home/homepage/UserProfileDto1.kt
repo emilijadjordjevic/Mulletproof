@@ -11,7 +11,7 @@ data class UserProfileDto1(
     val firstName: String,
     val lastName: String,
     val profileImageUrl: String?,
-    val gender: Gender?,
+    val gender: Int?,
     val city: String,
     val universityId: String?,
     val universityName: String,

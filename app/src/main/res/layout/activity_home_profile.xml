@@ -118,6 +118,7 @@
                     app:layout_constraintTop_toBottomOf="@id/statusLayout">
 
                     <include
+                        android:id="@+id/infoGender"
                         layout="@layout/item_info_box"
                         android:layout_width="0dp"
                         android:layout_height="76dp"
@@ -128,6 +129,7 @@
                         android:layout_height="wrap_content" />
 
                     <include
+                        android:id="@+id/infoCity"
                         layout="@layout/item_info_box"
                         android:layout_width="0dp"
                         android:layout_height="76dp"
