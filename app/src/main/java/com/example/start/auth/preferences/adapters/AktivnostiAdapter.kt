@@ -38,7 +38,7 @@ class AktivnostiAdapter(
         holder.title.text = item.name
         holder.icon.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
 
-        val fullImageUrl = "http://192.168.1.50:5050/" + item.imageUrl
+        val fullImageUrl = "http://192.168.1.12:5050/" + item.imageUrl
 
         Glide.with(holder.itemView)
             .load(fullImageUrl)

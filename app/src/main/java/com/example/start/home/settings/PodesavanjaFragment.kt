@@ -57,10 +57,6 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
             }
         }
 
-        // Back button inside fragment
-        val btnBack = view.findViewById<ImageView>(R.id.btnBack)
-        btnBack.setOnClickListener {
-            parentFragmentManager.popBackStack() // go back to previous fragment
-        }
+
     }
 }

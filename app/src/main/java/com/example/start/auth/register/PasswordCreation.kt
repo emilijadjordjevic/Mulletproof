@@ -5,6 +5,8 @@ import androidx.fragment.app.Fragment // Crucial import for requireContext()
 
 
 import android.view.View
+import android.view.animation.AnimationUtils
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
@@ -36,6 +38,9 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
         val token = arguments?.getString("token")
         val email = arguments?.getString("email")
+        val logo = view.findViewById<ImageView>(R.id.logoImage)
+        val pulseLogo = AnimationUtils.loadAnimation(requireContext(), R.anim.puls)
+        logo.startAnimation(pulseLogo)
 
         emailInput = view.findViewById(R.id.emailInput)
         btn = view.findViewById(R.id.continueRegister)

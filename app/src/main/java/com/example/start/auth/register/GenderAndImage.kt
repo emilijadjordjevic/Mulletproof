@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Toast
@@ -56,6 +57,10 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
 
         genderRadioGroup = view.findViewById(R.id.genderRadioGroup)
         profileImage = view.findViewById(R.id.profileImage)
+
+        val logo = view.findViewById<ImageView>(R.id.logoImage)
+        val pulseLogo = AnimationUtils.loadAnimation(requireContext(), R.anim.puls)
+        logo.startAnimation(pulseLogo)
 
         // Gender selection
         genderRadioGroup.setOnCheckedChangeListener { _, checkedId ->
