@@ -1,17 +1,18 @@
 package com.example.start.home.search
 
 import androidx.lifecycle.*
+import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import kotlinx.coroutines.launch
 
 class SearchViewModel(private val repo: UserRepository) : ViewModel() {
 
-    private val _currentUser = MutableLiveData<UserProfileDto?>()
-    val currentUser: LiveData<UserProfileDto?> = _currentUser
+    private val _currentUser = MutableLiveData<UserProfileDto1?>()
+    val currentUser: LiveData<UserProfileDto1?> = _currentUser
 
-    private val _otherUsers = MutableLiveData<List<UserProfileDto>>()
-    val otherUsers: LiveData<List<UserProfileDto>> = _otherUsers
+    private val _otherUsers = MutableLiveData<List<UserProfileDto1>>()
+    val otherUsers: LiveData<List<UserProfileDto1>> = _otherUsers
 
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
@@ -19,7 +20,7 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     fun fetchCurrentUser() {
         viewModelScope.launch {
             try {
-                val response = repo.getMe()
+                val response = repo.getMe1()
                 if (response.isSuccessful) {
                     val user = response.body()
                     _currentUser.value = user

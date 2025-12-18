@@ -7,11 +7,11 @@ import kotlinx.coroutines.launch
 
 class HomeViewModel(private val repo: UserRepository) : ViewModel() {
 
-    private val _currentUser = MutableLiveData<UserProfileDto?>()
-    val currentUser: LiveData<UserProfileDto?> = _currentUser
+    private val _currentUser = MutableLiveData<UserProfileDto1?>()
+    val currentUser: LiveData<UserProfileDto1?> = _currentUser
 
-    private val _filteredUsers = MutableLiveData<List<UserProfileDto>>()
-    val filteredUsers: LiveData<List<UserProfileDto>> = _filteredUsers
+    private val _filteredUsers = MutableLiveData<List<UserProfileDto1>>()
+    val filteredUsers: LiveData<List<UserProfileDto1>> = _filteredUsers
 
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
@@ -20,7 +20,7 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
     fun fetchCurrentUser() {
         viewModelScope.launch {
             try {
-                val response = repo.getMe()
+                val response = repo.getMe1()
                 if (response.isSuccessful) {
                     val user = response.body()
                     _currentUser.value = user
@@ -36,7 +36,7 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
-    private fun fetchFilteredUsers(user: UserProfileDto) {
+    private fun fetchFilteredUsers(user: UserProfileDto1) {
         viewModelScope.launch {
             try {
                 val response = repo.getFilteredUsers(user.id, user.city, user.universityId)

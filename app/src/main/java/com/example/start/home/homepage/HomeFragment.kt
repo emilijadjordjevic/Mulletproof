@@ -47,7 +47,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
-    private fun updateHeader(user: UserProfileDto) {
+    private fun updateHeader(user: UserProfileDto1) {
         val headerLayout = requireView().findViewById<LinearLayout>(R.id.headerLayout)
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
         val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)

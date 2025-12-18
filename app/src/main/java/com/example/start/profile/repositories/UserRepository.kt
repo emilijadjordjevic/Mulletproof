@@ -1,5 +1,6 @@
 package com.example.start.profile.repositories
 
+import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.api.ApiInterface
 import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
@@ -20,6 +21,8 @@ class UserRepository(private val api: ApiInterface) {
 
     suspend fun getMe(): Response<UserProfileDto> = api.getMe()
 
+    suspend fun getMe1(): Response<UserProfileDto1> = api.getMe1()
+
     suspend fun updateGender(id: String, gender: Gender): Response<ApiResponse> =
         api.updateGender(id, UpdateGenderDto(gender))
 
@@ -38,9 +41,9 @@ class UserRepository(private val api: ApiInterface) {
         return api.uploadPicture(userId, part)
     }
 
-    suspend fun getFilteredUsers(userId: String, city: String?, universityId: String?): Response<List<UserProfileDto>> =
+    suspend fun getFilteredUsers(userId: String, city: String?, universityId: String?): Response<List<UserProfileDto1>> =
         api.getFilteredUsers(userId, city, universityId)
 
-    suspend fun getUsersExceptMe(userId: String): Response<List<UserProfileDto>> =
+    suspend fun getUsersExceptMe(userId: String): Response<List<UserProfileDto1>> =
         api.getUsersExceptMe(userId)
 }

@@ -16,6 +16,7 @@ import com.example.start.shared.data_classes.responses.UploadPictureResponse
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.example.start.auth.login.LoginDto
+import com.example.start.home.homepage.UserProfileDto1
 import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.Response
@@ -79,6 +80,9 @@ interface ApiInterface {
     @GET("api/users/me")
     suspend fun getMe(): Response<UserProfileDto>
 
+    @GET("api/users/me")
+    suspend fun getMe1(): Response<UserProfileDto1>
+
     @GET("api/users/{id}")
     suspend fun getUserById1(@Path("id") id: String): Response<UserProfileDto>
 
@@ -128,14 +132,14 @@ interface ApiInterface {
     @GET("api/users/exclude/{id}")
     suspend fun getUsersExceptMe(
         @Path("id") userId: String
-    ): Response<List<UserProfileDto>>
+    ): Response<List<UserProfileDto1>>
 
     @GET("api/users/filter")
     suspend fun getFilteredUsers(
         @Query("excludedUserId") excludedUserId: String,
         @Query("city") city: String?,
         @Query("universityId") universityId: String?
-    ): Response<List<UserProfileDto>>
+    ): Response<List<UserProfileDto1>>
 
 
 }

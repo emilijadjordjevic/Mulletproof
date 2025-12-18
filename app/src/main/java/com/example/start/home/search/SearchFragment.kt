@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.start.R
 import com.example.start.home.homepage.UserAdapter
+import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.UserProfileDto
@@ -21,7 +22,7 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var userAdapter: UserAdapter
-    private lateinit var viewModel: com.example.start.home.search.SearchViewModel
+    private lateinit var viewModel: SearchViewModel
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -32,7 +33,7 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
         recyclerView.adapter = userAdapter
 
         val repo = UserRepository(RetrofitInstance.api)
-        viewModel = ViewModelProvider(requireActivity(), com.example.start.home.search.SearchViewModelFactory(repo))[com.example.start.home.search.SearchViewModel::class.java]
+        viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
 
         // Observe current user for header
         viewModel.currentUser.observe(viewLifecycleOwner) { user ->
@@ -54,7 +55,7 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
-    private fun updateHeader(user: UserProfileDto) {
+    private fun updateHeader(user: UserProfileDto1) {
         val headerLayout = requireView().findViewById<LinearLayout>(R.id.headerLayout)
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
         val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)

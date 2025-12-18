@@ -1,5 +1,6 @@
 package com.example.start.home.homepage
 
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,7 +11,7 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.google.android.material.button.MaterialButton
 
 class UserAdapter(
-    private val users: MutableList<UserProfileDto>
+    private val users: MutableList<UserProfileDto1>
 ) : RecyclerView.Adapter<UserAdapter.UserViewHolder>() {
 
     class UserViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -36,12 +37,19 @@ class UserAdapter(
 
         holder.button.setOnClickListener {
             // TODO: Open profile
+            val context = it.context
+            val intent = Intent(context, HomeProfileActivity::class.java)
+
+            // ✅ pass whole object
+            intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
+
+            context.startActivity(intent)
         }
     }
 
     override fun getItemCount() = users.size
 
-    fun updateUsers(newUsers: List<UserProfileDto>) {
+    fun updateUsers(newUsers: List<UserProfileDto1>) {
         users.clear()
         users.addAll(newUsers)
         notifyDataSetChanged()
