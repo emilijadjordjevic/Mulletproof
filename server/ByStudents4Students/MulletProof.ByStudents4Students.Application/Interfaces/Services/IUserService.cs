@@ -12,6 +12,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task CompleteProfileAsync(CompleteProfileDto dto, Guid id);
         Task<string> UploadAvatarAsync(Guid userId, IFormFile file);
         Task<UserDto> GetMeAsync(Guid userId);
+        Task<IEnumerable<UserProfileDto>> GetAllExceptAsync(Guid excludedUserId);
+        Task<IEnumerable<UserProfileDto>> GetFilteredUsersAsync(Guid excludedUserId, string? city, Guid? universityId);
         Task UpdateGender(Guid userId, UpdateGenderDto dto);
         Task<IEnumerable<OptionDto>> GetUserOptionsAsync(Guid userId);
         Task AddUserOptionAsync(UserOption userOption);

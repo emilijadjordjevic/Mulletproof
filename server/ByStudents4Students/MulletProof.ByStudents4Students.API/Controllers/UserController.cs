@@ -21,7 +21,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _userService = userService;
             _studySelection = studySelectionService;
         }
-
+        
         [Authorize]
         [HttpGet("me")]
         public async Task<ActionResult<UserProfileDto>> GetMe()
@@ -53,6 +53,24 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var dto = await _userService.GetUserProfileAsync(id);
             return Ok(dto);
         }
+
+        [HttpGet("exclude/{id:guid}")]
+        public async Task<ActionResult<IEnumerable<UserProfileDto>>> GetAllExcept(Guid id)
+        {
+            var users = await _userService.GetAllExceptAsync(id);
+            return Ok(users);
+        }
+
+        [HttpGet("filter")]
+        public async Task<ActionResult<IEnumerable<UserProfileDto>>> GetUsersFiltered(
+        [FromQuery] Guid excludedUserId,
+        [FromQuery] string? city = null,
+        [FromQuery] Guid? universityId = null)
+        {
+            var users = await _userService.GetFilteredUsersAsync(excludedUserId, city, universityId);
+            return Ok(users);
+        }
+
 
         [HttpPatch("{id}/gender")]
         public async Task<IActionResult> UpdateGender(Guid id, [FromBody] UpdateGenderDto dto)

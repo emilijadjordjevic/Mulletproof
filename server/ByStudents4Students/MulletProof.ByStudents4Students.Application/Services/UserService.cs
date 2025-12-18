@@ -47,6 +47,20 @@ namespace MulletProof.ByStudents4Students.Application.Services
             return res;
         }
 
+        public async Task<IEnumerable<UserProfileDto>> GetAllExceptAsync(Guid excludedUserId)
+        {
+            var users = await _userRepo.GetAllExceptAsync(excludedUserId);
+
+            return users.Select(u => _mapper.Map<UserProfileDto>(u));
+        }
+
+        public async Task<IEnumerable<UserProfileDto>> GetFilteredUsersAsync(Guid excludedUserId, string? city, Guid? universityId)
+        {
+            var users = await _userRepo.GetFilteredAsync(excludedUserId, city, universityId);
+            return users.Select(u => _mapper.Map<UserProfileDto>(u));
+        }
+
+
         public async Task UpdateGender(Guid userId, UpdateGenderDto dto)
         {
             var user = await _userRepo.GetByIdAsync(userId);
