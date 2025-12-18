@@ -27,7 +27,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         public async Task<ActionResult<UserProfileDto>> GetMe()
         {
             var userId = User.GetUserId();
-            var dto = await _userService.GetUserProfileAsync(userId);
+             var dto = await _userService.GetUserProfileAsync(userId);
             return Ok(dto);
         }
 
@@ -84,6 +84,19 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         {
             if (image == null || image.Length == 0)
                 return BadRequest("No image uploaded.");
+
+            var url = await _userService.UploadAvatarAsync(userId, image);
+            return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
+        }
+
+        [Authorize]
+        [HttpPost("me/upload-picture")]
+        public async Task<IActionResult> UploadPicture(IFormFile image)
+        {
+            if (image == null || image.Length == 0)
+                return BadRequest("No image uploaded.");
+
+            var userId = User.GetUserId();
 
             var url = await _userService.UploadAvatarAsync(userId, image);
             return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
