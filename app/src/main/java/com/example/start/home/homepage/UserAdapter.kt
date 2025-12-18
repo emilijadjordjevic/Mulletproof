@@ -10,7 +10,7 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.google.android.material.button.MaterialButton
 
 class UserAdapter(
-    private val users: List<UserProfileDto>
+    private val users: MutableList<UserProfileDto>
 ) : RecyclerView.Adapter<UserAdapter.UserViewHolder>() {
 
     class UserViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -29,18 +29,21 @@ class UserAdapter(
 
     override fun onBindViewHolder(holder: UserViewHolder, position: Int) {
         val user = users[position]
-
-        holder.name.text = user.firstName + " " + user.lastName
+        holder.name.text = "${user.firstName} ${user.lastName}"
         holder.year.text = user.studyYearCode
         holder.faculty.text = user.facultyName
         holder.city.text = user.city
 
-
-
         holder.button.setOnClickListener {
-            // open profile
+            // TODO: Open profile
         }
     }
 
     override fun getItemCount() = users.size
+
+    fun updateUsers(newUsers: List<UserProfileDto>) {
+        users.clear()
+        users.addAll(newUsers)
+        notifyDataSetChanged()
+    }
 }

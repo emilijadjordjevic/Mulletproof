@@ -98,7 +98,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             toast("Please upload image")
             return
         }
-
+//setGender()
         uploadImageThenSetGender()
     }
 
@@ -147,6 +147,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     requireActivity().finish()
                 } else {
                     toast("Gender update failed: ${response.code()}")
+                    Log.d("genderr", response.toString())
                 }
             }
 

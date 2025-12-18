@@ -126,16 +126,16 @@ interface ApiInterface {
 
 
     @GET("api/users/exclude/{id}")
-    fun getUsersExceptMe(
+    suspend fun getUsersExceptMe(
         @Path("id") userId: String
-    ): Call<List<UserProfileDto>>
+    ): Response<List<UserProfileDto>>
 
     @GET("api/users/filter")
-    fun getFilteredUsers(
+    suspend fun getFilteredUsers(
         @Query("excludedUserId") excludedUserId: String,
         @Query("city") city: String?,
         @Query("universityId") universityId: String?
-    ): Call<List<UserProfileDto>>
+    ): Response<List<UserProfileDto>>
 
 
 }

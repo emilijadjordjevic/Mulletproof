@@ -12,6 +12,7 @@ import com.example.start.shared.data_classes.responses.UploadPictureResponse
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
+import retrofit2.Call
 import retrofit2.Response
 import java.io.File
 
@@ -36,4 +37,10 @@ class UserRepository(private val api: ApiInterface) {
         val part = MultipartBody.Part.createFormData("image", imageFile.name, requestFile)
         return api.uploadPicture(userId, part)
     }
+
+    suspend fun getFilteredUsers(userId: String, city: String?, universityId: String?): Response<List<UserProfileDto>> =
+        api.getFilteredUsers(userId, city, universityId)
+
+    suspend fun getUsersExceptMe(userId: String): Response<List<UserProfileDto>> =
+        api.getUsersExceptMe(userId)
 }
