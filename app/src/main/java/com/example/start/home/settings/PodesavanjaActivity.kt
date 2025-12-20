@@ -2,19 +2,50 @@ package com.example.start.home.settings
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.start.home.settings.BlokiraniKorisnikActivity
 import com.example.start.R
+import androidx.activity.viewModels
 
 
 class PodesavanjaActivity : AppCompatActivity() {
 
+    private val userViewModel: UserProfileViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_podesavanja)
+        val profileImage = findViewById<ImageView>(R.id.profileIcon)
+        val nameText = findViewById<TextView>(R.id.tvName)
+        val emailText = findViewById<TextView>(R.id.tvEmail)
+
+        userViewModel.profile.observe(this) { user ->
+            nameText.text = "${user.firstName} ${user.lastName}"
+            emailText.text = user.city ?: ""
+            android.util.Log.d("PROFILE_IMAGE", "url = ${user.profileImageUrl}")
+            user.profileImageUrl?.let { imagePath ->
+                val fullUrl =
+                    if (imagePath.startsWith("http"))
+                        imagePath
+                    else
+                        "http://192.168.1.22:5050/$imagePath"
+
+                Glide.with(this)
+                    .load(fullUrl)
+                    .placeholder(R.drawable.logomulletproof)
+                    .error(R.drawable.logomulletproof)
+                    .into(profileImage)
+            }
+        }
+
+
+        userViewModel.loadProfile()
 
         val rv = findViewById<RecyclerView>(R.id.rvSettings)
 

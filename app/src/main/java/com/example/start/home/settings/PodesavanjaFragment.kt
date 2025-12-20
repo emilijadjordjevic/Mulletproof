@@ -4,24 +4,52 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.start.home.settings.BlokiraniKorisnikActivity
+import com.bumptech.glide.Glide
 import com.example.start.R
 import com.example.start.profile.UserProfileActivity
 
 class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
-    private lateinit var rvSettings: RecyclerView
-    private lateinit var rvSettingsSecondary: RecyclerView
+    private val userViewModel: UserProfileViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        rvSettings = view.findViewById(R.id.rvSettings)
-        rvSettingsSecondary = view.findViewById(R.id.rvSettingsSecondary)
+        val profileImage = view.findViewById<ImageView>(R.id.profileIcon)
+        val nameText = view.findViewById<TextView>(R.id.tvName)
+        val emailText = view.findViewById<TextView>(R.id.tvEmail)
+
+        // 👇 OBSERVE PROFIL
+        userViewModel.profile.observe(viewLifecycleOwner) { user ->
+            nameText.text = "${user.firstName} ${user.lastName}"
+            emailText.text = user.city ?: ""
+
+            user.profileImageUrl?.let { imagePath ->
+                val fullUrl =
+                    if (imagePath.startsWith("http"))
+                        imagePath
+                    else
+                        "http://192.168.1.22:5050/$imagePath"
+
+                Glide.with(requireContext())
+                    .load(fullUrl)
+                    .placeholder(R.drawable.logomulletproof)
+                    .error(R.drawable.logomulletproof)
+                    .into(profileImage)
+            }
+        }
+
+        userViewModel.loadProfile()
+
+        // === SETTINGS LIST ===
+        val rvSettings = view.findViewById<RecyclerView>(R.id.rvSettings)
+        rvSettings.layoutManager = LinearLayoutManager(requireContext())
 
         val items = listOf(
             SettingItem("Informacije o korisniku", R.drawable.user_icon),
@@ -32,16 +60,28 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
             SettingItem("Promena statusa", R.drawable.status_icon)
         )
 
-        rvSettings.layoutManager = LinearLayoutManager(requireContext())
         rvSettings.adapter = PodesavanjaAdapter(items) { item ->
             when (item.title) {
-                "Informacije o korisniku" -> startActivity(Intent(requireContext(), UserProfileActivity::class.java))
-                "Blokirani korisnici" -> startActivity(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
-                "Jezik" -> startActivity(Intent(requireContext(), JezikActivity::class.java))
-                "Promena lozinke" -> startActivity(Intent(requireContext(), PromenaLozinkeActivity::class.java))
-                else -> Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
+                "Informacije o korisniku" ->
+                    startActivity(Intent(requireContext(), UserProfileActivity::class.java))
+
+                "Blokirani korisnici" ->
+                    startActivity(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
+
+                "Jezik" ->
+                    startActivity(Intent(requireContext(), JezikActivity::class.java))
+
+                "Promena lozinke" ->
+                    startActivity(Intent(requireContext(), PromenaLozinkeActivity::class.java))
+
+                else ->
+                    Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
             }
         }
+
+        // === SECONDARY SETTINGS ===
+        val rvSecondary = view.findViewById<RecyclerView>(R.id.rvSettingsSecondary)
+        rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 
         val secondaryItems = listOf(
             SettingItem("Tamna tema", R.drawable.dark_theme),
@@ -49,14 +89,14 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
             SettingItem("O nama", R.drawable.about_us)
         )
 
-        rvSettingsSecondary.layoutManager = LinearLayoutManager(requireContext())
-        rvSettingsSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
+        rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
             when (item.title) {
-                "O nama" -> startActivity(Intent(requireContext(), ONamaActivity::class.java))
-                else -> Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
+                "O nama" ->
+                    startActivity(Intent(requireContext(), ONamaActivity::class.java))
+
+                else ->
+                    Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
             }
         }
-
-
     }
 }

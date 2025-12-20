@@ -14,6 +14,7 @@ import com.example.start.auth.preferences.viewmodels.OptionsViewModel
 import com.example.start.R
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.home.settings.PodesavanjaActivity
+import com.example.start.home.settings.PodesavanjaFragment
 import com.google.android.material.button.MaterialButton
 import kotlin.getValue
 
@@ -54,7 +55,7 @@ class StilUcenjaActivity : AppCompatActivity() {
         }
 
         preskoci.setOnClickListener {
-            startActivity(Intent(this, PodesavanjaActivity::class.java))
+            startActivity(Intent(this, PodesavanjaFragment::class.java))
         }
     }
 }

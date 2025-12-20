@@ -15,6 +15,8 @@ import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.data_classes.responses.JwtResponse
 import com.example.start.R
 import com.example.start.auth.register.Register
+import com.example.start.home.homepage.HomeFragment
+import com.example.start.home.homepage.HomeProfileActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
@@ -90,9 +92,9 @@ class LoginActivity : AppCompatActivity() {
 
         //ovde promeniti da ne vodi na klik do Tipova
         btnLogin.setOnClickListener {
-            //val intent = Intent(this, TipoviActivity::class.java)
+            //val intent = Intent(this, HomeProfileActivity::class.java)
             //startActivity(intent)
-            startLogin("54-2022@pmf.kg.ac.rs", "z")
+            startLogin("31-2022@pmf.kg.ac.rs", "ana")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)
