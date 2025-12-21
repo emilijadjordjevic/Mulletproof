@@ -1,4 +1,5 @@
 package com.example.start
+import android.R
 import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.http.Body
@@ -89,7 +90,7 @@ interface ApiInterface {
         @Path("facultyId") facultyId: String
     ): Response<List<StudyProgramDto>>
 
-    @GET("api/university/programs/{studyProgramId}/years")
+    @GET("api/faculty/programs/{studyProgramId}/years")
     suspend fun getStudyYears(
         @Path("studyProgramId") studyProgramId: String
     ): Response<List<StudyYearDto>>
@@ -105,6 +106,9 @@ interface ApiInterface {
         @Path("categoryId") categoryId: Int
     ): List<OptionDto>
 
+    @GET("api/category")
+    suspend fun getAllCategories(): List<CategoryDto>
 
-
+    @PUT("api/users/me/options")
+    suspend fun replaceMyOptions(@Body dto: UpdateUserOptionsDto): Response<MessageResponse>
 }

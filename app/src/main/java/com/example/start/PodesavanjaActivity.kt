@@ -30,12 +30,15 @@ class PodesavanjaActivity : AppCompatActivity() {
             SettingItem("Promena statusa", R.drawable.status_icon)
         )
 
-
-
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = PodesavanjaAdapter(items) { item ->
             when (item.title) {
 
+                "Korisničke preference" -> {
+                    startActivity(
+                        Intent(this, EditPreferencesActivity::class.java)
+                    )
+                }
                 "Blokirani korisnici" -> {
                     startActivity(
                         Intent(this, BlokiraniKorisnikActivity::class.java)

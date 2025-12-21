@@ -27,4 +27,12 @@ class UserRepository(private val api: ApiInterface) {
         val part = MultipartBody.Part.createFormData("image", imageFile.name, requestFile)
         return api.uploadPicture(userId, part)
     }
+
+    suspend fun getAllCategories(): List<CategoryDto> = api.getAllCategories()
+
+    suspend fun getOptionsByCategory(categoryId: Int): List<OptionDto> =
+        api.getOptionsByCategory(categoryId)
+
+    suspend fun replaceMyOptions(optionIds: List<Int>): Response<MessageResponse> =
+        api.replaceMyOptions(UpdateUserOptionsDto(optionIds))
 }

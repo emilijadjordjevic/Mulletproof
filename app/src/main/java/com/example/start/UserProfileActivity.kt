@@ -37,6 +37,7 @@ class UserProfileActivity : AppCompatActivity() {
 
     private var selectedProgramId: String? = null
     private var selectedYearId: String? = null
+    private var pendingStudyYearId: String? = null
     private var programNameToId: Map<String, String> = emptyMap()
     private var yearLabelToId: Map<String, String> = emptyMap()
 
@@ -309,13 +310,27 @@ class UserProfileActivity : AppCompatActivity() {
     }
 
     private fun bindYears(list: List<StudyYearDto>) {
-        val labels = list.map { y -> "${y.code} - Year ${y.yearNumber} (${y.level})" }
-        yearLabelToId = labels.zip(list.map { it.id }).toMap()
+        val labelById = list.associate { y ->
+            y.id to "${y.code} - Year ${y.yearNumber} (${y.level})"
+        }
+        val labels = labelById.values.toList()
+        yearLabelToId = labelById.entries.associate { it.value to it.key }
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, labels)
         actvStudyLevel.setAdapter(adapter)
         actvStudyLevel.threshold = 1
         actvStudyLevel.setOnClickListener { actvStudyLevel.showDropDown() }
+
+        pendingStudyYearId?.let { yearId ->
+            val label = labelById[yearId]
+            if (label != null) {
+                isUpdatingUI = true
+                actvStudyLevel.setText(label, false)
+                selectedYearId = yearId
+                isUpdatingUI = false
+            }
+            pendingStudyYearId = null
+        }
     }
 
     private fun openImagePicker() {

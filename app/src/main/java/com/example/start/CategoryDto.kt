@@ -1,0 +1,7 @@
+package com.example.start
+
+data class CategoryDto(
+    val id: Int,
+    val name: String,
+    val options: List<OptionDto> = emptyList()
+)

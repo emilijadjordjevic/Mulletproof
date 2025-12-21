@@ -33,6 +33,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSettings.adapter = PodesavanjaAdapter(items) { item ->
             when (item.title) {
                 "Informacije o korisniku" -> startActivity(Intent(requireContext(), UserProfileActivity::class.java))
+                "Korisničke preference" -> startActivity(Intent(requireContext(), EditPreferencesActivity::class.java))
                 "Blokirani korisnici" -> startActivity(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
                 "Jezik" -> startActivity(Intent(requireContext(), JezikActivity::class.java))
                 "Promena lozinke" -> startActivity(Intent(requireContext(), PromenaLozinkeActivity::class.java))

@@ -4,6 +4,6 @@ data class StudyYearDto(
     val id: String,
     val code: String,
     val yearNumber: Int,
-    val level: Int
+    val level: StudyLevel
 )
 
