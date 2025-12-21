@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.home.settings.BlokiraniKorisnikActivity
 import com.example.start.R
+import com.example.start.profile.EditPreferencesActivity
 
 
 class PodesavanjaActivity : AppCompatActivity() {

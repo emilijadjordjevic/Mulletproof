@@ -2,13 +2,17 @@ package com.example.start.profile.repositories
 
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.api.ApiInterface
+import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.OptionDto
 import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
 import com.example.start.shared.data_classes.dtos.UpdateGenderDto
+import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.ApiResponse
+import com.example.start.shared.data_classes.responses.MessageResponse
 import com.example.start.shared.data_classes.responses.UploadPictureResponse
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody

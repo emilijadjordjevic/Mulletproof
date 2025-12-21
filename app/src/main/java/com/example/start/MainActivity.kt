@@ -8,7 +8,6 @@ import androidx.cardview.widget.CardView
 import android.view.animation.AnimationUtils
 import com.example.start.auth.login.LoginActivity
 
-
 //  todo - add image upload
 //  todo - acitvity_register.xml - style todo's
 //  todo - pocetna logo gradient

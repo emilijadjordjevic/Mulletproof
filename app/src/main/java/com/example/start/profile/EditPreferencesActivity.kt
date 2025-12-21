@@ -1,7 +1,8 @@
-package com.example.start
+package com.example.start.profile
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.example.start.R
 
 class EditPreferencesActivity : AppCompatActivity() {
 

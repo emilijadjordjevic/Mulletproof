@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.home.settings.BlokiraniKorisnikActivity
 import com.example.start.R
+import com.example.start.profile.EditPreferencesActivity
 import com.example.start.profile.UserProfileActivity
 
 class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
