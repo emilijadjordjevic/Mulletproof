@@ -1,0 +1,59 @@
+package com.example.start.home.homepage
+
+import android.os.Bundle
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.example.start.R
+import com.example.start.shared.data_classes.dtos.UserProfileDto
+import de.hdodenhof.circleimageview.CircleImageView
+
+class HomeFragment : Fragment(R.layout.fragment_home) {
+
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var userAdapter: UserAdapter
+    private lateinit var viewModel: HomeViewModel
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        recyclerView = view.findViewById(R.id.usersRecyclerView)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
+        userAdapter = UserAdapter(mutableListOf())
+        recyclerView.adapter = userAdapter
+
+        viewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]
+
+        // Observe current user for header
+        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
+            user?.let { updateHeader(it) }
+        }
+
+        // Observe filtered users for RecyclerView
+        viewModel.filteredUsers.observe(viewLifecycleOwner) { users ->
+            userAdapter.updateUsers(users)
+        }
+
+        // Observe errors
+        viewModel.error.observe(viewLifecycleOwner) { error ->
+            error?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    private fun updateHeader(user: UserProfileDto1) {
+        val headerLayout = requireView().findViewById<LinearLayout>(R.id.headerLayout)
+        val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
+        val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
+        usernameText.text = user.firstName
+
+        val profileImageUrl = "http://192.168.1.50:5050${user.profileImageUrl}"
+        Glide.with(requireContext()).load(profileImageUrl).into(profileImage)
+    }
+}

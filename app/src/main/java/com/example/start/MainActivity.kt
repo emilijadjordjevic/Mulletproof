@@ -2,21 +2,11 @@ package com.example.start
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.start.ui.theme.StartTheme
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import androidx.cardview.widget.CardView
 import android.view.animation.AnimationUtils
+import com.example.start.auth.login.LoginActivity
 
 
 //  todo - add image upload

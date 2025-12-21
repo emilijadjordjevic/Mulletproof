@@ -17,10 +17,10 @@
         android:usesCleartextTraffic="true">
 
         <activity
-            android:name=".HomeActivity"
+            android:name=".home.homepage.HomeActivity"
             android:exported="false" />
         <activity
-            android:name=".LoginActivity"
+            android:name=".auth.login.LoginActivity"
             android:exported="false" />
 
         <activity
@@ -34,20 +34,20 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".TipoviActivity" />
-
-        <activity android:name=".AkademskaInteresovanjaActivity" />
-        <activity android:name=".StilUcenjaActivity"/>
-        <activity android:name=".PodesavanjaActivity"/>
-        <activity android:name=".BlokiraniKorisnikActivity" />
-        <activity android:name=".PromenaLozinkeActivity" />
-        <activity android:name=".JezikActivity" />
-        <activity android:name=".UserProfileActivity" />
+        <activity android:name=".auth.preferences.TipoviActivity" />
+        <activity android:name=".home.settings.ONamaActivity" />
+        <activity android:name=".auth.preferences.AkademskaInteresovanjaActivity" />
+        <activity android:name=".auth.preferences.StilUcenjaActivity"/>
+        <activity android:name=".home.settings.PodesavanjaActivity"/>
+        <activity android:name=".home.settings.BlokiraniKorisnikActivity" />
+        <activity android:name=".home.settings.PromenaLozinkeActivity" />
+        <activity android:name=".home.settings.JezikActivity" />
+        <activity android:name=".profile.UserProfileActivity" />
         <activity
             android:name=".EditPreferencesActivity"
             android:exported="false" />
         <activity
-            android:name=".Register"
+            android:name=".auth.register.Register"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -60,6 +60,8 @@
                     android:scheme="mulletproof" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".home.homepage.HomeProfileActivity" />
 
     </application>
 

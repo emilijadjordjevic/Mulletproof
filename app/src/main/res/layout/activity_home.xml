@@ -18,6 +18,7 @@
         android:layout_height="wrap_content"
         app:menu="@menu/bottom_nav_menu"
         app:layout_constraintBottom_toBottomOf="parent"
-
-        app:itemTextColor="@color/purple_figma"/>
+        app:itemTextColor="@color/purple_figma"
+        app:backgroundTint="@color/white"
+        app:itemIconTint="@color/purple_figma"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
