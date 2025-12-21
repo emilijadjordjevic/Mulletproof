@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs;
+using MulletProof.ByStudents4Students.Application.DTOs.Category;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
@@ -146,6 +147,15 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             await _studySelection.SelectStudyYearAsync(userId, dto.StudyYearId);
 
             return Ok(new { message = "Study year selected successfully." });
+        }
+
+        [Authorize]
+        [HttpPut("me/options")]
+        public async Task<IActionResult> ReplaceMyOptions([FromBody] UpdateUserOptionsDto dto)
+        {
+            var userId = User.GetUserId();
+            await _userService.ReplaceUserOptionsAsync(userId, dto.OptionIds);
+            return Ok(new { message = "Preferences updated." });
         }
     }
 }

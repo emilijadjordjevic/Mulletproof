@@ -143,5 +143,41 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .FirstOrDefaultAsync(u => u.Id == id);
             
         }
+
+        public async Task ReplaceUserOptionsAsync(Guid userId, List<int> optionIds)
+        {
+            optionIds ??= new List<int>();
+            optionIds = optionIds.Where(x => x > 0).Distinct().ToList();
+
+            var currentOptionIds = await _context.UserOptions
+                .Where(uo => uo.UserId == userId)
+                .Select(uo => uo.OptionId)
+                .ToListAsync();
+
+            var toAdd = optionIds.Except(currentOptionIds).ToList();
+            var toRemove = currentOptionIds.Except(optionIds).ToList();
+
+            if (toRemove.Count > 0)
+            {
+                var rowsToRemove = await _context.UserOptions
+                    .Where(uo => uo.UserId == userId && toRemove.Contains(uo.OptionId))
+                    .ToListAsync();
+
+                _context.UserOptions.RemoveRange(rowsToRemove);
+            }
+
+            if (toAdd.Count > 0)
+            {
+                var rowsToAdd = toAdd.Select(optId => new UserOption
+                {
+                    UserId = userId,
+                    OptionId = optId
+                });
+
+                await _context.UserOptions.AddRangeAsync(rowsToAdd);
+            }
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

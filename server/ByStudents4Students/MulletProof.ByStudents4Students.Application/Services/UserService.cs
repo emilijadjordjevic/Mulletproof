@@ -144,5 +144,12 @@ namespace MulletProof.ByStudents4Students.Application.Services
             if (dto.StudyYearId.HasValue && dto.StudyYearId.Value != Guid.Empty)
                 await _studySelection.SelectStudyYearAsync(userId, dto.StudyYearId.Value);
         }
+
+        public async Task ReplaceUserOptionsAsync(Guid userId, List<int> optionIds)
+        {
+            var user = await _userRepo.GetByIdAsync(userId) ?? throw new NotFoundException("User not found");
+
+            await _userRepo.ReplaceUserOptionsAsync(userId, optionIds);
+        }
     }
 }
