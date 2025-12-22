@@ -151,5 +151,10 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             await _userRepo.ReplaceUserOptionsAsync(userId, optionIds);
         }
+
+        public async Task<List<int>> GetUserOptionIdsAsync(Guid userId)
+        {
+            return await _userRepo.GetOptionIdsByUserIdAsync(userId);
+        }
     }
 }

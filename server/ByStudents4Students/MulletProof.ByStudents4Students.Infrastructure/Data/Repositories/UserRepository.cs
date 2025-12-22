@@ -179,5 +179,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 
             await _context.SaveChangesAsync();
         }
+
+        public Task<List<int>> GetOptionIdsByUserIdAsync(Guid userId)
+        {
+            return _context.UserOptions
+                .Where(uo => uo.UserId == userId)
+                .Select(uo => uo.OptionId)
+                .ToListAsync();
+        }
     }
 }

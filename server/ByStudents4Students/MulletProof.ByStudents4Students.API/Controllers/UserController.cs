@@ -150,6 +150,15 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         }
 
         [Authorize]
+        [HttpGet("me/options")]
+        public async Task<IActionResult> GetMyOptions()
+        {
+            var userId = User.GetUserId();
+            var optionIds = await _userService.GetUserOptionIdsAsync(userId);
+            return Ok(optionIds);
+        }
+
+        [Authorize]
         [HttpPut("me/options")]
         public async Task<IActionResult> ReplaceMyOptions([FromBody] UpdateUserOptionsDto dto)
         {

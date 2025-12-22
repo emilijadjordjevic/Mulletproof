@@ -21,5 +21,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task ReplaceUserOptionsAsync(Guid userId, List<int> optionIds);
         Task<UserProfileDto> GetUserProfileAsync(Guid userId);
         Task UpdateUserProfileAsync(Guid userId, UpdateUserProfileDto dto);
+        Task<List<int>> GetUserOptionIdsAsync(Guid userId);
     }
 }
