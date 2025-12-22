@@ -1,9 +1,11 @@
 package com.example.start.home.homepage
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
+import com.example.start.MapeActivity
 import com.example.start.R
 import com.example.start.home.search.SearchFragment
 import com.example.start.home.settings.PodesavanjaFragment
@@ -47,7 +49,6 @@ class HomeActivity : AppCompatActivity() {
     private fun setupBottomNavigation() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
 
-        // Add all fragments once and hide them initially
         supportFragmentManager.beginTransaction()
             .add(R.id.fragmentContainer, homeFragment, "HOME")
             .add(R.id.fragmentContainer, searchFragment, "SEARCH")
@@ -58,15 +59,29 @@ class HomeActivity : AppCompatActivity() {
 
         bottomNav.setOnItemSelectedListener {
             when (it.itemId) {
-                R.id.navigation_home -> showFragment(homeFragment)
-                R.id.navigation_search -> showFragment(searchFragment)
-                R.id.navigation_settings -> showFragment(settingsFragment)
+                R.id.navigation_home -> {
+                    showFragment(homeFragment)
+                    true
+                }
+                R.id.navigation_search -> {
+                    showFragment(searchFragment)
+                    true
+                }
+                R.id.navigation_settings -> {
+                    showFragment(settingsFragment)
+                    true
+                }
+                R.id.navigation_meetings -> {
+                    val intent = Intent(
+                        this,
+                        MapeActivity::class.java
+                    )
+                    startActivity(intent)
+                    false
+                }
+                else -> false
             }
-            true
         }
-
-        // Show home fragment by default
-        bottomNav.selectedItemId = R.id.navigation_home
     }
 
     private fun showFragment(fragment: androidx.fragment.app.Fragment) {

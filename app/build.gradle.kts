@@ -64,6 +64,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
 
+    //za mapu
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
+
     implementation("com.google.android.flexbox:flexbox:3.0.0")
 
     implementation("de.hdodenhof:circleimageview:3.1.0")
