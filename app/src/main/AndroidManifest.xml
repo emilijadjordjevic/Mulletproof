@@ -46,6 +46,7 @@
         <activity
             android:name=".profile.EditPreferencesActivity"
             android:exported="false" />
+        <activity android:name=".profile.PreferencesViewActivity" />
         <activity
             android:name=".auth.register.Register"
             android:exported="true">

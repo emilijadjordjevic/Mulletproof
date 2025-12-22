@@ -39,7 +39,7 @@
                 android:layout_centerVertical="true"
                 android:background="@android:color/transparent"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
-                android:tint="@color/purple_figma"
+                app:tint="@color/purple_figma"
                 android:contentDescription="Close" />
         </RelativeLayout>
 

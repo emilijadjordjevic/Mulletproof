@@ -28,7 +28,7 @@ class EditPreferencesFragment : Fragment() {
     private val repo by lazy { UserRepository(RetrofitInstance.api) }
     private val selectedOptionIds = linkedSetOf<Int>()
     private val originalOptionIds = linkedSetOf<Int>()
-    private val allChips = mutableListOf<Pair<Int, Chip>>() // (optionId, chip)
+    private val allChips = mutableListOf<Pair<Int, Chip>>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -43,7 +43,7 @@ class EditPreferencesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.btnClose.setOnClickListener { closeScreen() }
-        binding.btnCancel.setOnClickListener { cancelChanges() }
+        binding.btnCancel.setOnClickListener { closeScreen() }
         binding.btnSave.setOnClickListener { saveOptions() }
 
         loadScreen()
@@ -110,7 +110,6 @@ class EditPreferencesFragment : Fragment() {
                 val ids = selectedOptionIds.toList()
                 binding.btnSave.isEnabled = false
 
-                Toast.makeText(requireContext(), "Sending: $ids", Toast.LENGTH_SHORT).show()
                 Log.d("Prefs", "SAVE sending ids=$ids")
                 val resp = repo.replaceMyOptions(ids)
                 if (resp.isSuccessful) {
@@ -121,8 +120,7 @@ class EditPreferencesFragment : Fragment() {
                     ).show()
                     originalOptionIds.clear()
                     originalOptionIds.addAll(ids)
-//                    parentFragmentManager.popBackStack()
-//                    closeScreen()
+                    requireActivity().finish()
                 } else {
                     Toast.makeText(
                         requireContext(),

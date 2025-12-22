@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.start.home.settings.BlokiraniKorisnikActivity
 import com.example.start.R
 import com.example.start.profile.EditPreferencesActivity
+import com.example.start.profile.PreferencesViewActivity
 import com.example.start.profile.UserProfileActivity
 
 class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
@@ -37,7 +38,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSettings.adapter = PodesavanjaAdapter(items) { item ->
             when (item.title) {
                 "Informacije o korisniku" -> startActivity(Intent(requireContext(), UserProfileActivity::class.java))
-                "Korisničke preference" -> startActivity(Intent(requireContext(), EditPreferencesActivity::class.java))
+                "Korisničke preference" -> startActivity(Intent(requireContext(), PreferencesViewActivity::class.java))
                 "Blokirani korisnici" -> startActivity(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
                 "Jezik" -> startActivity(Intent(requireContext(), JezikActivity::class.java))
                 "Promena lozinke" -> startActivity(Intent(requireContext(), PromenaLozinkeActivity::class.java))
