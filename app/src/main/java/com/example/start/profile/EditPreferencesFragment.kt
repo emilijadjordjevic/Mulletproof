@@ -1,6 +1,7 @@
 package com.example.start.profile
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -61,6 +62,12 @@ class EditPreferencesFragment : Fragment() {
                         listOfNotNull(me?.universityName, me?.facultyName).joinToString(" • ")
                 }
 
+                val myIdsResp = repo.getMyOptionIds()
+                if (myIdsResp.isSuccessful) {
+                    selectedOptionIds.clear()
+                    selectedOptionIds.addAll(myIdsResp.body().orEmpty())
+                }
+
                 val categories: List<CategoryDto> = repo.getAllCategories()
 
                 val categoriesWithOptions = categories.map { cat ->
@@ -69,6 +76,11 @@ class EditPreferencesFragment : Fragment() {
                             repo.getOptionsByCategory(cat.id)
                         else
                             cat.options
+
+                        Log.d("Prefs", "CATEGORY ${cat.id} ${cat.name}")
+                        options.forEach {
+                            Log.d("Prefs", "→ option name=${it.name} id=${it.id}")
+                        }
 
                         Pair(cat, options)
                     }
@@ -85,7 +97,10 @@ class EditPreferencesFragment : Fragment() {
     private fun saveOptions() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val resp = repo.replaceMyOptions(selectedOptionIds.toList())
+                val ids = selectedOptionIds.toList()
+                Toast.makeText(requireContext(), "Sending: $ids", Toast.LENGTH_SHORT).show()
+                Log.d("Prefs", "SAVE sending ids=$ids")
+                val resp = repo.replaceMyOptions(ids)
                 if (resp.isSuccessful) {
                     Toast.makeText(
                         requireContext(),
@@ -121,13 +136,25 @@ class EditPreferencesFragment : Fragment() {
                 val chip = Chip(requireContext()).apply {
                     text = option.name
                     isCheckable = true
-                    isCheckedIconVisible = false
-
+                    isCheckedIconVisible = true
+                    chipStrokeWidth = 2f
+                    isChipIconVisible = false
                     isChecked = selectedOptionIds.contains(option.id)
 
-                    setOnCheckedChangeListener { _, checked ->
-                        if (checked) selectedOptionIds.add(option.id)
+                    setOnClickListener {
+//                        Log.d("Prefs", "CLICK optionId=${option.id} BEFORE isChecked=$isChecked")
+//
+//                        isChecked = !isChecked
+//
+//                        Log.d("Prefs", "CLICK optionId=${option.id} AFTER isChecked=$isChecked")
+//
+//                        if (isChecked) selectedOptionIds.add(option.id)
+//                        else selectedOptionIds.remove(option.id)
+//
+                        if (isChecked) selectedOptionIds.add(option.id)
                         else selectedOptionIds.remove(option.id)
+
+                        Log.d("Prefs", "selectedOptionIds=$selectedOptionIds")
                     }
                 }
                 sectionBinding.chipGroup.addView(chip)

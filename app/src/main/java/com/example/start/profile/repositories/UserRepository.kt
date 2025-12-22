@@ -58,4 +58,6 @@ class UserRepository(private val api: ApiInterface) {
 
     suspend fun getUsersExceptMe(userId: String): Response<List<UserProfileDto1>> =
         api.getUsersExceptMe(userId)
+
+    suspend fun getMyOptionIds(): Response<List<Int>> = api.getMyOptionIds()
 }
