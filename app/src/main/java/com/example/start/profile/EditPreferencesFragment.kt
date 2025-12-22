@@ -15,6 +15,7 @@ import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
 import androidx.lifecycle.lifecycleScope
 import android.widget.Toast
+import com.example.start.R
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -26,6 +27,8 @@ class EditPreferencesFragment : Fragment() {
 
     private val repo by lazy { UserRepository(RetrofitInstance.api) }
     private val selectedOptionIds = linkedSetOf<Int>()
+    private val originalOptionIds = linkedSetOf<Int>()
+    private val allChips = mutableListOf<Pair<Int, Chip>>() // (optionId, chip)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,9 +42,8 @@ class EditPreferencesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-//        showFakeData()
-        binding.btnClose.setOnClickListener { parentFragmentManager.popBackStack() }
-        binding.btnCancel.setOnClickListener { parentFragmentManager.popBackStack() }
+        binding.btnClose.setOnClickListener { closeScreen() }
+        binding.btnCancel.setOnClickListener { cancelChanges() }
         binding.btnSave.setOnClickListener { saveOptions() }
 
         loadScreen()
@@ -63,9 +65,17 @@ class EditPreferencesFragment : Fragment() {
                 }
 
                 val myIdsResp = repo.getMyOptionIds()
+                Log.d("Prefs", "ME/OPTIONS code=${myIdsResp.code()} body=${myIdsResp.body()}")
+                Log.d("Prefs", "ME/OPTIONS err=${myIdsResp.errorBody()?.string()}")
                 if (myIdsResp.isSuccessful) {
+                    val ids = myIdsResp.body().orEmpty()
+                    Log.d("Prefs", "ME/OPTIONS ids loaded = $ids")
+                    originalOptionIds.clear()
+                    originalOptionIds.addAll(ids)
+
                     selectedOptionIds.clear()
-                    selectedOptionIds.addAll(myIdsResp.body().orEmpty())
+                    selectedOptionIds.addAll(ids)
+                    Log.d("Prefs", "selectedOptionIds NOW = $selectedOptionIds")
                 }
 
                 val categories: List<CategoryDto> = repo.getAllCategories()
@@ -98,6 +108,8 @@ class EditPreferencesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val ids = selectedOptionIds.toList()
+                binding.btnSave.isEnabled = false
+
                 Toast.makeText(requireContext(), "Sending: $ids", Toast.LENGTH_SHORT).show()
                 Log.d("Prefs", "SAVE sending ids=$ids")
                 val resp = repo.replaceMyOptions(ids)
@@ -107,7 +119,10 @@ class EditPreferencesFragment : Fragment() {
                         resp.body()?.message ?: "Sačuvano.",
                         Toast.LENGTH_SHORT
                     ).show()
-                    parentFragmentManager.popBackStack()
+                    originalOptionIds.clear()
+                    originalOptionIds.addAll(ids)
+//                    parentFragmentManager.popBackStack()
+//                    closeScreen()
                 } else {
                     Toast.makeText(
                         requireContext(),
@@ -117,13 +132,18 @@ class EditPreferencesFragment : Fragment() {
                 }
             } catch (e: Exception) {
                 Toast.makeText(requireContext(), "Greška: ${e.message}", Toast.LENGTH_LONG).show()
+            } finally {
+                binding.btnSave.isEnabled = true
             }
         }
     }
 
-    private fun renderCategories(categoriesWithOptions: List<Pair<CategoryDto, List<com.example.start.shared.data_classes.dtos.OptionDto>>>) {
+    private fun renderCategories(
+        categoriesWithOptions: List<Pair<CategoryDto, List<com.example.start.shared.data_classes.dtos.OptionDto>>>
+    ) {
         binding.sectionsContainer.removeAllViews()
         val inflater = LayoutInflater.from(requireContext())
+        allChips.clear()
 
         categoriesWithOptions.forEach { (category, options) ->
             val sectionBinding =
@@ -141,22 +161,26 @@ class EditPreferencesFragment : Fragment() {
                     isChipIconVisible = false
                     isChecked = selectedOptionIds.contains(option.id)
 
-                    setOnClickListener {
-//                        Log.d("Prefs", "CLICK optionId=${option.id} BEFORE isChecked=$isChecked")
-//
-//                        isChecked = !isChecked
-//
-//                        Log.d("Prefs", "CLICK optionId=${option.id} AFTER isChecked=$isChecked")
-//
-//                        if (isChecked) selectedOptionIds.add(option.id)
-//                        else selectedOptionIds.remove(option.id)
-//
-                        if (isChecked) selectedOptionIds.add(option.id)
-                        else selectedOptionIds.remove(option.id)
+                    chipBackgroundColor = resources.getColorStateList(R.color.pref_chip_bg, null)
+                    setTextColor(resources.getColorStateList(R.color.pref_chip_text, null))
+                    chipStrokeColor = resources.getColorStateList(R.color.pref_chip_stroke, null)
+                    chipStrokeWidth = 2f
+                    chipCornerRadius = 999f
 
-                        Log.d("Prefs", "selectedOptionIds=$selectedOptionIds")
-                    }
+                    isChecked = selectedOptionIds.contains(option.id)
                 }
+
+                allChips.add(option.id to chip)
+
+                chip.setOnCheckedChangeListener(null)
+                chip.isChecked = selectedOptionIds.contains(option.id)
+                chip.setOnCheckedChangeListener { _, checked ->
+                    if (checked) selectedOptionIds.add(option.id)
+                    else selectedOptionIds.remove(option.id)
+
+                    Log.d("Prefs", "selectedOptionIds=$selectedOptionIds")
+                }
+
                 sectionBinding.chipGroup.addView(chip)
             }
 
@@ -164,8 +188,31 @@ class EditPreferencesFragment : Fragment() {
         }
     }
 
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun closeScreen() {
+        requireActivity().finish()
+    }
+
+    private fun cancelChanges() {
+        selectedOptionIds.clear()
+        selectedOptionIds.addAll(originalOptionIds)
+
+        refreshAllChips()
+
+        Toast.makeText(requireContext(), "Vraćeno na sačuvane preference.", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun refreshAllChips() {
+        allChips.forEach { (optionId, chip) ->
+            val shouldBeChecked = selectedOptionIds.contains(optionId)
+            if (chip.isChecked != shouldBeChecked) {
+                chip.isChecked = shouldBeChecked
+            }
+        }
     }
 }

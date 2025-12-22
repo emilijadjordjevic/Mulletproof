@@ -149,6 +149,6 @@ interface ApiInterface {
         @Query("universityId") universityId: String?
     ): Response<List<UserProfileDto1>>
 
-    @GET("api/user/me/options")
+    @GET("api/users/me/options")
     suspend fun getMyOptionIds(): Response<List<Int>>
 }
