@@ -94,7 +94,7 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             //val intent = Intent(this, HomeProfileActivity::class.java)
             //startActivity(intent)
-            startLogin("31-2022@pmf.kg.ac.rs", "ana")
+           startLogin("31-2022@pmf.kg.ac.rs", "ana")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)

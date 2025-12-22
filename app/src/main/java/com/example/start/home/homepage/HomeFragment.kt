@@ -1,6 +1,7 @@
 package com.example.start.home.homepage
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -43,7 +44,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         // Observe errors
         viewModel.error.observe(viewLifecycleOwner) { error ->
-            error?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+            error?.let {
+                Log.d("Greska", it)
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
         }
     }
 
