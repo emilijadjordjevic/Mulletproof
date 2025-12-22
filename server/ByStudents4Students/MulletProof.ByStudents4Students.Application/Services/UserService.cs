@@ -7,6 +7,7 @@ using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
+using MulletProof.ByStudents4Students.Common.Helpers;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.Application.Services
@@ -155,6 +156,32 @@ namespace MulletProof.ByStudents4Students.Application.Services
         public async Task<List<int>> GetUserOptionIdsAsync(Guid userId)
         {
             return await _userRepo.GetOptionIdsByUserIdAsync(userId);
+        }
+
+        public async Task ChangePasswordAsync(Guid userId, ChangePasswordDto dto)
+        {
+            if (dto == null)
+                throw new BadRequestException("Payload is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.CurrentPassword))
+                throw new BadRequestException("CurrentPassword is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.NewPassword))
+                throw new BadRequestException("NewPassword is required.");
+
+            if (dto.CurrentPassword == dto.NewPassword)
+                throw new BadRequestException("New password must be different from the current password.");
+
+            var user = await _userRepo.GetByIdAsync(userId)
+                ?? throw new NotFoundException("User not found");
+
+            var ok = PasswordHelper.VerifyPassword(dto.CurrentPassword, user.PasswordHash);
+            if (!ok)
+                throw new BadRequestException("Current password is incorrect.");
+
+            user.PasswordHash = PasswordHelper.HashPassword(dto.NewPassword);
+
+            await _userRepo.UpdatePasswordHashAsync(userId, user.PasswordHash);
         }
     }
 }

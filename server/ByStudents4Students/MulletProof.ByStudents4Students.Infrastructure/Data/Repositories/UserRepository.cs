@@ -3,6 +3,7 @@ using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Common.Exceptions;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
@@ -79,9 +80,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             }
             catch (Exception ex)
             {
-                // Log the exception somewhere, e.g., console for now
                 Console.WriteLine(ex);
-                throw; // rethrow to keep behavior but see details in output
+                throw; 
             }
         }
 
@@ -186,6 +186,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Where(uo => uo.UserId == userId)
                 .Select(uo => uo.OptionId)
                 .ToListAsync();
+        }
+
+        public async Task UpdatePasswordHashAsync(Guid userId, string newPasswordHash)
+        {
+            var affected = await _context.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(u => u.PasswordHash, newPasswordHash));
+
+            if (affected == 0)
+                throw new NotFoundException("User not found");
         }
     }
 }

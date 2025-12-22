@@ -19,5 +19,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task ReplaceUserOptionsAsync(Guid userId, List<int> optionIds);
         Task<User?> GetByIdWithProfileRefsAsync(Guid id);
         Task<List<int>> GetOptionIdsByUserIdAsync(Guid userId);
+        Task UpdatePasswordHashAsync(Guid userId, string passwordHash);
     }
 }

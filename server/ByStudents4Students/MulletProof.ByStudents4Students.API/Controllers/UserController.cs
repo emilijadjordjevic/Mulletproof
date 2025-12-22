@@ -41,6 +41,15 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Profile updated successfully" });
         }
 
+        [Authorize]
+        [HttpPost("me/change-password")]
+        public async Task<IActionResult> ChangeMyPassword([FromBody] ChangePasswordDto dto)
+        {
+            var userId = User.GetUserId();
+            await _userService.ChangePasswordAsync(userId, dto);
+            return Ok(new { message = "Password changed successfully." });
+        }
+
         [HttpPatch("{id:guid}/profile")]
         public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateUserProfileDto dto)
         {
