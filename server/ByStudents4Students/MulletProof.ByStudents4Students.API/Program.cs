@@ -74,6 +74,9 @@ builder.Services.AddScoped<IAuthService, AuthService>(); builder.Services.AddSco
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IUserContext, UserContext>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowConfiguredOrigins", policy =>

@@ -1,4 +1,4 @@
-﻿namespace MulletProof.ByStudents4Students.Application.DTOs.Chats
+﻿namespace MulletProof.ByStudents4Students.Application.DTOs.Chats.Response
 {
     public class ChatMemberDto
     {
