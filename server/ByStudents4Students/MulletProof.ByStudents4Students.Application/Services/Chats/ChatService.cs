@@ -17,14 +17,16 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
         private readonly IChatMemberRepository _memberships;
         private readonly IChatInviteRepository _invites;
         private readonly IChatMessageRepository _messages;
+        private readonly IRealtimeNotifier _realtimeNotifier;
 
-        public ChatService(IUserContext user, IChatRepository chats, IChatMemberRepository membership, IChatInviteRepository inviets, IChatMessageRepository messages)
+        public ChatService(IUserContext user, IChatRepository chats, IChatMemberRepository membership, IChatInviteRepository inviets, IChatMessageRepository messages, IRealtimeNotifier notifier)
         {
             _user = user;
             _chats = chats;
             _memberships = membership;
             _invites = inviets;
             _messages = messages;
+            _realtimeNotifier = notifier;
         }
 
         public async Task AcceptInviteAsync(Guid inviteId)
@@ -221,7 +223,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             var dto = new ChatMessageDto { Id = msg.Id, ChatId = msg.ChatId, SenderUserId = msg.SenderUserId, Content = msg.Content, CreatedAt = msg.CreatedAt };
 
-            //await _realtime.NotifyChatMessageAsync(req.ChatId, dto, recipients, ct);
+            await _realtimeNotifier.NotifyChatMessageAsync(req.ChatId, dto, recipients);
 
             return dto;
         }

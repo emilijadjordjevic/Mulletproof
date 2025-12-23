@@ -16,6 +16,8 @@ using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Services.Chats;
 using MullerProof.ByStudents4Students.Hubs.Service;
+using MulletProof.ByStudents4Students.Common.Registry;
+using MullerProof.ByStudents4Students.Hubs.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -87,6 +89,11 @@ builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddSignalR();
+
+builder.Services.AddSingleton<IConnectionRegistry, ConnectionRegistry>();
+
+builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUserContext, UserContext>();
@@ -136,6 +143,7 @@ if (app.Environment.IsDevelopment())
 
 //app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.MapHub<ChatHub>("/hubs/chat");
 
 app.UseMiddleware<MulletProof.ByStudents4Students.API.Middleware.ErrorHandlingMiddleware>();
 
