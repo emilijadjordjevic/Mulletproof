@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    tools:context=".MapeActivity">
 
     <org.osmdroid.views.MapView
         android:id="@+id/mapView"
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Mapa"
-                android:textColor="#6A1B9A"
+                android:textColor="@color/purple_figma"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -67,7 +67,7 @@
         android:id="@+id/infoBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#F3E5F5"
+        android:background="@drawable/mape_bg"
         android:padding="12dp"
         app:layout_constraintBottom_toTopOf="@+id/userCard"
         app:layout_constraintEnd_toEndOf="parent"
@@ -78,7 +78,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Korisnici u radijusu od 2km"
-            android:textColor="#6A1B9A"
+            android:textColor="@color/purple_figma"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -147,8 +147,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:text="Fakultet inženjerskih nauka"
-                android:textColor="#6A1B9A"
-                android:textSize="14sp"
+                android:textColor="@color/purple_figma"
+                android:textSize="12sp"
                 app:layout_constraintBottom_toBottomOf="@id/ivSchool"
                 app:layout_constraintEnd_toStartOf="@+id/tvDistance"
                 app:layout_constraintStart_toEndOf="@id/ivSchool"
@@ -170,7 +170,7 @@
                 android:layout_marginStart="4dp"
                 android:text="Kragujevac"
                 android:textColor="#757575"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 app:layout_constraintBottom_toBottomOf="@id/ivLoc"
                 app:layout_constraintStart_toEndOf="@id/ivLoc"
                 app:layout_constraintTop_toTopOf="@id/ivLoc" />
