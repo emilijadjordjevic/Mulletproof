@@ -62,6 +62,11 @@
         <activity android:name=".home.homepage.HomeProfileActivity" />
         <activity android:name=".home.meetings.MeetingHistoryActivity" />
 
+        <activity
+            android:name=".home.meetings.MeetingDetailsActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+
     </application>
 
 </manifest>

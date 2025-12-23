@@ -16,10 +16,18 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         val recycler = view.findViewById<RecyclerView>(R.id.meetingsRecycler)
 
         recycler.layoutManager = LinearLayoutManager(requireContext())
-        recycler.adapter = MeetingsAdapter(getDummyData())
 
+        // Inicijalizacija adaptera sa onItemClick logikom
+        recycler.adapter = MeetingsAdapter(getDummyData()) { meeting ->
+            // Ovo se izvršava kada korisnik klikne na sastanak
+            val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
+                putExtra("MEETING_TITLE", meeting.title)
+                putExtra("MEETING_TIME", meeting.time)
+                putExtra("MEETING_LOCATION", meeting.location)
+            }
+            startActivity(intent)
+        }
 
-        // In your fragment or activity that uses fragment_meetings.xml
         val headerLayout = view.findViewById<View>(R.id.headerLayout)
         val meetingHistory = headerLayout.findViewById<FrameLayout>(R.id.meetingHistory)
 
@@ -27,16 +35,11 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
             val intent = Intent(requireContext(), MeetingHistoryActivity::class.java)
             startActivity(intent)
         }
-
     }
 
     private fun getDummyData(): List<Meeting> {
         return listOf(
-            Meeting("Projektni sastanak - PMF", "26.11.2025 • 14:00", "Svečana sala, PMF"),
-            Meeting("Predavanje: AI u medicini", "28.11.2025 • 18:00", "Amfiteatar A1"),
-            Meeting("Konsultacije – Statistika", "25.11.2025 • 10:00", "Kabinet A-II-28"),
-            Meeting("Sastanak sa mentorom", "27.11.2025 • 16:00", "Restoran Crown"),
-            Meeting("Projektni sastanak - PMF", "26.11.2025 • 14:00", "Svečana sala, PMF"),
+            Meeting("Projektni sastanak - PMF", "26.11.2025 • 14:00", "Svečana sala, PMF Kragujevac"),
             Meeting("Predavanje: AI u medicini", "28.11.2025 • 18:00", "Amfiteatar A1"),
             Meeting("Konsultacije – Statistika", "25.11.2025 • 10:00", "Kabinet A-II-28"),
             Meeting("Sastanak sa mentorom", "27.11.2025 • 16:00", "Restoran Crown")
