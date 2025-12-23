@@ -24,5 +24,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
         {
             return await _db.ChatMembers.Where(x => x.ChatId == chatId).ToListAsync(ct); 
         }
+
+        public async Task UpdateAsync(ChatMember member, CancellationToken ct = default)
+        {
+            _db.ChatMembers.Update(member);
+            await _db.SaveChangesAsync(ct);
+        }
     }
 }

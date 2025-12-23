@@ -8,5 +8,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Ch
         Task<List<ChatMember>> GetMembersAsync(Guid chatId, CancellationToken ct = default);
 
         Task AddAsync(ChatMember member, CancellationToken ct = default);
+        Task UpdateAsync(ChatMember member, CancellationToken ct = default);
     }
 }

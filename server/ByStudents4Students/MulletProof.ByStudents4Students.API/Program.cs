@@ -11,6 +11,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text.Json.Serialization;
 using System.Text;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
+using MulletProof.ByStudents4Students.Application.Services.Chats;
+using MullerProof.ByStudents4Students.Hubs.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,6 +68,10 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IFacultyRepository, FacultyRepository>();
 builder.Services.AddScoped<IVerificationRepository, VerificationRepository>();
+builder.Services.AddScoped<IChatInviteRepository, ChatInviteRepository>();
+builder.Services.AddScoped<IChatRepository, ChatRepository>();
+builder.Services.AddScoped<IChatMemberRepository, ChatMemberRepository>();
+builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IImageService, ImageService>();
@@ -70,7 +79,10 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFacultyUniversityService, UniversityFacultyService>();
-builder.Services.AddScoped<IAuthService, AuthService>(); builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<IAuthService, AuthService>(); 
+builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 

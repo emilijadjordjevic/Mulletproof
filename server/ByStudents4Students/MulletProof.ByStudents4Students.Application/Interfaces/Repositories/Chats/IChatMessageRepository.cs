@@ -4,8 +4,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Ch
 {
     public interface IChatMessageRepository
     {
-        Task AddAsync(ChatMessage message, CancellationToken ct);
+        Task AddAsync(ChatMessage message, CancellationToken ct = default);
 
-        Task<List<ChatMessage>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct);
+        Task<List<ChatMessage>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct = default);
     }
 }
