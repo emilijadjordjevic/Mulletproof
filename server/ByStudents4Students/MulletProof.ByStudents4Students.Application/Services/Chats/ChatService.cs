@@ -5,6 +5,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
+using AutoMapper.Execution;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Chats
 {
@@ -12,11 +13,13 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
     {
         private readonly IUserContext _user;
         private readonly IChatRepository _chats;
+        private readonly IChatMemberRepository _memberships;
 
-        public ChatService(IUserContext user, IChatRepository chats)
+        public ChatService(IUserContext user, IChatRepository chats, IChatMemberRepository membership)
         {
             _user = user;
             _chats = chats;
+            _memberships = membership;
         }
         public Task AcceptInviteAsync(Guid inviteId)
         {
@@ -41,7 +44,21 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             await _chats.AddAsync(chat);
 
-            //dodati chatmembers
+            await _memberships.AddAsync(new ChatMember
+            {
+                ChatId = chat.Id,
+                UserId = _user.UserId,
+                Role = ChatMemberRole.Owner,
+                JoinedAt = DateTime.UtcNow
+            });
+
+            await _memberships.AddAsync(new ChatMember
+            {
+                ChatId = chat.Id,
+                UserId = req.OtherUserId,
+                Role = ChatMemberRole.Member,
+                JoinedAt = DateTime.UtcNow
+            });
 
             return new ChatDto {Id = chat.Id, Type = (int)chat.Type, Title = chat.Title, CreatedAt = chat.CreatedAt };
         }
@@ -60,7 +77,26 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             await _chats.AddAsync(chat);
 
-            //dodati chatmemners
+            await _memberships.AddAsync(new ChatMember
+            {
+                ChatId = chat.Id,
+                UserId = _user.UserId,
+                Role = ChatMemberRole.Owner,
+                JoinedAt = DateTime.UtcNow
+            });
+
+            foreach (var uid in req.InitialMemberUserIds.Distinct())
+            {
+                if (uid == Guid.Empty || uid == _user.UserId) continue;
+
+                await _memberships.AddAsync(new ChatMember
+                {
+                    ChatId = chat.Id,
+                    UserId = uid,
+                    Role = ChatMemberRole.Member,
+                    JoinedAt = DateTime.UtcNow
+                });
+            }
 
             return new ChatDto { Id = chat.Id, Type = (int)chat.Type, Title = chat.Title, CreatedAt = chat.CreatedAt };
         }

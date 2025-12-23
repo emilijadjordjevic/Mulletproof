@@ -23,7 +23,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
             .Where(c => _db.ChatMembers.Any(m => m.ChatId == c.Id && m.UserId == userA && m.LeftAt == null))
             .Where(c => _db.ChatMembers.Any(m => m.ChatId == c.Id && m.UserId == userB && m.LeftAt == null))
             .FirstOrDefaultAsync(ct);
-        }
+        }char  v
 
         public async Task<Chat?> GetByIdAsync(Guid chatId, CancellationToken ct)
         {
