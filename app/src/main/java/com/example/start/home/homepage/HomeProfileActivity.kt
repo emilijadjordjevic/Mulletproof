@@ -46,6 +46,11 @@ class HomeProfileActivity : AppCompatActivity() {
         bindInfoBoxes(user)
 
         Log.d("Korisnik", user.toString())
+
+        val btnBack = findViewById<TextView>(R.id.btnBack)
+        btnBack.setOnClickListener {
+            finish() // goes back to the previous screen
+        }
     }
 
     @SuppressLint("SetTextI18n")

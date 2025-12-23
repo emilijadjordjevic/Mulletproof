@@ -1,7 +1,9 @@
 package com.example.start.home.meetings
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -15,6 +17,17 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = MeetingsAdapter(getDummyData())
+
+
+        // In your fragment or activity that uses fragment_meetings.xml
+        val headerLayout = view.findViewById<View>(R.id.headerLayout)
+        val meetingHistory = headerLayout.findViewById<FrameLayout>(R.id.meetingHistory)
+
+        meetingHistory.setOnClickListener {
+            val intent = Intent(requireContext(), MeetingHistoryActivity::class.java)
+            startActivity(intent)
+        }
+
     }
 
     private fun getDummyData(): List<Meeting> {

@@ -60,6 +60,7 @@
         </activity>
 
         <activity android:name=".home.homepage.HomeProfileActivity" />
+        <activity android:name=".home.meetings.MeetingHistoryActivity" />
 
     </application>
 
