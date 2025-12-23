@@ -61,6 +61,8 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(ConfigProvider.ConnectionString));
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<IStudySelectionService, StudySelectionService>();
 builder.Services.AddScoped<IStudyYearRepository, StudyYearRepository>();
 builder.Services.AddScoped<IStudyProgramRepository, StudyProgramRepository>();
