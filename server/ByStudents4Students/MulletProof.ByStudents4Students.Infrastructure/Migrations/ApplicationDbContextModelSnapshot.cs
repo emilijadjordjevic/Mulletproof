@@ -282,6 +282,143 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("Type");
+
+                    b.ToTable("chats", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChatId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InvitedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InvitedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChatId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("InvitedUserId", "Status");
+
+                    b.HasIndex("ChatId", "InvitedUserId", "Status")
+                        .IsUnique();
+
+                    b.ToTable("chat_invites", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatMember", b =>
+                {
+                    b.Property<Guid>("ChatId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LeftAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("ChatId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ChatId", "LeftAt");
+
+                    b.HasIndex("UserId", "LeftAt");
+
+                    b.ToTable("chat_members", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChatId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SenderUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeletedAt");
+
+                    b.HasIndex("SenderUserId");
+
+                    b.HasIndex("ChatId", "CreatedAt");
+
+                    b.ToTable("chat_messages", (string)null);
+                });
+
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.EmailVerificationToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -872,6 +1009,39 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatInvite", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", "Chat")
+                        .WithMany("Invites")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chat");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatMember", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", "Chat")
+                        .WithMany("Members")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chat");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatMessage", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", "Chat")
+                        .WithMany("Messages")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chat");
+                });
+
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.EmailVerificationToken", b =>
                 {
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", null)
@@ -990,6 +1160,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Category.Option", b =>
                 {
                     b.Navigation("UserOptions");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", b =>
+                {
+                    b.Navigation("Invites");
+
+                    b.Navigation("Members");
+
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>

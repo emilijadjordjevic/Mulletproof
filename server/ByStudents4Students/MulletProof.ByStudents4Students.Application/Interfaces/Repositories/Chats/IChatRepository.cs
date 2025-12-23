@@ -1,0 +1,12 @@
+﻿using MulletProof.ByStudents4Students.Domain.Entities.Chats;
+
+namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats
+{
+    public interface IChatRepository
+    {
+        Task<Chat?> GetByIdAsync(Guid chatId, CancellationToken ct = default);
+        Task<Chat?> FindDirectChatAsync(Guid userA, Guid userB, CancellationToken ct = default);
+
+        Task AddAsync(Chat chat, CancellationToken ct = default);
+    }
+}
