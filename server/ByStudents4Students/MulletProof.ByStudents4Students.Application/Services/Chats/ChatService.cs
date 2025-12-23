@@ -6,6 +6,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using AutoMapper.Execution;
+using System.Text.Json;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Chats
 {
@@ -14,16 +15,42 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
         private readonly IUserContext _user;
         private readonly IChatRepository _chats;
         private readonly IChatMemberRepository _memberships;
+        private readonly IChatInviteRepository _invites;
 
-        public ChatService(IUserContext user, IChatRepository chats, IChatMemberRepository membership)
+        public ChatService(IUserContext user, IChatRepository chats, IChatMemberRepository membership, IChatInviteRepository inviets)
         {
             _user = user;
             _chats = chats;
             _memberships = membership;
+            _invites = inviets;
         }
-        public Task AcceptInviteAsync(Guid inviteId)
+        public async Task AcceptInviteAsync(Guid inviteId)
         {
-            throw new NotImplementedException();
+            var invite = await _invites.GetByIdAsync(inviteId) ?? throw new InvalidOperationException("Invite not found.");
+            if (invite.InvitedUserId != _user.UserId) throw new UnauthorizedAccessException("Not your invite.");
+            if (invite.Status != ChatInviteStatus.Pending) throw new InvalidOperationException("Invite is not pending.");
+
+            invite.Status = ChatInviteStatus.Accepted;
+            invite.RespondedAt = DateTime.UtcNow;
+
+            var member = await _memberships.GetAsync(invite.ChatId, _user.UserId);
+            if (member == null)
+            {
+                await _memberships.AddAsync(new ChatMember
+                {
+                    ChatId = invite.ChatId,
+                    UserId = _user.UserId,
+                    Role = ChatMemberRole.Member,
+                    JoinedAt = DateTime.UtcNow
+                });
+            }
+            else
+            {
+                member.LeftAt = null;
+                member.JoinedAt = DateTime.UtcNow;
+            }
+
+            await _invites.SaveChangesAsync();
         }
 
         public async Task<ChatDto> CreateDirectChatAsync(CreateDirectChatRequest req)
@@ -101,9 +128,16 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             return new ChatDto { Id = chat.Id, Type = (int)chat.Type, Title = chat.Title, CreatedAt = chat.CreatedAt };
         }
 
-        public Task DeclineInviteAsync(Guid inviteId)
+        public async Task DeclineInviteAsync(Guid inviteId)
         {
-            throw new NotImplementedException();
+            var invite = await _invites.GetByIdAsync(inviteId) ?? throw new InvalidOperationException("Invite not found.");
+            if (invite.InvitedUserId != _user.UserId) throw new UnauthorizedAccessException("Not your invite.");
+            if (invite.Status != ChatInviteStatus.Pending) throw new InvalidOperationException("Invite is not pending.");
+
+            invite.Status = ChatInviteStatus.Declined;
+            invite.RespondedAt = DateTime.UtcNow;
+
+            await _invites.SaveChangesAsync();
         }
 
         public Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize)
@@ -111,9 +145,36 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             throw new NotImplementedException();
         }
 
-        public Task<ChatInviteDto> InviteAsync(Guid chatId, InviteToChatRequest req)
+        public async Task<ChatInviteDto> InviteAsync(Guid chatId, InviteToChatRequest req)
         {
-            throw new NotImplementedException();
+            if (req.InvitedUserId == Guid.Empty) throw new ArgumentException("InvitedUserId is required.");
+
+            var me = await _memberships.GetAsync(chatId, _user.UserId);
+            if (me == null || me.LeftAt != null) throw new InvalidOperationException("Not a member of this chat.");
+
+            var already = await _memberships.GetAsync(chatId, req.InvitedUserId);
+            if (already != null && already.LeftAt == null) throw new InvalidOperationException("User is already in chat.");
+
+            var pending = await _invites.GetPendingInviteAsync(chatId, req.InvitedUserId);
+            if (pending != null) throw new InvalidOperationException("Invite already pending.");
+
+            var invite = new ChatInvite
+            {
+                Id = Guid.NewGuid(),
+                ChatId = chatId,
+                InvitedUserId = req.InvitedUserId,
+                InvitedByUserId = _user.UserId,
+                Status = ChatInviteStatus.Pending,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _invites.AddAsync(invite);
+
+            await _invites.SaveChangesAsync();
+
+            var inviteDto = new ChatInviteDto { Id = invite.Id, ChatId = invite.ChatId, InvitedUserId = invite.InvitedUserId, InvitedByUserId = invite.InvitedByUserId, Status =  (int)invite.Status, CreatedAt = invite.CreatedAt };
+
+            return inviteDto;
         }
 
         public Task MarkChatReadAsync(MarkChatReadRequest req)
