@@ -4,11 +4,14 @@ import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.google.android.material.button.MaterialButton
+
 
 class UserAdapter(
     private val users: MutableList<UserProfileDto1>
@@ -20,6 +23,7 @@ class UserAdapter(
         val faculty: TextView = view.findViewById(R.id.userFaculty)
         val city: TextView = view.findViewById(R.id.userCity)
         val button: MaterialButton = view.findViewById(R.id.showProfileButton)
+        val profileImage = view.findViewById<ImageView>(R.id.profileImage)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserViewHolder {
@@ -34,6 +38,18 @@ class UserAdapter(
         holder.year.text = user.studyYearCode
         holder.faculty.text = user.facultyName
         holder.city.text = user.city
+
+        val imageUrl = user.profileImageUrl?.let {
+            "http://192.168.1.50:5050$it"
+        }
+
+        Glide.with(holder.itemView)
+            .load(imageUrl)
+            .placeholder(R.drawable.user_image)
+            .error(R.drawable.user_image)
+            .circleCrop()
+            .into(holder.profileImage)
+
 
         holder.button.setOnClickListener {
             // TODO: Open profile

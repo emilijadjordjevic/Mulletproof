@@ -13,6 +13,8 @@ import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.enums.Gender
 import com.google.android.material.button.MaterialButton
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 
 class HomeProfileActivity : AppCompatActivity() {
 
@@ -65,6 +67,22 @@ class HomeProfileActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.tvDegree).text =
             user.studyProgramName
+
+
+        val profileImage = findViewById<ImageView>(R.id.profileImage)
+
+        val imageUrl = user.profileImageUrl?.let {
+            "http://192.168.1.50:5050$it"
+        }
+
+        Log.d("imggg", imageUrl.toString())
+
+        Glide.with(this)
+            .load(imageUrl)
+            .circleCrop()
+            .placeholder(R.drawable.user_image)
+            .error(R.drawable.user_image)
+            .into(profileImage)
 
     }
 
