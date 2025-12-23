@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.start.R
 import com.example.start.home.search.SearchFragment
 import com.example.start.home.settings.PodesavanjaFragment
+import com.example.start.home.meetings.MeetingsFragment
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -19,6 +20,7 @@ class HomeActivity : AppCompatActivity() {
     private val homeFragment = HomeFragment()
     private val searchFragment = SearchFragment()
     private val settingsFragment = PodesavanjaFragment()
+    private val meetingsFragment = MeetingsFragment()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,8 +54,10 @@ class HomeActivity : AppCompatActivity() {
             .add(R.id.fragmentContainer, homeFragment, "HOME")
             .add(R.id.fragmentContainer, searchFragment, "SEARCH")
             .add(R.id.fragmentContainer, settingsFragment, "SETTINGS")
+            .add(R.id.fragmentContainer, meetingsFragment, "MEETINGS")
             .hide(searchFragment)
             .hide(settingsFragment)
+            .hide(meetingsFragment)
             .commit()
 
         bottomNav.setOnItemSelectedListener {
@@ -61,6 +65,7 @@ class HomeActivity : AppCompatActivity() {
                 R.id.navigation_home -> showFragment(homeFragment)
                 R.id.navigation_search -> showFragment(searchFragment)
                 R.id.navigation_settings -> showFragment(settingsFragment)
+                R.id.navigation_meetings -> showFragment(meetingsFragment)
             }
             true
         }
