@@ -83,11 +83,11 @@ class HomeProfileActivity : AppCompatActivity() {
             user.city
     }
 
-    private fun GendertoText(gender: Int): String {
+    private fun GendertoText(gender: Gender): String {
         return when (gender) {
-            1 -> "Muški"
-            2 -> "Ženski"
-            3 -> "Drugo"
+            Gender.Male -> "Muški"
+            Gender.Female -> "Ženski"
+            Gender.Other -> "Drugo"
             else -> "Greška"
         }
     }

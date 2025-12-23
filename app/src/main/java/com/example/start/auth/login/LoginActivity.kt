@@ -53,7 +53,7 @@ class LoginActivity : AppCompatActivity() {
                             return
                         }
                         SessionManager(this@LoginActivity).saveToken(jwt)
-                        Log.d("API", "JWT saved, len=${jwt.length}")
+                        //Log.d("apilogin", "JWT saved, len=${jwt.length}")
                         val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
                         startActivity(homeIntent)
                         this@LoginActivity.finish()
@@ -94,7 +94,7 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             //val intent = Intent(this, HomeProfileActivity::class.java)
             //startActivity(intent)
-           startLogin("31-2022@pmf.kg.ac.rs", "ana")
+           startLogin("31-2022@pmf.kg.ac.rs", "ana123")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)

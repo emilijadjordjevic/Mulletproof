@@ -142,10 +142,10 @@ interface ApiInterface {
         @Query("universityId") universityId: String?
     ): Response<List<UserProfileDto1>>
 
-    @PATCH("api/users/me/password")
+    @POST("api/users/me/change-password")
     suspend fun changeMyPassword(
         @Body dto: ChangePasswordDto
-    ): Response<Unit>
+    ): Response<VerifyResponse>
 
 
 

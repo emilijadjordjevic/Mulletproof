@@ -2,6 +2,7 @@ package com.example.start.home.settings
 
 import android.os.Bundle
 import android.text.InputType
+import android.util.Log
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
@@ -39,6 +40,8 @@ class PromenaLozinkeActivity : AppCompatActivity() {
             val oldPass = etOld.text.toString()
             val newPass = etNew.text.toString()
             val confirm = etConfirm.text.toString()
+
+            Log.d("apilogin", oldPass)
 
             if (newPass != confirm) {
                 Toast.makeText(this, "Lozinke se ne poklapaju", Toast.LENGTH_SHORT).show()
