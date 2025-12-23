@@ -90,7 +90,7 @@ class LoginActivity : AppCompatActivity() {
 
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
-        //ovde promeniti da ne vodi na klik do Tipova
+        //ovde promeniti da ne vodi na klik do Tipova aktivnosti
         btnLogin.setOnClickListener {
             //val intent = Intent(this, HomeProfileActivity::class.java)
             //startActivity(intent)
