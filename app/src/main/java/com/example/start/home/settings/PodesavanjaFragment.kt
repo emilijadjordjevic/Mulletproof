@@ -39,8 +39,9 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
                 Glide.with(requireContext())
                     .load(fullUrl)
-                    .placeholder(R.drawable.logomulletproof)
-                    .error(R.drawable.logomulletproof)
+                    .circleCrop()
+                    .placeholder(R.drawable.user_image)
+                    .error(R.drawable.user_image)
                     .into(profileImage)
             }
         }
