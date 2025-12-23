@@ -25,7 +25,11 @@ namespace MullerProof.ByStudents4Students.Hubs.Service
 
         public async Task NotifyChatMessageAsync(Guid chatId, ChatMessageDto message, IEnumerable<Guid> recipientUserIds, CancellationToken ct = default)
         {
-            await _hub.Clients.Group(GroupName(chatId)).ChatMessageReceived(message);
+            foreach (var userId in recipientUserIds.Distinct())
+            {
+                foreach (var conn in _registry.GetConnections(userId))
+                    await _hub.Clients.Client(conn).ChatMessageReceived(message);
+            }
         }
 
         public static string GroupName(Guid chatId) => $"chat:{chatId}";

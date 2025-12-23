@@ -14,6 +14,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
         public async Task AddAsync(Chat chat, CancellationToken ct)
         {
             await _db.Chats.AddAsync(chat, ct).AsTask();
+            await _db.SaveChangesAsync();
         }
 
         public async Task<Chat?> FindDirectChatAsync(Guid userA, Guid userB, CancellationToken ct)

@@ -1,23 +1,27 @@
-using MulletProof.ByStudents4Students.Application.Mapping;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using MullerProof.ByStudents4Students.Hubs.Hubs;
+using MullerProof.ByStudents4Students.Hubs.Service;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Geo;
+using MulletProof.ByStudents4Students.Application.Mapping;
 using MulletProof.ByStudents4Students.Application.Services;
+using MulletProof.ByStudents4Students.Application.Services.Chats;
+using MulletProof.ByStudents4Students.Application.Services.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Common.Config;
+using MulletProof.ByStudents4Students.Common.Registry;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text.Json.Serialization;
-using System.Text;
-using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
-using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
-using MulletProof.ByStudents4Students.Application.Services.Chats;
-using MullerProof.ByStudents4Students.Hubs.Service;
-using MulletProof.ByStudents4Students.Common.Registry;
-using MullerProof.ByStudents4Students.Hubs.Hubs;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Geo;
+using System.Text;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +64,17 @@ builder.Services.AddSwaggerGen(c =>
         { jwtSecurityScheme, Array.Empty<string>() }
     });
 });
+
+builder.Services.AddHttpClient<NominatimClient>(http =>
+{
+    http.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+    http.Timeout = TimeSpan.FromSeconds(10);
+
+    http.DefaultRequestHeaders.UserAgent.ParseAdd("BS4S/1.0 (contact: mulletproof68@gmail.com)");
+    http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+    http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("sr,en;q=0.8"); // optional
+});
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(ConfigProvider.ConnectionString));
 
@@ -76,6 +91,8 @@ builder.Services.AddScoped<IChatInviteRepository, ChatInviteRepository>();
 builder.Services.AddScoped<IChatRepository, ChatRepository>();
 builder.Services.AddScoped<IChatMemberRepository, ChatMemberRepository>();
 builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
+
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IImageService, ImageService>();
@@ -86,8 +103,8 @@ builder.Services.AddScoped<IFacultyUniversityService, UniversityFacultyService>(
 builder.Services.AddScoped<IAuthService, AuthService>(); 
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<IGeoService, GeoService>();
 builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
-
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
 
