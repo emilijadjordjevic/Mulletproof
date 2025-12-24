@@ -15,6 +15,8 @@ import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.data_classes.responses.JwtResponse
 import com.example.start.R
 import com.example.start.auth.register.Register
+import com.example.start.home.homepage.HomeFragment
+import com.example.start.home.homepage.HomeProfileActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
@@ -51,7 +53,7 @@ class LoginActivity : AppCompatActivity() {
                             return
                         }
                         SessionManager(this@LoginActivity).saveToken(jwt)
-                        Log.d("API", "JWT saved, len=${jwt.length}")
+                        //Log.d("apilogin", "JWT saved, len=${jwt.length}")
                         val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
                         startActivity(homeIntent)
                         this@LoginActivity.finish()
@@ -88,11 +90,11 @@ class LoginActivity : AppCompatActivity() {
 
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
-        //ovde promeniti da ne vodi na klik do Tipova
+        //ovde promeniti da ne vodi na klik do Tipova aktivnosti
         btnLogin.setOnClickListener {
-            //val intent = Intent(this, TipoviActivity::class.java)
+            //val intent = Intent(this, HomeProfileActivity::class.java)
             //startActivity(intent)
-            startLogin("54-2022@pmf.kg.ac.rs", "z")
+           startLogin("31-2022@pmf.kg.ac.rs", "ana123")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)

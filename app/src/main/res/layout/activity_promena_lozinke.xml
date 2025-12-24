@@ -32,13 +32,19 @@
             android:layout_marginBottom="16dp"/>
 
         <!-- stara -->
-        <include layout="@layout/item_za_promenu_lozinke"/>
+        <include
+            android:id="@+id/includeOldPassword"
+            layout="@layout/item_za_promenu_lozinke"/>
 
         <!-- nova -->
-        <include layout="@layout/item_za_promenu_lozinke"/>
+        <include
+            android:id="@+id/includeNewPassword"
+            layout="@layout/item_za_promenu_lozinke"/>
 
         <!-- potvrda -->
-        <include layout="@layout/item_za_promenu_lozinke"/>
+        <include
+            android:id="@+id/includeConfirmPassword"
+            layout="@layout/item_za_promenu_lozinke"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"

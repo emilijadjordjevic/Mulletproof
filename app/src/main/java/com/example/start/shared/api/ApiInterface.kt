@@ -17,6 +17,7 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.example.start.auth.login.LoginDto
 import com.example.start.home.homepage.UserProfileDto1
+import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.Response
@@ -140,6 +141,12 @@ interface ApiInterface {
         @Query("city") city: String?,
         @Query("universityId") universityId: String?
     ): Response<List<UserProfileDto1>>
+
+    @POST("api/users/me/change-password")
+    suspend fun changeMyPassword(
+        @Body dto: ChangePasswordDto
+    ): Response<VerifyResponse>
+
 
 
 }

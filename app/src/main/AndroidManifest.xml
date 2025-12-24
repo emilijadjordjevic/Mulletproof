@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:name=".MyApp"
@@ -22,6 +25,8 @@
         <activity
             android:name=".auth.login.LoginActivity"
             android:exported="false" />
+
+        <activity android:name=".MapeActivity"/>
 
         <activity
             android:name=".MainActivity"

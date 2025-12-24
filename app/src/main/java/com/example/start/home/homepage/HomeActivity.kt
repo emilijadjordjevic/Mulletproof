@@ -1,9 +1,11 @@
 package com.example.start.home.homepage
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
+import com.example.start.MapeActivity
 import com.example.start.R
 import com.example.start.home.search.SearchFragment
 import com.example.start.home.settings.PodesavanjaFragment

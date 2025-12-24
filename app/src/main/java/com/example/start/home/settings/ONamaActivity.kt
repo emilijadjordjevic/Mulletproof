@@ -2,11 +2,13 @@ package com.example.start.home.settings
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.start.R
+import android.net.Uri
 
 class ONamaActivity : AppCompatActivity() {
 
@@ -18,9 +20,13 @@ class ONamaActivity : AppCompatActivity() {
         header.findViewById<View>(R.id.btnBack).setOnClickListener {
             finish()
         }
+        val btnSendMail = findViewById<View>(R.id.btnSendMail)
 
         val btnCopy = findViewById<View>(R.id.btnCopy)
 
+        btnSendMail.setOnClickListener {
+            openEmail()
+        }
         btnCopy.setOnClickListener {
             copyToClipboard("mulletproof68@gmail.com")
         }
@@ -35,5 +41,17 @@ class ONamaActivity : AppCompatActivity() {
 
         Toast.makeText(this, "Email kopiran u clipboard", Toast.LENGTH_SHORT).show()
     }
+
+    private fun openEmail(){
+        val email = "mulletproof68@gmail.com"
+        val intent = Intent(Intent.ACTION_SENDTO).apply {
+            data = Uri.parse("mailto:$email")
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
+            putExtra(Intent.EXTRA_SUBJECT, "Kontakt – Mulletproof")
+        }
+
+        startActivity(Intent.createChooser(intent, "Pošalji email"))
+    }
+
 }
 

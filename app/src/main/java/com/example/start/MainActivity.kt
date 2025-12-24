@@ -6,6 +6,10 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import androidx.cardview.widget.CardView
 import android.view.animation.AnimationUtils
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupMenu
+import android.widget.TextView
 import com.example.start.auth.login.LoginActivity
 
 
@@ -25,6 +29,34 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        val languageSelector = findViewById<LinearLayout>(R.id.languageSelector)
+        val tvLanguage = findViewById<TextView>(R.id.tvLanguage)
+        val ivFlag = findViewById<ImageView>(R.id.ivFlag)
+
+        languageSelector.setOnClickListener {
+            val popup = PopupMenu(this, languageSelector)
+            popup.menuInflater.inflate(R.menu.jezik_selekcija, popup.menu)
+
+            popup.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.lang_sr -> {
+                        tvLanguage.text = "Srpski"
+                        ivFlag.setImageResource(R.drawable.flag_srb)
+                        // TODO: setLocale("sr")
+                        true
+                    }
+                    R.id.lang_en -> {
+                        tvLanguage.text = "English"
+                        ivFlag.setImageResource(R.drawable.flag_uk)
+                        // TODO: setLocale("en")
+                        true
+                    }
+                    else -> false
+                }
+            }
+            popup.show()
+        }
 
         val btnStart: MaterialButton = findViewById(R.id.btnStart)
 
