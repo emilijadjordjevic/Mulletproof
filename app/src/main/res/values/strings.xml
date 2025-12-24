@@ -16,4 +16,14 @@
     <string name="edit">Uredi</string>
     <string name="profile_image">Profilna slika</string>
     <string name="change_photo">Promeni sliku</string>
+
+    <!-- POCETNA -->
+    <string name="app_title">ByStudents4Students</string>
+    <string name="app_subtitle">Učimo pametnije - zajedno.</string>
+    <string name="btn_start">KRENI</string>
+    <string name="language_serbian">Srpski</string>
+
+    res/values/strings.xml
+    <string name="lang_sr">Srpski</string>
+    <string name="lang_en">English</string>
 </resources>

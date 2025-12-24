@@ -25,7 +25,6 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         val nameText = view.findViewById<TextView>(R.id.tvName)
         val emailText = view.findViewById<TextView>(R.id.tvEmail)
 
-        // 👇 OBSERVE PROFIL
         userViewModel.profile.observe(viewLifecycleOwner) { user ->
             nameText.text = "${user.firstName} ${user.lastName}"
             emailText.text = user.city ?: ""
@@ -35,7 +34,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                     if (imagePath.startsWith("http"))
                         imagePath
                     else
-                        "http://192.168.1.50:5050/$imagePath"
+                        "http://192.168.1.22:5050/$imagePath"
 
                 Glide.with(requireContext())
                     .load(fullUrl)
@@ -80,7 +79,6 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
             }
         }
 
-        // === SECONDARY SETTINGS ===
         val rvSecondary = view.findViewById<RecyclerView>(R.id.rvSettingsSecondary)
         rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 

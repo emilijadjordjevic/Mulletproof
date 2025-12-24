@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- POCETNA -->
+    <string name="app_title">ByStudents4Students</string>
+    <string name="app_subtitle">Learn smarter — together.</string>
+    <string name="btn_start">START</string>
+    <string name="language_serbian">Serbian</string>
+
+    res/values/strings.xml
+    <string name="lang_sr">Serbian</string>
+    <string name="lang_en">English</string>
+</resources>

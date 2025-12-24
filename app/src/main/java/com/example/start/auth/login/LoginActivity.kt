@@ -53,15 +53,30 @@ class LoginActivity : AppCompatActivity() {
                             return
                         }
                         SessionManager(this@LoginActivity).saveToken(jwt)
-                        //Log.d("apilogin", "JWT saved, len=${jwt.length}")
                         val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
                         startActivity(homeIntent)
                         this@LoginActivity.finish()
 
-
-                        //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                     } else {
-                        //Toast.makeText(this, "Error: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        when (response.code()) {
+                            401 -> Toast.makeText(
+                                this@LoginActivity,
+                                "Pogrešan email ili lozinka",
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            400 -> Toast.makeText(
+                                this@LoginActivity,
+                                "Kredencijali email adrese nisu prepoznati.",
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            else -> Toast.makeText(
+                                this@LoginActivity,
+                                "Greška: ${response.code()}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     }
                 }
 
@@ -70,7 +85,7 @@ class LoginActivity : AppCompatActivity() {
                     Log.e("API", "Message: ${t.message}")
                     Log.e("API", "Cause: ${t.cause}")
                     Log.e("API", "Stacktrace:", t)
-                    //Toast.maketext(this@LoginActivity, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@LoginActivity, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
 
                 }
             })
@@ -90,11 +105,8 @@ class LoginActivity : AppCompatActivity() {
 
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
-        //ovde promeniti da ne vodi na klik do Tipova aktivnosti
         btnLogin.setOnClickListener {
-            //val intent = Intent(this, HomeProfileActivity::class.java)
-            //startActivity(intent)
-           startLogin("54-2022@pmf.kg.ac.rs", "z")
+           startLogin("31-2022@pmf.kg.ac.rs", "ana123")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)
