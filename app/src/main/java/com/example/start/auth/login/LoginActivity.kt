@@ -19,6 +19,7 @@ import com.example.start.home.homepage.HomeFragment
 import com.example.start.home.homepage.HomeProfileActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import retrofit2.Call
 import retrofit2.Callback
@@ -61,19 +62,19 @@ class LoginActivity : AppCompatActivity() {
                         when (response.code()) {
                             401 -> Toast.makeText(
                                 this@LoginActivity,
-                                "Pogrešan email ili lozinka",
+                                getString(R.string.error_wrong_credentials),
                                 Toast.LENGTH_LONG
                             ).show()
 
                             400 -> Toast.makeText(
                                 this@LoginActivity,
-                                "Kredencijali email adrese nisu prepoznati.",
+                                getString(R.string.error_invalid_credentials),
                                 Toast.LENGTH_LONG
                             ).show()
 
                             else -> Toast.makeText(
                                 this@LoginActivity,
-                                "Greška: ${response.code()}",
+                                getString(R.string.error_generic, response.code()),
                                 Toast.LENGTH_LONG
                             ).show()
                         }
@@ -85,13 +86,14 @@ class LoginActivity : AppCompatActivity() {
                     Log.e("API", "Message: ${t.message}")
                     Log.e("API", "Cause: ${t.cause}")
                     Log.e("API", "Stacktrace:", t)
-                    Toast.makeText(this@LoginActivity, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@LoginActivity, getString(R.string.error_network), Toast.LENGTH_SHORT).show()
 
                 }
             })
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocaleManager.applySavedLocale(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->

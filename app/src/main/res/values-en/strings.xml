@@ -1,13 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <string name="app_name">Start</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="basic_info">Osnovne informacije</string>
+    <string name="full_name">Ime i prezime</string>
+    <string name="gender">Pol</string>
+    <string name="female">Ženski</string>
+    <string name="male">Muški</string>
+    <string name="other">Ništa od navedenog</string>
+    <string name="university">Univerzitet</string>
+    <string name="city">Grad</string>
+    <string name="faculty">Fakultet</string>
+    <string name="study_level">Nivo i godina studija</string>
+    <string name="study_program">Studijski program</string>
+    <string name="edit">Uredi</string>
+    <string name="profile_image">Profilna slika</string>
+    <string name="change_photo">Promeni sliku</string>
+
     <!-- POCETNA -->
     <string name="app_title">ByStudents4Students</string>
     <string name="app_subtitle">Learn smarter — together.</string>
     <string name="btn_start">START</string>
     <string name="language_serbian">Serbian</string>
 
-    res/values/strings.xml
     <string name="lang_sr">Serbian</string>
     <string name="lang_en">English</string>
+
+    <!-- LOGIN -->
+    <string name="akademski_mejl">Academic email</string>
+    <string name="lozinka">Password</string>
+    <string name="zaboravljena_lozinka">Forgot password?</string>
+    <string name="prijava">LOGIN</string>
+    <string name="registracija">You don\'t have an account? Sign up</string>
+
+    <string name="error_wrong_credentials">Wrong email or password</string>
+    <string name="error_invalid_credentials">Email credentials not recognized</string>
+    <string name="error_generic">Error: %1$d</string>
+    <string name="error_network">Network error</string>
+
 </resources>

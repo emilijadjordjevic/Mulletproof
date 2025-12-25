@@ -34,7 +34,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                     if (imagePath.startsWith("http"))
                         imagePath
                     else
-                        "http://192.168.1.22:5050/$imagePath"
+                        "http://192.168.1.12:5050/$imagePath"
 
                 Glide.with(requireContext())
                     .load(fullUrl)
