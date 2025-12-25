@@ -2,13 +2,17 @@ package com.example.start.profile.repositories
 
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.api.ApiInterface
+import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.OptionDto
 import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
 import com.example.start.shared.data_classes.dtos.UpdateGenderDto
+import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.ApiResponse
+import com.example.start.shared.data_classes.responses.MessageResponse
 import com.example.start.shared.data_classes.responses.UploadPictureResponse
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -41,9 +45,19 @@ class UserRepository(private val api: ApiInterface) {
         return api.uploadPicture(userId, part)
     }
 
+    suspend fun getAllCategories(): List<CategoryDto> = api.getAllCategories()
+
+    suspend fun getOptionsByCategory(categoryId: Int): List<OptionDto> =
+        api.getOptionsByCategory(categoryId)
+
+    suspend fun replaceMyOptions(optionIds: List<Int>): Response<MessageResponse> =
+        api.replaceMyOptions(UpdateUserOptionsDto(optionIds))
+
     suspend fun getFilteredUsers(userId: String, city: String?, universityId: String?): Response<List<UserProfileDto1>> =
         api.getFilteredUsers(userId, city, universityId)
 
     suspend fun getUsersExceptMe(userId: String): Response<List<UserProfileDto1>> =
         api.getUsersExceptMe(userId)
+
+    suspend fun getMyOptionIds(): Response<List<Int>> = api.getMyOptionIds()
 }

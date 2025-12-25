@@ -18,6 +18,9 @@ import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.example.start.auth.login.LoginDto
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.data_classes.dtos.ChangePasswordDto
+import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
+import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.Response
@@ -27,6 +30,7 @@ import retrofit2.http.Headers
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -112,7 +116,7 @@ interface ApiInterface {
         @Path("facultyId") facultyId: String
     ): Response<List<StudyProgramDto>>
 
-    @GET("api/university/programs/{studyProgramId}/years")
+    @GET("api/faculty/programs/{studyProgramId}/years")
     suspend fun getStudyYears(
         @Path("studyProgramId") studyProgramId: String
     ): Response<List<StudyYearDto>>
@@ -129,7 +133,11 @@ interface ApiInterface {
         @Path("categoryId") categoryId: Int
     ): List<OptionDto>
 
+    @GET("api/category")
+    suspend fun getAllCategories(): List<CategoryDto>
 
+    @PUT("api/users/me/options")
+    suspend fun replaceMyOptions(@Body dto: UpdateUserOptionsDto): Response<MessageResponse>
     @GET("api/users/exclude/{id}")
     suspend fun getUsersExceptMe(
         @Path("id") userId: String
@@ -142,6 +150,8 @@ interface ApiInterface {
         @Query("universityId") universityId: String?
     ): Response<List<UserProfileDto1>>
 
+    @GET("api/users/me/options")
+    suspend fun getMyOptionIds(): Response<List<Int>>
     @POST("api/users/me/change-password")
     suspend fun changeMyPassword(
         @Body dto: ChangePasswordDto

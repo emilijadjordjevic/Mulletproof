@@ -12,7 +12,6 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import com.example.start.auth.login.LoginActivity
 
-
 //  todo - add image upload
 //  todo - acitvity_register.xml - style todo's
 //  todo - pocetna logo gradient

@@ -1,0 +1,120 @@
+package com.example.start.profile
+
+import android.content.Intent
+import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.start.databinding.ActivityPreferencesViewBinding
+import com.example.start.databinding.ViewPrefSectionBinding
+import com.example.start.profile.repositories.UserRepository
+import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.google.android.material.chip.Chip
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
+import com.example.start.R
+
+class PreferencesViewActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityPreferencesViewBinding
+    private val repo by lazy { UserRepository(RetrofitInstance.api) }
+
+    private val selectedOptionIds = linkedSetOf<Int>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityPreferencesViewBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.btnClose.setOnClickListener { finish() }
+
+        binding.btnEdit.setOnClickListener {
+            startActivity(Intent(this, EditPreferencesActivity::class.java))
+        }
+
+        loadViewMode()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadViewMode()
+    }
+
+    private fun loadViewMode() {
+        lifecycleScope.launch {
+            try {
+                val meResp = repo.getMe()
+                if (meResp.isSuccessful) {
+                    val me = meResp.body()
+                    binding.tvName.text =
+                        listOfNotNull(me?.firstName, me?.lastName).joinToString(" ").ifBlank { "Korisnik" }
+
+                    binding.tvUniFac.text =
+                        listOfNotNull(me?.universityName, me?.facultyName).joinToString(" • ")
+                }
+
+                val myIdsResp = repo.getMyOptionIds()
+                if (myIdsResp.isSuccessful) {
+                    val ids = myIdsResp.body().orEmpty()
+                    selectedOptionIds.clear()
+                    selectedOptionIds.addAll(ids)
+                    Log.d("PrefsView", "Selected ids=$selectedOptionIds")
+                }
+
+                val categories: List<CategoryDto> = repo.getAllCategories()
+
+                val categoriesWithOptions = categories.map { cat ->
+                    async {
+                        val options = if (cat.options.isNullOrEmpty())
+                            repo.getOptionsByCategory(cat.id)
+                        else cat.options
+                        cat to options
+                    }
+                }.awaitAll()
+
+                renderViewMode(categoriesWithOptions)
+
+            } catch (e: Exception) {
+                Toast.makeText(this@PreferencesViewActivity, "Greška: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun renderViewMode(
+        categoriesWithOptions: List<Pair<CategoryDto, List<com.example.start.shared.data_classes.dtos.OptionDto>>>
+    ) {
+        binding.sectionsContainer.removeAllViews()
+        val inflater = layoutInflater
+
+        categoriesWithOptions.forEach { (category, options) ->
+            val chosen = options.filter { selectedOptionIds.contains(it.id) }
+            if (chosen.isEmpty()) return@forEach
+
+            val sectionBinding = ViewPrefSectionBinding.inflate(inflater, binding.sectionsContainer, false)
+            sectionBinding.tvSectionTitle.text = category.name
+            sectionBinding.chipGroup.removeAllViews()
+
+            chosen.forEach { option ->
+                val chip = Chip(this).apply {
+                    text = option.name
+
+                    isCheckable = false
+                    isClickable = false
+                    isFocusable = false
+
+                    chipBackgroundColor = resources.getColorStateList(R.color.pref_chip_view_bg, null)
+                    setTextColor(resources.getColorStateList(R.color.pref_chip_text, null))
+                    chipStrokeColor = resources.getColorStateList(R.color.pref_chip_stroke, null)
+                    chipStrokeWidth = 2f
+                    chipCornerRadius = 999f
+                }
+                sectionBinding.chipGroup.addView(chip)
+            }
+
+            binding.sectionsContainer.addView(sectionBinding.root)
+        }
+    }
+}

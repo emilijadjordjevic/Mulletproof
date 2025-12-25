@@ -11,9 +11,9 @@ import android.content.Intent
 import android.util.Log
 import android.widget.TextView
 import android.widget.Toast
+import com.example.start.R
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.data_classes.responses.JwtResponse
-import com.example.start.R
 import com.example.start.auth.register.Register
 import com.example.start.home.homepage.HomeFragment
 import com.example.start.home.homepage.HomeProfileActivity

@@ -48,7 +48,10 @@
         <activity android:name=".home.settings.PromenaLozinkeActivity" />
         <activity android:name=".home.settings.JezikActivity" />
         <activity android:name=".profile.UserProfileActivity" />
-
+        <activity
+            android:name=".profile.EditPreferencesActivity"
+            android:exported="false" />
+        <activity android:name=".profile.PreferencesViewActivity" />
         <activity
             android:name=".auth.register.Register"
             android:exported="true">
