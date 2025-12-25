@@ -54,4 +54,15 @@
     <string name="registracija_konacno">REGISTRACIJA</string>
     <string name="vasa_profilna">Vaša profilna slika</string>
     <string name="ucitaj_sliku">Učitaj sliku</string>
+
+    <!-- JEZIK  -->
+    <string name="zeljeni_jezik">Izaberite željeni jezik</string>
+
+    <!-- PROMENA JEZIKA -->
+    <string name="sigurna_lozinka">Vaša lozinka mora biti sigurna i jedinstvena</string>
+    <string name="promena_lozinke">Promena lozinke</string>
+    <string name="sacuvaj_lozinku">Sačuvaj lozinku</string>
+    <string name="trenutna_lozinka">Trenutna lozinka</string>
+    <string name="nova_lozinke">Nova lozinka</string>
+
 </resources>

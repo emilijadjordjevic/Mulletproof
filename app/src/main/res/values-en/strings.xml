@@ -57,4 +57,15 @@
     <string name="vasa_profilna">Your profile image</string>
     <string name="ucitaj_sliku">Load the image</string>
 
+    <!-- JEZIK  -->
+    <string name="zeljeni_jezik">Select the desired language</string>
+
+    <!-- PROMENA JEZIKA -->
+    <string name="sigurna_lozinka">Your password must be secure and unique</string>
+    <string name="promena_lozinke">Change password</string>
+    <string name="sacuvaj_lozinku">Save password</string>
+    <string name="trenutna_lozinka">Current password</string>
+    <string name="nova_lozinke">New password</string>
+
+
 </resources>

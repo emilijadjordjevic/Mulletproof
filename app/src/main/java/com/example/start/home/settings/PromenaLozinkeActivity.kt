@@ -12,6 +12,7 @@ import com.example.start.R
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.ViewModel
+import com.example.start.shared.utils.LocaleManager
 
 class PromenaLozinkeActivity : AppCompatActivity() {
 
@@ -20,6 +21,7 @@ class PromenaLozinkeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_promena_lozinke)
+        LocaleManager.applySavedLocale(this)
 
         findViewById<ImageView>(R.id.btnBack).setOnClickListener {
             finish()
