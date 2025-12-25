@@ -10,6 +10,7 @@ import com.example.start.shared.data_classes.dtos.EmailRequest
 import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.responses.VerifyResponse
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import retrofit2.Call
@@ -60,7 +61,7 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        LocaleManager.applySavedLocale(requireContext())
         emailInput = view.findViewById(R.id.emailInput)
         sendEmailBtn = view.findViewById(R.id.btnStart)
         emailErrorText = view.findViewById(R.id.emailError)
@@ -73,7 +74,6 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                 emailErrorText.visibility = View.VISIBLE
             } else {
                 emailErrorText.visibility = View.GONE
-                // Toast.makeText(requireContext(), "Krećemo!", Toast.LENGTH_SHORT).show()
 
                 startRegistration(emailText)
 

@@ -40,7 +40,7 @@
         android:backgroundTint="#4A148C"
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
-        android:text="NASTAVAK REGISTRACIJE"
+        android:text="@string/nastavak"
         android:textAllCaps="true"
         android:textColor="@android:color/white"
         android:textStyle="bold"
@@ -60,7 +60,7 @@
         android:layout_gravity="top|center_horizontal"
 
         android:elevation="6dp"
-        android:hint="Ime i prezime"
+        android:hint="@string/full_name"
         app:boxBackgroundColor="@android:color/white"
 
 
@@ -134,7 +134,7 @@
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
-            android:hint="Nivo i godina studija"
+            android:hint="@string/study_level"
             />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -173,7 +173,7 @@
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
-            android:hint="Studijski program"
+            android:hint="@string/study_program"
             />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -213,7 +213,7 @@
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
-            android:hint="Fakultet"/>
+            android:hint="@string/faculty"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -252,7 +252,7 @@
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
-            android:hint="Grad"
+            android:hint="@string/city"
             />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -292,7 +292,7 @@
             android:padding="16dp"
             android:textColor="#540863"
             android:textSize="16sp"
-            android:hint="Univerzitet"
+            android:hint="@string/university"
             />
 
     </com.google.android.material.textfield.TextInputLayout>
@@ -302,7 +302,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="0dp"
-        android:text="Sva polja moraju biti popunjena."
+        android:text="@string/sva_polja"
         android:textColor="@color/red"
         android:textSize="16sp"
         android:visibility="invisible"

@@ -19,6 +19,7 @@ import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
 import com.example.start.shared.data_classes.dtos.UniversityFacultyDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import retrofit2.Call
@@ -56,7 +57,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        LocaleManager.applySavedLocale(requireContext())
 
         nameInput =  view.findViewById(R.id.nameInput)
         universityInput =  view.findViewById(R.id.universityDropdown)

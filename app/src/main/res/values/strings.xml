@@ -15,6 +15,20 @@
     <string name="edit">Uredi</string>
     <string name="profile_image">Profilna slika</string>
     <string name="change_photo">Promeni sliku</string>
+    <string name="sva_polja">Sva polja moraju biti popunjena.</string>
+
+    <!-- EMAIL VERIFIKACIJA -->
+    <string name="verifikacija">Verifikacija email-a</string>
+    <string name="posalji_link">POŠALJI LINK</string>
+    <string name="pogresan_email">Pogrešan email. Pokušajte ponovo.</string>
+
+    <!-- PRAVLJENJE LOZINKE -->
+    <string name="nastavak">NASTAVAK REGISTRACIJE</string>
+    <string name="email_uspesan">Email uspešno verifikovan!</string>
+    <string name="potvrda_lozinke">Potvrda lozinke</string>
+    <string name="pogresna_lozinka">Pogrešna lozinka. Pokušajte ponovo.</string>
+    <string name="verifikacija_uspela">Verifikacija uspešna!</string>
+
 
     <!-- POCETNA -->
     <string name="app_title">ByStudents4Students</string>
@@ -37,4 +51,7 @@
     <string name="error_generic">Greška: %1$d</string>
     <string name="error_network">Greška u komunikaciji sa serverom</string>
 
+    <string name="registracija_konacno">REGISTRACIJA</string>
+    <string name="vasa_profilna">Vaša profilna slika</string>
+    <string name="ucitaj_sliku">Učitaj sliku</string>
 </resources>
