@@ -1,6 +1,6 @@
 package com.example.start
 
-class TestActivity {
+class ADRESEKOJESEMENJAJU {
 }
 
 // ADRESE SE MENJAJU U

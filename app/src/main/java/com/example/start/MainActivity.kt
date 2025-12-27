@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import com.example.start.auth.login.LoginActivity
+import com.example.start.shared.utils.LocaleManager
 
 //  todo - add image upload
 //  todo - acitvity_register.xml - style todo's
@@ -25,13 +26,32 @@ import com.example.start.auth.login.LoginActivity
 //  todo - change buttons color
 
 class MainActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+    private fun updateLanguageUI() {
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        val lang = prefs.getString("app_language", "sr")
 
-        val languageSelector = findViewById<LinearLayout>(R.id.languageSelector)
         val tvLanguage = findViewById<TextView>(R.id.tvLanguage)
         val ivFlag = findViewById<ImageView>(R.id.ivFlag)
+
+        if (lang == "en") {
+            tvLanguage.setText(R.string.lang_en)
+            ivFlag.setImageResource(R.drawable.flag_uk)
+        } else {
+            tvLanguage.setText(R.string.lang_sr)
+            ivFlag.setImageResource(R.drawable.flag_srb)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        LocaleManager.applySavedLocale(this)
+
+        setContentView(R.layout.activity_main)
+        updateLanguageUI()
+
+        val languageSelector = findViewById<LinearLayout>(R.id.languageSelector)
+
 
         languageSelector.setOnClickListener {
             val popup = PopupMenu(this, languageSelector)
@@ -40,15 +60,13 @@ class MainActivity : AppCompatActivity() {
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     R.id.lang_sr -> {
-                        tvLanguage.text = "Srpski"
-                        ivFlag.setImageResource(R.drawable.flag_srb)
-                        // TODO: setLocale("sr")
+                        LocaleManager.setLocale(this, "sr")
+                        recreate()
                         true
                     }
                     R.id.lang_en -> {
-                        tvLanguage.text = "English"
-                        ivFlag.setImageResource(R.drawable.flag_uk)
-                        // TODO: setLocale("en")
+                        LocaleManager.setLocale(this, "en")
+                        recreate()
                         true
                     }
                     else -> false

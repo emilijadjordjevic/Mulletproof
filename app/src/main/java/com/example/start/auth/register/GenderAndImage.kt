@@ -1,5 +1,6 @@
 package com.example.start.auth.register
 
+import android.app.LocaleManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -50,7 +51,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        com.example.start.shared.utils.LocaleManager.applySavedLocale(requireContext())
         userId = SessionManager(requireContext()).getUserId()
 
         uploadBtn = view.findViewById(R.id.btnUploadImage)

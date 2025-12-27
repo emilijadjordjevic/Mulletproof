@@ -50,7 +50,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="Srpski"
+                    android:text="@string/lang_sr"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="@color/purple_figma"/>
@@ -88,7 +88,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="Engleski"
+                    android:text="@string/lang_en"
                     android:textSize="16sp"
                     android:textColor="#333"/>
             </LinearLayout>
@@ -98,7 +98,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Izaberite željeni jezik"
+            android:text="@string/zeljeni_jezik"
             android:textColor="#888888"
             android:textSize="14sp"/>
 

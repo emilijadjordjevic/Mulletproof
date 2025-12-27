@@ -6,10 +6,12 @@ import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
 import com.example.start.R
+import com.example.start.shared.utils.LocaleManager
 
 class Register : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_register)
 
         val logo = findViewById<ImageView>(R.id.logoImage)

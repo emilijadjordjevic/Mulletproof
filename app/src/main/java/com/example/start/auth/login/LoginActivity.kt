@@ -19,6 +19,7 @@ import com.example.start.home.homepage.HomeFragment
 import com.example.start.home.homepage.HomeProfileActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import retrofit2.Call
 import retrofit2.Callback
@@ -53,15 +54,30 @@ class LoginActivity : AppCompatActivity() {
                             return
                         }
                         SessionManager(this@LoginActivity).saveToken(jwt)
-                        //Log.d("apilogin", "JWT saved, len=${jwt.length}")
                         val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
                         startActivity(homeIntent)
                         this@LoginActivity.finish()
 
-
-                        //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                     } else {
-                        //Toast.makeText(this, "Error: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        when (response.code()) {
+                            401 -> Toast.makeText(
+                                this@LoginActivity,
+                                getString(R.string.error_wrong_credentials),
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            400 -> Toast.makeText(
+                                this@LoginActivity,
+                                getString(R.string.error_invalid_credentials),
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            else -> Toast.makeText(
+                                this@LoginActivity,
+                                getString(R.string.error_generic, response.code()),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     }
                 }
 
@@ -70,13 +86,14 @@ class LoginActivity : AppCompatActivity() {
                     Log.e("API", "Message: ${t.message}")
                     Log.e("API", "Cause: ${t.cause}")
                     Log.e("API", "Stacktrace:", t)
-                    //Toast.maketext(this@LoginActivity, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@LoginActivity, getString(R.string.error_network), Toast.LENGTH_SHORT).show()
 
                 }
             })
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocaleManager.applySavedLocale(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -90,11 +107,8 @@ class LoginActivity : AppCompatActivity() {
 
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
-        //ovde promeniti da ne vodi na klik do Tipova aktivnosti
         btnLogin.setOnClickListener {
-            //val intent = Intent(this, HomeProfileActivity::class.java)
-            //startActivity(intent)
-           startLogin("54-2022@pmf.kg.ac.rs", "z")
+           startLogin("31-2022@pmf.kg.ac.rs", "ana123")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)

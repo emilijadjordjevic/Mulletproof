@@ -23,25 +23,49 @@
         app:layout_constraintEnd_toEndOf="parent">
 
         <TextView
-            android:text="Promena lozinke"
+            android:text="@string/promena_lozinke"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="20sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="@color/black"
             android:layout_marginBottom="16dp"/>
 
         <!-- stara -->
+        <TextView
+            android:text="@string/trenutna_lozinka"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/purple_figma"
+            android:layout_marginBottom="16dp"/>
         <include
             android:id="@+id/includeOldPassword"
             layout="@layout/item_za_promenu_lozinke"/>
 
         <!-- nova -->
+        <TextView
+            android:text="@string/nova_lozinke"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/purple_figma"
+            android:layout_marginBottom="16dp"/>
         <include
             android:id="@+id/includeNewPassword"
             layout="@layout/item_za_promenu_lozinke"/>
 
         <!-- potvrda -->
+        <TextView
+            android:text="@string/potvrda_lozinke"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/purple_figma"
+            android:layout_marginBottom="16dp"/>
         <include
             android:id="@+id/includeConfirmPassword"
             layout="@layout/item_za_promenu_lozinke"/>
@@ -51,11 +75,18 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
-            android:text="Sačuvaj lozinku"
+            android:text="@string/sacuvaj_lozinku"
             android:textAllCaps="false"
             app:cornerRadius="16dp"
             android:backgroundTint="@color/purple_figma"
             android:textColor="@android:color/white"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sigurna_lozinka"
+            android:textColor="@android:color/darker_gray"
+            android:textSize="14dp"/>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

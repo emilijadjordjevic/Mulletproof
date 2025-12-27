@@ -15,6 +15,7 @@ import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.example.start.auth.login.LoginDto
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import retrofit2.Call
@@ -35,7 +36,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        LocaleManager.applySavedLocale(requireContext())
         val token = arguments?.getString("token")
         val email = arguments?.getString("email")
         val logo = view.findViewById<ImageView>(R.id.logoImage)
