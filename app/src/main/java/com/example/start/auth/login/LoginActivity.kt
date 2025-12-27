@@ -11,6 +11,7 @@ import android.content.Intent
 import android.util.Log
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import com.example.start.R
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.data_classes.responses.JwtResponse
@@ -169,7 +170,7 @@ class LoginActivity : AppCompatActivity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
 
-        // Resetovanje greške za Password dok korisnik kuca
+        // Resetovanje greske za Password dok korisnik kuca
         etPassword.addTextChangedListener(object : android.text.TextWatcher {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 passwordLayout.error = null
@@ -177,6 +178,24 @@ class LoginActivity : AppCompatActivity() {
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        // ako je pritisnuto back dugme
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+
+                android.app.AlertDialog.Builder(this@LoginActivity)
+                    .setTitle("Povratak nazad")
+                    .setMessage("Da li ste sigurni da želite da se vratite?")
+                    .setPositiveButton("Da") { _, _ ->
+
+                        isEnabled = false
+
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
         })
 
     }

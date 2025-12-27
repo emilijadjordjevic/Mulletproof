@@ -10,6 +10,7 @@ import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.example.start.shared.data_classes.dtos.GenderRequest
@@ -86,6 +87,21 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         registerBtn.setOnClickListener {
             submitData()
         }
+
+        // ako je pritisnuto back dugme
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje registracije")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish() // Isključuje aplikaciju
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
     }
 
     private fun submitData() {

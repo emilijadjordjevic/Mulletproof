@@ -9,6 +9,7 @@ import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.navigation.fragment.findNavController
 import com.example.start.shared.data_classes.responses.JwtResponse
 import com.example.start.R
@@ -84,6 +85,21 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         btn.setOnClickListener {
             validateAndSubmit()
         }
+
+        // ako je pritisnuto back dugme
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje registracije")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish() // Isključuje aplikaciju
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
     }
 
     private fun validateAndSubmit() {

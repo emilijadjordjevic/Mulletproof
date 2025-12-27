@@ -42,6 +42,21 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                     call: Call<VerifyResponse>,
                     response: Response<VerifyResponse>
                 ) {
+                    // ako je pritisnuto back dugme (todo nakon slanja verifikacije da izbrise korisnika iz baze)
+                    requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+                        override fun handleOnBackPressed() {
+
+                            android.app.AlertDialog.Builder(requireContext())
+                                .setTitle("Napuštanje registracije")
+                                .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                                .setPositiveButton("Da") { _, _ ->
+                                    requireActivity().finish() // Isključuje aplikaciju
+                                }
+                                .setNegativeButton("Ne", null)
+                                .show()
+                        }
+                    })
+
                     Log.d("API", "Success: ${response.code()}")
                     Log.d("API", "Body: ${response.body()}")
                     sendEmailBtn.isEnabled = true
@@ -99,19 +114,6 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
 
-        // ako je pritisnuto back dugme
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
 
-                android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Napuštanje registracije")
-                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
-                    .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish() // Isključuje aplikaciju
-                    }
-                    .setNegativeButton("Ne", null)
-                    .show()
-            }
-        })
     }
 }
