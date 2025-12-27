@@ -65,4 +65,7 @@
     <string name="trenutna_lozinka">Trenutna lozinka</string>
     <string name="nova_lozinke">Nova lozinka</string>
 
+    <string name="error_field_required">Ovo polje je obavezno</string>
+    <string name="error_invalid_email">Unesite ispravnu email adresu</string>
+
 </resources>

@@ -90,4 +90,14 @@
         <item name="checkedIconVisible">true</item>
         <item name="chipStrokeWidth">1dp</item>
     </style>
+
+    <style name="BoldHintAppearance" parent="TextAppearance.Design.Hint">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/purple_figma</item> <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="BoldExpandedHintAppearance" parent="TextAppearance.Design.Hint">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/purple_figma</item>
+    </style>
 </resources>
