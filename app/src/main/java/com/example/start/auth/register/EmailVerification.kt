@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import com.example.start.shared.data_classes.dtos.EmailRequest
 import com.example.start.R
@@ -96,6 +97,21 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        // ako je pritisnuto back dugme
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje registracije")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish() // Isključuje aplikaciju
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
         })
     }
 }

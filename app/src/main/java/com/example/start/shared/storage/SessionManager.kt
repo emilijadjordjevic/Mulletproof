@@ -24,7 +24,11 @@ class SessionManager(context: Context) {
         return prefs.getString("user_id", null)
     }
 
-    fun clear() {
-        prefs.edit { clear() }
+//    fun clear() {
+//        prefs.edit { clear() }
+//    }
+
+    fun logout() {
+        prefs.edit().clear().apply()
     }
 }

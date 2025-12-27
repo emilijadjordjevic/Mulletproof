@@ -15,6 +15,8 @@ import com.example.start.R
 import com.example.start.profile.EditPreferencesActivity
 import com.example.start.profile.PreferencesViewActivity
 import com.example.start.profile.UserProfileActivity
+import com.example.start.shared.storage.SessionManager
+import com.google.android.material.button.MaterialButton
 
 class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
@@ -91,5 +93,35 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                     Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
             }
         }
+
+        // logout
+        val btnLogout = view.findViewById<MaterialButton>(R.id.btnLogout)
+
+        btnLogout.setOnClickListener {
+            // Prikaz dijaloga za potvrdu (opciono, ali preporučljivo za bolji UX)
+            android.app.AlertDialog.Builder(requireContext())
+                .setTitle("Odjava")
+                .setMessage("Da li ste sigurni da želite da se odjavite?")
+                .setPositiveButton("Da") { _, _ ->
+                    performLogout()
+                }
+                .setNegativeButton("Ne", null)
+                .show()
+        }
+
+    }
+
+    private fun performLogout() {
+
+        val sessionManager = SessionManager(requireContext())
+        sessionManager.logout()
+
+        val intent = Intent(requireContext(), com.example.start.auth.login.LoginActivity::class.java)
+
+        // cisti istoriju aktivnosti tako da Back dugme ne vraca na podesavanja
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+        startActivity(intent)
+        requireActivity().finish()
     }
 }

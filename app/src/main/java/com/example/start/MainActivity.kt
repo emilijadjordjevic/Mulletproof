@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import com.example.start.auth.login.LoginActivity
+import com.example.start.home.homepage.HomeActivity
+import com.example.start.shared.storage.SessionManager
 import com.example.start.shared.utils.LocaleManager
 
 //  todo - add image upload
@@ -86,5 +88,21 @@ class MainActivity : AppCompatActivity() {
 
         val pulseAnim = AnimationUtils.loadAnimation(this, R.anim.puls)
         logoCard.startAnimation(pulseAnim)
+
+
+        // ako je ulogovan, posalji ga na home
+        val sessionManager = SessionManager(this)
+        val token = sessionManager.getToken()
+
+        if (!token.isNullOrEmpty()) {
+
+            val intent = Intent(this, HomeActivity::class.java)
+            startActivity(intent)
+        } else {
+
+            val intent = Intent(this, LoginActivity::class.java)
+            startActivity(intent)
+        }
+        finish()
     }
 }
