@@ -134,7 +134,7 @@
             android:layout_height="wrap_content"
             android:inputType="textPersonName"
             android:paddingVertical="16dp"
-            android:textColor="#3E1E70"
+            android:textColor="@color/purple_figma"
             android:textSize="16sp"
             android:textStyle="bold"/>
 
@@ -213,7 +213,7 @@
             android:layout_height="wrap_content"
             android:inputType="none"
             android:paddingVertical="16dp"
-            android:textColor="#3E1E70"
+            android:textColor="@color/purple_figma"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -292,7 +292,7 @@
             android:layout_height="wrap_content"
             android:inputType="none"
             android:paddingVertical="16dp"
-            android:textColor="#3E1E70"
+            android:textColor="@color/purple_figma"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -347,8 +347,9 @@
         android:hint="@string/faculty"
         android:textColorHint="@color/hint_color_selector"
         app:hintTextColor="@color/hint_color_selector"
-        app:endIconTint="@color/purple_figma"
-        app:endIconTintMode="src_in"
+
+        app:endIconMode="none"
+
         app:boxBackgroundColor="@color/white"
         app:boxBackgroundMode="outline"
         app:boxCornerRadiusBottomEnd="12dp"
@@ -371,7 +372,7 @@
             android:layout_height="wrap_content"
             android:inputType="none"
             android:paddingVertical="16dp"
-            android:textColor="#3E1E70"
+            android:textColor="@color/purple_figma"
             android:textSize="16sp"
             android:textStyle="bold"
             android:enabled="false"/>
@@ -454,7 +455,7 @@
             android:layout_height="wrap_content"
             android:inputType="none"
             android:paddingVertical="16dp"
-            android:textColor="#3E1E70"
+            android:textColor="@color/purple_figma"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -510,8 +511,8 @@
         android:textColorHint="@color/hint_color_selector"
         app:hintTextColor="@color/hint_color_selector"
 
-        app:endIconTint="@color/purple_figma"
-        app:endIconTintMode="src_in"
+        app:endIconMode="none"
+
 
         app:boxBackgroundColor="@color/white"
         app:boxBackgroundMode="outline"
@@ -535,7 +536,7 @@
             android:layout_height="wrap_content"
             android:inputType="none"
             android:paddingVertical="16dp"
-            android:textColor="#3E1E70"
+            android:textColor="@color/purple_figma"
             android:textSize="16sp"
             android:textStyle="bold"
             android:enabled="false"/>
@@ -551,6 +552,7 @@
         android:layout_marginTop="0dp"
         android:text="@string/sva_polja"
         android:textColor="@color/red"
+        android:textStyle="bold"
         android:textSize="16sp"
         android:visibility="invisible"
         app:layout_constraintEnd_toEndOf="parent"

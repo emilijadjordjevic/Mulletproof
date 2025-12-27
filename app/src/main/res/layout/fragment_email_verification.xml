@@ -97,6 +97,12 @@
         android:elevation="4dp"
         app:hintTextAppearance="@style/BoldHintAppearance"
 
+        app:errorEnabled="true"
+        app:errorTextAppearance="@style/MyErrorText"
+        app:errorTextColor="@color/red"
+        app:errorIconTint="@color/red"
+        app:boxStrokeErrorColor="@color/red"
+
 
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

@@ -20,6 +20,7 @@
     <!-- EMAIL VERIFIKACIJA -->
     <string name="verifikacija">Verifikacija email-a</string>
     <string name="posalji_link">POŠALJI LINK</string>
+    <string name="posalji_link_ponovo">POŠALJI LINK PONOVO</string>
     <string name="pogresan_email">Pogrešan email. Pokušajte ponovo.</string>
 
     <!-- PRAVLJENJE LOZINKE -->
@@ -67,5 +68,7 @@
 
     <string name="error_field_required">Ovo polje je obavezno</string>
     <string name="error_invalid_email">Unesite ispravnu email adresu</string>
+
+    <string name="sending_email">Slanje mail-a</string>
 
 </resources>

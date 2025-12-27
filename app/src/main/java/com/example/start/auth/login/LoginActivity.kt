@@ -83,6 +83,8 @@ class LoginActivity : AppCompatActivity() {
                                 Toast.LENGTH_LONG
                             ).show()
                         }
+                        btnLogin.isEnabled = true
+                        btnLogin.text = getString(R.string.prijava)
                     }
                 }
 
@@ -158,5 +160,26 @@ class LoginActivity : AppCompatActivity() {
             startActivity(registerIntent)
         }
 
+        etEmail.addTextChangedListener(object : android.text.TextWatcher {
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                emailLayout.error = null
+                emailLayout.isErrorEnabled = false // Ovo uklanja onaj prazan prostor (padding) o kom smo pričali
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        // Resetovanje greške za Password dok korisnik kuca
+        etPassword.addTextChangedListener(object : android.text.TextWatcher {
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                passwordLayout.error = null
+                passwordLayout.isErrorEnabled = false
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
     }
+
 }
+
