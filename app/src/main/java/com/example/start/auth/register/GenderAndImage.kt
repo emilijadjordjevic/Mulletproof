@@ -17,6 +17,7 @@ import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.example.start.auth.preferences.TipoviActivity
+import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.UploadImageResponse
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.google.android.material.button.MaterialButton
@@ -44,7 +45,10 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) {
                 selectedImageUri = uri
-                profileImage.setImageURI(uri) // preview
+                com.bumptech.glide.Glide.with(this)
+                    .load(uri)
+                    .circleCrop()
+                    .into(profileImage)
             }
         }
 
@@ -100,6 +104,8 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             return
         }
 //setGender()
+        registerBtn.isEnabled = false
+        registerBtn.text = "Slanje..."
         uploadImageThenSetGender()
     }
 
@@ -115,23 +121,26 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     if (response.isSuccessful) {
                         setGender()
                     } else {
+                        resetButton()
                         toast("Image upload failed: ${response.code()}")
                     }
                 }
 
                 override fun onFailure(call: Call<UploadImageResponse>, t: Throwable) {
+                    resetButton()
                     toast("Network error: ${t.message}")
                 }
             })
     }
 
     private fun setGender() {
-
+        // todo
         val genderValue = when (selectedGender!!.lowercase()) {
-            "female" -> 2
-            "male" -> 1
-            "other" -> 3
+            "female" -> Gender.Female
+            "male" -> Gender.Male
+            "other" -> Gender.Other
             else -> {
+                resetButton()
                 toast("Invalid gender selection")
                 return
             }
@@ -147,12 +156,14 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     startActivity(activityIntent)
                     requireActivity().finish()
                 } else {
+                    resetButton()
                     toast("Gender update failed: ${response.code()}")
                     Log.d("genderr", response.toString())
                 }
             }
 
             override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                resetButton()
                 toast("Network error: ${t.message}")
             }
         })
@@ -182,5 +193,9 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
     }
 
-
+    private fun resetButton() {
+        registerBtn.isEnabled = true
+        registerBtn.text = "REGISTRACIJA"
+    }
 }
+

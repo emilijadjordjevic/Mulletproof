@@ -100,4 +100,8 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/purple_figma</item>
     </style>
+
+    <style name="CircleImageStyle">
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>
