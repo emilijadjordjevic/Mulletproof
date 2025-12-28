@@ -19,6 +19,7 @@ import com.example.start.auth.login.LoginDto
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
@@ -171,5 +172,15 @@ interface ApiInterface {
         @Path("senderId") senderId: String,
         @Path("receiverId") receiverId: String
     ): Response<Unit>
+
+    // sastanci trenutnog korisnika
+
+    //    @GET("api/meetings/user/{userId}")
+    //    suspend fun getUserMeetings(
+    //        @Path("userId") userId: String
+    //    ): Response<List<Meeting>>
+    // ili
+    @GET("api/meetings/me")
+    suspend fun getMyMeetings(): Response<List<Meeting>>
 
 }

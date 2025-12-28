@@ -2,24 +2,32 @@ package com.example.start.home.meetings
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
+import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.Meeting
+import kotlinx.coroutines.launch
 
 class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
+
+    private val meetingsList = mutableListOf<Meeting>()
+    private lateinit var adapter: MeetingsAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val recycler = view.findViewById<RecyclerView>(R.id.meetingsRecycler)
 
         recycler.layoutManager = LinearLayoutManager(requireContext())
 
-        // Inicijalizacija adaptera sa onItemClick logikom
-        recycler.adapter = MeetingsAdapter(getDummyData()) { meeting ->
-            // Ovo se izvršava kada korisnik klikne na sastanak
+        // Dummy sastanci
+//        recycler.adapter = MeetingsAdapter(getDummyData()) { meeting ->
+        adapter = MeetingsAdapter(meetingsList) { meeting ->
             val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
                 putExtra("MEETING_TITLE", meeting.title)
                 putExtra("MEETING_TIME", meeting.time)
@@ -27,6 +35,9 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
             }
             startActivity(intent)
         }
+        recycler.adapter = adapter
+
+        loadMeetings()
 
         val headerLayout = view.findViewById<View>(R.id.headerLayout)
         val meetingHistory = headerLayout.findViewById<FrameLayout>(R.id.meetingHistory)
@@ -37,12 +48,32 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         }
     }
 
-    private fun getDummyData(): List<Meeting> {
-        return listOf(
-            Meeting("Projektni sastanak - PMF", "26.11.2025 • 14:00", "Svečana sala, PMF Kragujevac"),
-            Meeting("Predavanje: AI u medicini", "28.11.2025 • 18:00", "Amfiteatar A1"),
-            Meeting("Konsultacije – Statistika", "25.11.2025 • 10:00", "Kabinet A-II-28"),
-            Meeting("Sastanak sa mentorom", "27.11.2025 • 16:00", "Restoran Crown")
-        )
+//    private fun getDummyData(): List<Meeting> {
+//        return listOf(
+//            Meeting("Projektni sastanak - PMF", "26.11.2025 • 14:00", "Svečana sala, PMF Kragujevac"),
+//            Meeting("Predavanje: AI u medicini", "28.11.2025 • 18:00", "Amfiteatar A1"),
+//            Meeting("Konsultacije – Statistika", "25.11.2025 • 10:00", "Kabinet A-II-28"),
+//            Meeting("Sastanak sa mentorom", "27.11.2025 • 16:00", "Restoran Crown")
+//        )
+//    }
+
+    private fun loadMeetings() {
+//        val userId = SessionManager(requireContext()).getUserId() ?: return
+
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitInstance.api.getMyMeetings()
+                if (response.isSuccessful && response.body() != null) {
+                    meetingsList.clear()
+                    meetingsList.addAll(response.body()!!)
+                    adapter.notifyDataSetChanged()
+                } else {
+                    Toast.makeText(requireContext(), "Greška pri učitavanju sastanaka", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Log.e("MeetingsFragment", "Error: ${e.message}")
+                Toast.makeText(requireContext(), "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }
