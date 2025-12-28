@@ -21,6 +21,7 @@ import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
 import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
+import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
 import retrofit2.Call
@@ -195,5 +196,10 @@ interface ApiInterface {
     @DELETE("api/users/{id}")
     fun deleteUser(@Path("id") userId: String): Call<Void>
 
-
+    // user filter
+    @POST("api/users/search")
+    suspend fun searchUsers(
+        @Query("currentUserId") userId: String,
+        @Body filters: UserSearchRequestDto
+    ): Response<List<UserProfileDto1>>
 }
