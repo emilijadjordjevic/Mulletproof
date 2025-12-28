@@ -29,6 +29,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 //        recycler.adapter = MeetingsAdapter(getDummyData()) { meeting ->
         adapter = MeetingsAdapter(meetingsList) { meeting ->
             val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
+                putExtra("MEETING_ID", meeting.id)
                 putExtra("MEETING_TITLE", meeting.title)
                 putExtra("MEETING_TIME", meeting.time)
                 putExtra("MEETING_LOCATION", meeting.location)
@@ -59,21 +60,71 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
     private fun loadMeetings() {
 //        val userId = SessionManager(requireContext()).getUserId() ?: return
-
+        updateUI(emptyList()) // todo izbrisati ovu liniju
         lifecycleScope.launch {
             try {
+                // Više ne prosleđuješ userId kao parametar!
                 val response = RetrofitInstance.api.getMyMeetings()
-                if (response.isSuccessful && response.body() != null) {
-                    meetingsList.clear()
-                    meetingsList.addAll(response.body()!!)
-                    adapter.notifyDataSetChanged()
+
+                if (response.isSuccessful) {
+                    val meetings = response.body() ?: emptyList()
+                    updateUI(meetings)
                 } else {
-                    Toast.makeText(requireContext(), "Greška pri učitavanju sastanaka", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
-                Log.e("MeetingsFragment", "Error: ${e.message}")
-                Toast.makeText(requireContext(), "Mrežna greška", Toast.LENGTH_SHORT).show()
+                Log.e("MeetingsFragment", "Mrežna greška: ${e.message}")
+                Toast.makeText(requireContext(), "Proverite internet konekciju", Toast.LENGTH_SHORT).show()
+            } finally {
+                // progressBar.visibility = View.GONE
             }
+        }
+    }
+
+    // refresh za meetinge - todo kasnije
+//    private fun loadMeetings() {
+//        val swipeRefresh = view?.findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.swipeRefresh)
+//
+//        // Aktiviraj kružić za učitavanje
+//        swipeRefresh?.isRefreshing = true
+//
+//        lifecycleScope.launch {
+//            try {
+//                val response = RetrofitInstance.api.getMyMeetings()
+//
+//                if (response.isSuccessful) {
+//                    val meetings = response.body() ?: emptyList()
+//                    updateUI(meetings)
+//                } else {
+//                    Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+//                }
+//            } catch (e: Exception) {
+//                Log.e("MeetingsFragment", "Mrežna greška: ${e.message}")
+//                Toast.makeText(requireContext(), "Proverite internet konekciju", Toast.LENGTH_SHORT).show()
+//            } finally {
+//                // OBAVEZNO: Ugasi kružić bez obzira na ishod (uspeh ili greška)
+//                swipeRefresh?.isRefreshing = false
+//            }
+//        }
+//    }
+
+    private fun updateUI(meetings: List<Meeting>) {
+        // Koristimo requireView() da budemo sigurni da fragment ima view
+        val recycler = view?.findViewById<RecyclerView>(R.id.meetingsRecycler)
+        val emptyState = view?.findViewById<View>(R.id.emptyStateLayout)
+
+        if (meetings.isEmpty()) {
+            Log.d("Meetings", "Lista je prazna, prikazujem empty state")
+            recycler?.visibility = View.GONE
+            emptyState?.visibility = View.VISIBLE
+        } else {
+            Log.d("Meetings", "Ima sastanaka: ${meetings.size}")
+            recycler?.visibility = View.VISIBLE
+            emptyState?.visibility = View.GONE
+
+            meetingsList.clear()
+            meetingsList.addAll(meetings)
+            adapter.notifyDataSetChanged()
         }
     }
 }

@@ -40,7 +40,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_calendar"
-                    app:tint="#4A0072" />
+                    app:tint="@color/purple_figma" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -76,7 +76,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_location"
-                    app:tint="#4A0072" />
+                    app:tint="@color/purple_figma" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -113,7 +113,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/user_icon"
-                    app:tint="#4A0072" />
+                    app:tint="@color/purple_figma" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

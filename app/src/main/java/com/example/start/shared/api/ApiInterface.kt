@@ -183,4 +183,11 @@ interface ApiInterface {
     @GET("api/meetings/me")
     suspend fun getMyMeetings(): Response<List<Meeting>>
 
+    // edit sastanka
+    @PUT("api/meetings/{id}")
+    suspend fun updateMeeting(
+        @Path("id") meetingId: String,
+        @Body meetingData: Meeting
+    ): Response<MessageResponse>
+
 }

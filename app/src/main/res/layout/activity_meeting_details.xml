@@ -37,11 +37,11 @@
             android:layout_width="45dp"
             android:layout_height="45dp"
             android:layout_alignParentEnd="true"
-            android:background="@drawable/bg_notification"
+            android:background="@drawable/bg_meeting_delete"
             android:contentDescription="Obriši"
             android:padding="10dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_location" />
+            android:src="@drawable/ic_delete" />
     </RelativeLayout>
 
     <LinearLayout

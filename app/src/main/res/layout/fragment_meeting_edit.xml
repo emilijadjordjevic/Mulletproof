@@ -10,6 +10,7 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
         app:cardCornerRadius="20dp"
         >
 
@@ -26,15 +27,19 @@
                 style="@style/EditTextRounded" />
 
             <TextView android:text="Datum" style="@style/LabelStyle" android:layout_marginTop="16dp" />
-            <EditText style="@style/EditTextRounded" />
+            <EditText
+                android:id="@+id/etDate"
+                style="@style/EditTextRounded" />
 
             <TextView android:text="Lokacija" style="@style/LabelStyle" android:layout_marginTop="16dp" />
             <EditText
+                android:id="@+id/etLocation"
                 android:hint="Svečana sala, PMF Kragujevac"
                 style="@style/EditTextRounded" />
 
             <TextView android:text="Opis" style="@style/LabelStyle" android:layout_marginTop="16dp" />
             <EditText
+                android:id="@+id/etDescription"
                 android:layout_height="120dp"
                 android:gravity="top"
                 style="@style/EditTextRounded" />
@@ -44,14 +49,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Javni sastanak" />
+                android:text="Javni sastanak"
+                />
 
             <Button
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
-                android:layout_marginTop="20dp"
-                android:backgroundTint="#4A0072"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="@color/purple_figma"
                 android:text="Sačuvaj izmene"
                 android:textColor="@color/white"
                 android:textAllCaps="false"
