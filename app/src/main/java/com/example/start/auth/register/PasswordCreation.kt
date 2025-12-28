@@ -61,7 +61,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         passwordConfirmationLayout = view.findViewById(R.id.passwordConfirmationLayout)
 
 
-        // Now you can call backend or prefill email field
+
         if (!token.isNullOrEmpty() && !email.isNullOrEmpty()) {
             emailInput.setText(email)
             emailInput.isEnabled = false

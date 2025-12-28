@@ -26,6 +26,7 @@ import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Multipart
@@ -189,5 +190,10 @@ interface ApiInterface {
         @Path("id") meetingId: String,
         @Body meetingData: Meeting
     ): Response<MessageResponse>
+
+    // brisanje usera
+    @DELETE("api/users/{id}")
+    fun deleteUser(@Path("id") userId: String): Call<Void>
+
 
 }
