@@ -21,6 +21,7 @@
     <string name="verifikacija">Verifikacija email-a</string>
     <string name="posalji_link">POŠALJI LINK</string>
     <string name="posalji_link_ponovo">POŠALJI LINK PONOVO</string>
+    <string name="prijava_u_toku">Prijava u toku...</string>
     <string name="pogresan_email">Pogrešan email. Pokušajte ponovo.</string>
 
     <!-- PRAVLJENJE LOZINKE -->

@@ -31,7 +31,7 @@ class LoginActivity : AppCompatActivity() {
     private fun startLogin(email: String, password: String, btnLogin: MaterialButton) {
 
         btnLogin.isEnabled = false
-        btnLogin.text = "Prijava u toku..."
+        btnLogin.text = getString(R.string.prijava_u_toku)
         val request = LoginDto(email, password)
 
 

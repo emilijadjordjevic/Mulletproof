@@ -35,6 +35,6 @@
             android:layout_height="50dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_btn_purple"
-            android:src="@drawable/message_send" />
+            android:src="@drawable/ic_add" />
     </LinearLayout>
 </RelativeLayout>
