@@ -42,7 +42,7 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                     call: Call<VerifyResponse>,
                     response: Response<VerifyResponse>
                 ) {
-                    // ako je pritisnuto back dugme (todo nakon slanja verifikacije da izbrise korisnika iz baze)
+                    // ako je pritisnuto back dugme (todo nakon slanja verifikacije da link sa mejla vise ne vazi)
                     requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
                         override fun handleOnBackPressed() {
 
@@ -50,7 +50,7 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                                 .setTitle("Napuštanje registracije")
                                 .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
                                 .setPositiveButton("Da") { _, _ ->
-                                    requireActivity().finish() // Isključuje aplikaciju
+                                    requireActivity().finish() // Iskljucuje aplikaciju ili todo vrati na login page
                                 }
                                 .setNegativeButton("Ne", null)
                                 .show()

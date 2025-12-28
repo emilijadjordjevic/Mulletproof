@@ -115,7 +115,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                     .setTitle("Napuštanje registracije")
                     .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
                     .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish() // Isključuje aplikaciju
+                        requireActivity().finish() // Iskljucuje aplikaciju
                     }
                     .setNegativeButton("Ne", null)
                     .show()

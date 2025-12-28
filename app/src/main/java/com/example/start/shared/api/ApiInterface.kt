@@ -158,5 +158,18 @@ interface ApiInterface {
     ): Response<VerifyResponse>
 
 
+    // Blokiranje korisnika
+    @POST("api/relationships/{userId}/block/{targetUserId}")
+    suspend fun blockUser(
+        @Path("userId") userId: String,
+        @Path("targetUserId") targetUserId: String
+    ): Response<Unit>
+
+    // Slanje zahteva za sastanak (friend request na backendu)
+    @POST("api/relationships/{senderId}/friend-request/{receiverId}")
+    suspend fun sendMeetingRequest(
+        @Path("senderId") senderId: String,
+        @Path("receiverId") receiverId: String
+    ): Response<Unit>
 
 }

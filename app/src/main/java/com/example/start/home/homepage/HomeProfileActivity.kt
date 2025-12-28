@@ -9,12 +9,16 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.enums.Gender
 import com.google.android.material.button.MaterialButton
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.storage.SessionManager
+import kotlinx.coroutines.launch
 
 class HomeProfileActivity : AppCompatActivity() {
 
@@ -51,6 +55,66 @@ class HomeProfileActivity : AppCompatActivity() {
         btnBack.setOnClickListener {
             finish() // goes back to the previous screen
         }
+
+        val btnCreateMeeting = findViewById<MaterialButton>(R.id.btnCreateMeeting)
+        val btnBlock = findViewById<MaterialButton>(R.id.btnBlock)
+        val btnReport = findViewById<MaterialButton>(R.id.btnReport)
+
+        val currentUserId = SessionManager(this).getUserId() ?: ""
+
+        // BLOCK todo kad se poveze backend
+        btnBlock.setOnClickListener {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Blokiranje")
+                .setMessage("Da li ste sigurni da želite da blokirate ovog korisnika?")
+                .setPositiveButton("Da") { _, _ ->
+                    lifecycleScope.launch {
+                        try {
+                            val response = RetrofitInstance.api.blockUser(currentUserId, user.id)
+                            if (response.isSuccessful) {
+                                Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
+                                finish() // Zatvori profil jer je korisnik blokiran
+                            } else {
+                                Toast.makeText(this@HomeProfileActivity, "Greška pri blokiranju", Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (e: Exception) {
+                            Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                .setNegativeButton("Ne", null)
+                .show()
+        }
+
+        // KREIRAJ SASTANAK todo kad se poveze backend
+        btnCreateMeeting.setOnClickListener {
+            btnCreateMeeting.isEnabled = false
+            btnCreateMeeting.text = "Slanje..."
+
+            lifecycleScope.launch {
+                try {
+                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, user.id)
+                    if (response.isSuccessful) {
+                        Toast.makeText(this@HomeProfileActivity, "Zahtev poslat!", Toast.LENGTH_SHORT).show()
+                        btnCreateMeeting.text = "Zahtev poslat"
+                    } else {
+                        btnCreateMeeting.isEnabled = true
+                        btnCreateMeeting.text = "Kreiraj sastanak"
+                        Toast.makeText(this@HomeProfileActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    btnCreateMeeting.isEnabled = true
+                    btnCreateMeeting.text = "Kreiraj sastanak"
+                    Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        // REPORT todo kad se poveze backend
+        btnReport.setOnClickListener {
+            Toast.makeText(this, "Prijava poslata administraciji", Toast.LENGTH_SHORT).show()
+        }
+
     }
 
     @SuppressLint("SetTextI18n")
