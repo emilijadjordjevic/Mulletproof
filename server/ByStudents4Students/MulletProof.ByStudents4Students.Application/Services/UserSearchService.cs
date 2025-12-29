@@ -4,7 +4,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 
 namespace MulletProof.ByStudents4Students.Application.Services
 {
-    internal class UserSearchService : IUserSearchService
+    public class UserSearchService : IUserSearchService
     {
         private readonly IUserSearchRepository _searchRepository;
         private readonly IUserRelationshipRepository _relationshipRepository;

@@ -58,8 +58,12 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IFacultyRepository, FacultyRepository>();
 builder.Services.AddScoped<IVerificationRepository, VerificationRepository>();
+builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
+builder.Services.AddScoped<IUserRelationshipRepository, UserRelationshipRepository>();
 
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
+builder.Services.AddScoped<IUserSearchService, UserSearchService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
@@ -108,12 +112,19 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    //app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+//else
+//{
+//    app.UseExceptionHandler("/error"); // or your handler
+//}
 
 //app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseRouting();
+
 
 app.UseMiddleware<MulletProof.ByStudents4Students.API.Middleware.ErrorHandlingMiddleware>();
 
