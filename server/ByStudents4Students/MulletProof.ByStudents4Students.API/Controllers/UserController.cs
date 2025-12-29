@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs;
+using MulletProof.ByStudents4Students.Application.DTOs.Category;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
@@ -23,13 +24,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _studySelection = studySelectionService;
             _userRecommendationService = userRecommendationService;
         }
-
+        
         [Authorize]
         [HttpGet("me")]
         public async Task<ActionResult<UserProfileDto>> GetMe()
         {
             var userId = User.GetUserId();
-            var dto = await _userService.GetUserProfileAsync(userId);
+             var dto = await _userService.GetUserProfileAsync(userId);
             return Ok(dto);
         }
 
@@ -40,6 +41,15 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var userId = User.GetUserId();
             await _userService.UpdateUserProfileAsync(userId, dto);
             return Ok(new { message = "Profile updated successfully" });
+        }
+
+        [Authorize]
+        [HttpPost("me/change-password")]
+        public async Task<IActionResult> ChangeMyPassword([FromBody] ChangePasswordDto dto)
+        {
+            var userId = User.GetUserId();
+            await _userService.ChangePasswordAsync(userId, dto);
+            return Ok(new { message = "Password changed successfully." });
         }
 
         [HttpPatch("{id:guid}/profile")]
@@ -86,6 +96,19 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         {
             if (image == null || image.Length == 0)
                 return BadRequest("No image uploaded.");
+
+            var url = await _userService.UploadAvatarAsync(userId, image);
+            return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
+        }
+
+        [Authorize]
+        [HttpPost("me/upload-picture")]
+        public async Task<IActionResult> UploadPicture(IFormFile image)
+        {
+            if (image == null || image.Length == 0)
+                return BadRequest("No image uploaded.");
+
+            var userId = User.GetUserId();
 
             var url = await _userService.UploadAvatarAsync(userId, image);
             return Ok(new { imageUrl = url, message = "Picture uploaded! Waiting for approval." });
@@ -142,6 +165,24 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         {
             var result = await _userRecommendationService.RecommendUsersAsync(userId);
             return Ok(result);
+        }
+        
+        [Authorize]
+        [HttpGet("me/options")]
+        public async Task<IActionResult> GetMyOptions()
+        {
+            var userId = User.GetUserId();
+            var optionIds = await _userService.GetUserOptionIdsAsync(userId);
+            return Ok(optionIds);
+        }
+
+        [Authorize]
+        [HttpPut("me/options")]
+        public async Task<IActionResult> ReplaceMyOptions([FromBody] UpdateUserOptionsDto dto)
+        {
+            var userId = User.GetUserId();
+            await _userService.ReplaceUserOptionsAsync(userId, dto.OptionIds);
+            return Ok(new { message = "Preferences updated." });
         }
     }
 }

@@ -3,6 +3,7 @@ using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Common.Exceptions;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
@@ -62,7 +63,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             return await query.ToListAsync();
         }
 
-
         public async Task<User> CreateAsync(User user)
         {
             await _context.Users.AddAsync(user);
@@ -78,9 +78,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             }
             catch (Exception ex)
             {
-                // Log the exception somewhere, e.g., console for now
                 Console.WriteLine(ex);
-                throw; // rethrow to keep behavior but see details in output
+                throw; 
             }
         }
 
@@ -157,6 +156,61 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Include(u => u.StudyYear)
                 .FirstOrDefaultAsync(u => u.Id == id);
             
+        }
+
+        public async Task ReplaceUserOptionsAsync(Guid userId, List<int> optionIds)
+        {
+            optionIds ??= new List<int>();
+            optionIds = optionIds.Where(x => x > 0).Distinct().ToList();
+
+            var currentOptionIds = await _context.UserOptions
+                .Where(uo => uo.UserId == userId)
+                .Select(uo => uo.OptionId)
+                .ToListAsync();
+
+            var toAdd = optionIds.Except(currentOptionIds).ToList();
+            var toRemove = currentOptionIds.Except(optionIds).ToList();
+
+            if (toRemove.Count > 0)
+            {
+                var rowsToRemove = await _context.UserOptions
+                    .Where(uo => uo.UserId == userId && toRemove.Contains(uo.OptionId))
+                    .ToListAsync();
+
+                _context.UserOptions.RemoveRange(rowsToRemove);
+            }
+
+            if (toAdd.Count > 0)
+            {
+                var rowsToAdd = toAdd.Select(optId => new UserOption
+                {
+                    UserId = userId,
+                    OptionId = optId
+                });
+
+                await _context.UserOptions.AddRangeAsync(rowsToAdd);
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        public Task<List<int>> GetOptionIdsByUserIdAsync(Guid userId)
+        {
+            return _context.UserOptions
+                .Where(uo => uo.UserId == userId)
+                .Select(uo => uo.OptionId)
+                .ToListAsync();
+        }
+
+        public async Task UpdatePasswordHashAsync(Guid userId, string newPasswordHash)
+        {
+            var affected = await _context.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(u => u.PasswordHash, newPasswordHash));
+
+            if (affected == 0)
+                throw new NotFoundException("User not found");
         }
     }
 }

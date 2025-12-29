@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\MullerProof.ByStudents4Students.Hubs\MullerProof.ByStudents4Students.Hubs.csproj" />
     <ProjectReference Include="..\MulletProof.ByStudents4Students.Infrastructure\MulletProof.ByStudents4Students.Infrastructure.csproj" />
   </ItemGroup>
 
