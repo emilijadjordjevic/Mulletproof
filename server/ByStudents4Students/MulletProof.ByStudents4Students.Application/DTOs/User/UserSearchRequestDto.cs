@@ -10,7 +10,6 @@ namespace MulletProof.ByStudents4Students.Application.DTOs.User
         public Gender? Gender { get; set; }
         public Guid? StudyYearId { get; set; }
 
-        // Subject / course (Option)
         public int? OptionId { get; set; }
     }
 }

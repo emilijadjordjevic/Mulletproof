@@ -29,6 +29,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         [HttpGet("me")]
         public async Task<ActionResult<UserProfileDto>> GetMe()
         {
+            return Ok(new { message = "Endpoint reached" });
             var userId = User.GetUserId();
              var dto = await _userService.GetUserProfileAsync(userId);
             return Ok(dto);
