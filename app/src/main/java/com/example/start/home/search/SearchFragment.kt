@@ -1,10 +1,19 @@
 package com.example.start.home.search
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.Log
 import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.cardview.widget.CardView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,6 +26,9 @@ import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import de.hdodenhof.circleimageview.CircleImageView
+import androidx.core.view.isGone
+import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.storage.SessionManager
 
 class SearchFragment : Fragment(R.layout.fragment_home) {
 
@@ -53,6 +65,74 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
         if (viewModel.currentUser.value == null) {
             viewModel.fetchCurrentUser()
         }
+
+
+
+        val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)
+        val cvFilterDetails = view.findViewById<CardView>(R.id.cvFilterDetails)
+        val ivFilterArrow = view.findViewById<ImageView>(R.id.ivFilterArrow)
+        val etSearch = view.findViewById<EditText>(R.id.etSearch)
+        val btnApplyFilters = view.findViewById<Button>(R.id.btnApplyFilters)
+        val spinnerCity = view.findViewById<Spinner>(R.id.spinnerCity)
+
+        // Setup Spinnera
+        val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad")
+        val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
+        spinnerCity?.adapter = spinnerAdapter
+
+        // 1. Logika za širenje filtera (Bezbednija provera)
+        cvFilterToggle?.setOnClickListener {
+            if (cvFilterDetails?.visibility == View.GONE) {
+                cvFilterDetails.visibility = View.VISIBLE
+                ivFilterArrow?.rotation = 180f
+            } else {
+                cvFilterDetails?.visibility = View.GONE
+                ivFilterArrow?.rotation = 0f
+            }
+        }
+
+        // 2. Real-time pretraga
+        etSearch?.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                val searchText = s.toString()
+                val currentUsers = viewModel.otherUsers.value ?: emptyList()
+                val filteredList = currentUsers.filter {
+                    it.firstName.contains(searchText, ignoreCase = true)
+                }
+                userAdapter.updateUsers(filteredList)
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+
+        // 3. Primena filtera (Backend)
+        btnApplyFilters?.setOnClickListener {
+            try {
+                val sessionManager = SessionManager(requireContext())
+                val currentUserId = sessionManager.getUserId() ?: ""
+
+                // Uzimamo grad samo ako nije "Izaberi grad" (pozicija 0)
+                val selectedCity = if (spinnerCity.selectedItemPosition > 0) {
+                    spinnerCity.selectedItem.toString()
+                } else null
+
+                val filters = UserSearchRequestDto(
+                    city = selectedCity
+                    // Dodaj ostale filtere ovde
+                )
+
+                viewModel.performSearch(currentUserId, filters)
+
+                // Zatvaranje filtera nakon klika
+                cvFilterDetails?.visibility = View.GONE
+                ivFilterArrow?.rotation = 0f
+
+            } catch (e: Exception) {
+                Log.e("SearchError", "Greška: ${e.message}")
+                Toast.makeText(requireContext(), "Došlo je do greške", Toast.LENGTH_SHORT).show()
+            }
+        }
+
     }
 
     private fun updateHeader(user: UserProfileDto1) {
@@ -61,7 +141,10 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
         val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
         usernameText.text = user.firstName
 
-        val profileImageUrl = "http://192.168.1.50:5050${user.profileImageUrl}"
-        Glide.with(requireContext()).load(profileImageUrl).into(profileImage)
+        val imageUrl = user.profileImageUrl?.let {
+            "http://192.168.1.12:5050$it"
+        }
+
+        Glide.with(requireContext()).load(imageUrl).error(R.drawable.account_pic).circleCrop().into(profileImage)
     }
 }

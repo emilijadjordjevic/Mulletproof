@@ -17,13 +17,17 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.example.start.auth.login.LoginDto
 import com.example.start.home.homepage.UserProfileDto1
+import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
+import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Multipart
@@ -151,4 +155,51 @@ interface ApiInterface {
 
     @GET("api/users/me/options")
     suspend fun getMyOptionIds(): Response<List<Int>>
+    @POST("api/users/me/change-password")
+    suspend fun changeMyPassword(
+        @Body dto: ChangePasswordDto
+    ): Response<VerifyResponse>
+
+
+    // Blokiranje korisnika
+    @POST("api/relationships/{userId}/block/{targetUserId}")
+    suspend fun blockUser(
+        @Path("userId") userId: String,
+        @Path("targetUserId") targetUserId: String
+    ): Response<Unit>
+
+    // Slanje zahteva za sastanak (friend request na backendu)
+    @POST("api/relationships/{senderId}/friend-request/{receiverId}")
+    suspend fun sendMeetingRequest(
+        @Path("senderId") senderId: String,
+        @Path("receiverId") receiverId: String
+    ): Response<Unit>
+
+    // sastanci trenutnog korisnika
+
+    //    @GET("api/meetings/user/{userId}")
+    //    suspend fun getUserMeetings(
+    //        @Path("userId") userId: String
+    //    ): Response<List<Meeting>>
+    // ili
+    @GET("api/meetings/me")
+    suspend fun getMyMeetings(): Response<List<Meeting>>
+
+    // edit sastanka
+    @PUT("api/meetings/{id}")
+    suspend fun updateMeeting(
+        @Path("id") meetingId: String,
+        @Body meetingData: Meeting
+    ): Response<MessageResponse>
+
+    // brisanje usera
+    @DELETE("api/users/{id}")
+    fun deleteUser(@Path("id") userId: String): Call<Void>
+
+    // user filter
+    @POST("api/users/search")
+    suspend fun searchUsers(
+        @Query("currentUserId") userId: String,
+        @Body filters: UserSearchRequestDto
+    ): Response<List<UserProfileDto1>>
 }

@@ -49,7 +49,7 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="ByStudents4Students"
+        android:text="@string/app_title"
 
         android:textSize="26sp"
         android:textStyle="bold"
@@ -62,67 +62,156 @@
         />
 
     <!-- EMAIL -->
+<!--    <com.google.android.material.textfield.TextInputLayout-->
+<!--        android:id="@+id/emailLayout"-->
+<!--        app:boxCornerRadiusBottomEnd="12dp"-->
+<!--        app:boxCornerRadiusBottomStart="12dp"-->
+<!--        app:boxCornerRadiusTopEnd="12dp"-->
+<!--        app:boxCornerRadiusTopStart="12dp"-->
+<!--        app:theme="@style/TextInputHintOverlay"-->
+<!--        android:layout_width="0dp"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:hint="@string/akademski_mejl"-->
+<!--        app:boxBackgroundMode="outline"-->
+<!--        app:boxStrokeColor="#4A148C"-->
+<!--        app:boxStrokeWidth="1dp"-->
+<!--        app:hintTextColor="@color/black"-->
+
+<!--        app:layout_constraintTop_toBottomOf="@id/tvTitle"-->
+<!--        app:layout_constraintStart_toStartOf="parent"-->
+<!--        app:layout_constraintEnd_toEndOf="parent"-->
+<!--        android:layout_marginTop="24dp"-->
+<!--        android:layout_marginStart="32dp"-->
+<!--        android:layout_marginEnd="32dp">-->
+
+<!--        <com.google.android.material.textfield.TextInputEditText-->
+<!--            android:id="@+id/etEmail"-->
+<!--            android:textColor="#3E1E70"-->
+<!--            android:textColorHint="#7A7A7A"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:inputType="textEmailAddress"-->
+<!--            />-->
+
+<!--    </com.google.android.material.textfield.TextInputLayout>-->
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/emailLayout"
+        android:layout_width="354dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="32dp"
+        android:hint="@string/akademski_mejl"
+        android:textColorHint="@color/hint_color_selector"
+        app:hintTextColor="@color/hint_color_selector"
+        app:boxBackgroundColor="@color/white"
+        app:boxBackgroundMode="outline"
         app:boxCornerRadiusBottomEnd="12dp"
         app:boxCornerRadiusBottomStart="12dp"
         app:boxCornerRadiusTopEnd="12dp"
         app:boxCornerRadiusTopStart="12dp"
-        app:theme="@style/TextInputHintOverlay"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Akademski email"
-        app:boxBackgroundMode="outline"
+        app:boxStrokeWidth="0dp"
+        app:boxStrokeWidthFocused="2dp"
         app:boxStrokeColor="#4A148C"
-        app:boxStrokeWidth="1dp"
-        app:hintTextColor="@color/black"
+        android:elevation="4dp"
+        app:hintTextAppearance="@style/BoldHintAppearance"
 
-        app:layout_constraintTop_toBottomOf="@id/tvTitle"
-        app:layout_constraintStart_toStartOf="parent"
+        app:errorEnabled="false"
+        app:errorTextAppearance="@style/MyErrorText"
+        app:errorTextColor="@color/red"
+        app:errorIconTint="@color/red"
+        app:boxStrokeErrorColor="@color/red"
+
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="24dp"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etEmail"
-            android:textColor="#3E1E70"
-            android:textColorHint="#7A7A7A"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textEmailAddress"
-            />
-
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textEmailAddress"
+        android:paddingVertical="16dp"
+        android:textColor="#3E1E70"
+        android:textSize="16sp"
+        android:textStyle="bold"/>
     </com.google.android.material.textfield.TextInputLayout>
+
     <!-- LOZINKA -->
+<!--    <com.google.android.material.textfield.TextInputLayout-->
+<!--        android:id="@+id/passwordLayout"-->
+<!--        android:layout_width="0dp"-->
+<!--        app:boxCornerRadiusBottomEnd="12dp"-->
+<!--        app:boxCornerRadiusBottomStart="12dp"-->
+<!--        app:boxCornerRadiusTopEnd="12dp"-->
+<!--        app:boxCornerRadiusTopStart="12dp"-->
+<!--        app:theme="@style/TextInputHintOverlay"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_marginTop="12dp"-->
+<!--        android:hint="@string/lozinka"-->
+<!--        app:hintTextColor="@color/black"-->
+<!--        app:passwordToggleEnabled="true"-->
+<!--        app:boxBackgroundMode="outline"-->
+<!--        app:boxStrokeColor="#4A148C"-->
+<!--        app:layout_constraintTop_toBottomOf="@id/emailLayout"-->
+<!--        app:layout_constraintStart_toStartOf="parent"-->
+<!--        app:layout_constraintEnd_toEndOf="parent"-->
+<!--        android:layout_marginStart="32dp"-->
+<!--        android:layout_marginEnd="32dp">-->
+
+<!--        <com.google.android.material.textfield.TextInputEditText-->
+<!--            android:id="@+id/etPassword"-->
+<!--            android:textColor="#3E1E70"-->
+<!--            android:textColorHint="#7A7A7A"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:inputType="textPassword"/>-->
+
+<!--    </com.google.android.material.textfield.TextInputLayout>-->
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/passwordLayout"
-        android:layout_width="0dp"
+        android:layout_width="354dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="32dp"
+        android:hint="@string/lozinka"
+        android:textColorHint="@color/hint_color_selector"
+        app:hintTextColor="@color/hint_color_selector"
+        app:boxBackgroundColor="@color/white"
+        app:boxBackgroundMode="outline"
         app:boxCornerRadiusBottomEnd="12dp"
         app:boxCornerRadiusBottomStart="12dp"
         app:boxCornerRadiusTopEnd="12dp"
         app:boxCornerRadiusTopStart="12dp"
-        app:theme="@style/TextInputHintOverlay"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="Lozinka"
-        app:hintTextColor="@color/black"
-        app:passwordToggleEnabled="true"
-        app:boxBackgroundMode="outline"
+        app:boxStrokeWidth="0dp"
+        app:boxStrokeWidthFocused="2dp"
         app:boxStrokeColor="#4A148C"
-        app:layout_constraintTop_toBottomOf="@id/emailLayout"
-        app:layout_constraintStart_toStartOf="parent"
+        android:elevation="4dp"
+        app:hintTextAppearance="@style/BoldHintAppearance"
+
+        app:errorEnabled="false"
+        app:errorTextAppearance="@style/MyErrorText"
+        app:errorTextColor="@color/red"
+        app:errorIconTint="@color/red"
+        app:boxStrokeErrorColor="@color/red"
+
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/emailLayout"
+        >
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etPassword"
-            android:textColor="#3E1E70"
-            android:textColorHint="#7A7A7A"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textPassword"/>
+            android:inputType="textPassword"
+            android:paddingVertical="16dp"
+            android:textColor="#3E1E70"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -131,7 +220,7 @@
         android:id="@+id/tvForgotPassword"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Zaboravljena lozinka?"
+        android:text="@string/zaboravljena_lozinka"
         android:textColor="#4A148C"
         android:textSize="14sp"
         android:layout_marginTop="6dp"
@@ -139,21 +228,40 @@
         app:layout_constraintStart_toStartOf="@id/passwordLayout"/>
 
     <!-- PRIJAVA -->
+<!--    <com.google.android.material.button.MaterialButton-->
+<!--        android:id="@+id/btnLogin"-->
+<!--        android:layout_width="0dp"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:text="@string/prijava"-->
+<!--        android:textColor="@android:color/white"-->
+<!--        android:backgroundTint="#4A148C"-->
+<!--        android:textStyle="bold"-->
+<!--        app:cornerRadius="12dp"-->
+<!--        android:layout_marginTop="20dp"-->
+<!--        app:layout_constraintTop_toBottomOf="@id/tvForgotPassword"-->
+<!--        app:layout_constraintStart_toStartOf="parent"-->
+<!--        app:layout_constraintEnd_toEndOf="parent"-->
+<!--        android:layout_marginStart="32dp"-->
+<!--        android:layout_marginEnd="32dp"/>-->
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnLogin"
-        android:layout_width="0dp"
+        android:layout_width="354dp"
         android:layout_height="wrap_content"
-        android:text="PRIJAVA"
-        android:textColor="@android:color/white"
         android:backgroundTint="#4A148C"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:layout_marginBottom="24dp"
+        android:layout_marginTop="16dp"
+        android:text="@string/prijava"
+        android:textAllCaps="true"
+        android:textColor="@android:color/white"
         android:textStyle="bold"
         app:cornerRadius="12dp"
-        android:layout_marginTop="20dp"
         app:layout_constraintTop_toBottomOf="@id/tvForgotPassword"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"/>
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <!-- REGISTRACIJA -->
     <TextView
@@ -161,7 +269,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Nemate nalog? Registrujte se"
+        android:text="@string/registracija"
         android:textColor="@color/white"
         android:textStyle="bold"
         android:textSize="14sp"

@@ -1,15 +1,24 @@
 package com.example.start.home.homepage
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.enums.Gender
 import com.google.android.material.button.MaterialButton
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.storage.SessionManager
+import kotlinx.coroutines.launch
 
 class HomeProfileActivity : AppCompatActivity() {
 
@@ -37,23 +46,137 @@ class HomeProfileActivity : AppCompatActivity() {
             return
         }
 
-//        bindUser(user)
+        bindUser(user)
+        bindInfoBoxes(user)
 
-        Log.d("Korisnik", user.lastName)
+        Log.d("Korisnik", user.toString())
+
+        val btnBack = findViewById<TextView>(R.id.btnBack)
+        btnBack.setOnClickListener {
+            finish() // goes back to the previous screen
+        }
+
+        val btnCreateMeeting = findViewById<MaterialButton>(R.id.btnCreateMeeting)
+        val btnBlock = findViewById<MaterialButton>(R.id.btnBlock)
+        val btnReport = findViewById<MaterialButton>(R.id.btnReport)
+
+        val currentUserId = SessionManager(this).getUserId() ?: ""
+
+        // BLOCK todo kad se poveze backend
+        btnBlock.setOnClickListener {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Blokiranje")
+                .setMessage("Da li ste sigurni da želite da blokirate ovog korisnika?")
+                .setPositiveButton("Da") { _, _ ->
+                    lifecycleScope.launch {
+                        try {
+                            val response = RetrofitInstance.api.blockUser(currentUserId, user.id)
+                            if (response.isSuccessful) {
+                                Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
+                                finish() // Zatvori profil jer je korisnik blokiran
+                            } else {
+                                Toast.makeText(this@HomeProfileActivity, "Greška pri blokiranju", Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (e: Exception) {
+                            Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                .setNegativeButton("Ne", null)
+                .show()
+        }
+
+        // KREIRAJ SASTANAK todo kad se poveze backend
+        btnCreateMeeting.setOnClickListener {
+            btnCreateMeeting.isEnabled = false
+            btnCreateMeeting.text = "Slanje..."
+
+            lifecycleScope.launch {
+                try {
+                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, user.id)
+                    if (response.isSuccessful) {
+                        Toast.makeText(this@HomeProfileActivity, "Zahtev poslat!", Toast.LENGTH_SHORT).show()
+                        btnCreateMeeting.text = "Zahtev poslat"
+                    } else {
+                        btnCreateMeeting.isEnabled = true
+                        btnCreateMeeting.text = "Kreiraj sastanak"
+                        Toast.makeText(this@HomeProfileActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    btnCreateMeeting.isEnabled = true
+                    btnCreateMeeting.text = "Kreiraj sastanak"
+                    Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        // REPORT todo kad se poveze backend
+        btnReport.setOnClickListener {
+            Toast.makeText(this, "Prijava poslata administraciji", Toast.LENGTH_SHORT).show()
+        }
+
     }
 
-//    private fun bindUser(user: UserProfileDto) {
-//        findViewById<TextView>(R.id.profileName).text =
-//            "${user.firstName} ${user.lastName}"
-//
-//        findViewById<TextView>(R.id.profileCity).text = user.city
-//        findViewById<TextView>(R.id.profileFaculty).text = user.facultyName
-//        findViewById<TextView>(R.id.profileYear).text = user.studyYearCode
-//
-//        setupInterests(user.interests)
-//    }
+    @SuppressLint("SetTextI18n")
+    private fun bindUser(user: UserProfileDto1) {
 
-//    private fun setupInterests(interests: List<String>) {
-//        // populate ChipGroup or FlexboxLayout
-//    }
+        // Name
+        findViewById<TextView>(R.id.userName).text =
+            "${user.firstName} ${user.lastName}"
+
+        // Academic info
+        findViewById<TextView>(R.id.tvUniversity).text =
+            user.universityName
+
+        findViewById<TextView>(R.id.tvFaculty).text =
+            user.facultyName
+
+        findViewById<TextView>(R.id.tvYear).text =
+            user.studyYearCode
+
+        findViewById<TextView>(R.id.tvDegree).text =
+            user.studyProgramName
+
+
+        val profileImage = findViewById<ImageView>(R.id.profileImage)
+
+        val imageUrl = user.profileImageUrl?.let {
+            "http://192.168.1.12:5050$it"
+        }
+
+        Log.d("imggg", imageUrl.toString())
+
+        Glide.with(this)
+            .load(imageUrl)
+            .circleCrop()
+            .placeholder(R.drawable.user_image)
+            .error(R.drawable.user_image)
+            .into(profileImage)
+
+    }
+
+    private fun bindInfoBoxes(user: UserProfileDto1) {
+
+        // Gender box
+        val genderBox = findViewById<View>(R.id.infoGender)
+        genderBox.findViewById<TextView>(R.id.infoLabel).text = "Pol"
+        genderBox.findViewById<TextView>(R.id.infoValue).text =
+            GendertoText(user.gender!!)
+
+        // City box
+        val cityBox = findViewById<View>(R.id.infoCity)
+        cityBox.findViewById<TextView>(R.id.infoLabel).text = "Grad"
+        cityBox.findViewById<TextView>(R.id.infoValue).text =
+            user.city
+    }
+
+    private fun GendertoText(gender: Gender): String {
+        return when (gender) {
+            Gender.Male -> "Muški"
+            Gender.Female -> "Ženski"
+            Gender.Other -> "Drugo"
+            else -> "Greška"
+        }
+    }
 }
+

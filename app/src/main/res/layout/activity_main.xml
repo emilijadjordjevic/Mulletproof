@@ -65,7 +65,7 @@
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ByStudents4Students"
+            android:text="@string/app_title"
             android:textColor="#3E1E70"
             android:textStyle="bold"
             android:textSize="26sp"
@@ -76,7 +76,7 @@
             android:id="@+id/tvSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Učimo pametnije - zajedno."
+            android:text="@string/app_subtitle"
             android:textColor="#444444"
             android:textStyle="bold"
             android:textSize="14sp"
@@ -91,7 +91,7 @@
             android:id="@+id/btnStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="KRENI"
+            android:text="@string/btn_start"
             android:textAllCaps="true"
             android:textStyle="bold"
             android:textColor="@android:color/white"
@@ -101,5 +101,41 @@
             android:paddingBottom="12dp" />
 
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/languageSelector"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="8dp"
+        android:background="@drawable/bg_btn_outline_purple"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp">
+
+        <ImageView
+            android:id="@+id/ivFlag"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/flag_srb" />
+
+        <TextView
+            android:id="@+id/tvLanguage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/language_serbian"
+            android:textColor="@android:color/black"
+            android:textStyle="bold"
+            android:layout_marginStart="8dp" />
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="6dp"
+            android:src="@drawable/ic_arrow_drop_down" />
+    </LinearLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

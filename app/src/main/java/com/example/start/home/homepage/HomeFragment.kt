@@ -1,6 +1,7 @@
 package com.example.start.home.homepage
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -43,7 +44,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         // Observe errors
         viewModel.error.observe(viewLifecycleOwner) { error ->
-            error?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+            error?.let {
+                Log.d("Greska", it)
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
         }
     }
 
@@ -53,7 +56,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
         usernameText.text = user.firstName
 
-        val profileImageUrl = "http://192.168.1.50:5050${user.profileImageUrl}"
-        Glide.with(requireContext()).load(profileImageUrl).into(profileImage)
+        val imageUrl = user.profileImageUrl?.let {
+            "http://192.168.1.12:5050$it"
+        }
+
+        Glide.with(requireContext()).load(imageUrl).error(R.drawable.account_pic).circleCrop().into(profileImage)
+
     }
 }

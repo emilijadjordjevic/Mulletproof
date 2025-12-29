@@ -4,6 +4,7 @@ import androidx.lifecycle.*
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import kotlinx.coroutines.launch
 
 class SearchViewModel(private val repo: UserRepository) : ViewModel() {
@@ -54,6 +55,25 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     fun refreshAfterProfileUpdate() {
         fetchCurrentUser()
     }
+
+    fun performSearch(currentUserId: String, filters: UserSearchRequestDto) {
+        viewModelScope.launch {
+            try {
+                // Sada će se tipovi poklapati sa onim što repo.searchUsers očekuje
+                val response = repo.searchUsers(currentUserId, filters)
+
+                if (response.isSuccessful) {
+                    _otherUsers.value = response.body() ?: emptyList()
+                } else {
+                    _error.value = "Greška pri pretrazi: ${response.code()}"
+                }
+            } catch (e: Exception) {
+                _error.value = "Mrežna greška: ${e.message}"
+            }
+        }
+    }
+
+
 }
 
 class SearchViewModelFactory(private val repo: UserRepository) : ViewModelProvider.Factory {

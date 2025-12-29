@@ -1,5 +1,6 @@
 package com.example.start.auth.register
 
+import android.app.LocaleManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -9,6 +10,7 @@ import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.example.start.shared.data_classes.dtos.GenderRequest
@@ -16,6 +18,7 @@ import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.example.start.auth.preferences.TipoviActivity
+import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.UploadImageResponse
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.google.android.material.button.MaterialButton
@@ -43,14 +46,17 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) {
                 selectedImageUri = uri
-                profileImage.setImageURI(uri) // preview
+                com.bumptech.glide.Glide.with(this)
+                    .load(uri)
+                    .circleCrop()
+                    .into(profileImage)
             }
         }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        com.example.start.shared.utils.LocaleManager.applySavedLocale(requireContext())
         userId = SessionManager(requireContext()).getUserId()
 
         uploadBtn = view.findViewById(R.id.btnUploadImage)
@@ -81,6 +87,21 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         registerBtn.setOnClickListener {
             submitData()
         }
+
+        // ako je pritisnuto back dugme
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje registracije")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish() // Isključuje aplikaciju
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
     }
 
     private fun submitData() {
@@ -99,6 +120,8 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             return
         }
 //setGender()
+        registerBtn.isEnabled = false
+        registerBtn.text = "Slanje..."
         uploadImageThenSetGender()
     }
 
@@ -114,23 +137,26 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     if (response.isSuccessful) {
                         setGender()
                     } else {
+                        resetButton()
                         toast("Image upload failed: ${response.code()}")
                     }
                 }
 
                 override fun onFailure(call: Call<UploadImageResponse>, t: Throwable) {
+                    resetButton()
                     toast("Network error: ${t.message}")
                 }
             })
     }
 
     private fun setGender() {
-
+        // todo
         val genderValue = when (selectedGender!!.lowercase()) {
-            "female" -> 2
-            "male" -> 1
-            "other" -> 3
+            "female" -> Gender.Female
+            "male" -> Gender.Male
+            "other" -> Gender.Other
             else -> {
+                resetButton()
                 toast("Invalid gender selection")
                 return
             }
@@ -146,12 +172,14 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     startActivity(activityIntent)
                     requireActivity().finish()
                 } else {
+                    resetButton()
                     toast("Gender update failed: ${response.code()}")
                     Log.d("genderr", response.toString())
                 }
             }
 
             override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
+                resetButton()
                 toast("Network error: ${t.message}")
             }
         })
@@ -181,5 +209,9 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
     }
 
-
+    private fun resetButton() {
+        registerBtn.isEnabled = true
+        registerBtn.text = "REGISTRACIJA"
+    }
 }
+

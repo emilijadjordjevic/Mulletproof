@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Start</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="basic_info">Osnovne informacije</string>
     <string name="full_name">Ime i prezime</string>
@@ -16,4 +15,86 @@
     <string name="edit">Uredi</string>
     <string name="profile_image">Profilna slika</string>
     <string name="change_photo">Promeni sliku</string>
+    <string name="sva_polja">Sva polja moraju biti popunjena.</string>
+
+    <!-- EMAIL VERIFIKACIJA -->
+    <string name="verifikacija">Verifikacija email-a</string>
+    <string name="posalji_link">POŠALJI LINK</string>
+    <string name="posalji_link_ponovo">POŠALJI LINK PONOVO</string>
+    <string name="prijava_u_toku">Prijava u toku...</string>
+    <string name="pogresan_email">Pogrešan email. Pokušajte ponovo.</string>
+
+    <!-- PRAVLJENJE LOZINKE -->
+    <string name="nastavak">NASTAVAK REGISTRACIJE</string>
+    <string name="email_uspesan">Email uspešno verifikovan!</string>
+    <string name="potvrda_lozinke">Potvrda lozinke</string>
+    <string name="pogresna_lozinka">Pogrešna lozinka. Pokušajte ponovo.</string>
+    <string name="verifikacija_uspela">Verifikacija uspešna!</string>
+
+
+    <!-- POCETNA -->
+    <string name="app_title">ByStudents4Students</string>
+    <string name="app_subtitle">Učimo pametnije - zajedno.</string>
+    <string name="btn_start">KRENI</string>
+    <string name="language_serbian">Srpski</string>
+
+    <string name="lang_sr">Srpski</string>
+    <string name="lang_en">English</string>
+
+    <!-- LOGIN -->
+    <string name="akademski_mejl">Akademski email</string>
+    <string name="lozinka">Lozinka</string>
+    <string name="zaboravljena_lozinka">Zaboravljena lozinka?</string>
+    <string name="prijava">PRIJAVA</string>
+    <string name="registracija">Nemate nalog? Registrujte se</string>
+
+    <string name="error_wrong_credentials">Pogrešan email ili lozinka</string>
+    <string name="error_invalid_credentials">Kredencijali email adrese nisu prepoznati.</string>
+    <string name="error_generic">Greška: %1$d</string>
+    <string name="error_network">Greška u komunikaciji sa serverom</string>
+
+    <string name="registracija_konacno">REGISTRACIJA</string>
+    <string name="vasa_profilna">Vaša profilna slika</string>
+    <string name="ucitaj_sliku">Učitaj sliku</string>
+
+    <!-- JEZIK  -->
+    <string name="zeljeni_jezik">Izaberite željeni jezik</string>
+
+    <!-- PROMENA JEZIKA -->
+    <string name="sigurna_lozinka">Vaša lozinka mora biti sigurna i jedinstvena</string>
+    <string name="promena_lozinke">Promena lozinke</string>
+    <string name="sacuvaj_lozinku">Sačuvaj lozinku</string>
+    <string name="trenutna_lozinka">Trenutna lozinka</string>
+    <string name="nova_lozinke">Nova lozinka</string>
+
+    <string name="error_field_required">Ovo polje je obavezno</string>
+    <string name="error_invalid_email">Unesite ispravnu email adresu</string>
+
+    <string name="sending_email">Slanje mail-a</string>
+
+    <!-- CHAT -->
+    <string name="poruka">Napišite poruku...</string>
+
+    <!-- KREIRANJE SASTANKA/EVENT-A -->
+    <string name="sastanak">Sastanak</string>
+    <string name="dogadjaj">Događaj</string>
+    <string name="naslov">Naslov *</string>
+    <string name="unesi_naslov">Unesite naslov</string>
+    <string name="unesi_lokaciju">Unesite lokaciju</string>
+    <string name="unesite_opis_s">Unesite opis sastanka</string>
+    <string name="javni_sastanak">Javni sastanak (svi mogu da vide)</string>
+    <string name="kreiraj_sastanak">Kreiraj sastanak</string>
+    <string name="novi_sastanak">Novi sastanak</string>
+    <string name="novi_dogadjaj">Novi događaj</string>
+    <string name="datum">Datum *</string>
+    <string name="vreme">Vreme *</string>
+    <string name="lokacija">Lokacija *</string>
+    <string name="opis">Opis</string>
+
+
+
+    <string name="unesite_opis_d">Unesite opis događaja</string>
+    <string name="javni_dogadjaj">Javni događaj (svi mogu da vide)</string>
+    <string name="kreiraj_dogadjaj">Kreiraj događaj</string>
+
 </resources>

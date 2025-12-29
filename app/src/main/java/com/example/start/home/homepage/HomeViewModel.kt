@@ -1,5 +1,6 @@
 package com.example.start.home.homepage
 
+import android.util.Log
 import androidx.lifecycle.*
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.data_classes.dtos.UserProfileDto
@@ -21,6 +22,7 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
         viewModelScope.launch {
             try {
                 val response = repo.getMe1()
+                Log.d("greska", response.toString())
                 if (response.isSuccessful) {
                     val user = response.body()
                     _currentUser.value = user
@@ -39,7 +41,9 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
     private fun fetchFilteredUsers(user: UserProfileDto1) {
         viewModelScope.launch {
             try {
+
                 val response = repo.getFilteredUsers(user.id, user.city, user.universityId)
+                Log.d("greska", response.toString())
                 if (response.isSuccessful) {
                     _filteredUsers.value = response.body() ?: emptyList()
                 } else {

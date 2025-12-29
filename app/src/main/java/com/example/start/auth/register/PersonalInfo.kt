@@ -10,6 +10,7 @@ import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.navigation.fragment.findNavController
 import com.example.start.shared.data_classes.dtos.CompleteProfileDto
 import com.example.start.R
@@ -19,6 +20,7 @@ import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
 import com.example.start.shared.data_classes.dtos.UniversityFacultyDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import retrofit2.Call
@@ -56,7 +58,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        LocaleManager.applySavedLocale(requireContext())
 
         nameInput =  view.findViewById(R.id.nameInput)
         universityInput =  view.findViewById(R.id.universityDropdown)
@@ -104,6 +106,21 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         btn.setOnClickListener {
             sendProfileIfValid()
         }
+
+        // ako je pritisnuto back dugme
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje registracije")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish() // Iskljucuje aplikaciju
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
     }
 
     private fun sendProfileIfValid() {

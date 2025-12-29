@@ -1,4 +1,6 @@
 package com.example.start.shared.data_classes.dtos
 
-data class GenderRequest(val gender: Int)
+import com.example.start.shared.data_classes.enums.Gender
+
+data class GenderRequest(val gender: Gender)
 

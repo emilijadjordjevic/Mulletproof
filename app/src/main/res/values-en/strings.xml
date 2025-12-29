@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- REGISTRACIJA -->
+    <string name="app_name">Start</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="basic_info">Basic info</string>
+    <string name="full_name">Full name</string>
+    <string name="gender">Gender</string>
+    <string name="female">Female</string>
+    <string name="male">Male</string>
+    <string name="other">Other</string>
+    <string name="university">University</string>
+    <string name="city">City</string>
+    <string name="faculty">Faculty</string>
+    <string name="study_level">Study level</string>
+    <string name="study_program">Study program</string>
+    <string name="edit">Edit</string>
+    <string name="profile_image">Profil image</string>
+    <string name="change_photo">Change photo</string>
+    <string name="sva_polja">All fields must be filled in.</string>
+
+
+    <!-- POCETNA -->
+    <string name="app_title">ByStudents4Students</string>
+    <string name="app_subtitle">Learn smarter — together.</string>
+    <string name="btn_start">START</string>
+    <string name="language_serbian">Serbian</string>
+
+    <string name="lang_sr">Serbian</string>
+    <string name="lang_en">English</string>
+
+    <!-- LOGIN -->
+    <string name="akademski_mejl">Academic email</string>
+    <string name="lozinka">Password</string>
+    <string name="zaboravljena_lozinka">Forgot password?</string>
+    <string name="prijava">LOGIN</string>
+    <string name="registracija">You don\'t have an account? Sign up</string>
+
+    <string name="error_wrong_credentials">Wrong email or password</string>
+    <string name="error_invalid_credentials">Email credentials not recognized</string>
+    <string name="error_generic">Error: %1$d</string>
+    <string name="error_network">Network error</string>
+
+    <!-- EMAIL VERIFIKACIJA -->
+    <string name="verifikacija">Email verification</string>
+    <string name="posalji_link">SEND LINK</string>
+    <string name="posalji_link_ponovo">SEND LINK AGAIN</string>
+    <string name="prijava_u_toku">Sign in in progress...</string>
+    <string name="pogresan_email">Wrong email. Try again.</string>
+
+    <!-- PRAVLJENJE LOZINKE -->
+    <string name="nastavak">CONTINUE REGISTRATION</string>
+    <string name="email_uspesan">Email verified successfuly!</string>
+    <string name="potvrda_lozinke">Password confirmation</string>
+    <string name="pogresna_lozinka">Wrong password. Try again.</string>
+    <string name="verifikacija_uspela">Verification successful!</string>
+
+    <string name="registracija_konacno">REGISTRATION</string>
+    <string name="vasa_profilna">Your profile image</string>
+    <string name="ucitaj_sliku">Load the image</string>
+
+    <!-- JEZIK  -->
+    <string name="zeljeni_jezik">Select the desired language</string>
+
+    <!-- PROMENA JEZIKA -->
+    <string name="sigurna_lozinka">Your password must be secure and unique</string>
+    <string name="promena_lozinke">Change password</string>
+    <string name="sacuvaj_lozinku">Save password</string>
+    <string name="trenutna_lozinka">Current password</string>
+    <string name="nova_lozinke">New password</string>
+
+    <string name="error_field_required">This field is required</string>
+    <string name="error_invalid_email">Enter valid email adress</string>
+
+    <string name="sending_email">Sending email</string>
+
+    <!-- CHAT -->
+    <string name="poruka">Write a message...</string>
+
+    <string name="sastanak">Meeting</string>
+    <string name="dogadjaj">Event</string>
+    <string name="naslov">Title *</string>
+    <string name="unesi_naslov">Enter a title</string>
+    <string name="unesi_lokaciju">Enter a location</string>
+    <string name="unesite_opis_s">Enter a meeting description</string>
+    <string name="javni_sastanak">Public meeting (everyone can see)</string>
+    <string name="kreiraj_sastanak">Create a meeting</string>
+    <string name="novi_sastanak">New meeting</string>
+    <string name="novi_dogadjaj">New event</string>
+    <string name="datum">Date *</string>
+    <string name="vreme">Time *</string>
+    <string name="lokacija">Location *</string>
+    <string name="opis">Description</string>
+
+
+    <string name="unesite_opis_d">Enter an event description</string>
+    <string name="javni_dogadjaj">Public event (everyone can see)</string>
+    <string name="kreiraj_dogadjaj">Create an event</string>
+
+</resources>

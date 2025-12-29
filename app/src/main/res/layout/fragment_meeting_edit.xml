@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:padding="20dp"
+    android:background="#F5F3FF">
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        app:cardCornerRadius="20dp"
+        >
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView android:text="Naslov" style="@style/LabelStyle" />
+            <EditText
+                android:id="@+id/etTitle"
+                android:hint="Projektni sastanak - PMF"
+                style="@style/EditTextRounded" />
+
+            <TextView android:text="Datum" style="@style/LabelStyle" android:layout_marginTop="16dp" />
+            <EditText
+                android:id="@+id/etDate"
+                style="@style/EditTextRounded" />
+
+            <TextView android:text="Lokacija" style="@style/LabelStyle" android:layout_marginTop="16dp" />
+            <EditText
+                android:id="@+id/etLocation"
+                android:hint="Svečana sala, PMF Kragujevac"
+                style="@style/EditTextRounded" />
+
+            <TextView android:text="Opis" style="@style/LabelStyle" android:layout_marginTop="16dp" />
+            <EditText
+                android:id="@+id/etDescription"
+                android:layout_height="120dp"
+                android:gravity="top"
+                style="@style/EditTextRounded" />
+
+            <CheckBox
+                android:id="@+id/cbPublic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Javni sastanak"
+                />
+
+            <Button
+                android:id="@+id/btnSave"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="@color/purple_figma"
+                android:text="Sačuvaj izmene"
+                android:textColor="@color/white"
+                android:textAllCaps="false"
+                app:cornerRadius="15dp"
+                />
+
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+</ScrollView>
