@@ -12,7 +12,11 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
+<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Data/Migrations/20251229151117_InitialCreate.Designer.cs
     [Migration("20251229151117_InitialCreate")]
+========
+    [Migration("20251228180948_InitialCreate")]
+>>>>>>>> origin/tomislav:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Data/Migrations/20251228180948_InitialCreate.Designer.cs
     partial class InitialCreate
     {
         /// <inheritdoc />
