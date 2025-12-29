@@ -72,4 +72,29 @@
 
     <string name="sending_email">Slanje mail-a</string>
 
+    <!-- CHAT -->
+    <string name="poruka">Napišite poruku...</string>
+
+    <!-- KREIRANJE SASTANKA/EVENT-A -->
+    <string name="sastanak">Sastanak</string>
+    <string name="dogadjaj">Događaj</string>
+    <string name="naslov">Naslov *</string>
+    <string name="unesi_naslov">Unesite naslov</string>
+    <string name="unesi_lokaciju">Unesite lokaciju</string>
+    <string name="unesite_opis_s">Unesite opis sastanka</string>
+    <string name="javni_sastanak">Javni sastanak (svi mogu da vide)</string>
+    <string name="kreiraj_sastanak">Kreiraj sastanak</string>
+    <string name="novi_sastanak">Novi sastanak</string>
+    <string name="novi_dogadjaj">Novi događaj</string>
+    <string name="datum">Datum *</string>
+    <string name="vreme">Vreme *</string>
+    <string name="lokacija">Lokacija *</string>
+    <string name="opis">Opis</string>
+
+
+
+    <string name="unesite_opis_d">Unesite opis događaja</string>
+    <string name="javni_dogadjaj">Javni događaj (svi mogu da vide)</string>
+    <string name="kreiraj_dogadjaj">Kreiraj događaj</string>
+
 </resources>

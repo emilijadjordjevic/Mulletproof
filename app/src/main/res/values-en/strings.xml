@@ -72,5 +72,29 @@
     <string name="error_field_required">This field is required</string>
     <string name="error_invalid_email">Enter valid email adress</string>
 
-    <string name="sending_email">Sendind email</string>
+    <string name="sending_email">Sending email</string>
+
+    <!-- CHAT -->
+    <string name="poruka">Write a message...</string>
+
+    <string name="sastanak">Meeting</string>
+    <string name="dogadjaj">Event</string>
+    <string name="naslov">Title *</string>
+    <string name="unesi_naslov">Enter a title</string>
+    <string name="unesi_lokaciju">Enter a location</string>
+    <string name="unesite_opis_s">Enter a meeting description</string>
+    <string name="javni_sastanak">Public meeting (everyone can see)</string>
+    <string name="kreiraj_sastanak">Create a meeting</string>
+    <string name="novi_sastanak">New meeting</string>
+    <string name="novi_dogadjaj">New event</string>
+    <string name="datum">Date *</string>
+    <string name="vreme">Time *</string>
+    <string name="lokacija">Location *</string>
+    <string name="opis">Description</string>
+
+
+    <string name="unesite_opis_d">Enter an event description</string>
+    <string name="javni_dogadjaj">Public event (everyone can see)</string>
+    <string name="kreiraj_dogadjaj">Create an event</string>
+
 </resources>

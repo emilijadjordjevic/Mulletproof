@@ -27,7 +27,8 @@
             android:exported="false" />
 
         <activity android:name=".MapeActivity"/>
-
+        <activity android:name=".KreirajSastanakActivity"/>
+        <activity android:name=".KreirajDogadjajActivity"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -14,6 +14,7 @@ import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.Meeting
 import kotlinx.coroutines.launch
+import com.example.start.KreirajSastanakActivity
 
 class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
@@ -45,6 +46,13 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
         meetingHistory.setOnClickListener {
             val intent = Intent(requireContext(), MeetingHistoryActivity::class.java)
+            startActivity(intent)
+        }
+        val addMeetingFab = view.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.addMeetingFab)
+
+
+        addMeetingFab.setOnClickListener {
+            val intent = Intent(requireContext(), KreirajSastanakActivity::class.java)
             startActivity(intent)
         }
     }
