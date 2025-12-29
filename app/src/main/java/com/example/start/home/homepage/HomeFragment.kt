@@ -1,5 +1,6 @@
 package com.example.start.home.homepage
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -14,6 +15,8 @@ import com.bumptech.glide.Glide
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import de.hdodenhof.circleimageview.CircleImageView
+import android.widget.FrameLayout
+import com.example.start.NotifikacijeActivity
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
@@ -55,6 +58,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
         val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
         usernameText.text = user.firstName
+
+        val notificationBtn = headerLayout.findViewById<FrameLayout>(R.id.notificationBtn)
+        notificationBtn.setOnClickListener {
+            val intent = Intent(requireContext(), NotifikacijeActivity::class.java)
+            startActivity(intent)
+        }
 
         val imageUrl = user.profileImageUrl?.let {
             "http://192.168.1.12:5050$it"

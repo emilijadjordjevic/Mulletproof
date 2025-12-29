@@ -97,4 +97,7 @@
     <string name="javni_dogadjaj">Javni događaj (svi mogu da vide)</string>
     <string name="kreiraj_dogadjaj">Kreiraj događaj</string>
 
+    <!-- NOTIFIKACIJE -->
+    <string name="notifikacije">Notifikacije</string>
+
 </resources>
