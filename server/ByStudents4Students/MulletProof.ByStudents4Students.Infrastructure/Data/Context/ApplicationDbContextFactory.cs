@@ -10,7 +10,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         {
             var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
 
-            optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=bs4s1;Username=postgres;Password=Emili.29");
+            optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=bs4s;Username=postgres;Password=Emili.29");
 
             return new ApplicationDbContext(optionsBuilder.Options);
         }
