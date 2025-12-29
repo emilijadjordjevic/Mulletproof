@@ -49,7 +49,7 @@ namespace MulletProof.ByStudents4Students.Application.Services
         }
 
         public async Task<IEnumerable<UserProfileDto>> GetAllExceptAsync(Guid excludedUserId)
-        {
+        {   
             var users = await _userRepo.GetAllExceptAsync(excludedUserId);
 
             return users.Select(u => _mapper.Map<UserProfileDto>(u));
@@ -60,7 +60,6 @@ namespace MulletProof.ByStudents4Students.Application.Services
             var users = await _userRepo.GetFilteredAsync(excludedUserId, city, universityId);
             return users.Select(u => _mapper.Map<UserProfileDto>(u));
         }
-
 
         public async Task UpdateGender(Guid userId, UpdateGenderDto dto)
         {

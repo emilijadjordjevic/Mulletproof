@@ -9,6 +9,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<User> builder)
         {
+            builder.ToTable("users");
+
             builder.HasKey(u => u.Id);
 
             builder.Property(u => u.Gender)

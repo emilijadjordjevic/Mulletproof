@@ -93,8 +93,12 @@ builder.Services.AddScoped<IChatMemberRepository, ChatMemberRepository>();
 builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 
+builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
+builder.Services.AddScoped<IUserRelationshipRepository, UserRelationshipRepository>();
 
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
+builder.Services.AddScoped<IUserSearchService, UserSearchService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
@@ -154,13 +158,20 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    //app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+//else
+//{
+//    app.UseExceptionHandler("/error"); // or your handler
+//}
 
 //app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.MapHub<ChatHub>("/hubs/chat");
+app.UseRouting();
+
 
 app.UseMiddleware<MulletProof.ByStudents4Students.API.Middleware.ErrorHandlingMiddleware>();
 

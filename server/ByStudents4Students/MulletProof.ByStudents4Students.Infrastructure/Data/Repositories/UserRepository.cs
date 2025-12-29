@@ -63,8 +63,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             return await query.ToListAsync();
         }
 
-
-
         public async Task<User> CreateAsync(User user)
         {
             await _context.Users.AddAsync(user);
@@ -87,8 +85,24 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 
         public async Task<User?> GetByEmailAsync(string email)
         {
-            return await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == email);
+            try
+            {
+                return await _context.Users
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(u => u.Email == email);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("=== EF DATABASE INFO ===");
+                Console.WriteLine($"Provider: {_context.Database.ProviderName}");
+                Console.WriteLine($"Connection string: {_context.Database.GetConnectionString()}");
+
+                Console.WriteLine("GetByEmailAsync failed.");
+                Console.WriteLine($"Email: '{email}'");
+                Console.WriteLine($"Exception: {ex.GetType().FullName}: {ex.Message}");
+                Console.WriteLine($"Inner: {ex.InnerException?.GetType().FullName}: {ex.InnerException?.Message}");
+                throw;
+            }
         }
 
         public async Task<User?> GetByIdAsync(Guid id)

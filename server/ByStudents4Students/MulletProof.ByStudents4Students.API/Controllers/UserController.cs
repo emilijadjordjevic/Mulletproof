@@ -16,11 +16,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
     {
         private readonly IUserService _userService;
         private readonly IStudySelectionService _studySelection;
+        private readonly IUserRecommendationService _userRecommendationService;
 
-        public UserController(IUserService userService, IStudySelectionService studySelectionService)
+        public UserController(IUserService userService, IStudySelectionService studySelectionService, IUserRecommendationService userRecommendationService)
         {
             _userService = userService;
             _studySelection = studySelectionService;
+            _userRecommendationService = userRecommendationService;
         }
         
         [Authorize]
@@ -158,6 +160,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(new { message = "Study year selected successfully." });
         }
 
+        [HttpGet("{userId}/recommendations")]
+        public async Task<IActionResult> GetUserRecommendations(Guid userId)
+        {
+            var result = await _userRecommendationService.RecommendUsersAsync(userId);
+            return Ok(result);
+        }
+        
         [Authorize]
         [HttpGet("me/options")]
         public async Task<IActionResult> GetMyOptions()

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Domain.Entities;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Domain.Entities.Event;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
@@ -21,6 +22,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         public DbSet<StudyProgram> StudyPrograms { get; set; } = null!;
         public DbSet<StudyYear> StudyYears { get; set; } = null!;
         public DbSet<EmailVerificationToken> EmailVerificationTokens { get; set; }
+        public DbSet<UserRelationship> UserRelationships { get; set; }
+        public DbSet<Event> Events { get; set; }
+        public DbSet<EventOption> EventOptions { get; set; }
+        public DbSet<UserEvent> UserEvents { get; set; }
         public DbSet<Chat> Chats { get; set; } = null!;
         public DbSet<ChatInvite> ChatInvites { get; set; } = null!;
         public DbSet<ChatMember> ChatMembers { get; set; } = null!;

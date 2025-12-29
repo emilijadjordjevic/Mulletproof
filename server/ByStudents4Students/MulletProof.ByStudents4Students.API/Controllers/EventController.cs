@@ -1,0 +1,56 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using MulletProof.ByStudents4Students.Application.DTOs.Event;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+
+namespace MulletProof.ByStudents4Students.API.Controllers
+{
+    [ApiController]
+    [Route("api/events")]
+    public class EventController : Controller
+    {
+        private readonly IEventService _eventService;
+        private readonly IUserEventService _userEventService;
+
+
+        public EventController(IEventService eventService, IUserEventService userEventService)
+        {
+            _eventService = eventService;
+            _userEventService = userEventService;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(Guid userId, CreateEventDto dto)
+        {
+            var eventId = await _eventService.CreateAsync(dto, userId);
+            return Ok(eventId);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            var result = await _eventService.GetByIdAsync(id);
+            return Ok(result);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetFiltered([FromQuery] EventFilterDto filter)
+        {
+            var result = await _eventService.GetFilteredAsync(filter);
+            return Ok(result);
+        }
+
+        [HttpPost("{id}/attend")]
+        public async Task<IActionResult> Attend(Guid userId, Guid id)
+        {
+            await _userEventService.AttendAsync(id, userId);
+            return Ok();
+        }
+
+        [HttpDelete("{id}/leave")]
+        public async Task<IActionResult> Leave(Guid userId, Guid id)
+        {
+            await _userEventService.LeaveAsync(id, userId);
+            return Ok();
+        }
+    }
+}

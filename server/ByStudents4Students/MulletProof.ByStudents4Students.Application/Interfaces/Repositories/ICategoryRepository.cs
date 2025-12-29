@@ -6,5 +6,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
     {
         Task<IEnumerable<Category>> GetAllCategoriesWithOptionsAsync();
         Task<IEnumerable<Option>> GetOptionsByCategoryIdAsync(int categoryId);
+        Task<List<Option>> GetOptionsByIdsAsync(IEnumerable<int> optionIds);
     }
 }

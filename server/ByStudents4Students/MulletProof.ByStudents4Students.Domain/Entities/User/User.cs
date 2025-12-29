@@ -1,4 +1,4 @@
-﻿using MulletProof.ByStudents4Students.Domain.Entities.Universities;
+using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 
 namespace MulletProof.ByStudents4Students.Domain.Entities.User
 {
@@ -29,5 +29,8 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.User
         public StudyYear? StudyYear { get; set; }
 
         public ICollection<UserOption> UserOptions { get; set; } = new List<UserOption>();
+
+        public ICollection<UserRelationship> RelationshipsInitiated { get; set; } = new List<UserRelationship>();
+        public ICollection<UserRelationship> RelationshipsReceived { get; set; } = new List<UserRelationship>();
     }
 }
