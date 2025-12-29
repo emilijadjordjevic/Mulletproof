@@ -198,5 +198,20 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             if (affected == 0)
                 throw new NotFoundException("User not found");
         }
+
+        public async Task DeleteAsync(Guid userId)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null) return;
+
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(User user, CancellationToken ct = default)
+        {
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync(ct);
+        }
     }
 }

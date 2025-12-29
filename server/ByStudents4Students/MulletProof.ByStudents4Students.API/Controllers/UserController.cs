@@ -175,5 +175,21 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             await _userService.ReplaceUserOptionsAsync(userId, dto.OptionIds);
             return Ok(new { message = "Preferences updated." });
         }
+
+        [Authorize]
+        [HttpDelete("me")]
+        public async Task<IActionResult> DeleteMe(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _userService.DeleteUserAsync(userId, ct);
+            return Ok(new { message = "Account deleted." });
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteUser(Guid id, CancellationToken ct)
+        {
+            await _userService.DeleteUserAsync(id, ct);
+            return Ok(new { message = "User deleted." });
+        }
     }
 }

@@ -26,7 +26,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.ExternalSystems.G
             query = (query ?? "").Trim();
             limit = Math.Clamp(limit, 1, 30);
 
-            if (query.Length < 2) return Task.FromResult<IReadOnlyList<CitySuggestionDto>>(Array.Empty<CitySuggestionDto>());
+            //if (query.Length < 2) return Task.FromResult<IReadOnlyList<CitySuggestionDto>>(Array.Empty<CitySuggestionDto>());
 
             return _geo.SearchCitiesInSerbiaAsync(query, limit, ct);
         }

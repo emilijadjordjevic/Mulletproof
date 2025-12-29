@@ -183,5 +183,14 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             await _userRepo.UpdatePasswordHashAsync(userId, user.PasswordHash);
         }
+
+        public async Task DeleteUserAsync(Guid userId, CancellationToken ct = default)
+        {
+            var user = await _userRepo.GetByIdAsync(userId);
+            if (user == null)
+                throw new NotFoundException("User not found.");
+
+            await _userRepo.DeleteAsync(user, ct);
+        }
     }
 }

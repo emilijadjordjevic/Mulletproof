@@ -26,11 +26,14 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Exter
             //return await _http.GetFromJsonAsync<List<SearchResult>>(url, ct) ?? new();
 
             var url =
-               $"search?format=jsonv2" +
-               $"&countrycodes=rs" +
-               $"&addressdetails=1" +
-               $"&limit={limit}" +
-               $"&q={Uri.EscapeDataString(query)}";
+                $"search?format=jsonv2" +
+                $"&countrycodes=rs" +
+                $"&addressdetails=1" +
+                $"&layer=address" +
+                $"&featureType=settlement" +   // <= key part
+                $"&dedupe=1" +
+                $"&limit={limit}" +
+                $"&q={Uri.EscapeDataString(query)}";
 
             using var resp = await _http.GetAsync(url, ct);
             Console.WriteLine($"Content-Length: {resp.Content.Headers.ContentLength}");
