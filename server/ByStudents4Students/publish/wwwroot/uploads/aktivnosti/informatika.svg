@@ -1,0 +1,16 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 26.6667V29.3333" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 2.66666V5.33332" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22.6667 26.6667V29.3333" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22.6667 2.66666V5.33332" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2.66675 16H5.33341" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2.66675 22.6667H5.33341" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2.66675 9.33334H5.33341" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26.6667 16H29.3334" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26.6667 22.6667H29.3334" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26.6667 9.33334H29.3334" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.33325 26.6667V29.3333" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.33325 2.66666V5.33332" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.9999 5.33334H7.99992C6.52716 5.33334 5.33325 6.52725 5.33325 8.00001V24C5.33325 25.4728 6.52716 26.6667 7.99992 26.6667H23.9999C25.4727 26.6667 26.6666 25.4728 26.6666 24V8.00001C26.6666 6.52725 25.4727 5.33334 23.9999 5.33334Z" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.0001 10.6667H12.0001C11.2637 10.6667 10.6667 11.2636 10.6667 12V20C10.6667 20.7364 11.2637 21.3333 12.0001 21.3333H20.0001C20.7365 21.3333 21.3334 20.7364 21.3334 20V12C21.3334 11.2636 20.7365 10.6667 20.0001 10.6667Z" stroke="#540863" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -165,18 +165,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+/*if (app.Environment.IsDevelopment())
 {
     //app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
-}
+}*/
 //else
 //{
 //    app.UseExceptionHandler("/error"); // or your handler
 //}
 
 //app.UseHttpsRedirection();
+app.UseSwagger();
+app.UseSwaggerUI();
 app.UseStaticFiles();
 app.MapHub<ChatHub>("/hubs/chat");
 app.UseRouting();
