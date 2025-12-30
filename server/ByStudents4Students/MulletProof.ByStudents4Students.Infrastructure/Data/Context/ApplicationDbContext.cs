@@ -5,6 +5,7 @@ using MulletProof.ByStudents4Students.Domain.Entities.Event;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
 {
@@ -30,6 +31,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         public DbSet<ChatInvite> ChatInvites { get; set; } = null!;
         public DbSet<ChatMember> ChatMembers { get; set; } = null!;
         public DbSet<ChatMessage> ChatMessages { get; set; } = null!;
+        public DbSet<Notification> Notifications { get; set; } = null!;
+        public DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
+        public DbSet<NotificationDevice> NotificationDevices { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
