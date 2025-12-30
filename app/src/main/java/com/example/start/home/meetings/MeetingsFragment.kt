@@ -15,6 +15,7 @@ import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.Meeting
 import kotlinx.coroutines.launch
 import com.example.start.KreirajSastanakActivity
+import com.example.start.shared.api.AppRealtime
 
 class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
@@ -22,6 +23,10 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
     private lateinit var adapter: MeetingsAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        AppRealtime.start(requireContext()) { invite ->
+            Toast.makeText(requireContext(), "Stigao je poziv za chat!", Toast.LENGTH_LONG).show()
+            // TODO: refresh UI / show dialog
+        }
         val recycler = view.findViewById<RecyclerView>(R.id.meetingsRecycler)
 
         recycler.layoutManager = LinearLayoutManager(requireContext())
@@ -71,7 +76,6 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         updateUI(emptyList()) // todo izbrisati ovu liniju
         lifecycleScope.launch {
             try {
-                // Više ne prosleđuješ userId kao parametar!
                 val response = RetrofitInstance.api.getMyMeetings()
 
                 if (response.isSuccessful) {

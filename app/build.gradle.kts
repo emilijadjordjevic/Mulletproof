@@ -54,6 +54,9 @@ dependencies {
     implementation("com.google.android.flexbox:flexbox:3.0.0")
     implementation("io.coil-kt:coil:2.6.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    implementation("com.microsoft.signalr:signalr:10.0.1")
+    implementation("io.reactivex.rxjava3:rxjava:3.1.8")
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

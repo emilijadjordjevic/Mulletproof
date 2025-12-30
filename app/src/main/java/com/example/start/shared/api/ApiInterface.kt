@@ -19,7 +19,11 @@ import com.example.start.auth.login.LoginDto
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.ChatInviteDto
+import com.example.start.shared.data_classes.dtos.ChatMessageDto
+import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
+import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.responses.MessageResponse
@@ -202,4 +206,23 @@ interface ApiInterface {
         @Query("currentUserId") userId: String,
         @Body filters: UserSearchRequestDto
     ): Response<List<UserProfileDto1>>
+
+    @GET("api/chats/{chatId}/messages")
+    suspend fun getMessages(
+        @Path("chatId") chatId: String,
+        @Query("page") page: Int = 1,
+        @Query("batchSize") batchSize: Int = 50
+    ): List<ChatMessageDto>
+
+    @POST("api/chats/{chatId}/messages")
+    suspend fun sendMessage(
+        @Path("chatId") chatId: String,
+        @Body body: SendMessageBody
+    ): ChatMessageDto
+
+    @POST("api/invites/chats/{chatId}/invite")
+    suspend fun inviteToChat(
+        @Path("chatId") chatId: String,
+        @Body body: InviteToChatRequest
+    ): ChatInviteDto
 }
