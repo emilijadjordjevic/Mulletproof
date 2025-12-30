@@ -32,5 +32,9 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.User
 
         public ICollection<UserRelationship> RelationshipsInitiated { get; set; } = new List<UserRelationship>();
         public ICollection<UserRelationship> RelationshipsReceived { get; set; } = new List<UserRelationship>();
+
+        public UserStatus Status { get; set; }
+        public DateTime? StatusUpdatedAt { get; set; }
+
     }
 }

@@ -184,5 +184,21 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             await _userService.ReplaceUserOptionsAsync(userId, dto.OptionIds);
             return Ok(new { message = "Preferences updated." });
         }
+
+        [HttpGet("{userId}/status")]
+        public async Task<ActionResult<UserStatusDto>> GetStatus(Guid userId)
+        {
+            return Ok(await _userService.GetStatusAsync(userId));
+        }
+
+        [Authorize]
+        [HttpPut("me/status")]
+        public async Task<IActionResult> ChangeStatus(ChangeUserStatusRequest request)
+        {
+            var userId = User.GetUserId();
+            await _userService.ChangeStatusAsync(userId, request.Status);
+            return NoContent();
+        }
+
     }
 }

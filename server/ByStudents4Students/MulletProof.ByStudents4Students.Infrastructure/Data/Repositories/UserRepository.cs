@@ -1,9 +1,10 @@
-﻿using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
-using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
-using Microsoft.EntityFrameworkCore;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
-using MulletProof.ByStudents4Students.Domain.Entities.Category;
+﻿using Microsoft.EntityFrameworkCore;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Common.Exceptions;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
@@ -211,6 +212,37 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 
             if (affected == 0)
                 throw new NotFoundException("User not found");
+        }
+
+        public async Task ChangeStatusAsync(Guid userId, UserStatus newStatus)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+                throw new NotFoundException("User not found");
+
+            user.Status = newStatus;
+            user.StatusUpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<UserStatusDto> GetStatusAsync(Guid userId)
+        {
+            var result = await _context.Users
+                .Where(u => u.Id == userId)
+                .Select(u => new UserStatusDto
+                {
+                    Status = u.Status,
+                    UpdatedAt = u.StatusUpdatedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (result == null)
+                throw new NotFoundException("User not found");
+
+            return result;
         }
     }
 }

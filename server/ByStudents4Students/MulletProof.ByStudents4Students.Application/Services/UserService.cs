@@ -182,5 +182,15 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             await _userRepo.UpdatePasswordHashAsync(userId, user.PasswordHash);
         }
+
+        public async Task<UserStatusDto> GetStatusAsync(Guid userId)
+        {
+            return await _userRepo.GetStatusAsync(userId);
+        }
+
+        public async Task ChangeStatusAsync(Guid userId, UserStatus userStatus)
+        {
+            await _userRepo.ChangeStatusAsync(userId, userStatus);
+        }
     }
 }

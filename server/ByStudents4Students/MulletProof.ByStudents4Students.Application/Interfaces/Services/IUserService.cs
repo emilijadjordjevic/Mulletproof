@@ -23,5 +23,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task UpdateUserProfileAsync(Guid userId, UpdateUserProfileDto dto);
         Task<List<int>> GetUserOptionIdsAsync(Guid userId);
         Task ChangePasswordAsync(Guid userId, ChangePasswordDto dto);
+        Task<UserStatusDto> GetStatusAsync(Guid userId);
+        Task ChangeStatusAsync(Guid userId, UserStatus userStatus);
     }
 }

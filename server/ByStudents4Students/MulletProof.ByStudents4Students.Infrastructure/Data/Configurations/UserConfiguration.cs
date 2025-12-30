@@ -71,6 +71,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 .WithOne(uo => uo.User)          
                 .HasForeignKey(uo => uo.UserId) 
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .Property(u => u.Status)
+                .HasConversion<int>()
+                .IsRequired();
+
+            builder
+                .Property(u => u.StatusUpdatedAt)
+                .IsRequired(false);
         }
     }
 }

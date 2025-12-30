@@ -1,4 +1,5 @@
-﻿using MulletProof.ByStudents4Students.Domain.Entities.Category;
+﻿using MulletProof.ByStudents4Students.Application.DTOs.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
 using MulletProof.ByStudents4Students.Domain.Entities.User;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
@@ -20,5 +21,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task<User?> GetByIdWithProfileRefsAsync(Guid id);
         Task<List<int>> GetOptionIdsByUserIdAsync(Guid userId);
         Task UpdatePasswordHashAsync(Guid userId, string passwordHash);
+        Task<UserStatusDto> GetStatusAsync(Guid userId);
+        Task<UserStatusDto> ChangeStatusAsync(Guid userId, UserStatus newStatus);
     }
 }
