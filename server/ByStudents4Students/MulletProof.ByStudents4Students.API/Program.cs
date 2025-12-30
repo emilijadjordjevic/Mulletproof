@@ -94,7 +94,10 @@ builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
+builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<IUserEventRepository, UserEventRepository>();
 builder.Services.AddScoped<IUserRelationshipRepository, UserRelationshipRepository>();
+builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
@@ -104,11 +107,17 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFacultyUniversityService, UniversityFacultyService>();
-builder.Services.AddScoped<IAuthService, AuthService>(); 
+builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddScoped<IGeoService, GeoService>();
 builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
+builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddScoped<IUserEventService, UserEventService>();
+builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
+builder.Services.AddScoped<IUserRelationshipService, UserRelationshipService>();
+builder.Services.AddScoped<IUserSearchService, UserSearchService>();
+
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
 

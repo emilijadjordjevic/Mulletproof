@@ -5,7 +5,7 @@ using MulletProof.ByStudents4Students.Domain.Entities.Event;
 
 namespace MulletProof.ByStudents4Students.Application.Services
 {
-    internal class UserEventService : IUserEventService
+    public class UserEventService : IUserEventService
     {
         private readonly IUserEventRepository _userEventRepository;
 

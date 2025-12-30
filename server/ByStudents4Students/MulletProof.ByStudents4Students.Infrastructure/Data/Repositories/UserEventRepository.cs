@@ -5,7 +5,7 @@ using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
-    internal class UserEventRepository : IUserEventRepository
+    public class UserEventRepository : IUserEventRepository
     {
         private readonly ApplicationDbContext _context;
 
