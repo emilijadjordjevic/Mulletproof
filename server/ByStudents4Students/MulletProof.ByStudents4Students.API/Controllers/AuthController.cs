@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Common.Config;
 using MulletProof.ByStudents4Students.Common.Helpers;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
@@ -28,7 +29,8 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
         {
             await _authService.VerifyEmailAsync(req);
-            var appLink = $"softeng.pmf.kg.ac.rs:10000//verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
+            var baseUrl = ConfigProvider.FrontendBaseUrl.TrimEnd('/');
+            var appLink = $"{baseUrl}/verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
             return Redirect(appLink);
         }
 
