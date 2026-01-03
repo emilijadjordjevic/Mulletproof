@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -128,6 +129,11 @@ builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUserContext, UserContext>();
 
+builder.Services.Configure<FormOptions>(o =>
+{
+    o.MultipartBodyLengthLimit = 200 * 1024 * 1024;
+});
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowConfiguredOrigins", policy =>
@@ -180,6 +186,7 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseStaticFiles();
+app.UseDefaultFiles();
 app.MapHub<ChatHub>("/hubs/chat");
 app.UseRouting();
 
@@ -191,6 +198,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.UseStaticFiles();
+//app.UseStaticFiles();
 
 app.Run();
