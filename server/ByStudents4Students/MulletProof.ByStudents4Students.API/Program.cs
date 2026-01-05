@@ -8,19 +8,23 @@ using MullerProof.ByStudents4Students.Hubs.Service;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.ExternalSystems.Geo;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Geo;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
 using MulletProof.ByStudents4Students.Application.Mapping;
 using MulletProof.ByStudents4Students.Application.Services;
 using MulletProof.ByStudents4Students.Application.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Services.ExternalSystems.Geo;
+using MulletProof.ByStudents4Students.Application.Services.Meetings;
 using MulletProof.ByStudents4Students.Common.Config;
 using MulletProof.ByStudents4Students.Common.Registry;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Geo;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meetings;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -92,6 +96,7 @@ builder.Services.AddScoped<IChatInviteRepository, ChatInviteRepository>();
 builder.Services.AddScoped<IChatRepository, ChatRepository>();
 builder.Services.AddScoped<IChatMemberRepository, ChatMemberRepository>();
 builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+builder.Services.AddScoped<IMeetingRepository, MeetingRepository>();
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
@@ -99,7 +104,6 @@ builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IUserEventRepository, UserEventRepository>();
 builder.Services.AddScoped<IUserRelationshipRepository, UserRelationshipRepository>();
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
-
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();
@@ -118,6 +122,7 @@ builder.Services.AddScoped<IUserEventService, UserEventService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
 builder.Services.AddScoped<IUserRelationshipService, UserRelationshipService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();
+builder.Services.AddScoped<IMeetingService, MeetingService>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();

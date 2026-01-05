@@ -133,6 +133,32 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             return new ChatDto { Id = chat.Id, Type = (int)chat.Type, Title = chat.Title, CreatedAt = chat.CreatedAt };
         }
 
+        public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct)
+        {
+            var chat = new Chat
+            {
+                Id = Guid.NewGuid(),
+                Type = ChatType.Group,
+                Title = title,
+                CreatedAt = DateTimeOffset.UtcNow,
+                MeetingId = meetingId
+            };
+
+            await _chats.AddAsync(chat);
+
+            await _memberships.AddAsync(new ChatMember
+            {
+                ChatId = chat.Id,
+                UserId = _user.UserId,
+                Role = ChatMemberRole.Owner,
+                JoinedAt = DateTimeOffset.UtcNow
+            });
+
+            await _chats.SaveChangesAsync(ct);
+
+            return chat.Id;
+        }
+
         public async Task DeclineInviteAsync(Guid inviteId)
         {
             var invite = await _invites.GetByIdAsync(inviteId) ?? throw new InvalidOperationException("Invite not found.");

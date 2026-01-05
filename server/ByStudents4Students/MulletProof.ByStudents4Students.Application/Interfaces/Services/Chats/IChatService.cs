@@ -16,5 +16,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats
         Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req);
 
         Task MarkChatReadAsync(MarkChatReadRequest req);
+        Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct);
     }
 }

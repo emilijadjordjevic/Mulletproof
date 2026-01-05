@@ -1,0 +1,20 @@
+﻿using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
+using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings
+{
+    public interface IMeetingRepository
+    {
+        Task<List<Meeting>> GetMyMeetingsAsync(Guid userId, CancellationToken ct);
+        Task<Meeting?> GetByIdAsync(Guid id, CancellationToken ct);
+        Task AddAsync(Meeting meeting, CancellationToken ct);
+        Task SaveChangesAsync(CancellationToken ct);
+
+        Task<bool> IsParticipantAsync(Guid meetingId, Guid userId, CancellationToken ct);
+    }
+}
