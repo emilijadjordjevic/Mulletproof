@@ -40,7 +40,7 @@ class UserAdapter(
         holder.city.text = user.city
 
         val imageUrl = user.profileImageUrl?.let {
-            "http://192.168.1.12:5050$it"
+            "http://softeng.pmf.kg.ac.rs:10000$it"
         }
 
         Glide.with(holder.itemView)

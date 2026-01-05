@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8.dp"
+    app:cardCornerRadius="16.dp"
+    app:cardElevation="2.dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16.dp">
+
+        <FrameLayout
+            android:id="@+id/iconContainer"
+            android:layout_width="48.dp"
+            android:layout_height="48.dp"
+            android:background="@drawable/circle_purple"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivNotifIcon"
+                android:layout_width="24.dp"
+                android:layout_height="24.dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_kalendar"
+                app:tint="@color/white" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvNotifTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16.dp"
+            android:text="Zahtev za sastanak"
+            android:textStyle="bold"
+            android:textColor="#333"
+            app:layout_constraintStart_toEndOf="@id/iconContainer"
+            app:layout_constraintEnd_toStartOf="@id/unreadDot"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvNotifBody"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4.dp"
+            android:text="Marko Jovanović želi da zakaže sastanak"
+            android:textColor="#666"
+            app:layout_constraintStart_toStartOf="@id/tvNotifTitle"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvNotifTitle" />
+
+        <TextView
+            android:id="@+id/tvTimeAgo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8.dp"
+            android:text="Pre 10 min"
+            android:textSize="12sp"
+            app:layout_constraintStart_toStartOf="@id/tvNotifTitle"
+            app:layout_constraintTop_toBottomOf="@id/tvNotifBody" />
+
+        <View
+            android:id="@+id/divider"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="8.dp"
+            android:background="#EEE"
+            app:layout_constraintTop_toBottomOf="@id/tvTimeAgo"
+            app:layout_constraintStart_toStartOf="@id/tvNotifTitle"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/detailsLayout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8.dp"
+            android:orientation="vertical"
+            app:layout_constraintTop_toBottomOf="@id/divider"
+            app:layout_constraintStart_toStartOf="@id/tvNotifTitle"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="8.dp"
+                android:text="2025-11-29 • 15:00"
+                app:drawableStartCompat="@drawable/ic_date_small"
+                app:iconTint="@color/purple_figma"
+                />
+
+            <TextView
+                android:id="@+id/tvLocation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4.dp"
+                android:drawablePadding="8.dp"
+                android:text="Kabinet 204, PMF"
+                app:drawableStartCompat="@drawable/ic_meeting_location" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/buttonLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12.dp"
+            android:orientation="horizontal"
+            app:layout_constraintTop_toBottomOf="@id/detailsLayout"
+            app:layout_constraintStart_toStartOf="@id/tvNotifTitle">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAccept"
+                style="@style/Widget.MaterialComponents.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Prihvati"
+                android:backgroundTint="#5A0C69"
+                app:cornerRadius="12.dp"
+                app:icon="@drawable/ic_check_n" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDecline"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8.dp"
+                android:text="Odbij"
+                android:textColor="#5A0C69"
+                app:strokeColor="#5A0C69"
+                app:cornerRadius="12.dp"
+                app:icon="@drawable/ic_close" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/unreadDot"
+            android:layout_width="8.dp"
+            android:layout_height="8.dp"
+            android:background="@drawable/ic_unread_dot"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>

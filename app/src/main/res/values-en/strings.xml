@@ -97,4 +97,7 @@
     <string name="javni_dogadjaj">Public event (everyone can see)</string>
     <string name="kreiraj_dogadjaj">Create an event</string>
 
+    <!-- NOTIFIKACIJE -->
+    <string name="notifikacije">Notifications</string>
+
 </resources>
