@@ -4,7 +4,7 @@ import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.microsoft.signalr.HubConnection
 import com.microsoft.signalr.HubConnectionBuilder
-import io.reactivex.Single
+import io.reactivex.rxjava3.core.Single
 
 class ChatHubManager(
     private val hubUrl: String,
