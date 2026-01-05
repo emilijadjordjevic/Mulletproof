@@ -291,6 +291,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("MeetingId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Title")
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
@@ -303,6 +306,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt");
+
+                    b.HasIndex("MeetingId")
+                        .IsUnique();
 
                     b.HasIndex("Type");
 
@@ -538,6 +544,72 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasIndex("EventId1");
 
                     b.ToTable("user_events", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ActivityTypeOptionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid>("OrganizerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityTypeOptionId");
+
+                    b.HasIndex("OrganizerId");
+
+                    b.HasIndex("StartsAt");
+
+                    b.ToTable("meetings", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingParticipant", b =>
+                {
+                    b.Property<Guid>("MeetingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsOrganizer")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("MeetingId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("meeting_participants", (string)null);
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
@@ -1100,6 +1172,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", "Meeting")
+                        .WithOne("Chat")
+                        .HasForeignKey("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", "MeetingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meeting");
+                });
+
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatInvite", b =>
                 {
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Chats.Chat", "Chat")
@@ -1192,6 +1275,34 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("Event");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Category.Option", "ActivityOption")
+                        .WithMany()
+                        .HasForeignKey("ActivityTypeOptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ActivityOption");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingParticipant", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", "Meeting")
+                        .WithMany("Participants")
+                        .HasForeignKey("MeetingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Meeting");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
@@ -1320,6 +1431,14 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("EventOptions");
 
                     b.Navigation("UserEvents");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", b =>
+                {
+                    b.Navigation("Chat")
+                        .IsRequired();
+
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>

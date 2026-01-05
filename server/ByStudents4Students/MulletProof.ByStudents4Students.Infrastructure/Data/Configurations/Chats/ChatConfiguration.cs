@@ -23,6 +23,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Cha
             builder.Property(c => c.CreatedAt)
                 .IsRequired();
 
+            builder.Property(c => c.MeetingId)
+                .IsRequired();
+
+            builder.HasIndex(c => c.MeetingId).IsUnique();
+
             builder.HasMany(c => c.Members)
                 .WithOne(m => m.Chat)
                 .HasForeignKey(m => m.ChatId)
