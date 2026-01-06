@@ -191,5 +191,33 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             await _userRepo.DeleteAsync(user, ct);
         }
+
+        public async Task<List<UserProfileDto>> SearchUsersByQueryAsync(Guid currentUserId, UserQuerySearchRequest req, CancellationToken ct)
+        {
+            var query = req.Query?.Trim();
+            if (string.IsNullOrWhiteSpace(query))
+                return new List<UserProfileDto>();
+
+            var limit = Math.Clamp(req.Limit, 1, 50);
+
+            var users = await _userRepo.SearchByFullNameAsync(currentUserId, query, limit, ct);
+
+            return users.Select(u => new UserProfileDto {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                ProfileImageUrl = u.ProfileImageUrl,
+                Gender = u.Gender,
+                City = u.City,
+                UniversityId = u.UniversityId,
+                UniversityName = u.University?.Name ?? string.Empty,
+                FacultyId = u.FacultyId,
+                FacultyName = u.Faculty?.Name ?? string.Empty,
+                StudyProgramId = u.StudyProgramId,
+                StudyProgramName = u.StudyProgram?.Name ?? string.Empty,
+                StudyYearId = u.StudyYearId,
+                StudyYearCode = u.StudyYear?.Code ?? string.Empty
+            }).ToList();
+        }
     }
 }

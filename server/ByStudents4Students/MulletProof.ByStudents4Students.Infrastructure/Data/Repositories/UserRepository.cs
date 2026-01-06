@@ -25,11 +25,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             }
             catch (Exception ex)
             {
-                // Log to console for debugging
                 Console.WriteLine($"Error saving User: {ex.Message}");
                 Console.WriteLine($"Inner Exception: {ex.InnerException?.Message}");
 
-                // Optionally rethrow so you see the full stack trace
                 throw;
             }
         }
@@ -226,6 +224,26 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
         {
             _context.Users.Remove(user);
             await _context.SaveChangesAsync(ct);
+        }
+
+        public async Task<List<User>> SearchByFullNameAsync(Guid currentUserId, string query, int limit, CancellationToken ct = default)
+        {
+            query = query.Trim();
+
+            var pattern = $"%{query}%";
+
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id != currentUserId)
+                .Where(u => EF.Functions.ILike(u.FirstName + " " + u.LastName, pattern))
+                .Include(u => u.University)
+                .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)
+                .Include(u => u.StudyYear)
+                .OrderBy(u => u.LastName)
+                .ThenBy(u => u.FirstName)
+                .Take(limit)
+                .ToListAsync(ct);
         }
     }
 }

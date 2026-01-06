@@ -24,5 +24,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task<List<int>> GetUserOptionIdsAsync(Guid userId);
         Task ChangePasswordAsync(Guid userId, ChangePasswordDto dto);
         Task DeleteUserAsync(Guid userId, CancellationToken ct = default);
+        Task<List<UserProfileDto>> SearchUsersByQueryAsync(Guid currentUserId, UserQuerySearchRequest req, CancellationToken ct);
     }
 }
