@@ -64,6 +64,9 @@ class HomeProfileActivity : AppCompatActivity() {
 
         // BLOCK todo kad se poveze backend
         btnBlock.setOnClickListener {
+            if(currentUserId == user.id){
+                Toast.makeText(this, "Ne možete blokirati sebe.", Toast.LENGTH_SHORT).show()
+            }
             android.app.AlertDialog.Builder(this)
                 .setTitle("Blokiranje")
                 .setMessage("Da li ste sigurni da želite da blokirate ovog korisnika?")
@@ -141,7 +144,7 @@ class HomeProfileActivity : AppCompatActivity() {
         val profileImage = findViewById<ImageView>(R.id.profileImage)
 
         val imageUrl = user.profileImageUrl?.let {
-            "http://192.168.1.12:5050$it"
+            "http://192.168.1.22:5050$it"
         }
 
         Log.d("imggg", imageUrl.toString())

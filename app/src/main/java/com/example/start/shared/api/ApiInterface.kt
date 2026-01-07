@@ -21,6 +21,7 @@ import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
 import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
+import com.example.start.shared.data_classes.dtos.User
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
@@ -202,4 +203,15 @@ interface ApiInterface {
         @Query("currentUserId") userId: String,
         @Body filters: UserSearchRequestDto
     ): Response<List<UserProfileDto1>>
+
+    @DELETE("api/relationships/{userId}/block/{targetUserId}")
+    suspend fun unblockUser(
+        @Path("userId") userId: String,
+        @Path("targetUserId") targetUserId: String
+    ): Response<Unit>
+
+    @GET("api/relationships/{userId}/blocked")
+    suspend fun getBlockedUsers(
+        @Path("userId") userId: String
+    ) : Response<List<UserProfileDto1>>
 }

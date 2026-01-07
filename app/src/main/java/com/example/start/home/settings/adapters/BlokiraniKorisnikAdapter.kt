@@ -7,9 +7,10 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.BlokiraniKorisnik
+import com.example.start.home.homepage.UserProfileDto1
 
-class BlokiraniKorisnikAdapter(private val items: List<BlokiraniKorisnik>,
-                               private val onUnblock: (BlokiraniKorisnik) -> Unit) : RecyclerView.Adapter<BlokiraniKorisnikAdapter.ViewHolder>()  {class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+class BlokiraniKorisnikAdapter(private val items: List<UserProfileDto1>,
+                               private val onUnblock: (UserProfileDto1) -> Unit) : RecyclerView.Adapter<BlokiraniKorisnikAdapter.ViewHolder>()  {class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
 
 
 
@@ -31,10 +32,10 @@ class BlokiraniKorisnikAdapter(private val items: List<BlokiraniKorisnik>,
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
 
-        holder.name.text = item.imePrezime
-        holder.year.text = item.godina
-        holder.faculty.text = item.fakultet
-        holder.city.text = item.grad
+        holder.name.text = "${item.firstName} ${item.lastName}"
+        holder.year.text = item.studyYearCode
+        holder.faculty.text = item.facultyName
+        holder.city.text = item.city
 
         holder.unblock.setOnClickListener {
             onUnblock(item)
