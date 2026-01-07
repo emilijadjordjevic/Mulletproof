@@ -23,6 +23,11 @@ object LocaleManager {
         )
     }
 
+    fun saveLocale(context: Context, langCode: String) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_LANGUAGE, langCode).apply()
+    }
+
     fun applySavedLocale(context: Context) {
         val lang = getSavedLanguage(context) ?: return
 
@@ -45,8 +50,8 @@ object LocaleManager {
             .apply()
     }
 
-    private fun getSavedLanguage(context: Context): String? {
+    fun getSavedLanguage(context: Context): String? {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_LANGUAGE, null)
+            .getString(KEY_LANGUAGE, "sr") ?: "sr"
     }
 }

@@ -24,14 +24,13 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cardSrpski"
+            android:background="@color/white"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginBottom="16dp"
             android:layout_marginHorizontal="8dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:strokeWidth="2dp"
-            app:strokeColor="@color/purple_figma">
+            app:cardElevation="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -56,15 +55,18 @@
                     android:textColor="@color/purple_figma"/>
 
                 <ImageView
+                    android:id="@+id/checkSrpski"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_check"
+                    android:visibility="gone"
                     />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cardEngleski"
+            android:background="@color/white"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginBottom="24dp"
@@ -91,6 +93,15 @@
                     android:text="@string/lang_en"
                     android:textSize="16sp"
                     android:textColor="#333"/>
+
+
+                <ImageView
+                    android:id="@+id/checkEngleski"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_check"
+                    android:visibility="gone"
+                    />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
