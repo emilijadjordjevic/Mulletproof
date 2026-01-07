@@ -79,13 +79,22 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 
         val secondaryItems = listOf(
-            SettingItem("Tamna tema", R.drawable.dark_theme),
-            SettingItem("Notifikacije", R.drawable.notifications),
-            SettingItem("O nama", R.drawable.about_us)
+            SettingItem("Tamna tema", R.drawable.dark_theme, isSwitch = true),
+            SettingItem("Notifikacije", R.drawable.notifications, isSwitch = true),
+            SettingItem("O nama", R.drawable.about_us, isSwitch = false)
         )
 
         rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
             when (item.title) {
+
+                "Tamna tema" -> {
+                    if (item.isChecked) {
+                        // TODO: aktiviraj tamnu temu
+                    } else {
+                        // TODO: deaktiviraj
+                    }
+                }
+
                 "O nama" ->
                     startActivity(Intent(requireContext(), ONamaActivity::class.java))
 
