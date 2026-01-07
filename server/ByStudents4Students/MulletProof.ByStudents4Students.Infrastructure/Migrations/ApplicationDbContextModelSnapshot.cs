@@ -589,6 +589,41 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.ToTable("meetings", (string)null);
                 });
 
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InvitedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InvitedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MeetingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeetingId", "InvitedUserId")
+                        .IsUnique();
+
+                    b.ToTable("meeting_invitations", (string)null);
+                });
+
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingParticipant", b =>
                 {
                     b.Property<Guid>("MeetingId")
@@ -1286,6 +1321,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("ActivityOption");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingInvitation", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", "Meeting")
+                        .WithMany()
+                        .HasForeignKey("MeetingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meeting");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingParticipant", b =>

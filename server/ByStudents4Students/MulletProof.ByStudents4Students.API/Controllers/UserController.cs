@@ -203,10 +203,12 @@ namespace MulletProof.ByStudents4Students.API.Controllers
 
         [HttpPost("search-query")]
         [Authorize]
-        public async Task<ActionResult<List<UserProfileDto>>> SearchUsersByQuery([FromQuery] Guid currentUserId, [FromBody] UserQuerySearchRequest req, CancellationToken ct)
+        public async Task<ActionResult<List<UserProfileDto>>> SearchUsersByQuery([FromBody] UserQuerySearchRequest req, CancellationToken ct)
         {
             if (req == null || string.IsNullOrWhiteSpace(req.Query))
                 return Ok(new List<UserProfileDto>());
+
+            var currentUserId = User.GetUserId();
 
             var users = await _userService.SearchUsersByQueryAsync(currentUserId, req, ct);
             return Ok(users);

@@ -1,21 +1,26 @@
 ﻿using MulletProof.ByStudents4Students.Application.DTOs.Chats.Requests;
 using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
+using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
+using MulletProof.ByStudents4Students.Domain.Entities.Meetings.Enum;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
     public class MeetingService : IMeetingService
     {
         private readonly IMeetingRepository _meetings;
-        private readonly IChatService _chatService;
+        private readonly IChatRepository _chats;
+        private readonly IMeetingInvitationRepository _invites;
 
-        public MeetingService(IMeetingRepository meetings, IChatService chatService)
+        public MeetingService(IMeetingRepository meetings, IChatRepository chatService, IMeetingInvitationRepository invites)
         {
             _meetings = meetings;
-            _chatService = chatService;
+            _chats = chatService;
+            _invites = invites;
         }
         public async Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct)
         {
@@ -41,20 +46,46 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 JoinedAt = DateTimeOffset.UtcNow
             });
 
-            await _meetings.AddAsync(meeting, ct);
-            await _meetings.SaveChangesAsync(ct);
+            Guid meetingId = meeting.Id;
+            var chatId = Guid.NewGuid();
 
-            var chatId = await _chatService.CreateMeetingChatAsync(meeting.Id, meeting.Title, ct);
+            var chat = new Chat
+            {
+                Id = chatId,
+                MeetingId = meetingId,
+                Title = req.Title.Trim(),
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+
+            await _chats.AddAsync(chat, ct);
+            await _meetings.AddAsync(meeting, ct);
+            await _meetings.SaveChangesAsync(ct); 
+            await _chats.SaveChangesAsync();
 
             if (req.InvitedUserIds is { Count: > 0 })
             {
                 foreach (var invited in req.InvitedUserIds.Distinct())
                 {
-                    await _chatService.InviteAsync(chatId, new InviteToChatRequest { InvitedUserId = invited });
+                    if (invited == Guid.Empty || invited == userId) continue;
+
+                    var existing = await _invites.GetByMeetingAndUserAsync(meetingId, invited, ct);
+                    if (existing != null) continue;
+
+                    await _invites.AddAsync(new MeetingInvitation
+                    {
+                        Id = Guid.NewGuid(),
+                        MeetingId = meetingId,
+                        InvitedUserId = invited,
+                        InvitedByUserId = userId,
+                        Status = MeetingInviteStatus.Pending,
+                        CreatedAt = DateTimeOffset.UtcNow
+                    }, ct);
                 }
+
+                await _invites.SaveChangesAsync(ct);
             }
 
-            return meeting.Id;
+            return meetingId;
         }
 
         public async Task<MeetingDetailsDto> GetDetailsAsync(Guid meetingId, Guid userId, CancellationToken ct)

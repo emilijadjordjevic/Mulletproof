@@ -1,0 +1,11 @@
+﻿using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
+
+namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings
+{
+    public interface IMeetingParticipantRepository
+    {
+        Task<MeetingParticipant?> GetAsync(Guid meetingId, Guid userId, CancellationToken ct);
+        Task AddAsync(MeetingParticipant participant, CancellationToken ct);
+        Task SaveChangesAsync(CancellationToken ct);
+    }
+}

@@ -97,6 +97,8 @@ builder.Services.AddScoped<IChatRepository, ChatRepository>();
 builder.Services.AddScoped<IChatMemberRepository, ChatMemberRepository>();
 builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
 builder.Services.AddScoped<IMeetingRepository, MeetingRepository>();
+builder.Services.AddScoped<IMeetingInvitationRepository, MeetingInvitationRepository>();
+builder.Services.AddScoped<IMeetingParticipantRepository, MeetingParticipantRepository>();
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
@@ -123,6 +125,7 @@ builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService
 builder.Services.AddScoped<IUserRelationshipService, UserRelationshipService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();
 builder.Services.AddScoped<IMeetingService, MeetingService>();
+builder.Services.AddScoped<IMeetingInviteService, MeetingInviteService>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
