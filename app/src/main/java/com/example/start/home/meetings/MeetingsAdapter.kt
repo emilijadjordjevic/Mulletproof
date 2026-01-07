@@ -7,10 +7,11 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.R
+import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 
 class MeetingsAdapter(
-    private val items: List<Meeting>,
-    private val onItemClick: (Meeting) -> Unit // Dodato: Callback za klik
+    private val items: List<MeetingListItemDto>,
+    private val onItemClick: (MeetingListItemDto) -> Unit
 ) : RecyclerView.Adapter<MeetingsAdapter.VH>() {
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
@@ -28,10 +29,9 @@ class MeetingsAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
         holder.title.text = item.title
-        holder.time.text = item.time
+        holder.time.text = item.startsAt
         holder.location.text = item.location
 
-        // Postavljamo onClickListener na ceo red (itemView)
         holder.itemView.setOnClickListener {
             onItemClick(item)
         }

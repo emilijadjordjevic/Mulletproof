@@ -1,16 +1,183 @@
 package com.example.start
-
+//import com.example.start.R
+import com.example.start.R
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.*
+import androidx.annotation.RequiresApi
+import kotlinx.coroutines.launch
 import androidx.appcompat.app.AppCompatActivity
+import java.time.format.DateTimeFormatter
+import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.utils.LocaleManager
+import androidx.lifecycle.lifecycleScope
+import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
+import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
+import com.example.start.shared.storage.SessionManager
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
 
 class KreirajSastanakActivity : AppCompatActivity() {
 
+    private var currentSelectedOptionId: Int? = null
+    private val selectedUsers = linkedMapOf<String, UserProfileDto>()
+    private var searchJob: kotlinx.coroutines.Job? = null
+
+    private fun setupParticipantsSearch() {
+        val etSearch = findViewById<EditText>(R.id.etParticipantSearch)
+        val rv = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvParticipantResults)
+        val card = findViewById<androidx.cardview.widget.CardView>(R.id.cardParticipantResults)
+
+        rv.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+
+        val adapter = ParticipantSearchAdapter(
+            onClick = { user ->
+                addParticipantChip(user)
+
+                Toast.makeText(
+                    this,
+                    "Dodat: " + listOfNotNull(user.firstName, user.lastName).joinToString(" "),
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                card.visibility = View.GONE
+                etSearch.setText("")
+            }
+        )
+
+        rv.adapter = adapter
+
+        etSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val q = s?.toString()?.trim().orEmpty()
+
+                searchJob?.cancel()
+
+                if (q.isBlank()) {
+                    card.visibility = View.GONE
+                    adapter.submit(emptyList())
+                    return
+                }
+
+                searchJob = lifecycleScope.launch {
+                    kotlinx.coroutines.delay(350)
+
+                    try {
+                        val body = UserQuerySearchRequestDto(query = q, limit = 20)
+                        val resp = RetrofitInstance.api.searchUsersByQuery(body)
+
+                        if (resp.isSuccessful) {
+                            val list = resp.body().orEmpty()
+                                .filter { it.id !in selectedUsers.keys }
+
+                            adapter.submit(list)
+                            card.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+                        } else {
+                            card.visibility = View.GONE
+                        }
+                    } catch (e: Exception) {
+                        card.visibility = View.GONE
+                    }
+                }
+            }
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+    }
+
+    private fun addParticipantChip(user: UserProfileDto) {
+        val chipGroup = findViewById<ChipGroup>(R.id.chipGroupParticipants)
+
+        val id = user.id
+        if (selectedUsers.containsKey(id)) return  // prevent duplicates
+
+        selectedUsers[id] = user
+
+        val displayName = listOfNotNull(user.firstName, user.lastName).joinToString(" ").ifBlank { "Korisnik" }
+
+        val chip = Chip(this).apply {
+            text = displayName
+            isCloseIconVisible = true
+            setOnCloseIconClickListener {
+                selectedUsers.remove(id)
+                chipGroup.removeView(this)
+            }
+        }
+
+        chipGroup.addView(chip)
+    }
+
+    private fun setupCategoryOptionDropdowns() {
+        val spCategory = findViewById<Spinner>(R.id.spCategory)
+        val spOption = findViewById<Spinner>(R.id.spOption)
+
+        lifecycleScope.launch {
+            try {
+                val categories = RetrofitInstance.api.getAllCategories() // returns List<CategoryDto>
+
+                val catAdapter = ArrayAdapter(
+                    this@KreirajSastanakActivity,
+                    R.layout.spinner_item_black,
+                    categories.map { it.name }
+                ).also {
+                    it.setDropDownViewResource(R.layout.spinner_item_black)
+                }
+
+                spCategory.adapter = catAdapter
+
+                fun fillOptionsFor(catIndex: Int) {
+                    val options = categories[catIndex].options
+
+                    val optAdapter = ArrayAdapter(
+                        this@KreirajSastanakActivity,
+                        R.layout.spinner_item_black,
+                        options.map { it.name }
+                    ).also {
+                        it.setDropDownViewResource(R.layout.spinner_item_black)
+                    }
+
+                    spOption.adapter = optAdapter
+                    currentSelectedOptionId = options.firstOrNull()?.id
+                }
+
+                fillOptionsFor(0)
+
+                spCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                        fillOptionsFor(position)
+                    }
+                    override fun onNothingSelected(parent: AdapterView<*>?) {}
+                }
+
+                spOption.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                        val catIndex = spCategory.selectedItemPosition
+                        currentSelectedOptionId = categories[catIndex].options[position].id
+                    }
+                    override fun onNothingSelected(parent: AdapterView<*>?) {}
+                }
+
+            } catch (e: Exception) {
+                Toast.makeText(this@KreirajSastanakActivity, "Ne mogu da učitam kategorije", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_kreiraj_sastanak)
+        setupCategoryOptionDropdowns()
+        setupParticipantsSearch()
         LocaleManager.applySavedLocale(this)
         val etNaslov = findViewById<EditText>(R.id.etNaslov)
         val etDatum = findViewById<EditText>(R.id.etDatum)
@@ -30,11 +197,62 @@ class KreirajSastanakActivity : AppCompatActivity() {
         }
 
         btnKreiraj.setOnClickListener {
-            val naslov = etNaslov.text.toString()
-            if (naslov.isEmpty()) {
-                Toast.makeText(this, "Molimo unesite naslov", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Sastanak kreiran!", Toast.LENGTH_SHORT).show()
+            try {
+                android.util.Log.e("CREATE_MEETING", "CLICKED")
+
+                val title = etNaslov.text.toString().trim()
+                val location = etLokacija.text.toString().trim()
+                val description = etOpis.text.toString().trim().ifBlank { null }
+                val isPublic = cbJavni.isChecked
+
+                if (title.isBlank()) { etNaslov.error = "Naslov je obavezan"; return@setOnClickListener }
+                if (location.isBlank()) { etLokacija.error = "Lokacija je obavezna"; return@setOnClickListener }
+                if (etDatum.text.isBlank()) { etDatum.error = "Datum je obavezan"; return@setOnClickListener }
+                if (etVreme.text.isBlank()) { etVreme.error = "Vreme je obavezno"; return@setOnClickListener }
+
+                val selectedOptionId = currentSelectedOptionId ?: run {
+                    Toast.makeText(this, "Izaberi tip aktivnosti", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                val invitedIds = selectedUsers.keys.toList()
+
+                val date = LocalDate.parse(etDatum.text.toString())
+
+                val time = LocalTime.parse(etVreme.text.toString())
+                val startsAtUtc = OffsetDateTime.of(date, time, ZoneOffset.UTC).toString()
+
+                val req = CreateMeetingRequest(
+                    title = title,
+                    startsAt = startsAtUtc,
+                    location = location,
+                    description = description,
+                    isPublic = isPublic,
+                    activityTypeOptionId = selectedOptionId,
+                    invitedUserIds = invitedIds
+                )
+
+                lifecycleScope.launch {
+                    try {
+                        android.util.Log.e("CREATE_MEETING", "calling backend... req=$req")
+                        val resp = RetrofitInstance.api.createMeeting(req)
+                        android.util.Log.e("CREATE_MEETING", "code=${resp.code()} ok=${resp.isSuccessful} body=${resp.body()}")
+
+                        if (resp.isSuccessful) {
+                            Toast.makeText(this@KreirajSastanakActivity, "Sastanak kreiran!", Toast.LENGTH_SHORT).show()
+                            finish()
+                        } else {
+                            Toast.makeText(this@KreirajSastanakActivity, "Greška: ${resp.code()}", Toast.LENGTH_LONG).show()
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("CREATE_MEETING", "NETWORK EXCEPTION", e)
+                        Toast.makeText(this@KreirajSastanakActivity, "Mrežna greška", Toast.LENGTH_LONG).show()
+                    }
+                }
+
+            } catch (e: Exception) {
+                android.util.Log.e("CREATE_MEETING", "CLICK EXCEPTION", e)
+                Toast.makeText(this, "Neispravan datum/vreme format", Toast.LENGTH_LONG).show()
             }
         }
     }

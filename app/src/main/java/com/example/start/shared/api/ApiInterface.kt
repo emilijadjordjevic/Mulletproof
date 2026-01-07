@@ -25,7 +25,11 @@ import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
+import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
+import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
+import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
 import retrofit2.Call
@@ -156,7 +160,6 @@ interface ApiInterface {
         @Query("city") city: String?,
         @Query("universityId") universityId: String?
     ): Response<List<UserProfileDto1>>
-
     @GET("api/users/me/options")
     suspend fun getMyOptionIds(): Response<List<Int>>
     @POST("api/users/me/change-password")
@@ -186,8 +189,14 @@ interface ApiInterface {
     //        @Path("userId") userId: String
     //    ): Response<List<Meeting>>
     // ili
-    @GET("api/meetings/me")
-    suspend fun getMyMeetings(): Response<List<Meeting>>
+    @GET("api/meetings/my")
+    suspend fun getMyMeetings(): Response<List<MeetingListItemDto>>
+
+    @GET("api/meetings/{id}")
+    suspend fun getMeetingDetails(@Path("id") id: String): Response<MeetingDetailsDto>
+
+    @POST("api/meetings")
+    suspend fun createMeeting(@Body req: CreateMeetingRequest): Response<String> // vraća Guid kao string
 
     // edit sastanka
     @PUT("api/meetings/{id}")
@@ -206,6 +215,11 @@ interface ApiInterface {
         @Query("currentUserId") userId: String,
         @Body filters: UserSearchRequestDto
     ): Response<List<UserProfileDto1>>
+
+    @POST("api/users/search-query")
+    suspend fun searchUsersByQuery(
+        @Body body: UserQuerySearchRequestDto
+    ): Response<List<UserProfileDto>>
 
     @GET("api/chats/{chatId}/messages")
     suspend fun getMessages(

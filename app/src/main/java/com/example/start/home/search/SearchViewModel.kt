@@ -4,6 +4,7 @@ import androidx.lifecycle.*
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import kotlinx.coroutines.launch
 
@@ -15,6 +16,8 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     private val _otherUsers = MutableLiveData<List<UserProfileDto1>>()
     val otherUsers: LiveData<List<UserProfileDto1>> = _otherUsers
 
+    private val _queryUsers = MutableLiveData<List<UserProfileDto>>(emptyList())
+    val queryUsers: LiveData<List<UserProfileDto>> = _queryUsers
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
 
@@ -26,7 +29,6 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
                     val user = response.body()
                     _currentUser.value = user
 
-                    // fetch users excluding me
                     user?.let { fetchUsersExceptMe(it.id) }
                 } else {
                     _error.value = "Error: ${response.code()}"
@@ -59,21 +61,28 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     fun performSearch(currentUserId: String, filters: UserSearchRequestDto) {
         viewModelScope.launch {
             try {
-                // Sada će se tipovi poklapati sa onim što repo.searchUsers očekuje
                 val response = repo.searchUsers(currentUserId, filters)
-
                 if (response.isSuccessful) {
-                    _otherUsers.value = response.body() ?: emptyList()
-                } else {
-                    _error.value = "Greška pri pretrazi: ${response.code()}"
-                }
+                    _otherUsers.value = response.body().orEmpty()
+                } else _error.value = "Greška pri pretrazi: ${response.code()}"
             } catch (e: Exception) {
                 _error.value = "Mrežna greška: ${e.message}"
             }
         }
     }
 
-
+    fun performSearchByQuery(body: UserQuerySearchRequestDto) {
+        viewModelScope.launch {
+            try {
+                val response = repo.searchUsersByQuery(body)
+                if (response.isSuccessful) {
+                    _queryUsers.value = response.body().orEmpty()
+                } else _error.value = "Greška pri pretrazi: ${response.code()}"
+            } catch (e: Exception) {
+                _error.value = "Mrežna greška: ${e.message}"
+            }
+        }
+    }
 }
 
 class SearchViewModelFactory(private val repo: UserRepository) : ViewModelProvider.Factory {

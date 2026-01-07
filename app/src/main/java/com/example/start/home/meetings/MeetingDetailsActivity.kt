@@ -6,9 +6,13 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.start.R
+import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 
 class MeetingDetailsActivity : AppCompatActivity() {
 
+    private lateinit var meetingId: String
+
+    private var details: MeetingDetailsDto? = null
     private lateinit var tabInfo: TextView
     private lateinit var tabChat: TextView
     private lateinit var tabEdit: TextView

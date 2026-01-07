@@ -12,14 +12,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
-import com.example.start.shared.data_classes.dtos.Meeting
 import kotlinx.coroutines.launch
 import com.example.start.KreirajSastanakActivity
 import com.example.start.shared.api.AppRealtime
+import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 
 class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
-    private val meetingsList = mutableListOf<Meeting>()
+    private val meetingsList = mutableListOf<MeetingListItemDto>()
     private lateinit var adapter: MeetingsAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -37,7 +37,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
             val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
                 putExtra("MEETING_ID", meeting.id)
                 putExtra("MEETING_TITLE", meeting.title)
-                putExtra("MEETING_TIME", meeting.time)
+                putExtra("MEETING_TIME", meeting.startsAt)
                 putExtra("MEETING_LOCATION", meeting.location)
             }
             startActivity(intent)
@@ -72,23 +72,20 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 //    }
 
     private fun loadMeetings() {
-//        val userId = SessionManager(requireContext()).getUserId() ?: return
-        updateUI(emptyList()) // todo izbrisati ovu liniju
         lifecycleScope.launch {
             try {
                 val response = RetrofitInstance.api.getMyMeetings()
 
                 if (response.isSuccessful) {
-                    val meetings = response.body() ?: emptyList()
-                    updateUI(meetings)
+                    updateUI(response.body().orEmpty())
                 } else {
                     Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    updateUI(emptyList())
                 }
             } catch (e: Exception) {
-                Log.e("MeetingsFragment", "Mrežna greška: ${e.message}")
+                Log.e("MeetingsFragment", "Mrežna greška: ${e.message}", e)
                 Toast.makeText(requireContext(), "Proverite internet konekciju", Toast.LENGTH_SHORT).show()
-            } finally {
-                // progressBar.visibility = View.GONE
+                updateUI(emptyList())
             }
         }
     }
@@ -120,17 +117,14 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 //        }
 //    }
 
-    private fun updateUI(meetings: List<Meeting>) {
-        // Koristimo requireView() da budemo sigurni da fragment ima view
+    private fun updateUI(meetings: List<MeetingListItemDto>) {
         val recycler = view?.findViewById<RecyclerView>(R.id.meetingsRecycler)
         val emptyState = view?.findViewById<View>(R.id.emptyStateLayout)
 
         if (meetings.isEmpty()) {
-            Log.d("Meetings", "Lista je prazna, prikazujem empty state")
             recycler?.visibility = View.GONE
             emptyState?.visibility = View.VISIBLE
         } else {
-            Log.d("Meetings", "Ima sastanaka: ${meetings.size}")
             recycler?.visibility = View.VISIBLE
             emptyState?.visibility = View.GONE
 

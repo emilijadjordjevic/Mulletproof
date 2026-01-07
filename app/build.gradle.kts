@@ -46,6 +46,7 @@ android {
 dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation(libs.androidx.core.i18n)
     ksp("com.github.bumptech.glide:ksp:4.16.0")
     implementation("com.caverock:androidsvg:1.4")
     implementation("com.google.android.material:material:1.12.0")

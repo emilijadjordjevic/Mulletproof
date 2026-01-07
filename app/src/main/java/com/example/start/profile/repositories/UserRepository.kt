@@ -10,6 +10,7 @@ import com.example.start.shared.data_classes.dtos.UpdateGenderDto
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.ApiResponse
@@ -62,6 +63,9 @@ class UserRepository(private val api: ApiInterface) {
 
     suspend fun getMyOptionIds(): Response<List<Int>> = api.getMyOptionIds()
 
-    suspend fun searchUsers(userId: String, filters: UserSearchRequestDto) =
+    suspend fun searchUsers(userId: String, filters: UserSearchRequestDto): Response<List<UserProfileDto1>> =
         api.searchUsers(userId, filters)
+
+    suspend fun searchUsersByQuery(body: UserQuerySearchRequestDto): Response<List<UserProfileDto>> =
+        api.searchUsersByQuery(body)
 }
