@@ -18,24 +18,6 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _chatService = chatService;
         }
 
-        [HttpPost("direct")]
-        public async Task<ActionResult<ChatDto>> CreateDirectChat(
-            [FromBody] CreateDirectChatRequest request,
-            CancellationToken ct)
-        {
-            var chat = await _chatService.CreateDirectChatAsync(request);
-            return Ok(chat);
-        }
-
-        [HttpPost("group")]
-        public async Task<ActionResult<ChatDto>> CreateGroupChat(
-            [FromBody] CreateGroupChatRequest request,
-            CancellationToken ct)
-        {
-            var chat = await _chatService.CreateGroupChatAsync(request);
-            return Ok(chat);
-        }
-
         [HttpGet("{chatId:guid}/messages")]
         public async Task<ActionResult<List<ChatMessageDto>>> GetMessages(
             [FromRoute] Guid chatId,
@@ -55,6 +37,14 @@ namespace MulletProof.ByStudents4Students.API.Controllers
                 new SendMessageRequest { ChatId = chatId, Content = body.Content });
 
             return StatusCode(StatusCodes.Status201Created, dto);
+        }
+
+        [HttpPost("{chatId:guid}/read")]
+        public async Task<IActionResult> MarkRead(Guid chatId, [FromBody] MarkChatReadRequest req, CancellationToken ct)
+        {
+            req.ChatId = chatId;
+            await _chatService.MarkChatReadAsync(req, ct);
+            return NoContent();
         }
     }
 }

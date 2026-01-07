@@ -9,5 +9,6 @@
 
         public bool IsOrganizer { get; set; }
         public DateTimeOffset JoinedAt { get; set; }
+        public DateTimeOffset? LastReadAt { get; set; }
     }
 }

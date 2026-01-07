@@ -19,6 +19,14 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
             return _context.MeetingParticipants.AddAsync(participant, ct).AsTask();
         }
 
+        public Task<List<Guid>> GetActiveParticipantIdsAsync(Guid meetingId, CancellationToken ct)
+        {
+            return _context.MeetingParticipants
+                       .Where(x => x.MeetingId == meetingId)
+                       .Select(x => x.UserId)
+                       .ToListAsync(ct);
+        }
+
         public Task<MeetingParticipant?> GetAsync(Guid meetingId, Guid userId, CancellationToken ct)
         {
             return _context.MeetingParticipants.FirstOrDefaultAsync(x => x.MeetingId == meetingId && x.UserId == userId, ct);

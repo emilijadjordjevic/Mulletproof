@@ -6,7 +6,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Ch
     {
         Task<Chat?> GetByIdAsync(Guid chatId, CancellationToken ct = default);
         Task<Chat?> FindDirectChatAsync(Guid userA, Guid userB, CancellationToken ct = default);
-
+        Task<Chat?> GetByMeetingIdAsync(Guid meetingId, CancellationToken ct = default);
         Task AddAsync(Chat chat, CancellationToken ct = default);
         Task SaveChangesAsync(CancellationToken ct = default);
     }

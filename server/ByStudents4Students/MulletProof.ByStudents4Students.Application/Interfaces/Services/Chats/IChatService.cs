@@ -5,17 +5,10 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats
 {
     public interface IChatService
     {
-        Task<ChatDto> CreateDirectChatAsync(CreateDirectChatRequest req);
-        Task<ChatDto> CreateGroupChatAsync(CreateGroupChatRequest req);
+        Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct = default);
 
-        Task<ChatInviteDto> InviteAsync(Guid chatId, InviteToChatRequest req);
-        Task AcceptInviteAsync(Guid inviteId);
-        Task DeclineInviteAsync(Guid inviteId);
-
-        Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize);
-        Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req);
-
-        Task MarkChatReadAsync(MarkChatReadRequest req);
-        Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct);
+        Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct = default);
+        Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req, CancellationToken ct = default);
+        Task MarkChatReadAsync(MarkChatReadRequest req, CancellationToken ct = default); 
     }
 }

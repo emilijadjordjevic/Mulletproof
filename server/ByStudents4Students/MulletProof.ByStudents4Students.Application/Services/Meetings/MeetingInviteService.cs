@@ -10,7 +10,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
     public class MeetingInviteService : IMeetingInviteService
     {
         private readonly IUserContext _user;
-        private readonly IMeetingRepository _meetings
+        private readonly IMeetingRepository _meetings;
         private readonly IMeetingInvitationRepository _invites;
         private readonly IMeetingParticipantRepository _participants;
 

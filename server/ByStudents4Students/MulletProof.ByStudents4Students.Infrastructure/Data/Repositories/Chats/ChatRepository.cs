@@ -31,6 +31,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
             return await _db.Chats.FirstOrDefaultAsync(x => x.Id == chatId, ct);
         }
 
+        public Task<Chat?> GetByMeetingIdAsync(Guid meetingId, CancellationToken ct = default)
+        {
+            return _db.Chats.FirstOrDefaultAsync(x => x.MeetingId == meetingId, ct);
+        }
+
         public Task SaveChangesAsync(CancellationToken ct = default)
         {
             return _db.SaveChangesAsync(ct);
