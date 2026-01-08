@@ -245,5 +245,28 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Take(limit)
                 .ToListAsync(ct);
         }
+
+        public async Task<Dictionary<Guid, string>> GetFullNamesByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+        {
+            var idList = ids.Distinct().ToList();
+            if (idList.Count == 0) return new Dictionary<Guid, string>();
+
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => idList.Contains(u.Id))
+                .Select(u => new { u.Id, FullName = (u.FirstName + " " + u.LastName).Trim() })
+                .ToDictionaryAsync(x => x.Id, x => x.FullName, ct);
+        }
+
+        public async Task<string?> GetFullNameByIdAsync(Guid userId, CancellationToken ct)
+        {
+            return await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u =>
+                ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()
+            )
+            .FirstOrDefaultAsync(ct);
+        }
     }
 }

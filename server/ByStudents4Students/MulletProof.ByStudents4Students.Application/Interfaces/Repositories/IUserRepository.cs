@@ -22,5 +22,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task UpdatePasswordHashAsync(Guid userId, string passwordHash);
         Task DeleteAsync(User user, CancellationToken ct = default);
         Task<List<User>> SearchByFullNameAsync(Guid currentUserId, string query, int limit, CancellationToken ct = default);
+        Task<Dictionary<Guid, string>> GetFullNamesByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
+        Task<string?> GetFullNameByIdAsync(Guid userId, CancellationToken ct);
     }
 }

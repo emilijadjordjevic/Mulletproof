@@ -145,6 +145,30 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "meeting_invitations",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false),
+                    InvitedUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    InvitedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    RespondedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    Message = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meeting_invitations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_meeting_invitations_meetings_MeetingId",
+                        column: x => x.MeetingId,
+                        principalTable: "meetings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "study_years",
                 columns: table => new
                 {
@@ -340,7 +364,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     MeetingId = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
                     IsOrganizer = table.Column<bool>(type: "boolean", nullable: false),
-                    JoinedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
+                    JoinedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    LastReadAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -586,6 +611,18 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     { new Guid("33333333-3333-3333-3333-333333333333"), "DAS-3", "DAS", new Guid("99999999-1111-2222-3333-555555555555"), 3 }
                 });
 
+            migrationBuilder.InsertData(
+                table: "users",
+                columns: new[] { "Id", "City", "CreatedAt", "Email", "EmailConfirmed", "FacultyId", "FirstName", "Gender", "LastName", "PasswordHash", "ProfileImageUrl", "StudyProgramId", "StudyYearId", "UniversityId", "Username" },
+                values: new object[,]
+                {
+                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2943), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
+                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2917), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
+                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2928), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
+                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2935), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
+                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2940), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_chat_invites_ChatId",
                 table: "chat_invites",
@@ -678,6 +715,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 name: "IX_faculties_UniversityId",
                 table: "faculties",
                 column: "UniversityId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meeting_invitations_MeetingId_InvitedUserId",
+                table: "meeting_invitations",
+                columns: new[] { "MeetingId", "InvitedUserId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_meeting_participants_UserId",
@@ -801,6 +844,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "event_options");
+
+            migrationBuilder.DropTable(
+                name: "meeting_invitations");
 
             migrationBuilder.DropTable(
                 name: "meeting_participants");

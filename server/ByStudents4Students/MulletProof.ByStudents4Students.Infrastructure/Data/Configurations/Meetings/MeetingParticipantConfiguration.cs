@@ -12,6 +12,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
             builder.ToTable("meeting_participants");
             builder.HasKey(x => new { x.MeetingId, x.UserId });
 
+            builder.HasOne(x => x.Meeting)
+                  .WithMany(m => m.Participants)
+                  .HasForeignKey(x => x.MeetingId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
             builder.HasOne<User>()  
                   .WithMany()
                   .HasForeignKey(x => x.UserId)

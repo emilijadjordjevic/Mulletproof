@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260107210257_AddMeetingInvitesAndChat")]
-    partial class AddMeetingInvitesAndChat
+    [Migration("20260108141318_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -643,6 +643,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("now()");
 
+                    b.Property<DateTimeOffset?>("LastReadAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("MeetingId", "UserId");
 
                     b.HasIndex("UserId");
@@ -1155,6 +1158,73 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("users", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                            CreatedAt = new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2917),
+                            Email = "24-2021@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Ana",
+                            LastName = "Anić",
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Username = "ana21"
+                        },
+                        new
+                        {
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
+                            CreatedAt = new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2928),
+                            Email = "23-2020@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Boris",
+                            LastName = "Borić",
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111112"),
+                            Username = "boris20"
+                        },
+                        new
+                        {
+                            Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
+                            CreatedAt = new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2935),
+                            Email = "20-2019@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Ceca",
+                            LastName = "Cvetković",
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111113"),
+                            Username = "ceca19"
+                        },
+                        new
+                        {
+                            Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
+                            CreatedAt = new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2940),
+                            Email = "12-2022@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Dusan",
+                            LastName = "Djordjević",
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Username = "dusan22"
+                        },
+                        new
+                        {
+                            Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
+                            CreatedAt = new DateTime(2026, 1, 8, 14, 13, 17, 587, DateTimeKind.Utc).AddTicks(2943),
+                            Email = "49-2022@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Emilija",
+                            LastName = "Djordjevic",
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111114"),
+                            Username = "emily"
+                        });
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserOption", b =>

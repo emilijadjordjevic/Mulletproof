@@ -5,6 +5,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetin
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
+using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings.Enum;
 
@@ -54,6 +55,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 Id = chatId,
                 MeetingId = meetingId,
                 Title = req.Title.Trim(),
+                Type = ChatType.Group,
                 CreatedAt = DateTimeOffset.UtcNow
             };
 

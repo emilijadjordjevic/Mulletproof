@@ -14,18 +14,20 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
     public class ChatService : IChatService
     {
         private readonly IUserContext _user;
+        private readonly IUserRepository _userRepo;
         private readonly IChatRepository _chats;
         private readonly IChatMessageRepository _messages;
         private readonly IMeetingParticipantRepository _participants;
         private readonly IRealtimeNotifier _realtimeNotifier;
 
-        public ChatService(IUserContext user, IChatRepository chats, IMeetingParticipantRepository meetingParticipant, IChatMessageRepository messages, IRealtimeNotifier notifier)
+        public ChatService(IUserContext user, IChatRepository chats, IMeetingParticipantRepository meetingParticipant, IChatMessageRepository messages, IRealtimeNotifier notifier, IUserRepository userRepo)
         {
             _user = user;
             _chats = chats;
             _participants = meetingParticipant;
             _messages = messages;
             _realtimeNotifier = notifier;
+            _userRepo = userRepo;
         }
 
         public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct)
@@ -79,11 +81,16 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             var list = await _messages.GetMessagesAsync(chatId, page, batchSize, ct);
 
+            var senderIds = list.Select(x => x.SenderUserId).Distinct().ToList();
+
+            var names = await _userRepo.GetFullNamesByIdsAsync(senderIds, ct);
+
             return list.Select(m => new ChatMessageDto
             {
                 Id = m.Id,
                 ChatId = m.ChatId,
                 SenderUserId = m.SenderUserId,
+                SenderName = names.TryGetValue(m.SenderUserId, out var n) ? n : "User",
                 Content = m.Content,
                 CreatedAt = m.CreatedAt
             }).ToList();
@@ -123,12 +130,17 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             var members = await _participants.GetActiveParticipantIdsAsync(chat.MeetingId, ct);
             var recipients = members.Where(id => id != _user.UserId).Distinct().ToList();
+            //var recipients = members.Distinct().ToList();
+
+            var myName = await _userRepo.GetFullNameByIdAsync(_user.UserId, ct);
+            myName ??= _user.FullName ?? "User";
 
             var dto = new ChatMessageDto
             {
                 Id = msg.Id,
                 ChatId = msg.ChatId,
                 SenderUserId = msg.SenderUserId,
+                SenderName = myName,
                 Content = msg.Content,
                 CreatedAt = msg.CreatedAt
             };

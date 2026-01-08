@@ -5,6 +5,7 @@
         public Guid Id { get; set; }
         public Guid ChatId { get; set; }
         public Guid SenderUserId { get; set; }
+        public string SenderName { get; set; } = string.Empty;
         public string Content { get; set; } = string.Empty;
         public DateTimeOffset CreatedAt { get; set; }
     }
