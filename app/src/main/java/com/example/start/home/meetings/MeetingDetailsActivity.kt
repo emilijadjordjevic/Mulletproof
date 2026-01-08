@@ -21,6 +21,9 @@ class MeetingDetailsActivity : AppCompatActivity() {
     private lateinit var tabChat: TextView
     private lateinit var tabEdit: TextView
 
+    private var pendingTab: Int? = null
+    private var selectedTab: Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_meeting_details)
@@ -55,6 +58,10 @@ class MeetingDetailsActivity : AppCompatActivity() {
                 }
                 details = resp.body()
 
+                if (pendingTab == 1 && !details?.chatId.isNullOrBlank()) {
+                    selectTab(1)
+                }
+
                 // if user already clicked chat tab earlier, re-open chat now
                 // optional: do nothing; user can click again
             } catch (e: Exception) {
@@ -64,6 +71,14 @@ class MeetingDetailsActivity : AppCompatActivity() {
     }
 
     private fun selectTab(index: Int) {
+        selectedTab = index
+
+        if (index == 1 && details?.chatId.isNullOrBlank()) {
+            pendingTab = 1
+            Toast.makeText(this, "Učitavam chat...", Toast.LENGTH_SHORT).show()
+            return
+        }
+        pendingTab = null
         val fragment = when (index) {
             0 -> MeetingInfoFragment.newInstance(meetingId)
 

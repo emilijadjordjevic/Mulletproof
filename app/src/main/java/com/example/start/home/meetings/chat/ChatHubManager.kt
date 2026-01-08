@@ -39,8 +39,11 @@ class ChatHubManager(
         conn?.send("LeaveChat", chatId)
     }
 
-    fun sendMessage(chatId: String, content: String) {
-        conn?.send("SendMessage", chatId, content)
+    fun sendMessage(chatId: String, content: String, onSuccess: (ChatMessageDto) -> Unit, onError: (Throwable) -> Unit
+    ) {
+        conn?.invoke(ChatMessageDto::class.java, "SendMessage", chatId, content)
+            ?.subscribe(onSuccess, onError)
+            ?: onError(IllegalStateException("Hub not connected"))
     }
 
     fun disconnect() {

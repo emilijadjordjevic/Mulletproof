@@ -22,6 +22,8 @@ import com.google.android.material.button.MaterialButton
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 
 class LoginActivity : AppCompatActivity() {
@@ -44,24 +46,47 @@ class LoginActivity : AppCompatActivity() {
                         val jwt = response.body()?.jwt
                         if (jwt.isNullOrBlank()) {
                             Log.e("API", "JWT is missing in response body: ${response.body()}")
-                            Toast.makeText(
-                                this@LoginActivity,
-                                "JWT missing in response",
-                                Toast.LENGTH_LONG
-                            ).show()
+                            Toast.makeText(this@LoginActivity, "JWT missing in response", Toast.LENGTH_LONG).show()
                             return
                         }
-                        SessionManager(this@LoginActivity).saveToken(jwt)
-                        AppRealtime.start(applicationContext) //ovde mi je signalR koenkcija
+                        val session = SessionManager(this@LoginActivity)
+                        session.saveToken(jwt)
                         Log.d("API", "JWT saved, len=${jwt.length}")
-                        val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
-                        startActivity(homeIntent)
-                        this@LoginActivity.finish()
 
+                        lifecycleScope.launch {
+                            try {
+                                val meResp = RetrofitInstance.api.getMe()
+                                if (meResp.isSuccessful) {
+                                    val me = meResp.body()
 
-                        //Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                                    val myId = me?.id?.toString().orEmpty()
+
+                                    if (myId.isBlank()) {
+                                        Log.e("LOGIN", "getMe() ok but id is null/blank. body=$me")
+                                        Toast.makeText(this@LoginActivity, "Profile id missing", Toast.LENGTH_LONG).show()
+                                        return@launch
+                                    }
+
+                                    session.saveUserId(myId)
+                                    Log.d("LOGIN", "Saved userId=$myId")
+
+                                    AppRealtime.start(applicationContext)
+                                    startActivity(Intent(this@LoginActivity, HomeActivity::class.java))
+                                    finish()
+
+                                } else {
+                                    Log.e("LOGIN", "getMe failed: ${meResp.code()}")
+                                    Toast.makeText(this@LoginActivity, "getMe failed: ${meResp.code()}", Toast.LENGTH_LONG).show()
+                                }
+                            } catch (e: Exception) {
+                                Log.e("LOGIN", "getMe exception", e)
+                                Toast.makeText(this@LoginActivity, "getMe network error", Toast.LENGTH_LONG).show()
+                            }
+                        }
+
                     } else {
-                        //Toast.makeText(this, "Error: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        Log.e("API", "Login error: ${response.code()}")
+                        Toast.makeText(this@LoginActivity, "Login error: ${response.code()}", Toast.LENGTH_LONG).show()
                     }
                 }
 

@@ -13,21 +13,31 @@ class ChatAdapter(
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val items = mutableListOf<ChatMessageDto>()
+    private val ids = HashSet<String>()
 
     fun setMessages(list: List<ChatMessageDto>) {
         items.clear()
-        items.addAll(list)
+        ids.clear()
+        list.forEach { m ->
+            if (ids.add(m.id)) items.add(m)
+        }
         notifyDataSetChanged()
     }
 
     fun addMessage(msg: ChatMessageDto) {
+        if (!ids.add(msg.id)) return
         items.add(msg)
         notifyItemInserted(items.lastIndex)
     }
+    private fun norm(s: String?) = s?.trim()?.lowercase().orEmpty()
 
     override fun getItemViewType(position: Int): Int {
-        return if (items[position].senderUserId == myUserId) VIEW_ME else VIEW_OTHER
+        val s = norm(items[position].senderUserId)
+        val me = norm(myUserId)
+        android.util.Log.d("CHAT", "sender=$s me=$me content=${items[position].content}")
+        return if (s == me) VIEW_ME else VIEW_OTHER
     }
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)

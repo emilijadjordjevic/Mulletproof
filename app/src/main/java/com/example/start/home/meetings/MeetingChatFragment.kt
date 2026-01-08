@@ -49,11 +49,17 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
             return
         }
 
+        val me = session.getUserId().orEmpty()
+        if (me.isBlank()) {
+            Toast.makeText(requireContext(), "UserId missing in session (relogin?)", Toast.LENGTH_LONG).show()
+            return
+        }
+
         recycler = view.findViewById(R.id.chatRecycler)
         etMessage = view.findViewById(R.id.etMessage)
         btnSend = view.findViewById(R.id.btnSend)
 
-        adapter = ChatAdapter(myUserId)
+        adapter = ChatAdapter(me)
         recycler.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
         recycler.adapter = adapter
 
@@ -88,9 +94,11 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val msgs = RetrofitInstance.api.getMessages(id)
+                android.util.Log.d("CHAT", "history loaded size=${msgs.size}")
                 adapter.setMessages(msgs)
                 scrollBottom()
             } catch (e: Exception) {
+                android.util.Log.e("CHAT", "history failed", e)
                 Toast.makeText(requireContext(), "Ne mogu da učitam poruke.", Toast.LENGTH_SHORT).show()
             }
         }
@@ -103,7 +111,19 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
             val hub = AppRealtime.getHub()
             if (hub != null) {
-                hub.sendMessage(id, text)
+                hub.sendMessage(
+                    id,
+                    text,
+                    onSuccess = { sent ->
+                        requireActivity().runOnUiThread {
+                            adapter.addMessage(sent)
+                            scrollBottom()
+                        }
+                    },
+                    onError = {
+                        Toast.makeText(requireContext(), "Slanje nije uspelo.", Toast.LENGTH_SHORT).show()
+                    }
+                )
                 etMessage.text.clear()
                 return@setOnClickListener
             }
