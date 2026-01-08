@@ -23,10 +23,10 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
     private lateinit var adapter: MeetingsAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        AppRealtime.start(requireContext()) { invite ->
-            Toast.makeText(requireContext(), "Stigao je poziv za chat!", Toast.LENGTH_LONG).show()
-            // TODO: refresh UI / show dialog
-        }
+//        AppRealtime.start(requireContext()) { invite ->
+//            Toast.makeText(requireContext(), "Stigao je poziv za chat!", Toast.LENGTH_LONG).show()
+//            // TODO: refresh UI / show dialog
+//        }
         val recycler = view.findViewById<RecyclerView>(R.id.meetingsRecycler)
 
         recycler.layoutManager = LinearLayoutManager(requireContext())
@@ -34,11 +34,14 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         // Dummy sastanci
 //        recycler.adapter = MeetingsAdapter(getDummyData()) { meeting ->
         adapter = MeetingsAdapter(meetingsList) { meeting ->
+//            val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
+//                putExtra("MEETING_ID", meeting.id)
+//                putExtra("MEETING_TITLE", meeting.title)
+//                putExtra("MEETING_TIME", meeting.startsAt)
+//                putExtra("MEETING_LOCATION", meeting.location)
+//            }
             val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
                 putExtra("MEETING_ID", meeting.id)
-                putExtra("MEETING_TITLE", meeting.title)
-                putExtra("MEETING_TIME", meeting.startsAt)
-                putExtra("MEETING_LOCATION", meeting.location)
             }
             startActivity(intent)
         }

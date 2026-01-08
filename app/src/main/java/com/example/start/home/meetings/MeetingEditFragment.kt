@@ -58,6 +58,16 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
         }
     }
 
+    companion object {
+        private const val ARG_MEETING_ID = "MEETING_ID"
+
+        fun newInstance(meetingId: String) = MeetingEditFragment().apply {
+            arguments = Bundle().apply {
+                putString(ARG_MEETING_ID, meetingId)
+            }
+        }
+    }
+
     private fun saveChangesToBackend(meeting: Meeting) {
         if (meeting.id.isEmpty()) {
             Toast.makeText(requireContext(), "Greška: ID sastanka nije pronađen", Toast.LENGTH_SHORT).show()
@@ -70,7 +80,7 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
 
                 if (response.isSuccessful) {
                     Toast.makeText(requireContext(), "Uspešno sačuvano!", Toast.LENGTH_SHORT).show()
-                    parentFragmentManager.popBackStack() // Vraća korisnika na prethodni ekran
+                    parentFragmentManager.popBackStack()
                 } else {
                     Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
                 }

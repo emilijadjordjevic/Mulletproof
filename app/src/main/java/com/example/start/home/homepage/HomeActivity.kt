@@ -11,7 +11,9 @@ import com.example.start.home.search.SearchFragment
 import com.example.start.home.settings.PodesavanjaFragment
 import com.example.start.home.meetings.MeetingsFragment
 import com.example.start.profile.repositories.UserRepository
+import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.storage.SessionManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class HomeActivity : AppCompatActivity() {
@@ -26,6 +28,10 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val session = SessionManager(applicationContext)
+        if (!session.getToken().isNullOrBlank()) {
+            AppRealtime.start(applicationContext)
+        }
         setContentView(R.layout.activity_home)
 
         // Initialize ViewModel (activity-scoped)

@@ -1,6 +1,9 @@
 package com.example.start
 //import com.example.start.R
 import com.example.start.R
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import java.util.Calendar
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import android.content.Intent
@@ -28,6 +31,10 @@ class KreirajSastanakActivity : AppCompatActivity() {
 
     private var currentSelectedOptionId: Int? = null
     private val selectedUsers = linkedMapOf<String, UserProfileDto>()
+
+    private var pickedDateIso: String? = null   // "YYYY-MM-DD"
+    private var pickedTimeIso: String? = null   // "HH:mm"
+
     private var searchJob: kotlinx.coroutines.Job? = null
 
     private fun setupParticipantsSearch() {
@@ -97,7 +104,7 @@ class KreirajSastanakActivity : AppCompatActivity() {
         val chipGroup = findViewById<ChipGroup>(R.id.chipGroupParticipants)
 
         val id = user.id
-        if (selectedUsers.containsKey(id)) return  // prevent duplicates
+        if (selectedUsers.containsKey(id)) return
 
         selectedUsers[id] = user
 
@@ -182,6 +189,7 @@ class KreirajSastanakActivity : AppCompatActivity() {
         val etNaslov = findViewById<EditText>(R.id.etNaslov)
         val etDatum = findViewById<EditText>(R.id.etDatum)
         val etVreme = findViewById<EditText>(R.id.etVreme)
+        setupDateTimePickers(etDatum, etVreme)
         val etLokacija = findViewById<EditText>(R.id.etLokacija)
         val etOpis = findViewById<EditText>(R.id.etOpis)
         val cbJavni = findViewById<CheckBox>(R.id.cbJavni)
@@ -217,10 +225,17 @@ class KreirajSastanakActivity : AppCompatActivity() {
 
                 val invitedIds = selectedUsers.keys.toList()
 
-                val date = LocalDate.parse(etDatum.text.toString())
+                val dateIso = pickedDateIso ?: run {
+                    etDatum.error = "Izaberi datum"
+                    return@setOnClickListener
+                }
 
-                val time = LocalTime.parse(etVreme.text.toString())
-                val startsAtUtc = OffsetDateTime.of(date, time, ZoneOffset.UTC).toString()
+                val timeIso = pickedTimeIso ?: run {
+                    etVreme.error = "Izaberi vreme"
+                    return@setOnClickListener
+                }
+
+                val startsAtUtc = "${dateIso}T${timeIso}:00Z"
 
                 val req = CreateMeetingRequest(
                     title = title,
@@ -255,5 +270,62 @@ class KreirajSastanakActivity : AppCompatActivity() {
                 Toast.makeText(this, "Neispravan datum/vreme format", Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private fun setupDateTimePickers(etDatum: EditText, etVreme: EditText) {
+        etDatum.apply {
+            isFocusable = false
+            isClickable = true
+            setOnClickListener { openDatePicker(this) }
+        }
+
+        etVreme.apply {
+            isFocusable = false
+            isClickable = true
+            setOnClickListener { openTimePicker(this) }
+        }
+    }
+
+    private fun openDatePicker(etDatum: EditText) {
+        val c = Calendar.getInstance()
+
+        pickedDateIso?.let { iso ->
+            val parts = iso.split("-")
+            if (parts.size == 3) {
+                c.set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt())
+            }
+        }
+
+        val year = c.get(Calendar.YEAR)
+        val month = c.get(Calendar.MONTH)
+        val day = c.get(Calendar.DAY_OF_MONTH)
+
+        DatePickerDialog(this, { _, y, m, d ->
+            pickedDateIso = "%04d-%02d-%02d".format(y, m + 1, d)
+
+            etDatum.setText("%02d.%02d.%04d.".format(d, m + 1, y))
+            etDatum.error = null
+        }, year, month, day).show()
+    }
+
+    private fun openTimePicker(etVreme: EditText) {
+        val c = Calendar.getInstance()
+
+        pickedTimeIso?.let { iso ->
+            val parts = iso.split(":")
+            if (parts.size == 2) {
+                c.set(Calendar.HOUR_OF_DAY, parts[0].toInt())
+                c.set(Calendar.MINUTE, parts[1].toInt())
+            }
+        }
+
+        val hour = c.get(Calendar.HOUR_OF_DAY)
+        val minute = c.get(Calendar.MINUTE)
+
+        TimePickerDialog(this, { _, h, min ->
+            pickedTimeIso = "%02d:%02d".format(h, min)
+            etVreme.setText(pickedTimeIso)
+            etVreme.error = null
+        }, hour, minute, true).show()
     }
 }

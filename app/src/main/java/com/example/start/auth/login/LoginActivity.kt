@@ -15,6 +15,7 @@ import com.example.start.R
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.data_classes.responses.JwtResponse
 import com.example.start.auth.register.Register
+import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
@@ -51,6 +52,7 @@ class LoginActivity : AppCompatActivity() {
                             return
                         }
                         SessionManager(this@LoginActivity).saveToken(jwt)
+                        AppRealtime.start(applicationContext) //ovde mi je signalR koenkcija
                         Log.d("API", "JWT saved, len=${jwt.length}")
                         val homeIntent = Intent(this@LoginActivity, HomeActivity::class.java)
                         startActivity(homeIntent)

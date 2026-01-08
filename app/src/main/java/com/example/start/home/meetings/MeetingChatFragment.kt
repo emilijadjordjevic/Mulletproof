@@ -6,14 +6,15 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
 import com.example.start.home.meetings.chat.ChatAdapter
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
-import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.storage.SessionManager
 import kotlinx.coroutines.launch
@@ -26,18 +27,27 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     private lateinit var adapter: ChatAdapter
     private lateinit var session: SessionManager
 
-    private val chatId: String by lazy {
-        requireArguments().getString(ARG_CHAT_ID) ?: error("chatId missing")
-    }
+    private var chatId: String? = null
 
-    private val myUserId: String by lazy {
-        session.getUserId().orEmpty()
+    private val myUserId: String
+        get() = session.getUserId().orEmpty()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        chatId = arguments?.getString(ARG_CHAT_ID)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         session = SessionManager(requireContext())
+
+        val id = chatId
+        if (id.isNullOrBlank()) {
+            Toast.makeText(requireContext(), "Chat ID missing", Toast.LENGTH_SHORT).show()
+            parentFragmentManager.popBackStack()
+            return
+        }
 
         recycler = view.findViewById(R.id.chatRecycler)
         etMessage = view.findViewById(R.id.etMessage)
@@ -47,25 +57,37 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         recycler.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
         recycler.adapter = adapter
 
-        loadHistory()
-        setupSend()
+        loadHistory(id)
+        setupSend(id)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                AppRealtime.messages.collect { msg ->
+                    if (msg.chatId == id) {
+                        adapter.addMessage(msg)
+                        scrollBottom()
+                    }
+                }
+            }
+        }
     }
 
     override fun onStart() {
         super.onStart()
-
-        AppRealtime.getHub()?.joinChat(chatId)
+        val id = chatId ?: return
+        AppRealtime.getHub()?.joinChat(id)
     }
 
     override fun onStop() {
         super.onStop()
-        AppRealtime.getHub()?.leaveChat(chatId)
+        val id = chatId ?: return
+        AppRealtime.getHub()?.leaveChat(id)
     }
 
-    private fun loadHistory() {
+    private fun loadHistory(id: String) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val msgs = RetrofitInstance.api.getMessages(chatId)
+                val msgs = RetrofitInstance.api.getMessages(id)
                 adapter.setMessages(msgs)
                 scrollBottom()
             } catch (e: Exception) {
@@ -74,22 +96,21 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         }
     }
 
-    private fun setupSend() {
+    private fun setupSend(id: String) {
         btnSend.setOnClickListener {
             val text = etMessage.text.toString().trim()
             if (text.isEmpty()) return@setOnClickListener
 
             val hub = AppRealtime.getHub()
             if (hub != null) {
-                hub.sendMessage(chatId, text)
+                hub.sendMessage(id, text)
                 etMessage.text.clear()
                 return@setOnClickListener
             }
 
-
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val sent = RetrofitInstance.api.sendMessage(chatId, SendMessageBody(text))
+                    val sent = RetrofitInstance.api.sendMessage(id, SendMessageBody(text))
                     adapter.addMessage(sent)
                     etMessage.text.clear()
                     scrollBottom()
@@ -105,12 +126,10 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     }
 
     companion object {
-        private const val ARG_CHAT_ID = "chatId"
+        private const val ARG_CHAT_ID = "CHAT_ID"
 
-        fun newInstance(chatId: String): MeetingChatFragment {
-            return MeetingChatFragment().apply {
-                arguments = Bundle().apply { putString(ARG_CHAT_ID, chatId) }
-            }
+        fun newInstance(chatId: String) = MeetingChatFragment().apply {
+            arguments = Bundle().apply { putString(ARG_CHAT_ID, chatId) }
         }
     }
 }

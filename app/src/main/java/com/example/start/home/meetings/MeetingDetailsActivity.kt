@@ -4,15 +4,19 @@ import android.graphics.Color
 import android.os.Bundle
 import android.widget.ImageButton
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.example.start.R
+import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
+import kotlinx.coroutines.launch
 
 class MeetingDetailsActivity : AppCompatActivity() {
 
     private lateinit var meetingId: String
-
     private var details: MeetingDetailsDto? = null
+
     private lateinit var tabInfo: TextView
     private lateinit var tabChat: TextView
     private lateinit var tabEdit: TextView
@@ -21,33 +25,64 @@ class MeetingDetailsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_meeting_details)
 
+        meetingId = intent.getStringExtra("MEETING_ID") ?: run {
+            finish(); return
+        }
+
         tabInfo = findViewById(R.id.tabInfo)
         tabChat = findViewById(R.id.tabChat)
         tabEdit = findViewById(R.id.tabEdit)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 
-        // Početni tab
+        // Start with Info (can work even before details loads)
         selectTab(0)
 
         tabInfo.setOnClickListener { selectTab(0) }
         tabChat.setOnClickListener { selectTab(1) }
         tabEdit.setOnClickListener { selectTab(2) }
+
+        loadDetails()
+    }
+
+    private fun loadDetails() {
+        lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.getMeetingDetails(meetingId)
+                if (!resp.isSuccessful) {
+                    Toast.makeText(this@MeetingDetailsActivity, "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                details = resp.body()
+
+                // if user already clicked chat tab earlier, re-open chat now
+                // optional: do nothing; user can click again
+            } catch (e: Exception) {
+                Toast.makeText(this@MeetingDetailsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun selectTab(index: Int) {
         val fragment = when (index) {
-            0 -> MeetingInfoFragment()
-            1 -> MeetingChatFragment()
-            else -> MeetingEditFragment()
+            0 -> MeetingInfoFragment.newInstance(meetingId)
+
+            1 -> {
+                val chatId = details?.chatId
+                if (chatId.isNullOrBlank()) {
+                    Toast.makeText(this, "Učitavam chat...", Toast.LENGTH_SHORT).show()
+                    return
+                }
+                MeetingChatFragment.newInstance(chatId)
+            }
+
+            else -> MeetingEditFragment.newInstance(meetingId)
         }
 
-        // Zamena fragmenta
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, fragment)
             .commit()
 
-        // Vizuelno ažuriranje dugmića (selektovan/neselektovan)
         updateTabStyles(index)
     }
 

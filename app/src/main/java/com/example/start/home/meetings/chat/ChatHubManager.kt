@@ -20,7 +20,6 @@ class ChatHubManager(
             .withAccessTokenProvider(Single.defer { Single.just(tokenProvider()) })
             .build()
 
-        // 🔥 MUST match IChatClient method names
         conn?.on("ChatMessageReceived", { msg: ChatMessageDto ->
             onMessage(msg)
         }, ChatMessageDto::class.java)
@@ -41,7 +40,7 @@ class ChatHubManager(
     }
 
     fun sendMessage(chatId: String, content: String) {
-        conn?.invoke(ChatMessageDto::class.java, "SendMessage", chatId, content)
+        conn?.send("SendMessage", chatId, content)
     }
 
     fun disconnect() {

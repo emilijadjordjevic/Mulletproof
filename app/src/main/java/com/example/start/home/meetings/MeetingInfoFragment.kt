@@ -7,6 +7,13 @@ import com.example.start.R
 
 class MeetingInfoFragment : Fragment(R.layout.fragment_meeting_info) {
 
+    private val meetingId by lazy { requireArguments().getString("MEETING_ID")!! }
+
+    companion object {
+        fun newInstance(meetingId: String) = MeetingInfoFragment().apply {
+            arguments = Bundle().apply { putString("MEETING_ID", meetingId) }
+        }
+    }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
