@@ -4,6 +4,11 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
+using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
@@ -13,13 +18,17 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IMeetingRepository _meetings;
         private readonly IMeetingInvitationRepository _invites;
         private readonly IMeetingParticipantRepository _participants;
+        private readonly INotificationRepository _notifs;
+        private readonly IRealtimeNotifier _realtime;
 
-        public MeetingInviteService(IUserContext user, IMeetingRepository meetings, IMeetingInvitationRepository invites, IMeetingParticipantRepository participants)
+        public MeetingInviteService(IUserContext user, IMeetingRepository meetings, IMeetingInvitationRepository invites, IMeetingParticipantRepository participants, INotificationRepository notifs, IRealtimeNotifier realtime)
         {
             _user = user;
             _meetings = meetings;
             _invites = invites;
             _participants = participants;
+            _notifs = notifs;
+            _realtime = realtime;
         }
         public async Task<MeetingInviteDto> InviteAsync(Guid meetingId, InviteToMeetingRequest req, CancellationToken ct)
         {
@@ -57,6 +66,32 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 await _invites.AddAsync(invite, ct);
 
             await _invites.SaveChangesAsync(ct);
+
+            var inviterName = _user.FullName ?? "Korisnik";
+            var notif = new UserNotification
+            {
+                Id = Guid.NewGuid(),
+                UserId = req.InvitedUserId,
+                Type = NotificationType.MeetingInvite,
+                Title = "Zahtev za sastanak",
+                Body = $"{inviterName} te poziva na sastanak: {meeting.Title}",
+                IsRead = false,
+                CreatedAt = DateTimeOffset.UtcNow,
+                MeetingId = meetingId,
+                MeetingInviteId = invite.Id
+            };
+
+            await _notifs.AddAsync(notif, ct);
+            await _notifs.SaveChangesAsync(ct);
+
+            await _realtime.NotifyNotificationAsync(
+                req.InvitedUserId,
+                new NotificationDto(
+                    notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                    notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
+                ),
+                ct
+            );
 
             return new MeetingInviteDto
             (

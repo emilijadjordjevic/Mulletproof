@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using MullerProof.ByStudents4Students.Hubs.Hubs;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
+using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Common.Registry;
 
@@ -33,5 +34,11 @@ namespace MullerProof.ByStudents4Students.Hubs.Service
         }
 
         public static string GroupName(Guid chatId) => $"chat:{chatId}";
+
+        public async Task NotifyNotificationAsync(Guid userId, NotificationDto notif, CancellationToken ct = default)
+        {
+            foreach (var conn in _registry.GetConnections(userId))
+                await _hub.Clients.Client(conn).NotificationReceived(notif);
+        }
     }
 }

@@ -8,6 +8,10 @@ using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using AutoMapper.Execution;
 using System.Text.Json;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
+using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Chats
 {
@@ -19,8 +23,9 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
         private readonly IChatMessageRepository _messages;
         private readonly IMeetingParticipantRepository _participants;
         private readonly IRealtimeNotifier _realtimeNotifier;
+        private readonly INotificationRepository _notifs;
 
-        public ChatService(IUserContext user, IChatRepository chats, IMeetingParticipantRepository meetingParticipant, IChatMessageRepository messages, IRealtimeNotifier notifier, IUserRepository userRepo)
+        public ChatService(IUserContext user, IChatRepository chats, IMeetingParticipantRepository meetingParticipant, IChatMessageRepository messages, IRealtimeNotifier notifier, IUserRepository userRepo, INotificationRepository notifs)
         {
             _user = user;
             _chats = chats;
@@ -28,6 +33,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             _messages = messages;
             _realtimeNotifier = notifier;
             _userRepo = userRepo;
+            _notifs = notifs;
         }
 
         public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct)
@@ -146,6 +152,36 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             };
 
             await _realtimeNotifier.NotifyChatMessageAsync(req.ChatId, dto, recipients);
+
+            foreach (var userId in recipients)
+            {
+                var preview = dto.Content.Length > 80 ? dto.Content[..80] + "..." : dto.Content;
+
+                var n = new UserNotification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = userId,
+                    Type = NotificationType.ChatMessage,     
+                    Title = "Nova poruka",
+                    Body = $"{dto.SenderName}: {preview}",
+                    IsRead = false,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    MeetingId = chat.MeetingId,
+                    ChatId = dto.ChatId,
+                    ChatMessageId = dto.Id
+                };
+
+                await _notifs.AddAsync(n, ct);
+
+                var dtoNotif = new NotificationDto(
+                    n.Id, n.Type, n.Title, n.Body, n.IsRead, n.CreatedAt,
+                    n.MeetingId, n.MeetingInviteId, n.ChatId, n.ChatMessageId
+                );
+
+                await _realtimeNotifier.NotifyNotificationAsync(userId, dtoNotif, ct);
+            }
+
+            await _notifs.SaveChangesAsync(ct);
 
             return dto;
         }

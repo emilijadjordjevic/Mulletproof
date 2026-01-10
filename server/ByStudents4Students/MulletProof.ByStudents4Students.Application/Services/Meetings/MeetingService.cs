@@ -1,13 +1,17 @@
 ﻿using MulletProof.ByStudents4Students.Application.DTOs.Chats.Requests;
 using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
+using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings.Enum;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
@@ -16,16 +20,24 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IMeetingRepository _meetings;
         private readonly IChatRepository _chats;
         private readonly IMeetingInvitationRepository _invites;
+        private readonly INotificationRepository _notifs;
+        private readonly IRealtimeNotifier _realtime;
 
-        public MeetingService(IMeetingRepository meetings, IChatRepository chatService, IMeetingInvitationRepository invites)
+        public MeetingService(IMeetingRepository meetings, IChatRepository chatService, IMeetingInvitationRepository invites, INotificationRepository notifs, IRealtimeNotifier realtime)
         {
             _meetings = meetings;
             _chats = chatService;
             _invites = invites;
+            _notifs = notifs;
+            _realtime = realtime;
         }
         public async Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(req.Title)) throw new ArgumentException("Title required.");
+            if (string.IsNullOrWhiteSpace(req.Title))
+                throw new ArgumentException("Title required.");
+
+            if (string.IsNullOrWhiteSpace(req.Location))
+                throw new ArgumentException("Location required.");
 
             var meeting = new Meeting
             {
@@ -47,22 +59,24 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 JoinedAt = DateTimeOffset.UtcNow
             });
 
-            Guid meetingId = meeting.Id;
-            var chatId = Guid.NewGuid();
+            var meetingId = meeting.Id;
 
             var chat = new Chat
             {
-                Id = chatId,
+                Id = Guid.NewGuid(),
                 MeetingId = meetingId,
-                Title = req.Title.Trim(),
+                Title = meeting.Title,
                 Type = ChatType.Group,
                 CreatedAt = DateTimeOffset.UtcNow
             };
 
-            await _chats.AddAsync(chat, ct);
             await _meetings.AddAsync(meeting, ct);
-            await _meetings.SaveChangesAsync(ct); 
-            await _chats.SaveChangesAsync();
+            await _chats.AddAsync(chat, ct);
+
+            await _meetings.SaveChangesAsync(ct);
+            await _chats.SaveChangesAsync(ct);
+
+            var realtimeToSend = new List<(Guid userId, NotificationDto dto)>();
 
             if (req.InvitedUserIds is { Count: > 0 })
             {
@@ -71,21 +85,55 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                     if (invited == Guid.Empty || invited == userId) continue;
 
                     var existing = await _invites.GetByMeetingAndUserAsync(meetingId, invited, ct);
-                    if (existing != null) continue;
+                    if (existing != null && existing.Status == MeetingInviteStatus.Pending)
+                        continue;
 
-                    await _invites.AddAsync(new MeetingInvitation
+                    var invite = existing ?? new MeetingInvitation
                     {
                         Id = Guid.NewGuid(),
                         MeetingId = meetingId,
                         InvitedUserId = invited,
                         InvitedByUserId = userId,
-                        Status = MeetingInviteStatus.Pending,
                         CreatedAt = DateTimeOffset.UtcNow
-                    }, ct);
+                    };
+
+                    invite.InvitedByUserId = userId;
+                    invite.Status = MeetingInviteStatus.Pending;
+                    invite.RespondedAt = null;
+
+                    if (existing == null)
+                        await _invites.AddAsync(invite, ct);
+
+                    var notif = new UserNotification
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = invited,
+                        Type = NotificationType.MeetingInvite,
+                        Title = "Zahtev za sastanak",
+                        Body = $"Pozvani ste na sastanak: {meeting.Title}",
+                        IsRead = false,
+                        CreatedAt = DateTimeOffset.UtcNow,
+                        MeetingId = meetingId,
+                        MeetingInviteId = invite.Id
+                    };
+
+                    await _notifs.AddAsync(notif, ct);
+
+                    realtimeToSend.Add((
+                        invited,
+                        new NotificationDto(
+                            notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                            notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
+                        )
+                    ));
                 }
 
                 await _invites.SaveChangesAsync(ct);
+                await _notifs.SaveChangesAsync(ct);
             }
+
+            foreach (var (targetUserId, dto) in realtimeToSend)
+                await _realtime.NotifyNotificationAsync(targetUserId, dto, ct);
 
             return meetingId;
         }

@@ -9,6 +9,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Geo;
@@ -25,6 +26,7 @@ using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meetings;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notifications;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -100,6 +102,7 @@ builder.Services.AddScoped<IMeetingRepository, MeetingRepository>();
 builder.Services.AddScoped<IMeetingInvitationRepository, MeetingInvitationRepository>();
 builder.Services.AddScoped<IMeetingParticipantRepository, MeetingParticipantRepository>();
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
@@ -126,6 +129,7 @@ builder.Services.AddScoped<IUserRelationshipService, UserRelationshipService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();
 builder.Services.AddScoped<IMeetingService, MeetingService>();
 builder.Services.AddScoped<IMeetingInviteService, MeetingInviteService>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
