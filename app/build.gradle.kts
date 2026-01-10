@@ -33,6 +33,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
         jvmTarget = "11"
@@ -69,6 +70,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
 
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     //za mapu
     implementation("org.osmdroid:osmdroid-android:6.1.18")
 

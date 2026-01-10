@@ -81,12 +81,14 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     override fun onStart() {
         super.onStart()
         val id = chatId ?: return
+        AppRealtime.setActiveChat(id)
         AppRealtime.getHub()?.joinChat(id)
     }
 
     override fun onStop() {
         super.onStop()
         val id = chatId ?: return
+        AppRealtime.setActiveChat(null)
         AppRealtime.getHub()?.leaveChat(id)
     }
 

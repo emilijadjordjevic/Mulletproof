@@ -30,6 +30,7 @@ import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
+import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
 import retrofit2.Call
@@ -195,6 +196,20 @@ interface ApiInterface {
     @GET("api/meetings/{id}")
     suspend fun getMeetingDetails(@Path("id") id: String): Response<MeetingDetailsDto>
 
+    @GET("api/notifications/my")
+    suspend fun getMyNotifications(
+        @Query("page") page: Int,
+        @Query("batchSize") batchSize: Int
+    ): retrofit2.Response<List<NotificationDto>>
+
+    @POST("api/notifications/{id}/read")
+    suspend fun markNotificationRead(@Path("id") id: String): Response<Unit>
+
+    @POST("api/meetings/invites/{inviteId}/accept")
+    suspend fun acceptMeetingInvite(@Path("inviteId") inviteId: String): Response<Unit>
+
+    @POST("api/meetings/invites/{inviteId}/decline")
+    suspend fun declineMeetingInvite(@Path("inviteId") inviteId: String): Response<Unit>
     @POST("api/meetings")
     suspend fun createMeeting(@Body req: CreateMeetingRequest): Response<String> // vraća Guid kao string
 

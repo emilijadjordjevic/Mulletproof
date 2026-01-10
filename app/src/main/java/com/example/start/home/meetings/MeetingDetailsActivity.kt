@@ -38,8 +38,9 @@ class MeetingDetailsActivity : AppCompatActivity() {
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 
-        // Start with Info (can work even before details loads)
-        selectTab(0)
+//        selectTab(0)
+        val openTab = intent.getIntExtra("OPEN_TAB", 0)
+        selectTab(openTab)
 
         tabInfo.setOnClickListener { selectTab(0) }
         tabChat.setOnClickListener { selectTab(1) }
@@ -62,8 +63,6 @@ class MeetingDetailsActivity : AppCompatActivity() {
                     selectTab(1)
                 }
 
-                // if user already clicked chat tab earlier, re-open chat now
-                // optional: do nothing; user can click again
             } catch (e: Exception) {
                 Toast.makeText(this@MeetingDetailsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
             }
