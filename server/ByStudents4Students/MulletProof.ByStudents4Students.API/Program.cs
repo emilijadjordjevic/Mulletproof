@@ -14,11 +14,13 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Geo;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Notifications;
 using MulletProof.ByStudents4Students.Application.Mapping;
 using MulletProof.ByStudents4Students.Application.Services;
 using MulletProof.ByStudents4Students.Application.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Services.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Application.Services.Meetings;
+using MulletProof.ByStudents4Students.Application.Services.Notifications;
 using MulletProof.ByStudents4Students.Common.Config;
 using MulletProof.ByStudents4Students.Common.Registry;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
@@ -79,7 +81,7 @@ builder.Services.AddHttpClient<NominatimClient>(http =>
 
     http.DefaultRequestHeaders.UserAgent.ParseAdd("BS4S/1.0 (contact: mulletproof68@gmail.com)");
     http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-    http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("sr,en;q=0.8"); // optional
+    http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("sr,en;q=0.8");
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -129,14 +131,14 @@ builder.Services.AddScoped<IUserRelationshipService, UserRelationshipService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();
 builder.Services.AddScoped<IMeetingService, MeetingService>();
 builder.Services.AddScoped<IMeetingInviteService, MeetingInviteService>();
-builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<IConnectionRegistry, ConnectionRegistry>();
 
-builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
+//builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUserContext, UserContext>();
@@ -191,7 +193,7 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/error"); // or your handler
+    app.UseExceptionHandler("/error");
 }
 
 //app.UseHttpsRedirection();
