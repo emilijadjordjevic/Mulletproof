@@ -4,8 +4,9 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetin
 {
     public interface IMeetingService
     {
-        Task<List<MeetingListItemDto>> GetMyMeetingsAsync(Guid userId, CancellationToken ct);
-        Task<MeetingDetailsDto> GetDetailsAsync(Guid meetingId, Guid userId, CancellationToken ct);
-        Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct);
+        Task<List<MeetingListItemDto>> GetMyMeetingsAsync(Guid userId, CancellationToken ct = default);
+        Task<MeetingDetailsDto> GetDetailsAsync(Guid meetingId, Guid userId, CancellationToken ct = default);
+        Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct = default);
+        Task UpdateAsync(Guid meetingId, Guid userId, UpdateMeetingRequest req, CancellationToken ct = default);
     }
 }

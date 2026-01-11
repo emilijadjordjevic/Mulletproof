@@ -102,30 +102,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "meetings",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    OrganizerId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    StartsAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    Location = table.Column<string>(type: "character varying(250)", maxLength: 250, nullable: false),
-                    Description = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
-                    IsPublic = table.Column<bool>(type: "boolean", nullable: false),
-                    ActivityTypeOptionId = table.Column<int>(type: "integer", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_meetings", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_meetings_options_ActivityTypeOptionId",
-                        column: x => x.ActivityTypeOptionId,
-                        principalTable: "options",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "study_programs",
                 columns: table => new
                 {
@@ -145,51 +121,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "chats",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Type = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                    Title = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: true),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_chats", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_chats_meetings_MeetingId",
-                        column: x => x.MeetingId,
-                        principalTable: "meetings",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "meeting_invitations",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false),
-                    InvitedUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    InvitedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    RespondedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    Message = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_meeting_invitations", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_meeting_invitations_meetings_MeetingId",
-                        column: x => x.MeetingId,
-                        principalTable: "meetings",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "study_years",
                 columns: table => new
                 {
@@ -206,74 +137,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         name: "FK_study_years_study_programs_StudyProgramId",
                         column: x => x.StudyProgramId,
                         principalTable: "study_programs",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "chat_invites",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ChatId = table.Column<Guid>(type: "uuid", nullable: false),
-                    InvitedUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    InvitedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    RespondedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_chat_invites", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_chat_invites_chats_ChatId",
-                        column: x => x.ChatId,
-                        principalTable: "chats",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "chat_members",
-                columns: table => new
-                {
-                    ChatId = table.Column<Guid>(type: "uuid", nullable: false),
-                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Role = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                    JoinedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    LeftAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    LastReadAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_chat_members", x => new { x.ChatId, x.UserId });
-                    table.ForeignKey(
-                        name: "FK_chat_members_chats_ChatId",
-                        column: x => x.ChatId,
-                        principalTable: "chats",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "chat_messages",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ChatId = table.Column<Guid>(type: "uuid", nullable: false),
-                    SenderUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Content = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    EditedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    DeletedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_chat_messages", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_chat_messages_chats_ChatId",
-                        column: x => x.ChatId,
-                        principalTable: "chats",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -379,27 +242,30 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "meeting_participants",
+                name: "meetings",
                 columns: table => new
                 {
-                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false),
-                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    IsOrganizer = table.Column<bool>(type: "boolean", nullable: false),
-                    JoinedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
-                    LastReadAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrganizerId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    StartsAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    Location = table.Column<string>(type: "character varying(250)", maxLength: 250, nullable: false),
+                    Description = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                    IsPublic = table.Column<bool>(type: "boolean", nullable: false),
+                    ActivityTypeOptionId = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_meeting_participants", x => new { x.MeetingId, x.UserId });
+                    table.PrimaryKey("PK_meetings", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_meeting_participants_meetings_MeetingId",
-                        column: x => x.MeetingId,
-                        principalTable: "meetings",
+                        name: "FK_meetings_options_ActivityTypeOptionId",
+                        column: x => x.ActivityTypeOptionId,
+                        principalTable: "options",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_meeting_participants_users_UserId",
-                        column: x => x.UserId,
+                        name: "FK_meetings_users_OrganizerId",
+                        column: x => x.OrganizerId,
                         principalTable: "users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -507,6 +373,146 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         name: "FK_user_events_users_UserId",
                         column: x => x.UserId,
                         principalTable: "users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "chats",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Type = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    Title = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: true),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_chats", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_chats_meetings_MeetingId",
+                        column: x => x.MeetingId,
+                        principalTable: "meetings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meeting_invitations",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false),
+                    InvitedUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    InvitedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    RespondedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    Message = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meeting_invitations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_meeting_invitations_meetings_MeetingId",
+                        column: x => x.MeetingId,
+                        principalTable: "meetings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "meeting_participants",
+                columns: table => new
+                {
+                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsOrganizer = table.Column<bool>(type: "boolean", nullable: false),
+                    JoinedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()"),
+                    LastReadAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meeting_participants", x => new { x.MeetingId, x.UserId });
+                    table.ForeignKey(
+                        name: "FK_meeting_participants_meetings_MeetingId",
+                        column: x => x.MeetingId,
+                        principalTable: "meetings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_meeting_participants_users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "chat_invites",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ChatId = table.Column<Guid>(type: "uuid", nullable: false),
+                    InvitedUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    InvitedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    RespondedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_chat_invites", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_chat_invites_chats_ChatId",
+                        column: x => x.ChatId,
+                        principalTable: "chats",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "chat_members",
+                columns: table => new
+                {
+                    ChatId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Role = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    JoinedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    LeftAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    LastReadAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_chat_members", x => new { x.ChatId, x.UserId });
+                    table.ForeignKey(
+                        name: "FK_chat_members_chats_ChatId",
+                        column: x => x.ChatId,
+                        principalTable: "chats",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "chat_messages",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ChatId = table.Column<Guid>(type: "uuid", nullable: false),
+                    SenderUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Content = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    EditedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    DeletedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_chat_messages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_chat_messages_chats_ChatId",
+                        column: x => x.ChatId,
+                        principalTable: "chats",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -637,11 +643,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 columns: new[] { "Id", "City", "CreatedAt", "Email", "EmailConfirmed", "FacultyId", "FirstName", "Gender", "LastName", "PasswordHash", "ProfileImageUrl", "StudyProgramId", "StudyYearId", "UniversityId", "Username" },
                 values: new object[,]
                 {
-                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7207), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
-                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7183), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
-                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7194), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
-                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7199), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
-                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7203), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" }
+                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7351), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
+                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7324), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
+                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7337), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
+                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7343), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
+                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7347), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -904,16 +910,16 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 name: "meetings");
 
             migrationBuilder.DropTable(
-                name: "users");
-
-            migrationBuilder.DropTable(
                 name: "options");
 
             migrationBuilder.DropTable(
-                name: "study_years");
+                name: "users");
 
             migrationBuilder.DropTable(
                 name: "categories");
+
+            migrationBuilder.DropTable(
+                name: "study_years");
 
             migrationBuilder.DropTable(
                 name: "study_programs");

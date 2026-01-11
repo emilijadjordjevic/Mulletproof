@@ -8,6 +8,7 @@
         string? Description,
         bool IsPublic,
         Guid OrganizerId,
+        string OrganizerName,
         Guid ChatId,
         int ActivityTypeOptionId
     );

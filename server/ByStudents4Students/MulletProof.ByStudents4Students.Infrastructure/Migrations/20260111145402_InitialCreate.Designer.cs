@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260110120233_InitialCreate")]
+    [Migration("20260111145402_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -1134,7 +1134,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.User", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1214,7 +1214,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                            CreatedAt = new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7183),
+                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7324),
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1227,7 +1227,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-                            CreatedAt = new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7194),
+                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7337),
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1240,7 +1240,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-                            CreatedAt = new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7199),
+                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7343),
                             Email = "20-2019@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1253,7 +1253,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
-                            CreatedAt = new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7203),
+                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7347),
                             Email = "12-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1266,7 +1266,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
-                            CreatedAt = new DateTime(2026, 1, 10, 12, 2, 32, 702, DateTimeKind.Utc).AddTicks(7207),
+                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7351),
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1278,7 +1278,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserOption", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Users.UserOption", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -1293,7 +1293,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.ToTable("user_options", (string)null);
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserRelationship", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Users.UserRelationship", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1377,7 +1377,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.EmailVerificationToken", b =>
                 {
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", null)
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -1385,7 +1385,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Event.Event", b =>
                 {
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", "CreatedByUser")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1425,7 +1425,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .WithMany("UserEvents")
                         .HasForeignKey("EventId1");
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", "User")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1444,7 +1444,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "Organizer")
+                        .WithMany()
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("ActivityOption");
+
+                    b.Navigation("Organizer");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingInvitation", b =>
@@ -1466,7 +1474,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", null)
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1508,7 +1516,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("StudyProgram");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.User", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Users.User", b =>
                 {
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", "Faculty")
                         .WithMany()
@@ -1539,7 +1547,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("University");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserOption", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Users.UserOption", b =>
                 {
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Category.Option", "Option")
                         .WithMany("UserOptions")
@@ -1547,7 +1555,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", "User")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "User")
                         .WithMany("UserOptions")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1558,15 +1566,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.UserRelationship", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Users.UserRelationship", b =>
                 {
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", "SourceUser")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "SourceUser")
                         .WithMany("RelationshipsInitiated")
                         .HasForeignKey("SourceUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.User.User", "TargetUser")
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "TargetUser")
                         .WithMany("RelationshipsReceived")
                         .HasForeignKey("TargetUserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1626,7 +1634,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("Faculties");
                 });
 
-            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.User.User", b =>
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Users.User", b =>
                 {
                     b.Navigation("RelationshipsInitiated");
 

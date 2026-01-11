@@ -1,6 +1,6 @@
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 
-namespace MulletProof.ByStudents4Students.Domain.Entities.User
+namespace MulletProof.ByStudents4Students.Domain.Entities.Users
 {
     public class User
     {

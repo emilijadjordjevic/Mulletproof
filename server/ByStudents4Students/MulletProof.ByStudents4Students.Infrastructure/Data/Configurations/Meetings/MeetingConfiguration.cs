@@ -19,6 +19,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
             b.HasIndex(x => x.OrganizerId);
             b.HasIndex(x => x.StartsAt);
 
+            b.HasOne(m => m.Organizer)
+                 .WithMany()
+                 .HasForeignKey(m => m.OrganizerId)
+                 .OnDelete(DeleteBehavior.Restrict);
+
+
             b.HasOne(x => x.ActivityOption)
                  .WithMany()
                  .HasForeignKey(x => x.ActivityTypeOptionId)

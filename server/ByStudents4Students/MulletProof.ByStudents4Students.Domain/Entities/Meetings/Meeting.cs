@@ -1,4 +1,5 @@
 ﻿using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Domain.Entities.Meetings
 {
@@ -7,6 +8,7 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Meetings
         public Guid Id { get; set; }
 
         public Guid OrganizerId { get; set; }
+        public User Organizer { get; set; } = null!;
 
         public string Title { get; set; } = null!;
         public DateTimeOffset StartsAt { get; set; }

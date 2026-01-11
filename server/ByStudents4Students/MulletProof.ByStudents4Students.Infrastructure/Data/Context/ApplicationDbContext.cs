@@ -4,7 +4,7 @@ using MulletProof.ByStudents4Students.Domain.Entities.Category;
 using MulletProof.ByStudents4Students.Domain.Entities.Event;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 

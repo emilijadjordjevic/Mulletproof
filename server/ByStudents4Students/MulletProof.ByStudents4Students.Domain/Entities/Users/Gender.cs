@@ -1,4 +1,4 @@
-﻿namespace MulletProof.ByStudents4Students.Domain.Entities.User
+﻿namespace MulletProof.ByStudents4Students.Domain.Entities.Users
 {
     public enum Gender
     {

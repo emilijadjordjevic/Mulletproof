@@ -35,5 +35,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var id = await _service.CreateAsync(userId, req, ct);
             return Ok(id);
         }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateMeetingRequest req, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _service.UpdateAsync(id, userId, req, ct);
+            return NoContent();
+        }
     }
 }

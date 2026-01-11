@@ -20,6 +20,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
         public Task<Meeting?> GetByIdAsync(Guid id, CancellationToken ct)
         {
             return _context.Meetings
+                    .Include(m => m.Organizer)
                     .Include(m => m.Participants)
                     .Include(m => m.Chat)
                     .FirstOrDefaultAsync(m => m.Id == id, ct);

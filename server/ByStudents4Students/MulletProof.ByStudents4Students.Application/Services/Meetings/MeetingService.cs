@@ -147,6 +147,11 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             if (!isParticipant)
                 throw new UnauthorizedAccessException("No access to this meeting.");
 
+            var organizerName = meeting.Organizer == null ? "Organizator" : $"{meeting.Organizer.FirstName} {meeting.Organizer.LastName}".Trim();
+
+            if (string.IsNullOrWhiteSpace(organizerName))
+                organizerName = meeting.Organizer?.Email ?? "Organizator";
+
             return new MeetingDetailsDto(
                 meeting.Id,
                 meeting.Title,
@@ -155,6 +160,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 meeting.Description,
                 meeting.IsPublic,
                 meeting.OrganizerId,
+                organizerName,
                 meeting.Chat.Id,
                 meeting.ActivityTypeOptionId
             );
@@ -170,6 +176,73 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 m.StartsAt,
                 m.Location
             )).ToList();
+        }
+
+        public async Task UpdateAsync(Guid meetingId, Guid userId, UpdateMeetingRequest req, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(req.Title))
+                throw new ArgumentException("Title required.");
+            if (string.IsNullOrWhiteSpace(req.Location))
+                throw new ArgumentException("Location required.");
+
+            var meeting = await _meetings.GetByIdAsync(meetingId, ct)
+                ?? throw new KeyNotFoundException("Meeting not found.");
+
+            if (meeting.OrganizerId != userId)
+                throw new UnauthorizedAccessException("Only organizer can edit this meeting.");
+
+            meeting.Title = req.Title.Trim();
+            meeting.StartsAt = req.StartsAt.ToUniversalTime();
+            meeting.Location = req.Location.Trim();
+            meeting.Description = string.IsNullOrWhiteSpace(req.Description) ? null : req.Description.Trim();
+            meeting.IsPublic = req.IsPublic;
+            meeting.ActivityTypeOptionId = req.ActivityTypeOptionId;
+
+            if (meeting.Chat != null)
+                meeting.Chat.Title = meeting.Title;
+
+            await _meetings.SaveChangesAsync(ct);
+
+            var recipientIds = meeting.Participants
+                .Select(p => p.UserId)
+                .Where(id => id != meeting.OrganizerId)
+                .Distinct()
+                .ToList();
+
+            if (recipientIds.Count == 0) return;
+
+            var realtimeToSend = new List<(Guid userId, NotificationDto dto)>();
+
+            foreach (var targetUserId in recipientIds)
+            {
+                var notif = new UserNotification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = targetUserId,
+                    Type = NotificationType.MeetingUpdated,
+                    Title = "Izmena sastanka ✏️",
+                    Body = $"Sastanak \"{meeting.Title}\" je izmenjen. Proveri detalje.",
+                    IsRead = false,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    MeetingId = meeting.Id,
+                    ChatId = meeting.Chat?.Id
+                };
+
+                await _notifs.AddAsync(notif, ct);
+
+                realtimeToSend.Add((
+                    targetUserId,
+                    new NotificationDto(
+                        notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                        notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
+                    )
+                ));
+            }
+
+            await _notifs.SaveChangesAsync(ct);
+
+            foreach (var (targetUserId, dto) in realtimeToSend)
+                await _realtime.NotifyNotificationAsync(targetUserId, dto, ct);
         }
     }
 }

@@ -3,6 +3,7 @@
     public enum NotificationType
     {
         MeetingInvite = 0,
-        ChatMessage = 1
+        ChatMessage = 1,
+        MeetingUpdated = 2
     }
 }

@@ -79,9 +79,12 @@ builder.Services.AddHttpClient<NominatimClient>(http =>
     http.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
     http.Timeout = TimeSpan.FromSeconds(10);
 
-    http.DefaultRequestHeaders.UserAgent.ParseAdd("BS4S/1.0 (contact: mulletproof68@gmail.com)");
-    http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-    http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("sr,en;q=0.8");
+    http.DefaultRequestHeaders.UserAgent.ParseAdd(
+        "BS4S/1.0 (contact: mulletproof68@gmail.com)"
+    );
+
+    http.DefaultRequestHeaders.AcceptLanguage.Clear();
+    http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
