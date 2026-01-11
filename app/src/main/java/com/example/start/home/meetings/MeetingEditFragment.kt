@@ -1,5 +1,6 @@
 package com.example.start.home.meetings
 
+import MeetingDetailsViewModel
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Build
@@ -8,6 +9,7 @@ import android.view.View
 import android.widget.*
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
@@ -25,6 +27,8 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
     private var pickedTimeIso: String? = null   // "HH:mm"
 
     private var currentActivityTypeOptionId: Int? = null
+
+    private val vm: MeetingDetailsViewModel by activityViewModels()
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -137,6 +141,9 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
                 val resp = RetrofitInstance.api.updateMeeting(meetingId, req)
                 if (resp.isSuccessful) {
                     Toast.makeText(requireContext(), "Uspešno sačuvano!", Toast.LENGTH_SHORT).show()
+
+                    vm.markDirty()
+
                     parentFragmentManager.popBackStack()
                 } else {
                     Toast.makeText(requireContext(), "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()

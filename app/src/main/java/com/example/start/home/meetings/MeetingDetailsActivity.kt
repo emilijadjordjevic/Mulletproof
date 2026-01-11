@@ -1,10 +1,12 @@
 package com.example.start.home.meetings
 
+import MeetingDetailsViewModel
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.start.R
@@ -23,6 +25,7 @@ class MeetingDetailsActivity : AppCompatActivity() {
 
     private var pendingTab: Int? = null
     private var selectedTab: Int = 0
+    private val vm: MeetingDetailsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +35,7 @@ class MeetingDetailsActivity : AppCompatActivity() {
             finish(); return
         }
 
+        vm.fetchMeetingDetails(meetingId)
         tabInfo = findViewById(R.id.tabInfo)
         tabChat = findViewById(R.id.tabChat)
         tabEdit = findViewById(R.id.tabEdit)
