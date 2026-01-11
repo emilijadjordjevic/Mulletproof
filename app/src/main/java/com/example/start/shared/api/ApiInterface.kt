@@ -30,6 +30,7 @@ import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
+import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
@@ -214,6 +215,12 @@ interface ApiInterface {
     suspend fun createMeeting(@Body req: CreateMeetingRequest): Response<String> // vraća Guid kao string
 
     // edit sastanka
+    @PUT("api/meetings/{id}")
+    suspend fun updateMeeting(
+        @Path("id") id: String,
+        @Body body: UpdateMeetingRequest
+    ): Response<Unit>
+
     @PUT("api/meetings/{id}")
     suspend fun updateMeeting(
         @Path("id") meetingId: String,

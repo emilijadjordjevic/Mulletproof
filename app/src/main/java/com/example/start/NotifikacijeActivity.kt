@@ -13,6 +13,8 @@ import com.example.start.home.meetings.MeetingDetailsActivity
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import kotlinx.coroutines.launch
+import android.view.View
+import android.widget.ImageView
 
 class NotifikacijeActivity : AppCompatActivity() {
 
@@ -21,6 +23,13 @@ class NotifikacijeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_notifikacije)
+
+        val header = findViewById<View>(R.id.headerBlock)
+        val btnBack = header.findViewById<ImageView>(R.id.btnBack)
+
+        btnBack.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
 
         val rv = findViewById<RecyclerView>(R.id.rvNotifikacije)
         rv.layoutManager = LinearLayoutManager(this)
