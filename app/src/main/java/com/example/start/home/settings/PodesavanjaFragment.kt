@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -109,6 +110,19 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                 .setNegativeButton("Ne", null)
                 .show()
         }
+
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje aplikacije")
+                    .setMessage("Da li ste sigurni da želite da izađete? ")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish() // Isključuje aplikaciju
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
 
     }
 

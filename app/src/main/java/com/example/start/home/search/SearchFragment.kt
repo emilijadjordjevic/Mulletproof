@@ -6,6 +6,7 @@ import android.text.TextWatcher
 import android.util.Log
 import android.view.View
 import android.widget.*
+import androidx.activity.OnBackPressedCallback
 import androidx.cardview.widget.CardView
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
@@ -31,7 +32,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // --- Inicijalizacija UI komponenti ---
+
         recyclerView = view.findViewById(R.id.usersRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         userAdapter = UserAdapter(mutableListOf())
@@ -43,16 +44,16 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val etSearch = view.findViewById<EditText>(R.id.etSearch)
         val btnApplyFull = view.findViewById<Button>(R.id.btnApplyFull)
 
-        // Spineri unutar novog panela
+
         val spinnerCity = view.findViewById<Spinner>(R.id.spinnerCityFull)
         val spinnerActivity = view.findViewById<Spinner>(R.id.spinnerActivityFull)
         val spinnerUni = view.findViewById<Spinner>(R.id.spinnerUni)
 
-        // --- ViewModel Setup ---
+
         val repo = UserRepository(RetrofitInstance.api)
         viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
 
-        // --- Posmatranje podataka (Observers) ---
+
         viewModel.currentUser.observe(viewLifecycleOwner) { user ->
             user?.let { updateHeader(it) }
         }
@@ -71,14 +72,14 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
         val onBackPressedCallback = object : androidx.activity.OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
-                // Šta se dešava kada je panel otvoren i pritisne se back
+
                 filterPanel?.visibility = View.GONE
                 viewDimmer?.visibility = View.GONE
-                this.isEnabled = false // Isključujemo callback jer smo zatvorili panel
+                this.isEnabled = false
             }
         }
 
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, onBackPressedCallback)
+//        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, onBackPressedCallback)
 
         val btnCloseFilter = view.findViewById<ImageView>(R.id.btnCloseFilter)
 
@@ -89,24 +90,22 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             onBackPressedCallback.isEnabled = false
         }
 
-
         // --- Setup Spinnera ---
         val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad")
         val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
         spinnerCity?.adapter = spinnerAdapter
 
-        // Možeš dodati slične adaptere i za spinnerActivity i spinnerUni
 
-        // --- 1. Logika za prikazivanje Filter Panela (Z-Index Efekat) ---
+
         cvFilterToggle?.setOnClickListener {
-            // Prikazujemo zatamnjenje i panel preko svega
+
             viewDimmer?.visibility = View.VISIBLE
             filterPanel?.visibility = View.VISIBLE
 
             onBackPressedCallback.isEnabled = true
         }
 
-        // Zatvaranje ako korisnik klikne na zatamnjeni deo (van kartice)
+
         viewDimmer?.setOnClickListener {
             viewDimmer.visibility = View.GONE
             filterPanel?.visibility = View.GONE
@@ -114,7 +113,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             onBackPressedCallback.isEnabled = false
         }
 
-        // --- 2. Real-time pretraga (Kucanje u polje) ---
+        // Real-time pretraga (Kucanje u polje)
         etSearch?.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 val searchText = s.toString()
@@ -128,25 +127,25 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
 
-        // --- 3. Primena filtera (Dugme u iskačućem panelu) ---
+        // Primena filtera
         btnApplyFull?.setOnClickListener {
             try {
                 val sessionManager = SessionManager(requireContext())
                 val currentUserId = sessionManager.getUserId() ?: ""
 
-                // Prikupljanje podataka iz spinnera
+
                 val selectedCity = if (spinnerCity.selectedItemPosition > 0) {
                     spinnerCity.selectedItem.toString()
                 } else null
 
                 val filters = UserSearchRequestDto(
                     city = selectedCity
-                    // Ovde dodaj ostale parametre (activity, university, gender...)
+                    // ostali parametri (activity, university, gender...)
                 )
 
                 viewModel.performSearch(currentUserId, filters)
 
-                // Sakrivanje panela nakon primene
+
                 filterPanel?.visibility = View.GONE
                 viewDimmer?.visibility = View.GONE
 
@@ -157,6 +156,28 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
                 Toast.makeText(requireContext(), "Došlo je do greške", Toast.LENGTH_SHORT).show()
             }
         }
+
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+
+                // Da li su filteri trenutno vidljivi
+                if (filterPanel?.visibility == View.VISIBLE) {
+
+                    filterPanel.visibility = View.GONE
+                    viewDimmer?.visibility = View.GONE
+                } else {
+                    // Ako nisu
+                    android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Napuštanje aplikacije")
+                        .setMessage("Da li ste sigurni da želite da izađete?")
+                        .setPositiveButton("Da") { _, _ ->
+                            requireActivity().finish()
+                        }
+                        .setNegativeButton("Ne", null)
+                        .show()
+                }
+            }
+        })
     }
 
     private fun updateHeader(user: UserProfileDto1) {

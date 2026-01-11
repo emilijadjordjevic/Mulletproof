@@ -83,6 +83,7 @@ class MainActivity : AppCompatActivity() {
         btnStart.setOnClickListener {
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
+            finish()
         }
 
         val logoCard: CardView = findViewById(R.id.logoCard)
@@ -100,7 +101,7 @@ class MainActivity : AppCompatActivity() {
         if (!token.isNullOrEmpty()) {
             // Only auto-redirect if they are already logged in
             startActivity(Intent(this, HomeActivity::class.java))
-//            finish()
+            finish()
         }
 //        finish()
     }
