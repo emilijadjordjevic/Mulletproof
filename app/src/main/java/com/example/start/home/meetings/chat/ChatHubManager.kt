@@ -5,6 +5,8 @@ import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.microsoft.signalr.HubConnection
 import com.microsoft.signalr.HubConnectionBuilder
 import io.reactivex.rxjava3.core.Single
+import com.example.start.shared.api.AppRealtime
+import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 
 class ChatHubManager(
     private val hubUrl: String,
@@ -27,6 +29,18 @@ class ChatHubManager(
         conn?.on("ChatInviteReceived", { invite: ChatInviteDto ->
             onInvite(invite)
         }, ChatInviteDto::class.java)
+
+        conn?.on("NotificationReceived", { n: NotificationDto ->
+
+            val active = AppRealtime.activeChatId.value
+            val sameChat = (n.chatId != null && n.chatId == active)
+
+            val isChatNotif = n.chatId != null
+            if (isChatNotif && sameChat) return@on
+
+            AppRealtime.emitNotif(n)
+
+        }, NotificationDto::class.java)
 
         conn?.start()
     }

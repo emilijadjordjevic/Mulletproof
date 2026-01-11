@@ -8,6 +8,7 @@ data class MeetingDetailsDto(
     val description: String?,
     val isPublic: Boolean,
     val organizerId: String,
+    val organizerName: String,
     val chatId: String,
     val activityTypeOptionId: Int
 )

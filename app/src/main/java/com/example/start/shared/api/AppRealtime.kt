@@ -5,10 +5,12 @@ import android.util.Log
 import com.example.start.home.meetings.chat.ChatHubManager
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
+import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.example.start.shared.storage.SessionManager
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 object AppRealtime {
 
     private var hub: ChatHubManager? = null
@@ -18,6 +20,12 @@ object AppRealtime {
 
     private val _invites = MutableSharedFlow<ChatInviteDto>(extraBufferCapacity = 32)
     val invites = _invites.asSharedFlow()
+
+    private val _activeChatId = MutableStateFlow<String?>(null)
+    val activeChatId = _activeChatId.asStateFlow()
+
+    private val _notifs = MutableSharedFlow<NotificationDto>(extraBufferCapacity = 100)
+    val notifs = _notifs.asSharedFlow()
 
     fun start(context: Context) {
         if (hub != null) return
@@ -46,6 +54,14 @@ object AppRealtime {
                 hub = null
             }
         }
+    }
+
+    fun setActiveChat(chatId: String?) {
+        _activeChatId.value = chatId
+    }
+
+    fun emitNotif(n: NotificationDto) {
+        _notifs.tryEmit(n)
     }
 
     fun getHub(): ChatHubManager? = hub

@@ -1,16 +1,80 @@
 package com.example.start
 
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 data class Notifikacija(
-    val id: Int,
+    val id: String,
     val naslov: String,
     val opis: String,
     val vremeRelativno: String,
     val datum: String? = null,
     val lokacija: String? = null,
     val tip: NotifType,
-    val isUnread: Boolean = true
+    val isUnread: Boolean = true,
+
+    val meetingId: String? = null,
+    val meetingInviteId: String? = null,
+    val chatId: String? = null
 )
 
 enum class NotifType {
-    SASTANAK, EVENT, PORUKA
+    SASTANAK, PORUKA, EVENT
 }
+
+object NotifMapper {
+
+    fun fromDto(dto: NotificationDto): Notifikacija {
+        val type = when (dto.type) {
+            "MeetingInvite" -> NotifType.SASTANAK
+            "ChatMessage" -> NotifType.PORUKA
+            else -> NotifType.EVENT
+        }
+
+        val timeAgo = TimeAgo.timeAgo(dto.createdAt)
+
+        val dateLine = dto.meetingId?.let { _ ->
+            try {
+                val odt = OffsetDateTime.parse(dto.createdAt)
+                val local = odt.atZoneSameInstant(ZoneId.systemDefault())
+                val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd • HH:mm")
+                local.format(fmt)
+            } catch (_: Exception) { null }
+        }
+
+        return Notifikacija(
+            id = dto.id,
+            naslov = dto.title,
+            opis = dto.body,
+            vremeRelativno = timeAgo,
+            datum = dateLine,
+            lokacija = null, // backend notif doesn't have location; keep null
+            tip = type,
+            isUnread = !dto.isRead,
+            meetingId = dto.meetingId,
+            meetingInviteId = dto.meetingInviteId,
+            chatId = dto.chatId
+        )
+    }
+}
+
+object TimeAgo {
+    fun timeAgo(createdAtIso: String): String {
+        return try {
+            val t = OffsetDateTime.parse(createdAtIso).toInstant()
+            val now = java.time.Instant.now()
+            val sec = java.time.Duration.between(t, now).seconds.coerceAtLeast(0)
+
+            when {
+                sec < 60 -> "Pre ${sec}s"
+                sec < 3600 -> "Pre ${sec / 60} min"
+                sec < 86400 -> "Pre ${sec / 3600} h"
+                else -> "Pre ${sec / 86400} d"
+            }
+        } catch (_: Exception) {
+            "Pre..."
+        }
+    }
+}
+
