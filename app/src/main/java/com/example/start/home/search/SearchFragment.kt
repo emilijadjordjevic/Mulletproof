@@ -30,7 +30,7 @@ import androidx.core.view.isGone
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.storage.SessionManager
 
-class SearchFragment : Fragment(R.layout.fragment_home) {
+class SearchFragment : Fragment(R.layout.fragment_search) {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var userAdapter: UserAdapter
@@ -72,13 +72,13 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
         val cvFilterDetails = view.findViewById<CardView>(R.id.cvFilterDetails)
         val ivFilterArrow = view.findViewById<ImageView>(R.id.ivFilterArrow)
         val etSearch = view.findViewById<EditText>(R.id.etSearch)
-        val btnApplyFilters = view.findViewById<Button>(R.id.btnApplyFilters)
-        val spinnerCity = view.findViewById<Spinner>(R.id.spinnerCity)
+//        val btnApplyFilters = view.findViewById<Button>(R.id.btnApplyFilters)
+//        val spinnerCity = view.findViewById<Spinner>(R.id.spinnerCity)
 
         // Setup Spinnera
         val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad")
         val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
-        spinnerCity?.adapter = spinnerAdapter
+//        spinnerCity?.adapter = spinnerAdapter
 
         // 1. Logika za širenje filtera (Bezbednija provera)
         cvFilterToggle?.setOnClickListener {
@@ -106,32 +106,32 @@ class SearchFragment : Fragment(R.layout.fragment_home) {
         })
 
         // 3. Primena filtera (Backend)
-        btnApplyFilters?.setOnClickListener {
-            try {
-                val sessionManager = SessionManager(requireContext())
-                val currentUserId = sessionManager.getUserId() ?: ""
-
-                // Uzimamo grad samo ako nije "Izaberi grad" (pozicija 0)
-                val selectedCity = if (spinnerCity.selectedItemPosition > 0) {
-                    spinnerCity.selectedItem.toString()
-                } else null
-
-                val filters = UserSearchRequestDto(
-                    city = selectedCity
-                    // Dodaj ostale filtere ovde
-                )
-
-                viewModel.performSearch(currentUserId, filters)
-
-                // Zatvaranje filtera nakon klika
-                cvFilterDetails?.visibility = View.GONE
-                ivFilterArrow?.rotation = 0f
-
-            } catch (e: Exception) {
-                Log.e("SearchError", "Greška: ${e.message}")
-                Toast.makeText(requireContext(), "Došlo je do greške", Toast.LENGTH_SHORT).show()
-            }
-        }
+//        btnApplyFilters?.setOnClickListener {
+//            try {
+//                val sessionManager = SessionManager(requireContext())
+//                val currentUserId = sessionManager.getUserId() ?: ""
+//
+//                // Uzimamo grad samo ako nije "Izaberi grad" (pozicija 0)
+//                val selectedCity = if (spinnerCity.selectedItemPosition > 0) {
+//                    spinnerCity.selectedItem.toString()
+//                } else null
+//
+//                val filters = UserSearchRequestDto(
+//                    city = selectedCity
+//                    // Dodaj ostale filtere ovde
+//                )
+//
+//                viewModel.performSearch(currentUserId, filters)
+//
+//                // Zatvaranje filtera nakon klika
+//                cvFilterDetails?.visibility = View.GONE
+//                ivFilterArrow?.rotation = 0f
+//
+//            } catch (e: Exception) {
+//                Log.e("SearchError", "Greška: ${e.message}")
+//                Toast.makeText(requireContext(), "Došlo je do greške", Toast.LENGTH_SHORT).show()
+//            }
+//        }
 
     }
 
