@@ -41,7 +41,8 @@
                 android:drawablePadding="12dp"
                 android:hint="Pretražite događaje..."
                 android:paddingHorizontal="20dp"
-                android:singleLine="true" />
+                android:singleLine="true"
+                android:textColor="@color/black"/>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
@@ -107,7 +108,7 @@
         android:id="@+id/viewDimmer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#80000000"
+        android:background="#99000000"
         android:visibility="gone"
         android:clickable="true"
         android:focusable="true"
@@ -120,31 +121,56 @@
         android:layout_marginHorizontal="20dp"
         android:visibility="gone"
         android:elevation="11dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headerLayout"
+        android:layout_marginTop="83dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintEnd_toEndOf="parent"
+        >
+
+
 
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="24dp"
-            app:cardElevation="8dp">
+            app:cardElevation="8dp"
+            android:background="@color/white">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="20dp"
+                android:background="@color/white">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <RelativeLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Filteri"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    android:textColor="#1A1A1A"
-                    android:layout_marginBottom="16dp"/>
+                    android:layout_marginBottom="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Filteri"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#1A1A1A"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"/>
+
+                    <ImageView
+                        android:id="@+id/btnCloseFilter"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_close"
+                        android:padding="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Zatvori" />
+                </RelativeLayout>
+
+
 
                 <TextView style="@style/FilterLabelStyle" android:text="Grad" />
                 <Spinner android:id="@+id/spinnerCityFull" style="@style/FilterSpinnerStyle" />
@@ -155,7 +181,7 @@
                 <TextView style="@style/FilterLabelStyle" android:text="Univerzitet" />
                 <Spinner android:id="@+id/spinnerUni" style="@style/FilterSpinnerStyle" />
 
-                <TextView style="@style/FilterLabelStyle" android:text="Pol" />
+                <TextView style="@style/FilterLabelStyle" android:textColor="@color/purple_figma" android:text="Pol" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
