@@ -155,6 +155,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
                         // put it in sharedPreferences
                         SessionManager(requireContext()).saveToken(jwt!!)
+                        SessionManager(requireContext()).saveEmail(email)
 
                         // Navigate to PersonalInfoFragment
                         findNavController().navigate(

@@ -51,6 +51,9 @@ class LoginActivity : AppCompatActivity() {
                         }
                         val session = SessionManager(this@LoginActivity)
                         session.saveToken(jwt)
+
+
+                        session.saveEmail(email)
                         Log.d("APILogin", "JWT saved, len=${jwt.length}")
 
                         lifecycleScope.launch {

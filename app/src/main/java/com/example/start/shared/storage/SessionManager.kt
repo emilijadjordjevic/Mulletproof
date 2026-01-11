@@ -24,6 +24,14 @@ class SessionManager(context: Context) {
         return prefs.getString("user_id", null)
     }
 
+    fun saveEmail(email: String) {
+        prefs.edit { putString("user_email", email) }
+    }
+
+    fun getEmail(): String? {
+        return prefs.getString("user_email", null)
+    }
+
 //    fun clear() {
 //        prefs.edit { clear() }
 //    }

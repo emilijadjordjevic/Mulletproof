@@ -30,9 +30,15 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         val nameText = view.findViewById<TextView>(R.id.tvName)
         val emailText = view.findViewById<TextView>(R.id.tvEmail)
 
+
+        val sessionManager = SessionManager(requireContext())
+        val userEmail = sessionManager.getEmail()
+
+
+
         userViewModel.profile.observe(viewLifecycleOwner) { user ->
             nameText.text = "${user.firstName} ${user.lastName}"
-            emailText.text = user.city ?: ""
+            emailText.text = userEmail ?: "Email nije dostupan"
 
             user.profileImageUrl?.let { imagePath ->
                 val fullUrl =
