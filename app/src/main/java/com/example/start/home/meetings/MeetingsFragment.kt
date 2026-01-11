@@ -47,7 +47,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         }
         recycler.adapter = adapter
 
-        loadMeetings()
+//        loadMeetings()
 
         val headerLayout = view.findViewById<View>(R.id.headerLayout)
         val meetingHistory = headerLayout.findViewById<FrameLayout>(R.id.meetingHistory)
@@ -93,6 +93,11 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadMeetings()
+    }
+
     // refresh za meetinge - todo kasnije
 //    private fun loadMeetings() {
 //        val swipeRefresh = view?.findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.swipeRefresh)
@@ -124,16 +129,16 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         val recycler = view?.findViewById<RecyclerView>(R.id.meetingsRecycler)
         val emptyState = view?.findViewById<View>(R.id.emptyStateLayout)
 
-        if (meetings.isEmpty()) {
+        meetingsList.clear()
+        meetingsList.addAll(meetings)
+        adapter.notifyDataSetChanged()
+
+        if (meetingsList.isEmpty()) {
             recycler?.visibility = View.GONE
             emptyState?.visibility = View.VISIBLE
         } else {
             recycler?.visibility = View.VISIBLE
             emptyState?.visibility = View.GONE
-
-            meetingsList.clear()
-            meetingsList.addAll(meetings)
-            adapter.notifyDataSetChanged()
         }
     }
 }

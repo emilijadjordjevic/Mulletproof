@@ -119,10 +119,7 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             //val intent = Intent(this, TipoviActivity::class.java)
             //startActivity(intent)
-            startLogin("24-2021@pmf.kg.ac.rs", "ema")
-
-
-
+            startLogin("49-2022@pmf.kg.ac.rs", "ema")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)
