@@ -29,167 +29,117 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private lateinit var userAdapter: UserAdapter
     private lateinit var viewModel: SearchViewModel
 
+    private lateinit var filterPanel: NestedScrollView
+    private lateinit var viewDimmer: View
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
+        val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)
+        filterPanel = view.findViewById(R.id.filterPanel)
+        viewDimmer = view.findViewById(R.id.viewDimmer)
+        val etSearch = view.findViewById<EditText>(R.id.etSearch)
+        val btnApplyFull = view.findViewById<Button>(R.id.btnApplyFull)
+        val btnCloseFilter = view.findViewById<ImageView>(R.id.btnCloseFilter)
+        val spinnerCity = view.findViewById<Spinner>(R.id.spinnerCityFull)
         recyclerView = view.findViewById(R.id.usersRecyclerView)
+
+        // RecyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         userAdapter = UserAdapter(mutableListOf())
         recyclerView.adapter = userAdapter
 
-        val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)
-        val filterPanel = view.findViewById<NestedScrollView>(R.id.filterPanel) // Novi panel iz XML-a
-        val viewDimmer = view.findViewById<View>(R.id.viewDimmer) // Zatamnjenje
-        val etSearch = view.findViewById<EditText>(R.id.etSearch)
-        val btnApplyFull = view.findViewById<Button>(R.id.btnApplyFull)
-
-
-        val spinnerCity = view.findViewById<Spinner>(R.id.spinnerCityFull)
-        val spinnerActivity = view.findViewById<Spinner>(R.id.spinnerActivityFull)
-        val spinnerUni = view.findViewById<Spinner>(R.id.spinnerUni)
-
-
+        // ViewModel
         val repo = UserRepository(RetrofitInstance.api)
         viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
 
+        viewModel.currentUser.observe(viewLifecycleOwner) { it?.let { updateHeader(it) } }
+        viewModel.otherUsers.observe(viewLifecycleOwner) { userAdapter.updateUsers(it) }
+        viewModel.error.observe(viewLifecycleOwner) { it?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() } }
 
-        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
-            user?.let { updateHeader(it) }
-        }
+        if (viewModel.currentUser.value == null) viewModel.fetchCurrentUser()
 
-        viewModel.otherUsers.observe(viewLifecycleOwner) { users ->
-            userAdapter.updateUsers(users)
-        }
+        // Spinner
+        val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad")
+        spinnerCity.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
 
-        viewModel.error.observe(viewLifecycleOwner) { error ->
-            error?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
-        }
-
-        if (viewModel.currentUser.value == null) {
-            viewModel.fetchCurrentUser()
-        }
-
-        val onBackPressedCallback = object : androidx.activity.OnBackPressedCallback(false) {
+        // 🔥 BACK HANDLING — GARANTOVANO RADI
+        val backCallback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // PROVERA: Da li je ovaj fragment uopšte prikazan korisniku?
+                // Pošto koristiš .show() i .hide(), isVisible proverava da li je fragment skriven
+                if (!isVisible) {
+                    isEnabled = false // Deaktiviraj ovaj callback
+                    requireActivity().onBackPressedDispatcher.onBackPressed() // Prosledi sistemu dalje
+                    isEnabled = true // Vrati ga za sledeći put
+                    return
+                }
 
-                filterPanel?.visibility = View.GONE
-                viewDimmer?.visibility = View.GONE
-                this.isEnabled = false
+                // Logika za filtere (sada radi samo ako se Search vidi)
+                if (filterPanel.visibility == View.VISIBLE) {
+                    filterPanel.visibility = View.GONE
+                    viewDimmer.visibility = View.GONE
+                } else {
+                    android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Izlaz")
+                        .setMessage("Da li želite da napustite aplikaciju?")
+                        .setPositiveButton("Da") { _, _ -> requireActivity().finish() }
+                        .setNegativeButton("Ne", null)
+                        .show()
+                }
             }
         }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backCallback)
 
-//        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, onBackPressedCallback)
-
-        val btnCloseFilter = view.findViewById<ImageView>(R.id.btnCloseFilter)
-
-        btnCloseFilter?.setOnClickListener {
-            filterPanel?.visibility = View.GONE
-            viewDimmer?.visibility = View.GONE
-
-            onBackPressedCallback.isEnabled = false
+        // Otvaranje filtera
+        cvFilterToggle.setOnClickListener {
+            viewDimmer.visibility = View.VISIBLE
+            filterPanel.visibility = View.VISIBLE
         }
 
-        // --- Setup Spinnera ---
-        val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad")
-        val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
-        spinnerCity?.adapter = spinnerAdapter
-
-
-
-        cvFilterToggle?.setOnClickListener {
-
-            viewDimmer?.visibility = View.VISIBLE
-            filterPanel?.visibility = View.VISIBLE
-
-            onBackPressedCallback.isEnabled = true
-        }
-
-
-        viewDimmer?.setOnClickListener {
+        // Zatvaranje filtera
+        val closeAction = View.OnClickListener {
+            filterPanel.visibility = View.GONE
             viewDimmer.visibility = View.GONE
-            filterPanel?.visibility = View.GONE
-
-            onBackPressedCallback.isEnabled = false
         }
+        btnCloseFilter.setOnClickListener(closeAction)
+        viewDimmer.setOnClickListener(closeAction)
 
-        // Real-time pretraga (Kucanje u polje)
-        etSearch?.addTextChangedListener(object : TextWatcher {
+        // Search text
+        etSearch.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 val searchText = s.toString()
-                val currentUsers = viewModel.otherUsers.value ?: emptyList()
-                val filteredList = currentUsers.filter {
+                val users = viewModel.otherUsers.value ?: emptyList()
+                userAdapter.updateUsers(users.filter {
                     it.firstName.contains(searchText, ignoreCase = true)
-                }
-                userAdapter.updateUsers(filteredList)
+                })
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
 
-        // Primena filtera
-        btnApplyFull?.setOnClickListener {
-            try {
-                val sessionManager = SessionManager(requireContext())
-                val currentUserId = sessionManager.getUserId() ?: ""
+        // Apply filter
+        btnApplyFull.setOnClickListener {
+            val sessionManager = SessionManager(requireContext())
+            val selectedCity = if (spinnerCity.selectedItemPosition > 0) spinnerCity.selectedItem.toString() else null
 
+            viewModel.performSearch(
+                sessionManager.getUserId() ?: "",
+                UserSearchRequestDto(city = selectedCity)
+            )
 
-                val selectedCity = if (spinnerCity.selectedItemPosition > 0) {
-                    spinnerCity.selectedItem.toString()
-                } else null
-
-                val filters = UserSearchRequestDto(
-                    city = selectedCity
-                    // ostali parametri (activity, university, gender...)
-                )
-
-                viewModel.performSearch(currentUserId, filters)
-
-
-                filterPanel?.visibility = View.GONE
-                viewDimmer?.visibility = View.GONE
-
-                onBackPressedCallback.isEnabled = false
-
-            } catch (e: Exception) {
-                Log.e("SearchError", "Greška: ${e.message}")
-                Toast.makeText(requireContext(), "Došlo je do greške", Toast.LENGTH_SHORT).show()
-            }
+            filterPanel.visibility = View.GONE
+            viewDimmer.visibility = View.GONE
         }
-
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-
-                // Da li su filteri trenutno vidljivi
-                if (filterPanel?.visibility == View.VISIBLE) {
-
-                    filterPanel.visibility = View.GONE
-                    viewDimmer?.visibility = View.GONE
-                } else {
-                    // Ako nisu
-                    android.app.AlertDialog.Builder(requireContext())
-                        .setTitle("Napuštanje aplikacije")
-                        .setMessage("Da li ste sigurni da želite da izađete?")
-                        .setPositiveButton("Da") { _, _ ->
-                            requireActivity().finish()
-                        }
-                        .setNegativeButton("Ne", null)
-                        .show()
-                }
-            }
-        })
     }
 
     private fun updateHeader(user: UserProfileDto1) {
         val headerLayout = requireView().findViewById<LinearLayout>(R.id.headerLayout)
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
-        val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
-        usernameText.text = user.firstName
 
-        val imageUrl = user.profileImageUrl?.let {
-            "http://192.168.1.50:5050$it"
-        }
+        headerLayout.findViewById<TextView>(R.id.usernameText).text = user.firstName
 
+        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
         Glide.with(requireContext())
             .load(imageUrl)
             .error(R.drawable.account_pic)

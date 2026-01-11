@@ -125,16 +125,14 @@
         android:layout_marginTop="83dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        >
-
-
+        android:clipToPadding="false"
+        android:paddingBottom="180dp">
 
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="24dp"
-            app:cardElevation="8dp"
-            android:background="@color/white">
+            app:cardElevation="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -170,8 +168,6 @@
                         android:contentDescription="Zatvori" />
                 </RelativeLayout>
 
-
-
                 <TextView style="@style/FilterLabelStyle" android:text="Grad" />
                 <Spinner android:id="@+id/spinnerCityFull" style="@style/FilterSpinnerStyle" />
 
@@ -180,6 +176,36 @@
 
                 <TextView style="@style/FilterLabelStyle" android:text="Univerzitet" />
                 <Spinner android:id="@+id/spinnerUni" style="@style/FilterSpinnerStyle" />
+
+                <TextView style="@style/FilterLabelStyle" android:text="Fakultet" />
+                <Spinner android:id="@+id/spinnerFaculty" style="@style/FilterSpinnerStyle" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginEnd="8dp">
+                        <TextView style="@style/FilterLabelStyle" android:text="Nivo" />
+                        <Spinner android:id="@+id/spinnerLevel" style="@style/FilterSpinnerStyle" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="8dp">
+                        <TextView style="@style/FilterLabelStyle" android:text="Godina" />
+                        <Spinner android:id="@+id/spinnerYear" style="@style/FilterSpinnerStyle" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <TextView style="@style/FilterLabelStyle" android:textColor="@color/purple_figma" android:text="Pol" />
                 <LinearLayout
@@ -196,6 +222,7 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="4dp"
                         android:text="Muški"
+                        android:textAllCaps="false"
                         app:cornerRadius="12dp" />
                     <Button
                         android:id="@+id/btnFemaleFull"
@@ -205,8 +232,12 @@
                         android:layout_weight="1"
                         android:layout_marginStart="4dp"
                         android:text="Ženski"
+                        android:textAllCaps="false"
                         app:cornerRadius="12dp" />
                 </LinearLayout>
+
+                <TextView style="@style/FilterLabelStyle" android:text="Predmet" />
+                <Spinner android:id="@+id/spinnerSubject" style="@style/FilterSpinnerStyle" />
 
                 <Button
                     android:id="@+id/btnApplyFull"
@@ -216,6 +247,7 @@
                     android:backgroundTint="#4B0082"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
+                    android:layout_marginTop="8dp"
                     app:cornerRadius="16dp" />
 
             </LinearLayout>
