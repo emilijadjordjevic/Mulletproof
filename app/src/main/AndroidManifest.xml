@@ -75,6 +75,7 @@
 
         <activity android:name=".home.homepage.HomeProfileActivity" />
         <activity android:name=".home.meetings.MeetingHistoryActivity" />
+        <activity android:name=".home.meetings.PendingJoinRequestsActivity" />
 
         <activity
             android:name=".home.meetings.MeetingDetailsActivity"

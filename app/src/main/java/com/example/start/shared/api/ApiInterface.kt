@@ -27,9 +27,11 @@ import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.joinRequests.PendingJoinRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
+import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.example.start.shared.data_classes.responses.MessageResponse
@@ -226,6 +228,27 @@ interface ApiInterface {
         @Path("id") meetingId: String,
         @Body meetingData: Meeting
     ): Response<MessageResponse>
+
+    @GET("api/meetings/public")
+    suspend fun getPublicMeetings(): Response<List<PublicMeetingListItemDto>>
+
+    @GET("api/meetings/my/past")
+    suspend fun getMyPastMeetings(): Response<List<MeetingListItemDto>>
+
+    @POST("api/meetings/{meetingId}/join-requests")
+    suspend fun requestJoin(
+        @Path("meetingId") meetingId: String,
+        @Body message: String? = null
+    ): Response<String>
+
+    @GET("api/meetings/{meetingId}/join-requests/pending")
+    suspend fun getPendingJoinRequests(@Path("meetingId") meetingId: String): Response<List<PendingJoinRequestDto>>
+
+    @POST("api/meetings/join-requests/{requestId}/approve")
+    suspend fun approveJoinRequest(@Path("requestId") requestId: String): Response<Unit>
+
+    @POST("api/meetings/join-requests/{requestId}/decline")
+    suspend fun declineJoinRequest(@Path("requestId") requestId: String): Response<Unit>
 
     // brisanje usera
     @DELETE("api/users/{id}")

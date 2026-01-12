@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="14dp"
+    android:background="@android:color/white"
+    android:layout_marginBottom="10dp">
+
+    <TextView
+        android:id="@+id/tvUser"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textStyle="bold"
+        android:textColor="@color/purple_figma"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnApprove"
+        app:layout_constraintTop_toTopOf="parent"
+        android:text="UserId: ..."/>
+
+    <TextView
+        android:id="@+id/tvMsg"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textColor="#444444"
+        app:layout_constraintStart_toStartOf="@id/tvUser"
+        app:layout_constraintEnd_toEndOf="@id/tvUser"
+        app:layout_constraintTop_toBottomOf="@id/tvUser"
+        android:text="Poruka..."/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnApprove"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Odobri"
+        app:backgroundTint="@color/purple_figma"
+        app:tint="@android:color/white"
+        app:cornerRadius="14dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDecline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Odbij"
+        app:backgroundTint="#EEEEEE"
+        app:tint="@color/purple_figma"
+        app:cornerRadius="14dp"
+        app:layout_constraintTop_toBottomOf="@id/btnApprove"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="8dp"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

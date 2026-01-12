@@ -5,140 +5,180 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
-import com.example.start.shared.api.RetrofitInstance
-import kotlinx.coroutines.launch
 import com.example.start.KreirajSastanakActivity
-import com.example.start.shared.api.AppRealtime
+import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
+import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.launch
 
 class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
-    private val meetingsList = mutableListOf<MeetingListItemDto>()
-    private lateinit var adapter: MeetingsAdapter
+    private val myMeetingsList = mutableListOf<MeetingListItemDto>()
+    private val publicMeetingsList = mutableListOf<PublicMeetingListItemDto>()
+
+    private lateinit var recycler: RecyclerView
+    private lateinit var addMeetingFab: FloatingActionButton
+
+    private lateinit var myAdapter: MeetingsAdapter
+    private lateinit var publicAdapter: PublicMeetingsAdapter
+
+    private enum class Tab { MY, PUBLIC }
+    private var currentTab: Tab = Tab.MY
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-//        AppRealtime.start(requireContext()) { invite ->
-//            Toast.makeText(requireContext(), "Stigao je poziv za chat!", Toast.LENGTH_LONG).show()
-//            // TODO: refresh UI / show dialog
-//        }
-        val recycler = view.findViewById<RecyclerView>(R.id.meetingsRecycler)
+        super.onViewCreated(view, savedInstanceState)
 
+        recycler = view.findViewById(R.id.meetingsRecycler)
         recycler.layoutManager = LinearLayoutManager(requireContext())
 
-        // Dummy sastanci
-//        recycler.adapter = MeetingsAdapter(getDummyData()) { meeting ->
-        adapter = MeetingsAdapter(meetingsList) { meeting ->
-//            val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
-//                putExtra("MEETING_ID", meeting.id)
-//                putExtra("MEETING_TITLE", meeting.title)
-//                putExtra("MEETING_TIME", meeting.startsAt)
-//                putExtra("MEETING_LOCATION", meeting.location)
-//            }
+        addMeetingFab = view.findViewById(R.id.addMeetingFab)
+
+        // existing header actions
+        val headerLayout = view.findViewById<View>(R.id.headerLayout)
+        val meetingHistory = headerLayout.findViewById<FrameLayout>(R.id.meetingHistory)
+        meetingHistory.setOnClickListener {
+            startActivity(Intent(requireContext(), MeetingHistoryActivity::class.java))
+        }
+
+        addMeetingFab.setOnClickListener {
+            startActivity(Intent(requireContext(), KreirajSastanakActivity::class.java))
+        }
+
+        // --- adapters ---
+        myAdapter = MeetingsAdapter(myMeetingsList) { meeting ->
             val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
                 putExtra("MEETING_ID", meeting.id)
             }
             startActivity(intent)
         }
-        recycler.adapter = adapter
 
-//        loadMeetings()
-
-        val headerLayout = view.findViewById<View>(R.id.headerLayout)
-        val meetingHistory = headerLayout.findViewById<FrameLayout>(R.id.meetingHistory)
-
-        meetingHistory.setOnClickListener {
-            val intent = Intent(requireContext(), MeetingHistoryActivity::class.java)
-            startActivity(intent)
-        }
-        val addMeetingFab = view.findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.addMeetingFab)
-
-
-        addMeetingFab.setOnClickListener {
-            val intent = Intent(requireContext(), KreirajSastanakActivity::class.java)
-            startActivity(intent)
-        }
-    }
-
-//    private fun getDummyData(): List<Meeting> {
-//        return listOf(
-//            Meeting("Projektni sastanak - PMF", "26.11.2025 • 14:00", "Svečana sala, PMF Kragujevac"),
-//            Meeting("Predavanje: AI u medicini", "28.11.2025 • 18:00", "Amfiteatar A1"),
-//            Meeting("Konsultacije – Statistika", "25.11.2025 • 10:00", "Kabinet A-II-28"),
-//            Meeting("Sastanak sa mentorom", "27.11.2025 • 16:00", "Restoran Crown")
-//        )
-//    }
-
-    private fun loadMeetings() {
-        lifecycleScope.launch {
-            try {
-                val response = RetrofitInstance.api.getMyMeetings()
-
-                if (response.isSuccessful) {
-                    updateUI(response.body().orEmpty())
-                } else {
-                    Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
-                    updateUI(emptyList())
+        publicAdapter = PublicMeetingsAdapter(
+            publicMeetingsList,
+            onJoinClick = { m -> requestJoin(m) },
+            onOpenDetails = { m ->
+                val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
+                    putExtra("MEETING_ID", m.id)
                 }
-            } catch (e: Exception) {
-                Log.e("MeetingsFragment", "Mrežna greška: ${e.message}", e)
-                Toast.makeText(requireContext(), "Proverite internet konekciju", Toast.LENGTH_SHORT).show()
-                updateUI(emptyList())
+                startActivity(intent)
             }
-        }
+        )
+
+        // --- tabs ---
+        val tabMy = view.findViewById<TextView>(R.id.tabMy)
+        val tabPublic = view.findViewById<TextView>(R.id.tabPublic)
+
+        tabMy.setOnClickListener { switchTab(Tab.MY) }
+        tabPublic.setOnClickListener { switchTab(Tab.PUBLIC) }
+
+        // default
+        switchTab(Tab.MY)
     }
 
     override fun onResume() {
         super.onResume()
-        loadMeetings()
+        if (currentTab == Tab.MY) loadMyMeetings() else loadPublicMeetings()
     }
 
-    // refresh za meetinge - todo kasnije
-//    private fun loadMeetings() {
-//        val swipeRefresh = view?.findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.swipeRefresh)
-//
-//        // Aktiviraj kružić za učitavanje
-//        swipeRefresh?.isRefreshing = true
-//
-//        lifecycleScope.launch {
-//            try {
-//                val response = RetrofitInstance.api.getMyMeetings()
-//
-//                if (response.isSuccessful) {
-//                    val meetings = response.body() ?: emptyList()
-//                    updateUI(meetings)
-//                } else {
-//                    Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
-//                }
-//            } catch (e: Exception) {
-//                Log.e("MeetingsFragment", "Mrežna greška: ${e.message}")
-//                Toast.makeText(requireContext(), "Proverite internet konekciju", Toast.LENGTH_SHORT).show()
-//            } finally {
-//                // OBAVEZNO: Ugasi kružić bez obzira na ishod (uspeh ili greška)
-//                swipeRefresh?.isRefreshing = false
-//            }
-//        }
-//    }
+    private fun switchTab(tab: Tab) {
+        currentTab = tab
 
-    private fun updateUI(meetings: List<MeetingListItemDto>) {
-        val recycler = view?.findViewById<RecyclerView>(R.id.meetingsRecycler)
-        val emptyState = view?.findViewById<View>(R.id.emptyStateLayout)
+        val tabMy = view?.findViewById<TextView>(R.id.tabMy)
+        val tabPublic = view?.findViewById<TextView>(R.id.tabPublic)
 
-        meetingsList.clear()
-        meetingsList.addAll(meetings)
-        adapter.notifyDataSetChanged()
+        // simple styles (re-use your selected drawable)
+        if (tab == Tab.MY) {
+            tabMy?.setBackgroundResource(R.drawable.bg_tab_selected)
+            tabMy?.setTextColor(resources.getColor(android.R.color.white, null))
+            tabPublic?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            tabPublic?.setTextColor(resources.getColor(R.color.purple_figma, null))
 
-        if (meetingsList.isEmpty()) {
-            recycler?.visibility = View.GONE
-            emptyState?.visibility = View.VISIBLE
+            recycler.adapter = myAdapter
+            addMeetingFab.visibility = View.VISIBLE
+            loadMyMeetings()
         } else {
-            recycler?.visibility = View.VISIBLE
-            emptyState?.visibility = View.GONE
+            tabPublic?.setBackgroundResource(R.drawable.bg_tab_selected)
+            tabPublic?.setTextColor(resources.getColor(android.R.color.white, null))
+            tabMy?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            tabMy?.setTextColor(resources.getColor(R.color.purple_figma, null))
+
+            recycler.adapter = publicAdapter
+            addMeetingFab.visibility = View.GONE
+            loadPublicMeetings()
         }
+    }
+
+    private fun loadMyMeetings() {
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitInstance.api.getMyMeetings()
+                if (response.isSuccessful) {
+                    val list = response.body().orEmpty()
+                    myMeetingsList.clear()
+                    myMeetingsList.addAll(list)
+                    myAdapter.notifyDataSetChanged()
+                    toggleEmptyState(list.isEmpty())
+                } else {
+                    Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    toggleEmptyState(true)
+                }
+            } catch (e: Exception) {
+                Log.e("MeetingsFragment", "My meetings error: ${e.message}", e)
+                Toast.makeText(requireContext(), "Mrežna greška", Toast.LENGTH_SHORT).show()
+                toggleEmptyState(true)
+            }
+        }
+    }
+
+    private fun loadPublicMeetings() {
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitInstance.api.getPublicMeetings()
+                if (response.isSuccessful) {
+                    val list = response.body().orEmpty()
+                    publicAdapter.setAll(list)
+                    toggleEmptyState(list.isEmpty())
+                } else {
+                    Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    publicAdapter.setAll(emptyList())
+                    toggleEmptyState(true)
+                }
+            } catch (e: Exception) {
+                Log.e("MeetingsFragment", "Public meetings error: ${e.message}", e)
+                Toast.makeText(requireContext(), "Mrežna greška", Toast.LENGTH_SHORT).show()
+                publicAdapter.setAll(emptyList())
+                toggleEmptyState(true)
+            }
+        }
+    }
+
+    private fun requestJoin(m: PublicMeetingListItemDto) {
+        lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.requestJoin(m.id, null)
+                if (resp.isSuccessful) {
+                    Toast.makeText(requireContext(), "Zahtev poslat ✅", Toast.LENGTH_SHORT).show()
+                    // refresh public list (so you don't request twice)
+                    loadPublicMeetings()
+                } else {
+                    Toast.makeText(requireContext(), "Ne može: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun toggleEmptyState(isEmpty: Boolean) {
+        val emptyState = view?.findViewById<View>(R.id.emptyStateLayout)
+        recycler.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        emptyState?.visibility = if (isEmpty) View.VISIBLE else View.GONE
     }
 }

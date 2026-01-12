@@ -18,6 +18,8 @@ import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.util.Calendar
+import android.content.Intent
+import com.google.android.material.button.MaterialButton
 
 class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
 
@@ -43,6 +45,7 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
         val etDescription = view.findViewById<EditText>(R.id.etDescription)
         val cbPublic = view.findViewById<CheckBox>(R.id.cbPublic)
         val btnSave = view.findViewById<Button>(R.id.btnSave)
+        val btnPending = view.findViewById<MaterialButton>(R.id.btnPendingRequests)
 
         setupDateTimePickers(etDate, etTime)
 
@@ -89,6 +92,18 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
             )
 
             saveChangesToBackend(id, req)
+        }
+
+        btnPending.setOnClickListener {
+            val id = meetingId ?: run {
+                Toast.makeText(requireContext(), "MEETING_ID missing", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val intent = Intent(requireContext(), PendingJoinRequestsActivity::class.java).apply {
+                putExtra("MEETING_ID", id)
+            }
+            startActivity(intent)
         }
     }
 

@@ -49,7 +49,7 @@ class NotifikacijeAdapter(
 
         holder.unreadDot.visibility = if (notif.isUnread) View.VISIBLE else View.GONE
 
-        val isInvite = notif.meetingInviteId != null
+        val isInvite = notif.tip == NotifType.SASTANAK
         holder.layoutDugmad.visibility = if (isInvite && notif.isUnread) View.VISIBLE else View.GONE
 
         holder.btnAccept.setOnClickListener { onAccept(notif) }
