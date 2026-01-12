@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-namespace MulletProof.ByStudents4Students.Domain.Entities.User
+namespace MulletProof.ByStudents4Students.Domain.Entities.Users
 {
     public class UserReport
     {
