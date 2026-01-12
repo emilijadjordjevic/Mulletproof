@@ -1,4 +1,4 @@
-﻿using MulletProof.ByStudents4Students.Domain.Entities.User;
+﻿using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Application.DTOs.User
 {
@@ -22,5 +22,8 @@ namespace MulletProof.ByStudents4Students.Application.DTOs.User
 
         public Guid? StudyYearId { get; set; }
         public string? StudyYearCode { get; set; }
+
+        public UserStatus Status;
+        public DateTime? StatusUpdatedAt { get; private set; }
     }
 }

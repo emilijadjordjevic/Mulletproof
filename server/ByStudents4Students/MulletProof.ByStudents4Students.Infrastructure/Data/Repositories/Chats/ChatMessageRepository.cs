@@ -30,5 +30,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
                 .OrderBy(m => m.CreatedAt)
                 .ToListAsync(ct);
         }
+
+        public Task SaveChangesAsync(CancellationToken ct)
+        {
+            return _db.SaveChangesAsync();
+        }
     }
 }

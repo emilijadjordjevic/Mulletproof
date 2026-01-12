@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
 {
@@ -71,6 +71,90 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 .WithOne(uo => uo.User)          
                 .HasForeignKey(uo => uo.UserId) 
                 .OnDelete(DeleteBehavior.Cascade);
+
+            var pmfKgFacultyId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+            var infProgId = Guid.Parse("7280D630-EA3B-487A-8FCC-F119FB9B5E89");
+
+            var oas1 = Guid.Parse("11111111-1111-1111-1111-111111111111");
+            var oas2 = Guid.Parse("11111111-1111-1111-1111-111111111112");
+            var oas3 = Guid.Parse("11111111-1111-1111-1111-111111111113");
+            var oas4 = Guid.Parse("11111111-1111-1111-1111-111111111114");
+
+            builder.HasData(
+                new User
+                {
+                    Id = Guid.Parse("AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA"),
+                    Email = "24-2021@pmf.kg.ac.rs",
+                    FirstName = "Ana",
+                    LastName = "Anić",
+                    Username = "ana21",
+                    FacultyId = pmfKgFacultyId,
+                    StudyProgramId = infProgId,
+                    StudyYearId = oas1,
+                    EmailConfirmed = true
+                },
+
+                new User
+                {
+                    Id = Guid.Parse("BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB"),
+                    Email = "23-2020@pmf.kg.ac.rs",
+                    FirstName = "Boris",
+                    LastName = "Borić",
+                    Username = "boris20",
+                    FacultyId = pmfKgFacultyId,
+                    StudyProgramId = infProgId,
+                    StudyYearId = oas2,
+                    EmailConfirmed = true
+                },
+
+                new User
+                {
+                    Id = Guid.Parse("CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCCCCCC"),
+                    Email = "20-2019@pmf.kg.ac.rs",
+                    FirstName = "Ceca",
+                    LastName = "Cvetković",
+                    Username = "ceca19",
+                    FacultyId = pmfKgFacultyId,
+                    StudyProgramId = infProgId,
+                    StudyYearId = oas3,
+                    EmailConfirmed = true
+                },
+
+                new User
+                {
+                    Id = Guid.Parse("DDDDDDDD-DDDD-DDDD-DDDD-DDDDDDDDDDDD"),
+                    Email = "12-2022@pmf.kg.ac.rs",
+                    FirstName = "Dusan",
+                    LastName = "Djordjević",
+                    Username = "dusan22",
+                    FacultyId = pmfKgFacultyId,
+                    StudyProgramId = infProgId,
+                    StudyYearId = oas1,
+                    EmailConfirmed = true
+                },
+
+                new User
+                {
+                    Id = Guid.Parse("34e2492b-1008-4192-acd3-dcd371a6e295"),
+                    Email = "49-2022@pmf.kg.ac.rs",
+                    FirstName = "Emilija",
+                    LastName = "Djordjevic",
+                    Username = "emily",
+                    FacultyId = pmfKgFacultyId,
+                    StudyProgramId = infProgId,
+                    StudyYearId = oas4,
+                    EmailConfirmed = true
+                }
+            );
+            
+            builder
+                .Property(u => u.Status)
+                .HasConversion<int>()
+                .IsRequired();
+
+            builder
+                .Property(u => u.StatusUpdatedAt)
+                .IsRequired(false);
         }
     }
 }

@@ -5,8 +5,9 @@ using MulletProof.ByStudents4Students.Application.DTOs.Category;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Application.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {
@@ -17,12 +18,14 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         private readonly IUserService _userService;
         private readonly IStudySelectionService _studySelection;
         private readonly IUserRecommendationService _userRecommendationService;
+        private readonly IUserReportService _userReportService;
 
-        public UserController(IUserService userService, IStudySelectionService studySelectionService, IUserRecommendationService userRecommendationService)
+        public UserController(IUserService userService, IStudySelectionService studySelectionService, IUserRecommendationService userRecommendationService, IUserReportService userReportService)
         {
             _userService = userService;
             _studySelection = studySelectionService;
             _userRecommendationService = userRecommendationService;
+            _userReportService = userReportService;
         }
         
         [Authorize]
@@ -199,6 +202,49 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         {
             await _userService.DeleteUserAsync(id, ct);
             return Ok(new { message = "User deleted." });
+        }
+
+        [HttpPost("search-query")]
+        [Authorize]
+        public async Task<ActionResult<List<UserProfileDto>>> SearchUsersByQuery([FromBody] UserQuerySearchRequest req, CancellationToken ct)
+        {
+            if (req == null || string.IsNullOrWhiteSpace(req.Query))
+                return Ok(new List<UserProfileDto>());
+
+            var currentUserId = User.GetUserId();
+
+            var users = await _userService.SearchUsersByQueryAsync(currentUserId, req, ct);
+            return Ok(users);
+        }
+
+        [HttpGet("{userId}/status")]
+        public async Task<ActionResult<UserStatusDto>> GetStatus(Guid userId)
+        {
+            return Ok(await _userService.GetStatusAsync(userId));
+        }
+
+        [Authorize]
+        [HttpPut("me/status")]
+        public async Task<IActionResult> ChangeStatus(ChangeUserStatusRequest request)
+        {
+            var userId = User.GetUserId();
+            await _userService.ChangeStatusAsync(userId, request.Status);
+            return NoContent();
+        }
+
+        [Authorize]
+        [HttpPost("users/{userId}/report")]
+        public async Task<IActionResult> ReportUser(Guid userId, [FromBody] ReportUserRequestDto request)
+        {
+            var reporterId = User.GetUserId();
+
+            await _userReportService.ReportUserAsync(
+                reporterId,
+                userId,
+                request.Reason,
+                request.Description);
+
+            return Ok();
         }
     }
 }

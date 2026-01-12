@@ -16,28 +16,25 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Exter
 
         public async Task<List<SearchResult>> SearchAsync(string query, int limit, CancellationToken ct)
         {
-            //var url =
-            //    $"search?format=jsonv2" +
-            //    $"&countrycodes=rs" +
-            //    $"&addressdetails=1" +
-            //    $"&limit={limit}" +
-            //    $"&q={Uri.EscapeDataString(query)}";
+            if (string.IsNullOrWhiteSpace(query))
+                return new();
 
-            //return await _http.GetFromJsonAsync<List<SearchResult>>(url, ct) ?? new();
+            limit = Math.Clamp(limit, 1, 50);
 
             var url =
                 $"search?format=jsonv2" +
                 $"&countrycodes=rs" +
                 $"&addressdetails=1" +
-                $"&layer=address" +
-                $"&featureType=settlement" +   // <= key part
+                $"&namedetails=1" +
                 $"&dedupe=1" +
                 $"&limit={limit}" +
                 $"&q={Uri.EscapeDataString(query)}";
 
-            using var resp = await _http.GetAsync(url, ct);
-            Console.WriteLine($"Content-Length: {resp.Content.Headers.ContentLength}");
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
 
+            req.Headers.TryAddWithoutValidation("Accept-Language", "en");  
+
+            using var resp = await _http.SendAsync(req, ct);
             var body = await resp.Content.ReadAsStringAsync(ct);
 
             if (resp.StatusCode == HttpStatusCode.TooManyRequests)
@@ -57,10 +54,23 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Exter
             var url =
                 $"reverse?format=jsonv2" +
                 $"&addressdetails=1" +
+                $"&zoom=18" + 
+                $"&namedetails=1" + 
+                $"&extratags=1" + 
                 $"&lat={lat.ToString(System.Globalization.CultureInfo.InvariantCulture)}" +
                 $"&lon={lon.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
-            return await _http.GetFromJsonAsync<ReverseResult>(url, ct);
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+
+            req.Headers.TryAddWithoutValidation("Accept-Language", "en");
+
+            using var resp = await _http.SendAsync(req, ct);
+
+            if (resp.StatusCode == HttpStatusCode.TooManyRequests)
+                return null;
+
+            resp.EnsureSuccessStatusCode();
+            return await resp.Content.ReadFromJsonAsync<ReverseResult>(cancellationToken: ct);
         }
     }
 }

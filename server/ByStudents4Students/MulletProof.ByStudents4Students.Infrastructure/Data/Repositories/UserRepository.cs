@@ -1,9 +1,15 @@
-﻿using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using Microsoft.EntityFrameworkCore;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Common.Exceptions;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
+// using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
@@ -25,11 +31,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             }
             catch (Exception ex)
             {
-                // Log to console for debugging
                 Console.WriteLine($"Error saving User: {ex.Message}");
                 Console.WriteLine($"Inner Exception: {ex.InnerException?.Message}");
 
-                // Optionally rethrow so you see the full stack trace
                 throw;
             }
         }
@@ -226,6 +230,80 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
         {
             _context.Users.Remove(user);
             await _context.SaveChangesAsync(ct);
+        }
+
+        public async Task<List<User>> SearchByFullNameAsync(Guid currentUserId, string query, int limit, CancellationToken ct = default)
+        {
+            query = query.Trim();
+
+            var pattern = $"%{query}%";
+
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id != currentUserId)
+                .Where(u => EF.Functions.ILike(u.FirstName + " " + u.LastName, pattern))
+                .Include(u => u.University)
+                .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)
+                .Include(u => u.StudyYear)
+                .OrderBy(u => u.LastName)
+                .ThenBy(u => u.FirstName)
+                .Take(limit)
+                .ToListAsync(ct);
+        }
+
+        public async Task<Dictionary<Guid, string>> GetFullNamesByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+        {
+            var idList = ids.Distinct().ToList();
+            if (idList.Count == 0) return new Dictionary<Guid, string>();
+
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => idList.Contains(u.Id))
+                .Select(u => new { u.Id, FullName = (u.FirstName + " " + u.LastName).Trim() })
+                .ToDictionaryAsync(x => x.Id, x => x.FullName, ct);
+        }
+
+        public async Task<string?> GetFullNameByIdAsync(Guid userId, CancellationToken ct)
+        {
+            return await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u =>
+                ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()
+            )
+            .FirstOrDefaultAsync(ct);
+        }
+
+        public async Task ChangeStatusAsync(Guid userId, UserStatus newStatus)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+                throw new NotFoundException("User not found");
+
+            user.Status = newStatus;
+            user.StatusUpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<UserStatusDto> GetStatusAsync(Guid userId)
+        {
+            var result = await _context.Users
+                .Where(u => u.Id == userId)
+                .Select(u => new UserStatusDto
+                {
+                    Status = u.Status,
+                    UpdatedAt = u.StatusUpdatedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (result == null)
+                throw new NotFoundException("User not found");
+
+            return result;
         }
     }
 }

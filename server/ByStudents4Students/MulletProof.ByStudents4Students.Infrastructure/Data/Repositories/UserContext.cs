@@ -19,5 +19,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .FindFirst(ClaimTypes.NameIdentifier)!
                 .Value
         );
+
+        public string? FullName =>
+        _http.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value;
     }
 }

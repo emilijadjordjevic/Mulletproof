@@ -1,0 +1,40 @@
+﻿using Microsoft.EntityFrameworkCore;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
+
+namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notifications
+{
+    public class NotificationRepository : INotificationRepository
+    {
+        private readonly ApplicationDbContext _db;
+        public NotificationRepository(ApplicationDbContext db) => _db = db;
+
+        public Task AddAsync(UserNotification n, CancellationToken ct)
+            => _db.Notifications.AddAsync(n, ct).AsTask();
+
+        public Task<UserNotification?> GetByIdAsync(Guid id, CancellationToken ct)
+            => _db.Notifications.FirstOrDefaultAsync(x => x.Id == id, ct);
+
+        public async Task<List<UserNotification>> GetForUserAsync(Guid userId, int page, int batchSize, CancellationToken ct)
+        {
+            if (page < 1) page = 1;
+            if (batchSize < 1) batchSize = 50;
+
+            return await _db.Notifications
+                .AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .OrderByDescending(x => x.CreatedAt)
+                .Skip((page - 1) * batchSize)
+                .Take(batchSize)
+                .ToListAsync(ct);
+        }
+
+        public Task<int> GetUnreadCountAsync(Guid userId, CancellationToken ct)
+        {
+            return _db.Notifications.CountAsync(x => x.UserId == userId && !x.IsRead, ct);
+        }
+
+        public Task SaveChangesAsync(CancellationToken ct) => _db.SaveChangesAsync(ct);
+    }
+}

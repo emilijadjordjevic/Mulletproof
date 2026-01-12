@@ -7,201 +7,120 @@ using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using AutoMapper.Execution;
 using System.Text.Json;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
+using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Chats
 {
     public class ChatService : IChatService
     {
         private readonly IUserContext _user;
+        private readonly IUserRepository _userRepo;
         private readonly IChatRepository _chats;
-        private readonly IChatMemberRepository _memberships;
-        private readonly IChatInviteRepository _invites;
         private readonly IChatMessageRepository _messages;
+        private readonly IMeetingParticipantRepository _participants;
         private readonly IRealtimeNotifier _realtimeNotifier;
+        private readonly INotificationRepository _notifs;
 
-        public ChatService(IUserContext user, IChatRepository chats, IChatMemberRepository membership, IChatInviteRepository inviets, IChatMessageRepository messages, IRealtimeNotifier notifier)
+        public ChatService(IUserContext user, IChatRepository chats, IMeetingParticipantRepository meetingParticipant, IChatMessageRepository messages, IRealtimeNotifier notifier, IUserRepository userRepo, INotificationRepository notifs)
         {
             _user = user;
             _chats = chats;
-            _memberships = membership;
-            _invites = inviets;
+            _participants = meetingParticipant;
             _messages = messages;
             _realtimeNotifier = notifier;
+            _userRepo = userRepo;
+            _notifs = notifs;
         }
 
-        public async Task AcceptInviteAsync(Guid inviteId)
+        public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct)
         {
-            var invite = await _invites.GetByIdAsync(inviteId) ?? throw new InvalidOperationException("Invite not found.");
-            if (invite.InvitedUserId != _user.UserId) throw new UnauthorizedAccessException("Not your invite.");
-            if (invite.Status != ChatInviteStatus.Pending) throw new InvalidOperationException("Invite is not pending.");
-
-            invite.Status = ChatInviteStatus.Accepted;
-            invite.RespondedAt = DateTime.UtcNow;
-
-            var member = await _memberships.GetAsync(invite.ChatId, _user.UserId);
-            if (member == null)
-            {
-                await _memberships.AddAsync(new ChatMember
-                {
-                    ChatId = invite.ChatId,
-                    UserId = _user.UserId,
-                    Role = ChatMemberRole.Member,
-                    JoinedAt = DateTime.UtcNow
-                });
-            }
-            else
-            {
-                member.LeftAt = null;
-                member.JoinedAt = DateTime.UtcNow;
-            }
-
-            await _invites.SaveChangesAsync();
-        }
-
-        public async Task<ChatDto> CreateDirectChatAsync(CreateDirectChatRequest req)
-        {
-            //TODO: exception hadnling
-            if (req.OtherUserId == Guid.Empty) throw new ArgumentException("OtherUserId is required.");
-
-            var existing = await _chats.FindDirectChatAsync(_user.UserId, req.OtherUserId);
-            if (existing != null)
-                return new ChatDto { Id = existing.Id, Type = (int)existing.Type, Title = existing.Title, CreatedAt = existing.CreatedAt };
+            var existing = await _chats.GetByMeetingIdAsync(meetingId, ct);
+            if (existing != null) return existing.Id;
 
             var chat = new Chat
             {
                 Id = Guid.NewGuid(),
-                Type = ChatType.Direct,
-                CreatedAt = DateTime.UtcNow
+                MeetingId = meetingId,
+                Title = title,
+                CreatedAt = DateTimeOffset.UtcNow
             };
 
-            await _chats.AddAsync(chat);
+            await _chats.AddAsync(chat, ct);
+            await _chats.SaveChangesAsync(ct);
 
-            await _memberships.AddAsync(new ChatMember
-            {
-                ChatId = chat.Id,
-                UserId = _user.UserId,
-                Role = ChatMemberRole.Owner,
-                JoinedAt = DateTime.UtcNow
-            });
-
-            await _memberships.AddAsync(new ChatMember
-            {
-                ChatId = chat.Id,
-                UserId = req.OtherUserId,
-                Role = ChatMemberRole.Member,
-                JoinedAt = DateTime.UtcNow
-            });
-
-            return new ChatDto { Id = chat.Id, Type = (int)chat.Type, Title = chat.Title, CreatedAt = chat.CreatedAt };
+            return chat.Id;
         }
 
-        public async Task<ChatDto> CreateGroupChatAsync(CreateGroupChatRequest req)
+        //public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct)
+        //{
+        //    var chat = new Chat
+        //    {
+        //        Id = Guid.NewGuid(),
+        //        Type = ChatType.Group,
+        //        Title = title,
+        //        CreatedAt = DateTimeOffset.UtcNow,
+        //        MeetingId = meetingId
+        //    };
+
+        //    await _chats.AddAsync(chat);
+
+        //    await _memberships.AddAsync(new ChatMember
+        //    {
+        //        ChatId = chat.Id,
+        //        UserId = _user.UserId,
+        //        Role = ChatMemberRole.Owner,
+        //        JoinedAt = DateTimeOffset.UtcNow
+        //    });
+
+        //    await _chats.SaveChangesAsync(ct);
+
+        //    return chat.Id;
+        //}
+
+        public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(req.Title)) throw new ArgumentException("Title is required.");
+            await RequireMeetingParticipantAsync(chatId, ct);
 
-            var chat = new Chat
+            var list = await _messages.GetMessagesAsync(chatId, page, batchSize, ct);
+
+            var senderIds = list.Select(x => x.SenderUserId).Distinct().ToList();
+
+            var names = await _userRepo.GetFullNamesByIdsAsync(senderIds, ct);
+
+            return list.Select(m => new ChatMessageDto
             {
-                Id = Guid.NewGuid(),
-                Type = ChatType.Group,
-                Title = req.Title.Trim(),
-                CreatedAt = DateTime.UtcNow
-            };
-
-            await _chats.AddAsync(chat);
-
-            await _memberships.AddAsync(new ChatMember
-            {
-                ChatId = chat.Id,
-                UserId = _user.UserId,
-                Role = ChatMemberRole.Owner,
-                JoinedAt = DateTime.UtcNow
-            });
-
-            foreach (var uid in req.InitialMemberUserIds.Distinct())
-            {
-                if (uid == Guid.Empty || uid == _user.UserId) continue;
-
-                await _memberships.AddAsync(new ChatMember
-                {
-                    ChatId = chat.Id,
-                    UserId = uid,
-                    Role = ChatMemberRole.Member,
-                    JoinedAt = DateTime.UtcNow
-                });
-            }
-
-            return new ChatDto { Id = chat.Id, Type = (int)chat.Type, Title = chat.Title, CreatedAt = chat.CreatedAt };
+                Id = m.Id,
+                ChatId = m.ChatId,
+                SenderUserId = m.SenderUserId,
+                SenderName = names.TryGetValue(m.SenderUserId, out var n) ? n : "User",
+                Content = m.Content,
+                CreatedAt = m.CreatedAt
+            }).ToList();
         }
 
-        public async Task DeclineInviteAsync(Guid inviteId)
+        public async Task MarkChatReadAsync(MarkChatReadRequest req, CancellationToken ct)
         {
-            var invite = await _invites.GetByIdAsync(inviteId) ?? throw new InvalidOperationException("Invite not found.");
-            if (invite.InvitedUserId != _user.UserId) throw new UnauthorizedAccessException("Not your invite.");
-            if (invite.Status != ChatInviteStatus.Pending) throw new InvalidOperationException("Invite is not pending.");
+            var chat = await _chats.GetByIdAsync(req.ChatId, ct)
+                ?? throw new KeyNotFoundException("Chat not found.");
 
-            invite.Status = ChatInviteStatus.Declined;
-            invite.RespondedAt = DateTime.UtcNow;
-
-            await _invites.SaveChangesAsync();
-        }
-
-        public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize)
-        {
-            var me = await _memberships.GetAsync(chatId, _user.UserId);
-            if (me == null || me.LeftAt != null) throw new InvalidOperationException("Not a member of this chat.");
-
-            var list = await _messages.GetMessagesAsync(chatId, page, batchSize);
-            return list.Select(m => new ChatMessageDto { Id = m.Id, ChatId = m.ChatId, SenderUserId = m.SenderUserId, Content = m.Content, CreatedAt = m.CreatedAt }).ToList();
-        }
-
-        public async Task<ChatInviteDto> InviteAsync(Guid chatId, InviteToChatRequest req)
-        {
-            if (req.InvitedUserId == Guid.Empty) throw new ArgumentException("InvitedUserId is required.");
-
-            var me = await _memberships.GetAsync(chatId, _user.UserId);
-            if (me == null || me.LeftAt != null) throw new InvalidOperationException("Not a member of this chat.");
-
-            var already = await _memberships.GetAsync(chatId, req.InvitedUserId);
-            if (already != null && already.LeftAt == null) throw new InvalidOperationException("User is already in chat.");
-
-            var pending = await _invites.GetPendingInviteAsync(chatId, req.InvitedUserId);
-            if (pending != null) throw new InvalidOperationException("Invite already pending.");
-
-            var invite = new ChatInvite
-            {
-                Id = Guid.NewGuid(),
-                ChatId = chatId,
-                InvitedUserId = req.InvitedUserId,
-                InvitedByUserId = _user.UserId,
-                Status = ChatInviteStatus.Pending,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            await _invites.AddAsync(invite);
-
-            await _invites.SaveChangesAsync();
-
-            var inviteDto = new ChatInviteDto { Id = invite.Id, ChatId = invite.ChatId, InvitedUserId = invite.InvitedUserId, InvitedByUserId = invite.InvitedByUserId, Status = (int)invite.Status, CreatedAt = invite.CreatedAt };
-
-            return inviteDto;
-        }
-
-        public async Task MarkChatReadAsync(MarkChatReadRequest req)
-        {
-            var me = await _memberships.GetAsync(req.ChatId, _user.UserId);
-            if (me == null || me.LeftAt != null) throw new InvalidOperationException("Not a member of this chat.");
+            var me = await _participants.GetAsync(chat.MeetingId, _user.UserId, ct);
+            if (me == null)
+                throw new InvalidOperationException("Not a participant of this meeting.");
 
             me.LastReadAt = req.ReadAt;
-            await _memberships.UpdateAsync(me);
+            await _participants.SaveChangesAsync(ct);
         }
 
-        public async Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req)
+        public async Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req, CancellationToken ct)
         {
             if (req.ChatId == Guid.Empty) throw new ArgumentException("ChatId is required.");
             if (string.IsNullOrWhiteSpace(req.Content)) throw new ArgumentException("Content is required.");
 
-            var me = await _memberships.GetAsync(req.ChatId, _user.UserId);
-            if (me == null || me.LeftAt != null) throw new InvalidOperationException("Not a member of this chat.");
+            var chat = await RequireMeetingParticipantAsync(req.ChatId, ct);
 
             var msg = new ChatMessage
             {
@@ -212,20 +131,71 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
                 CreatedAt = DateTimeOffset.UtcNow
             };
 
-            await _messages.AddAsync(msg);
+            await _messages.AddAsync(msg, ct);
+            await _messages.SaveChangesAsync(ct);
 
-            var members = await _memberships.GetMembersAsync(req.ChatId);
-            var recipients = members
-                .Where(m => m.LeftAt == null && m.UserId != _user.UserId)
-                .Select(m => m.UserId)
-                .Distinct()
-                .ToList();
+            var members = await _participants.GetActiveParticipantIdsAsync(chat.MeetingId, ct);
+            var recipients = members.Where(id => id != _user.UserId).Distinct().ToList();
+            //var recipients = members.Distinct().ToList();
 
-            var dto = new ChatMessageDto { Id = msg.Id, ChatId = msg.ChatId, SenderUserId = msg.SenderUserId, Content = msg.Content, CreatedAt = msg.CreatedAt };
+            var myName = await _userRepo.GetFullNameByIdAsync(_user.UserId, ct);
+            myName ??= _user.FullName ?? "User";
+
+            var dto = new ChatMessageDto
+            {
+                Id = msg.Id,
+                ChatId = msg.ChatId,
+                SenderUserId = msg.SenderUserId,
+                SenderName = myName,
+                Content = msg.Content,
+                CreatedAt = msg.CreatedAt
+            };
 
             await _realtimeNotifier.NotifyChatMessageAsync(req.ChatId, dto, recipients);
 
+            foreach (var userId in recipients)
+            {
+                var preview = dto.Content.Length > 80 ? dto.Content[..80] + "..." : dto.Content;
+
+                var n = new UserNotification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = userId,
+                    Type = NotificationType.ChatMessage,     
+                    Title = "Nova poruka",
+                    Body = $"{dto.SenderName}: {preview}",
+                    IsRead = false,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    MeetingId = chat.MeetingId,
+                    ChatId = dto.ChatId,
+                    ChatMessageId = dto.Id
+                };
+
+                await _notifs.AddAsync(n, ct);
+
+                var dtoNotif = new NotificationDto(
+                    n.Id, n.Type, n.Title, n.Body, n.IsRead, n.CreatedAt,
+                    n.MeetingId, n.MeetingInviteId, n.ChatId, n.ChatMessageId
+                );
+
+                await _realtimeNotifier.NotifyNotificationAsync(userId, dtoNotif, ct);
+            }
+
+            await _notifs.SaveChangesAsync(ct);
+
             return dto;
+        }
+
+        private async Task<Chat> RequireMeetingParticipantAsync(Guid chatId, CancellationToken ct)
+        {
+            var chat = await _chats.GetByIdAsync(chatId, ct)
+                ?? throw new KeyNotFoundException("Chat not found.");
+
+            var me = await _participants.GetAsync(chat.MeetingId, _user.UserId, ct);
+            if (me == null)
+                throw new InvalidOperationException("Not a participant of this meeting.");
+
+            return chat;
         }
     }
 }

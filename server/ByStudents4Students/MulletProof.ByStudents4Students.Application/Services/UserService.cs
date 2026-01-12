@@ -8,7 +8,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Application.Services
 {
@@ -190,6 +190,44 @@ namespace MulletProof.ByStudents4Students.Application.Services
                 throw new NotFoundException("User not found.");
 
             await _userRepo.DeleteAsync(user, ct);
+        }
+
+        public async Task<List<UserProfileDto>> SearchUsersByQueryAsync(Guid currentUserId, UserQuerySearchRequest req, CancellationToken ct)
+        {
+            var query = req.Query?.Trim();
+            if (string.IsNullOrWhiteSpace(query))
+                return new List<UserProfileDto>();
+
+            var limit = Math.Clamp(req.Limit, 1, 50);
+
+            var users = await _userRepo.SearchByFullNameAsync(currentUserId, query, limit, ct);
+
+            return users.Select(u => new UserProfileDto {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                ProfileImageUrl = u.ProfileImageUrl,
+                Gender = u.Gender,
+                City = u.City,
+                UniversityId = u.UniversityId,
+                UniversityName = u.University?.Name ?? string.Empty,
+                FacultyId = u.FacultyId,
+                FacultyName = u.Faculty?.Name ?? string.Empty,
+                StudyProgramId = u.StudyProgramId,
+                StudyProgramName = u.StudyProgram?.Name ?? string.Empty,
+                StudyYearId = u.StudyYearId,
+                StudyYearCode = u.StudyYear?.Code ?? string.Empty
+            }).ToList();
+        }
+        
+        public async Task<UserStatusDto> GetStatusAsync(Guid userId)
+        {
+            return await _userRepo.GetStatusAsync(userId);
+        }
+
+        public async Task ChangeStatusAsync(Guid userId, UserStatus userStatus)
+        {
+            await _userRepo.ChangeStatusAsync(userId, userStatus);
         }
     }
 }
