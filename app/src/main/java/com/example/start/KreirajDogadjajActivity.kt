@@ -32,7 +32,6 @@ class KreirajDogadjajActivity : AppCompatActivity() {
         val btnKreiraj = findViewById<Button>(R.id.btnKreiraj)
         val btnSastanak = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSastanak)
 
-        // Postavljanje pickera (isti metod kao u SastanakActivity)
         setupDateTimePickers(etDatum, etVreme)
 
         btnSastanak.setOnClickListener {
@@ -50,7 +49,6 @@ class KreirajDogadjajActivity : AppCompatActivity() {
             }
 
             try {
-                // 1. Parsiramo izabrani datum i vreme u Calendar objekat
                 val dateParts = pickedDateIso!!.split("-") // YYYY-MM-DD
                 val timeParts = pickedTimeIso!!.split(":") // HH:mm
 
@@ -59,12 +57,10 @@ class KreirajDogadjajActivity : AppCompatActivity() {
                     timeParts[0].toInt(), timeParts[1].toInt(), 0)
                 calendar.set(Calendar.MILLISECOND, 0)
 
-                // 2. Formatiramo StartTime (ISO 8601)
                 val sdf = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
                 sdf.timeZone = TimeZone.getTimeZone("UTC")
                 val startTimeIso = sdf.format(calendar.time)
 
-                // 3. Dodajemo tačno 2 sata za EndTime
                 calendar.add(Calendar.HOUR_OF_DAY, 2)
                 val endTimeIso = sdf.format(calendar.time)
 
@@ -76,7 +72,7 @@ class KreirajDogadjajActivity : AppCompatActivity() {
                     startTime = startTimeIso,
                     endTime = endTimeIso,
                     location = location,
-                    universityId = "97795f66-dc41-4622-8c01-050cf3590fa9", // FIX: Proveri da li ovaj ID postoji u bazi!
+                    universityId = "97795f66-dc41-4622-8c01-050cf3590fa9",
                     optionIds = emptyList()
                 )
                 val sessionManager = SessionManager(this)
@@ -89,7 +85,6 @@ class KreirajDogadjajActivity : AppCompatActivity() {
 
                 lifecycleScope.launch {
                     try {
-                        // 2. VAŽNO: Dodaj prefiks "Bearer " ispred tokena
                         val authHeader = "Bearer $token"
 
                         val resp = RetrofitInstance.api.createEvent( request)
@@ -98,7 +93,6 @@ class KreirajDogadjajActivity : AppCompatActivity() {
                             Toast.makeText(this@KreirajDogadjajActivity, "Uspeh!", Toast.LENGTH_SHORT).show()
                             finish()
                         } else {
-                            // Ako dobiješ 401, token je nevažeći. Ako je 500, proveri bazu.
                             val errorMsg = resp.errorBody()?.string()
                             android.util.Log.e("API_ERROR", "Status: ${resp.code()} | Body: $errorMsg")
                             Toast.makeText(this@KreirajDogadjajActivity, "Greška servera!", Toast.LENGTH_LONG).show()
