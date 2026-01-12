@@ -322,7 +322,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
                 val searchText = s.toString()
                 val users = viewModel.otherUsers.value ?: emptyList()
                 userAdapter.updateUsers(users.filter {
-                    it.firstName.contains(searchText, ignoreCase = true) ||
+                    it.firstName!!.contains(searchText, ignoreCase = true) ||
                             it.lastName?.contains(searchText, ignoreCase = true) == true
                 })
             }

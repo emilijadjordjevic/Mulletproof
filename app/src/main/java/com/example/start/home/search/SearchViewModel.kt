@@ -37,7 +37,7 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
                     val user = response.body()
                     _currentUser.value = user
 
-                    user?.let { fetchUsersExceptMe(it.id) }
+                    user?.let { fetchUsersExceptMe(it.id!!) }
                 } else {
                     _error.value = "Error: ${response.code()}"
                 }

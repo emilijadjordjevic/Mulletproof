@@ -73,7 +73,7 @@ class HomeProfileActivity : AppCompatActivity() {
                 .setPositiveButton("Da") { _, _ ->
                     lifecycleScope.launch {
                         try {
-                            val response = RetrofitInstance.api.blockUser(currentUserId, user.id)
+                            val response = RetrofitInstance.api.blockUser(currentUserId, user.id!!)
                             if (response.isSuccessful) {
                                 Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
                                 finish() // Zatvori profil jer je korisnik blokiran
@@ -96,7 +96,7 @@ class HomeProfileActivity : AppCompatActivity() {
 
             lifecycleScope.launch {
                 try {
-                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, user.id)
+                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, user.id!!)
                     if (response.isSuccessful) {
                         Toast.makeText(this@HomeProfileActivity, "Zahtev poslat!", Toast.LENGTH_SHORT).show()
                         btnCreateMeeting.text = "Zahtev poslat"
