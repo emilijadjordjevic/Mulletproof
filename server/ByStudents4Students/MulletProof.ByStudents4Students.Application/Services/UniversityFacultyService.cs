@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using MulletProof.ByStudents4Students.Application.DTOs.Search;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
@@ -11,14 +12,16 @@ namespace MulletProof.ByStudents4Students.Application.Services
         IFacultyRepository _repo;
         IStudyProgramRepository _studyProgramRepository;
         IStudyYearRepository _studyYearRepository;
+        IUniversityRepository _universityRepository;
         IMapper _mapper;
 
-        public UniversityFacultyService(IFacultyRepository repo, IMapper mapper, IStudyProgramRepository studyProgramRepository, IStudyYearRepository studyYearRepository)
+        public UniversityFacultyService(IFacultyRepository repo, IMapper mapper, IStudyProgramRepository studyProgramRepository, IStudyYearRepository studyYearRepository, IUniversityRepository universityRepository)
         {
             _repo = repo;
             _mapper = mapper;
             _studyProgramRepository = studyProgramRepository;
             _studyYearRepository = studyYearRepository;
+            _universityRepository = universityRepository;
         }
 
         public async Task<List<StudyProgramDto>> GetStudyProgramsForFacultyAsync(Guid facultyId)
@@ -51,5 +54,19 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             return dto;
         }
+
+        public async Task<List<SearchOptionDto>> GetAllUniversitiesAsync()
+        {
+            var universities = await _universityRepository.GetAllAsync();
+            return _mapper.Map<List<SearchOptionDto>>(universities);
+        }
+
+        // 2. Dobijanje fakulteta za izabrani univerzitet
+        public async Task<List<SearchOptionDto>> GetFacultiesByUniversityIdAsync(Guid universityId)
+        {
+            var faculties = await _repo.GetByUniversityIdAsync(universityId);
+            return _mapper.Map<List<SearchOptionDto>>(faculties);
+        }
+
     }
 }

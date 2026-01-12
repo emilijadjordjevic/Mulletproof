@@ -135,6 +135,7 @@ builder.Services.AddScoped<IUserSearchService, UserSearchService>();
 builder.Services.AddScoped<IMeetingService, MeetingService>();
 builder.Services.AddScoped<IMeetingInviteService, MeetingInviteService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IUniversityRepository, UniversityRepository>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
@@ -169,6 +170,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<UserMappingProfile>();
     cfg.AddProfile<FacultyUniversityProfile>();
     cfg.AddProfile<UserMappingProfile>();
+    cfg.AddProfile<SearchMappingProfile>();
 });
 
 

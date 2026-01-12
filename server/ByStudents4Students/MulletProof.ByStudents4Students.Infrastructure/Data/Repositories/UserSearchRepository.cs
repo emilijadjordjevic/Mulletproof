@@ -20,6 +20,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             IQueryable<User> query = _context.Users
                 .Include(u => u.University)
                 .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)      
+                .Include(u => u.StudyYear)         
                 .Include(u => u.UserOptions);
 
             query = query.Where(u => u.Id != currentUserId);
