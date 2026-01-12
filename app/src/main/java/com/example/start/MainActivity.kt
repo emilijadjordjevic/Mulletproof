@@ -2,6 +2,7 @@ package com.example.start
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import androidx.cardview.widget.CardView
@@ -82,6 +83,7 @@ class MainActivity : AppCompatActivity() {
         btnStart.setOnClickListener {
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
+            finish()
         }
 
         val logoCard: CardView = findViewById(R.id.logoCard)
@@ -94,15 +96,13 @@ class MainActivity : AppCompatActivity() {
         val sessionManager = SessionManager(this)
         val token = sessionManager.getToken()
 
+        Log.d("APILogina", "JWT=${token?.length}")
+
         if (!token.isNullOrEmpty()) {
-
-            val intent = Intent(this, HomeActivity::class.java)
-            startActivity(intent)
-        } else {
-
-            val intent = Intent(this, LoginActivity::class.java)
-            startActivity(intent)
+            // Only auto-redirect if they are already logged in
+            startActivity(Intent(this, HomeActivity::class.java))
+            finish()
         }
-        finish()
+//        finish()
     }
 }

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/gradient">
+    android:background="#F5F3FF">
 
     <include
         android:id="@+id/headerBlock"
@@ -74,13 +74,14 @@
                 android:layout_marginTop="20.dp"
                 android:layout_marginBottom="20.dp"
                 app:cardCornerRadius="16.dp"
-                app:cardElevation="4.dp">
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20.dp">
+                    android:padding="20.dp"
+                    android:background="@color/white">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -97,12 +98,15 @@
                         android:background="@drawable/edit_text_bg"
                         android:hint="@string/unesi_naslov"
                         android:paddingStart="12.dp"
-                        android:inputType="textCapSentences" />
+                        android:inputType="textCapSentences"
+                        android:textColor="#111111"
+                        android:textSize="16dp"
+                        android:textColorHint="#888888" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="15.dp"
+                        android:layout_marginTop="15dp"
                         android:orientation="horizontal"
                         android:weightSum="2">
 
@@ -110,18 +114,30 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_marginEnd="8.dp"
+                            android:layout_marginEnd="8dp"
                             android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/datum" android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/datum"
+                                android:textStyle="bold"
+                                android:textColor="#333" />
+
                             <EditText
                                 android:id="@+id/etDatum"
                                 android:layout_width="match_parent"
-                                android:layout_height="50.dp"
-                                android:layout_marginTop="5.dp"
+                                android:layout_height="50dp"
+                                android:layout_marginTop="5dp"
                                 android:background="@drawable/edit_text_bg"
                                 android:focusable="false"
-                                android:hint="DD.MM.GGGG."
-                                android:paddingStart="12.dp" />
+                                android:clickable="true"
+                                android:cursorVisible="false"
+                                android:hint="YYYY-MM-DD"
+                                android:paddingStart="12dp"
+                                android:textColor="#111111"
+                                android:textColorHint="#888888"
+                                android:textSize="16dp"/>
                         </LinearLayout>
 
                         <LinearLayout
@@ -129,20 +145,32 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/vreme" android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/vreme"
+                                android:textStyle="bold"
+                                android:textColor="#333" />
+
                             <EditText
                                 android:id="@+id/etVreme"
                                 android:layout_width="match_parent"
-                                android:layout_height="50.dp"
-                                android:layout_marginTop="5.dp"
+                                android:layout_height="50dp"
+                                android:layout_marginTop="5dp"
                                 android:background="@drawable/edit_text_bg"
+                                android:clickable="true"
                                 android:focusable="false"
-                                android:hint="00:00"
-                                android:paddingStart="12.dp" />
+                                android:cursorVisible="false"
+                                android:hint="HH:MM"
+                                android:paddingStart="12dp"
+                                android:textColor="#111111"
+                                android:textColorHint="#888888"
+                                android:textSize="16dp"/>
                         </LinearLayout>
                     </LinearLayout>
 
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15.dp" android:text="@string/lokacija" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15.dp" android:text="@string/lokacija" android:textStyle="bold" android:textColor="#333"/>
                     <EditText
                         android:id="@+id/etLokacija"
                         android:layout_width="match_parent"
@@ -150,9 +178,12 @@
                         android:layout_marginTop="5.dp"
                         android:background="@drawable/edit_text_bg"
                         android:hint="@string/unesi_lokaciju"
-                        android:paddingStart="12.dp" />
+                        android:paddingStart="12.dp"
+                        android:textColor="#111111"
+                        android:textSize="16dp"
+                        android:textColorHint="#888888" />
 
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15.dp" android:text="@string/opis" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15.dp" android:text="@string/opis" android:textStyle="bold" android:textColor="#333" />
                     <EditText
                         android:id="@+id/etOpis"
                         android:layout_width="match_parent"
@@ -162,15 +193,41 @@
                         android:gravity="top"
                         android:hint="@string/unesite_opis_d"
                         android:padding="12.dp"
-                        android:inputType="textMultiLine" />
+                        android:inputType="textMultiLine"
+                        android:textColor="#111111"
+                        android:textSize="16dp"
+                        android:textColorHint="#888888" />
 
-                    <CheckBox
-                        android:id="@+id/cbJavni"
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="15.dp"
-                        android:text="@string/javni_dogadjaj"
-                        android:buttonTint="@color/purple_figma" />
+                        android:layout_marginTop="15dp"
+                        android:text="Kategorija"
+                        android:textStyle="bold"
+                        android:textColor="#333" />
+
+                    <Spinner
+                        android:id="@+id/spCategory"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/edit_text_bg" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="15dp"
+                        android:text="Tip aktivnosti"
+                        android:textStyle="bold"
+                        android:textColor="#333" />
+
+                    <Spinner
+                        android:id="@+id/spOption"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/edit_text_bg" />
+
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnKreiraj"
@@ -180,6 +237,7 @@
                         android:backgroundTint="#5A0C69"
                         android:text="@string/kreiraj_dogadjaj"
                         android:textStyle="bold"
+                        android:textColor="@color/white"
                         app:cornerRadius="12.dp" />
 
                 </LinearLayout>

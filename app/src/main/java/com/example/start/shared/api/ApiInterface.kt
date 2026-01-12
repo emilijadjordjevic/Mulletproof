@@ -1,5 +1,6 @@
 package com.example.start.shared.api
 
+import com.example.start.CreateEventRequest
 import com.example.start.shared.data_classes.responses.ApiResponse
 import com.example.start.shared.data_classes.dtos.CompleteProfileDto
 import com.example.start.shared.data_classes.dtos.EmailRequest
@@ -17,6 +18,7 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.example.start.auth.login.LoginDto
 import com.example.start.home.homepage.UserProfileDto1
+import com.example.start.shared.data_classes.dtos.BlokiraniKorisnikResponse
 import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
@@ -26,6 +28,7 @@ import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
+import com.example.start.shared.data_classes.dtos.User
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.dtos.joinRequests.PendingJoinRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
@@ -34,6 +37,7 @@ import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
+import com.example.start.shared.data_classes.dtos.search.SearchOption
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
 import retrofit2.Call
@@ -41,6 +45,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
@@ -49,6 +54,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
+
 
 interface ApiInterface {
     @Headers("Content-Type: application/json")
@@ -164,6 +170,7 @@ interface ApiInterface {
         @Query("city") city: String?,
         @Query("universityId") universityId: String?
     ): Response<List<UserProfileDto1>>
+
     @GET("api/users/me/options")
     suspend fun getMyOptionIds(): Response<List<Int>>
     @POST("api/users/me/change-password")
@@ -254,6 +261,8 @@ interface ApiInterface {
     @DELETE("api/users/{id}")
     fun deleteUser(@Path("id") userId: String): Call<Void>
 
+    @DELETE("api/users/me")
+    fun deleteAccount(): Call<Void>
     // user filter
     @POST("api/users/search")
     suspend fun searchUsers(
@@ -284,4 +293,36 @@ interface ApiInterface {
         @Path("chatId") chatId: String,
         @Body body: InviteToChatRequest
     ): ChatInviteDto
+
+    @GET("api/users/search/universities")
+    suspend fun getUniversities(): Response<List<SearchOption>>
+
+    @GET("api/users/search/universities/{universityId}/faculties")
+    suspend fun getFaculties(@Path("universityId") universityId: String): Response<List<SearchOption>>
+
+    @GET("api/users/search/faculties/{facultyId}/programs")
+    suspend fun getPrograms(@Path("facultyId") facultyId: String): Response<List<SearchOption>>
+
+    @GET("api/users/search/programs/{programId}/years")
+    suspend fun getYears(@Path("programId") programId: String): Response<List<SearchOption>>
+
+    @GET("api/users/search/activities")
+    suspend fun getActivities(): Response<List<SearchOption>>
+
+    @DELETE("api/relationships/{userId}/block/{targetUserId}")
+    suspend fun unblockUser(
+        @Path("userId") userId: String,
+        @Path("targetUserId") targetUserId: String
+    ): Response<Unit>
+
+    @POST("/api/events")
+    suspend fun createEvent(
+        @Query("userId") userId: String?,
+        @Body request: CreateEventRequest
+    ): Response<Void>
+
+    @GET("api/relationships/{userId}/blocked")
+    suspend fun getBlockedUsers(
+        @Path("userId") userId: String
+    ) : Response<List<BlokiraniKorisnikResponse>>
 }

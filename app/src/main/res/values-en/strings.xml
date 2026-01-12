@@ -61,6 +61,7 @@
 
     <!-- JEZIK  -->
     <string name="zeljeni_jezik">Select the desired language</string>
+    <string name="jezik">Language</string>
 
     <!-- PROMENA JEZIKA -->
     <string name="sigurna_lozinka">Your password must be secure and unique</string>

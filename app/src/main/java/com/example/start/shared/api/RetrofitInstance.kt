@@ -5,7 +5,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitInstance{
-    public const val BASE_URL = "http://192.168.0.36:5050/"
+    public const val BASE_URL = "http://softeng.pmf.kg.ac.rs:10000/"
     private lateinit var appContext: Context
 
     fun init(context: Context) {

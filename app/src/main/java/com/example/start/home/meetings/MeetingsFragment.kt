@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -80,6 +81,25 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
         // default
         switchTab(Tab.MY)
+
+        addMeetingFab.setOnClickListener {
+            val intent = Intent(requireContext(), KreirajSastanakActivity::class.java)
+            startActivity(intent)
+        }
+
+
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje aplikacije")
+                    .setMessage("Da li ste sigurni da želite da izađete? ")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish()
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
     }
 
     override fun onResume() {

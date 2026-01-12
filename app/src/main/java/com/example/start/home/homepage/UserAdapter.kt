@@ -41,6 +41,7 @@ class UserAdapter(
 
         val imageUrl = user.profileImageUrl?.let {
             "http://softeng.pmf.kg.ac.rs:10000$it"
+//            "http://192.168.1.50:5050$it"
         }
 
         Glide.with(holder.itemView)

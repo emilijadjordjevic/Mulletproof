@@ -64,13 +64,16 @@ class HomeProfileActivity : AppCompatActivity() {
 
         // BLOCK todo kad se poveze backend
         btnBlock.setOnClickListener {
+            if(currentUserId == user.id){
+                Toast.makeText(this, "Ne možete blokirati sebe.", Toast.LENGTH_SHORT).show()
+            }
             android.app.AlertDialog.Builder(this)
                 .setTitle("Blokiranje")
                 .setMessage("Da li ste sigurni da želite da blokirate ovog korisnika?")
                 .setPositiveButton("Da") { _, _ ->
                     lifecycleScope.launch {
                         try {
-                            val response = RetrofitInstance.api.blockUser(currentUserId, user.id)
+                            val response = RetrofitInstance.api.blockUser(currentUserId, user.id!!)
                             if (response.isSuccessful) {
                                 Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
                                 finish() // Zatvori profil jer je korisnik blokiran
@@ -93,7 +96,7 @@ class HomeProfileActivity : AppCompatActivity() {
 
             lifecycleScope.launch {
                 try {
-                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, user.id)
+                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, user.id!!)
                     if (response.isSuccessful) {
                         Toast.makeText(this@HomeProfileActivity, "Zahtev poslat!", Toast.LENGTH_SHORT).show()
                         btnCreateMeeting.text = "Zahtev poslat"
@@ -141,7 +144,8 @@ class HomeProfileActivity : AppCompatActivity() {
         val profileImage = findViewById<ImageView>(R.id.profileImage)
 
         val imageUrl = user.profileImageUrl?.let {
-            "http://192.168.1.12:5050$it"
+            "http://softeng.pmf.kg.ac.rs:10000$it"
+//            "http://192.168.1.50:5050$it"
         }
 
         Log.d("imggg", imageUrl.toString())

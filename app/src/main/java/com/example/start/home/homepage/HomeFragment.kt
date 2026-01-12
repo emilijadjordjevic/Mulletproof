@@ -16,6 +16,7 @@ import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import de.hdodenhof.circleimageview.CircleImageView
 import android.widget.FrameLayout
+import androidx.activity.OnBackPressedCallback
 import com.example.start.NotifikacijeActivity
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -51,6 +52,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 Log.d("Greska", it)
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
         }
+
+
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje aplikacije")
+                    .setMessage("Da li ste sigurni da želite da izađete? ")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish()
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
     }
 
     private fun updateHeader(user: UserProfileDto1) {
@@ -67,6 +82,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val imageUrl = user.profileImageUrl?.let {
             "http://softeng.pmf.kg.ac.rs:10000$it"
+//            "http://192.168.1.50:5050$it"
         }
 
         Glide.with(requireContext()).load(imageUrl).error(R.drawable.account_pic).circleCrop().into(profileImage)

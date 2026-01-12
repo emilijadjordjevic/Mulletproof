@@ -82,10 +82,16 @@ class HomeActivity : AppCompatActivity() {
         bottomNav.selectedItemId = R.id.navigation_home
     }
 
+//    private fun showFragment(fragment: androidx.fragment.app.Fragment) {
+//        val transaction = supportFragmentManager.beginTransaction()
+//        supportFragmentManager.fragments.forEach { transaction.hide(it) }
+//        transaction.show(fragment)
+//        transaction.commit()
+//    }
+
     private fun showFragment(fragment: androidx.fragment.app.Fragment) {
-        val transaction = supportFragmentManager.beginTransaction()
-        supportFragmentManager.fragments.forEach { transaction.hide(it) }
-        transaction.show(fragment)
-        transaction.commit()
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment)
+            .commit()
     }
 }

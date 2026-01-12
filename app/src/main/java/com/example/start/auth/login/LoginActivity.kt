@@ -51,7 +51,10 @@ class LoginActivity : AppCompatActivity() {
                         }
                         val session = SessionManager(this@LoginActivity)
                         session.saveToken(jwt)
-                        Log.d("API", "JWT saved, len=${jwt.length}")
+
+
+                        session.saveEmail(email)
+                        Log.d("APILogin", "JWT saved, len=${jwt.length}")
 
                         lifecycleScope.launch {
                             try {
@@ -119,7 +122,10 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             //val intent = Intent(this, TipoviActivity::class.java)
             //startActivity(intent)
-            startLogin("49-2022@pmf.kg.ac.rs", "ema")
+            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
+
+
+
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)

@@ -12,6 +12,7 @@ import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.search.SearchOption
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.ApiResponse
 import com.example.start.shared.data_classes.responses.MessageResponse
@@ -68,4 +69,26 @@ class UserRepository(private val api: ApiInterface) {
 
     suspend fun searchUsersByQuery(body: UserQuerySearchRequestDto): Response<List<UserProfileDto>> =
         api.searchUsersByQuery(body)
+
+    suspend fun getUniversities(): Response<List<SearchOption>> {
+        return api.getUniversities()
+    }
+
+    suspend fun getFaculties(uniId: String): Response<List<SearchOption>> {
+        return api.getFaculties(uniId)
+    }
+
+    suspend fun getPrograms(facId: String): Response<List<SearchOption>> {
+        return api.getPrograms(facId)
+    }
+
+    suspend fun getYears(progId: String): Response<List<SearchOption>> {
+        return api.getYears(progId)
+    }
+
+    // Za aktivnosti (kategorije)
+    suspend fun getCategoryOptions(categoryId: Int): Response<List<SearchOption>> {
+        // Iako šalješ 1, API vraća Response<List<SearchOption>>
+        return api.getActivities()
+    }
 }

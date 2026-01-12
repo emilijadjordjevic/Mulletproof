@@ -11,6 +11,8 @@ class UserProfileViewModel : ViewModel() {
     val profile: LiveData<UserProfileDto> = _profile
 
     fun loadProfile() {
+        // Ako već imamo profil, ne šalji mrežni zahtev ponovo
+        if (_profile.value != null) return
         viewModelScope.launch {
             try {
                 val response = RetrofitInstance.api.getMe()

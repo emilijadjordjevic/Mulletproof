@@ -7,7 +7,11 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import kotlinx.coroutines.launch
 
 class HomeViewModel(private val repo: UserRepository) : ViewModel() {
+    init {
+        // Ovo se pokreće čim se ViewModel kreira
 
+        fetchCurrentUser()
+    }
     private val _currentUser = MutableLiveData<UserProfileDto1?>()
     val currentUser: LiveData<UserProfileDto1?> = _currentUser
 
@@ -26,7 +30,7 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
                 if (response.isSuccessful) {
                     val user = response.body()
                     _currentUser.value = user
-
+                    Log.d("greska", response.body().toString())
                     // Fetch filtered users automatically
                     user?.let { fetchFilteredUsers(it) }
                 } else {
@@ -42,8 +46,8 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
         viewModelScope.launch {
             try {
 
-                val response = repo.getFilteredUsers(user.id, user.city, user.universityId)
-                Log.d("greska", response.toString())
+                val response = repo.getFilteredUsers(user.id!!, user.city, user.universityId)
+                Log.d("greska", response.body().toString())
                 if (response.isSuccessful) {
                     _filteredUsers.value = response.body() ?: emptyList()
                 } else {

@@ -1,10 +1,12 @@
 package com.example.start.home.settings
+
 import androidx.recyclerview.widget.RecyclerView
 import android.widget.ImageView
 import android.widget.TextView
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.SwitchCompat
 import com.example.start.R
 
 class PodesavanjaAdapter(
@@ -16,6 +18,7 @@ class PodesavanjaAdapter(
         val icon: ImageView = view.findViewById(R.id.icon)
         val title: TextView = view.findViewById(R.id.title)
         val arrow: ImageView = view.findViewById(R.id.arrow)
+        val switchSetting: SwitchCompat = view.findViewById(R.id.switchSetting)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -36,11 +39,33 @@ class PodesavanjaAdapter(
         holder.icon.setImageResource(item.icon)
         holder.title.text = item.title
 
-        holder.itemView.setOnClickListener { onClick(item) }
-    }
+        if (item.isSwitch) {
+            holder.arrow.visibility = View.GONE
+            holder.switchSetting.visibility = View.VISIBLE
 
+            holder.switchSetting.setOnCheckedChangeListener(null)
+            holder.switchSetting.isChecked = item.isChecked
+
+            holder.switchSetting.setOnCheckedChangeListener { _, isChecked ->
+                item.isChecked = isChecked
+                onClick(item)
+            }
+
+            holder.itemView.setOnClickListener {
+                holder.switchSetting.toggle()
+            }
+        } else {
+            holder.arrow.visibility = View.VISIBLE
+            holder.switchSetting.visibility = View.GONE
+
+            holder.itemView.setOnClickListener { onClick(item) }
+        }
+    }
 
     override fun getItemCount() = items.size
 }
 
-data class SettingItem(val title: String, val icon: Int)
+data class SettingItem(val title: String,
+                       val icon: Int,
+                       val isSwitch: Boolean = false,
+                       var isChecked: Boolean = false)

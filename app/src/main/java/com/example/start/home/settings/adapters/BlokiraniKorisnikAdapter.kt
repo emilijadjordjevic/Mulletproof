@@ -6,11 +6,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
-import com.example.start.shared.data_classes.dtos.BlokiraniKorisnik
+import com.example.start.home.homepage.UserProfileDto1
+import com.example.start.shared.data_classes.dtos.BlokiraniKorisnikResponse
 
-class BlokiraniKorisnikAdapter(private val items: List<BlokiraniKorisnik>,
-                               private val onUnblock: (BlokiraniKorisnik) -> Unit) : RecyclerView.Adapter<BlokiraniKorisnikAdapter.ViewHolder>()  {class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-
+class BlokiraniKorisnikAdapter(private val items: List<BlokiraniKorisnikResponse>,
+                               private val onUnblock: (BlokiraniKorisnikResponse) -> Unit) : RecyclerView.Adapter<BlokiraniKorisnikAdapter.ViewHolder>()  {class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
 
 
 
@@ -31,10 +31,13 @@ class BlokiraniKorisnikAdapter(private val items: List<BlokiraniKorisnik>,
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
 
-        holder.name.text = item.imePrezime
-        holder.year.text = item.godina
-        holder.faculty.text = item.fakultet
-        holder.city.text = item.grad
+        // Pošto response ima samo username, koristimo njega
+        holder.name.text = item.username
+
+        // Ostala polja sakrij ili postavi fixni tekst jer ih nemaš u response-u
+        holder.year.text = "Blokiran korisnik"
+        holder.faculty.visibility = View.GONE
+        holder.city.visibility = View.GONE
 
         holder.unblock.setOnClickListener {
             onUnblock(item)

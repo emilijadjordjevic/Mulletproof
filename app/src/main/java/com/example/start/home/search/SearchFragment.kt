@@ -4,16 +4,13 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.Spinner
-import android.widget.TextView
-import android.widget.Toast
+import android.view.ViewGroup
+import android.widget.*
+import androidx.activity.OnBackPressedCallback
 import androidx.cardview.widget.CardView
+import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -24,127 +21,326 @@ import com.example.start.home.homepage.UserAdapter
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
-import com.example.start.shared.data_classes.dtos.UserProfileDto
-import de.hdodenhof.circleimageview.CircleImageView
-import androidx.core.view.isGone
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.search.SearchOption
+import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.storage.SessionManager
+import de.hdodenhof.circleimageview.CircleImageView
+import androidx.core.view.isVisible
 
-class SearchFragment : Fragment(R.layout.fragment_home) {
+class SearchFragment : Fragment(R.layout.fragment_search) {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var userAdapter: UserAdapter
     private lateinit var viewModel: SearchViewModel
 
+    private lateinit var filterPanel: NestedScrollView
+    private lateinit var viewDimmer: View
+
+
+    private lateinit var spinnerCity: Spinner
+    private lateinit var spinnerActivity: Spinner
+    private lateinit var spinnerUni: Spinner
+    private lateinit var spinnerFaculty: Spinner
+    private lateinit var spinnerProgram: Spinner
+    private lateinit var spinnerYear: Spinner
+    private var selectedGender: Gender? = null
+
+
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
+        val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)
+        filterPanel = view.findViewById(R.id.filterPanel)
+        viewDimmer = view.findViewById(R.id.viewDimmer)
+        val etSearch = view.findViewById<EditText>(R.id.etSearch)
+        val btnApplyFull = view.findViewById<Button>(R.id.btnApplyFull)
+        val btnCloseFilter = view.findViewById<ImageView>(R.id.btnCloseFilter)
+        val btnMale = view.findViewById<Button>(R.id.btnMaleFull)
+        val btnFemale = view.findViewById<Button>(R.id.btnFemaleFull)
+
+
+        spinnerCity = view.findViewById(R.id.spinnerCityFull)
+        spinnerActivity = view.findViewById(R.id.spinnerActivityFull)
+        spinnerUni = view.findViewById(R.id.spinnerUni)
+        spinnerFaculty = view.findViewById(R.id.spinnerFaculty)
+        spinnerProgram = view.findViewById(R.id.spinnerLevel) // U XML-u ti je ID spinnerLevel za programe
+        spinnerYear = view.findViewById(R.id.spinnerYear)
+
         recyclerView = view.findViewById(R.id.usersRecyclerView)
+
+
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         userAdapter = UserAdapter(mutableListOf())
         recyclerView.adapter = userAdapter
 
+
         val repo = UserRepository(RetrofitInstance.api)
         viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
 
-        // Observe current user for header
-        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
-            user?.let { updateHeader(it) }
+
+        setupObservers()
+
+
+        if (viewModel.currentUser.value == null) viewModel.fetchCurrentUser()
+        viewModel.loadInitialData() // Učitava univerzitete i aktivnosti
+
+
+        val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad", "Novi Pazar")
+
+        val cityAdapter = object : ArrayAdapter<String>(requireContext(), android.R.layout.simple_spinner_item, gradovi) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.setTextColor(resources.getColor(R.color.purple_figma, null))
+                return v
+            }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = LayoutInflater.from(context).inflate(R.layout.spinner_dropdown_item, parent, false) as TextView
+                view.text = gradovi[position]
+                return view
+            }
+        }
+        spinnerCity.adapter = cityAdapter
+
+//        spinnerCity.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
+
+
+        setupChainListeners()
+
+
+        setupFilterPanelUI(cvFilterToggle, btnCloseFilter)
+
+
+        setupSearchTextWatcher(etSearch)
+
+
+        btnApplyFull.setOnClickListener {
+            applyFilters()
         }
 
-        // Observe other users for RecyclerView
-        viewModel.otherUsers.observe(viewLifecycleOwner) { users ->
-            userAdapter.updateUsers(users)
-        }
+        btnMale.setOnClickListener {
+            if (selectedGender == Gender.Male) {
 
-        // Observe errors
-        viewModel.error.observe(viewLifecycleOwner) { error ->
-            error?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
-        }
-
-        if (viewModel.currentUser.value == null) {
-            viewModel.fetchCurrentUser()
-        }
-
-
-
-        val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)
-        val cvFilterDetails = view.findViewById<CardView>(R.id.cvFilterDetails)
-        val ivFilterArrow = view.findViewById<ImageView>(R.id.ivFilterArrow)
-        val etSearch = view.findViewById<EditText>(R.id.etSearch)
-        val btnApplyFilters = view.findViewById<Button>(R.id.btnApplyFilters)
-        val spinnerCity = view.findViewById<Spinner>(R.id.spinnerCity)
-
-        // Setup Spinnera
-        val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad")
-        val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
-        spinnerCity?.adapter = spinnerAdapter
-
-        // 1. Logika za širenje filtera (Bezbednija provera)
-        cvFilterToggle?.setOnClickListener {
-            if (cvFilterDetails?.visibility == View.GONE) {
-                cvFilterDetails.visibility = View.VISIBLE
-                ivFilterArrow?.rotation = 180f
+                selectedGender = null
+                btnMale.setBackgroundResource(R.drawable.gender_button_default)
+                btnMale.setTextColor(resources.getColor(R.color.black))
             } else {
-                cvFilterDetails?.visibility = View.GONE
-                ivFilterArrow?.rotation = 0f
+                selectedGender = Gender.Male
+
+                btnMale.setBackgroundResource(R.drawable.gender_button_selected)
+                btnMale.setTextColor(resources.getColor(R.color.white))
+
+                btnFemale.setBackgroundResource(R.drawable.gender_button_default)
+                btnFemale.setTextColor(resources.getColor(R.color.black))
             }
         }
 
-        // 2. Real-time pretraga
-        etSearch?.addTextChangedListener(object : TextWatcher {
+        btnFemale.setOnClickListener {
+            if (selectedGender == Gender.Female) {
+                selectedGender = null
+                btnFemale.setBackgroundResource(R.drawable.gender_button_default)
+                btnFemale.setTextColor(resources.getColor(R.color.black))
+            } else {
+                selectedGender = Gender.Female
+                // Oboji žensko dugme u ljubičasto, a muško vrati na default
+                btnFemale.setBackgroundResource(R.drawable.gender_button_selected)
+                btnFemale.setTextColor(resources.getColor(R.color.white))
+
+                btnMale.setBackgroundResource(R.drawable.gender_button_default)
+                btnMale.setTextColor(resources.getColor(R.color.black))
+            }
+        }
+
+
+        // Back Handling
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (filterPanel.isVisible) {
+                    closeFilter()
+                } else {
+                    isEnabled = false
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+    }
+
+    private fun setupObservers() {
+        viewModel.currentUser.observe(viewLifecycleOwner) { it?.let { updateHeader(it) } }
+        viewModel.otherUsers.observe(viewLifecycleOwner) { userAdapter.updateUsers(it) }
+        viewModel.error.observe(viewLifecycleOwner) {
+            it?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+        }
+
+        viewModel.universities.observe(viewLifecycleOwner) {
+            setupSearchOptionSpinner(spinnerUni, it, "Izaberi univerzitet")
+        }
+        viewModel.faculties.observe(viewLifecycleOwner) {
+            setupSearchOptionSpinner(spinnerFaculty, it, "Izaberi fakultet")
+        }
+        viewModel.programs.observe(viewLifecycleOwner) {
+            setupSearchOptionSpinner(spinnerProgram, it, "Izaberi program")
+        }
+        viewModel.years.observe(viewLifecycleOwner) {
+            setupSearchOptionSpinner(spinnerYear, it, "Izaberi godinu")
+        }
+        viewModel.activities.observe(viewLifecycleOwner) {
+            setupSearchOptionSpinner(spinnerActivity, it, "Izaberi aktivnost")
+        }
+    }
+
+
+
+    private fun setupChainListeners() {
+
+        spinnerUni.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
+                val selected = spinnerUni.selectedItem as? SearchOption
+                if (selected != null && selected.id.isNotEmpty()) {
+                    viewModel.loadFaculties(selected.id)
+                } else {
+                    // Ako se vrati na "Izaberi...", isprazni sve ispod
+                    clearSpinner(spinnerFaculty, "Izaberi fakultet")
+                    clearSpinner(spinnerProgram, "Izaberi program")
+                    clearSpinner(spinnerYear, "Izaberi godinu")
+                }
+            }
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+
+
+        spinnerFaculty.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
+                val selected = spinnerFaculty.selectedItem as? SearchOption
+                if (selected != null && selected.id.isNotEmpty()) {
+                    viewModel.loadPrograms(selected.id)
+                } else {
+                    clearSpinner(spinnerProgram, "Izaberi program")
+                    clearSpinner(spinnerYear, "Izaberi godinu")
+                }
+            }
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+
+
+        spinnerProgram.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
+                val selected = spinnerProgram.selectedItem as? SearchOption
+                if (selected != null && selected.id.isNotEmpty()) {
+                    viewModel.loadYears(selected.id)
+                } else {
+                    clearSpinner(spinnerYear, "Izaberi godinu")
+                }
+            }
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+    }
+
+    private fun clearSpinner(spinner: Spinner, placeholder: String) {
+        setupSearchOptionSpinner(spinner, emptyList(), placeholder)
+    }
+
+    private fun applyFilters() {
+        val sessionManager = SessionManager(requireContext())
+        val currentUserId = sessionManager.getUserId() ?: ""
+
+
+        val selectedUni = spinnerUni.selectedItem as? SearchOption
+        val selectedFac = spinnerFaculty.selectedItem as? SearchOption
+        val selectedProg = spinnerProgram.selectedItem as? SearchOption
+        val selectedYear = spinnerYear.selectedItem as? SearchOption
+        val selectedActivity = spinnerActivity.selectedItem as? SearchOption
+
+
+        val filters = UserSearchRequestDto(
+            universityId = if (selectedUni?.id?.isNullOrEmpty() == false) selectedUni.id else null,
+            facultyId = if (selectedFac?.id?.isNullOrEmpty() == false) selectedFac.id else null,
+            programId = if (selectedProg?.id?.isNullOrEmpty() == false) selectedProg.id else null,
+            studyYearId = if (selectedYear?.id?.isNullOrEmpty() == false) selectedYear.id else null,
+            city = if (spinnerCity.selectedItemPosition > 0) spinnerCity.selectedItem.toString() else null,
+            gender = selectedGender, // Ova varijabla treba da se puni na klik btnMale/btnFemale
+            optionId = if (selectedActivity?.id?.isNullOrEmpty() == false) selectedActivity.id.toIntOrNull() else null
+        )
+
+
+        viewModel.performSearch(currentUserId, filters)
+
+        // Zatvaranje filter panela nakon primene
+        closeFilter()
+
+        recyclerView.scrollToPosition(0)
+    }
+
+    private fun setupSearchOptionSpinner(spinner: Spinner, items: List<SearchOption>, placeholder: String) {
+        // LOG ZA DEBUG: Vidi da li funkcija uopšte dobija stavke za Godinu
+        Log.d("SPINNER_DEBUG", "Punim spinner: ${placeholder}, broj stavki: ${items.size}")
+
+        val listWithPlaceholder = mutableListOf(SearchOption(id = "", name = placeholder))
+        listWithPlaceholder.addAll(items)
+
+        val adapter = object : ArrayAdapter<SearchOption>(requireContext(), android.R.layout.simple_spinner_item, listWithPlaceholder) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.text = listWithPlaceholder[position].name
+                v.setTextColor(resources.getColor(R.color.purple_figma, null)) // Tvoja ljubičasta
+                return v
+            }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = LayoutInflater.from(context).inflate(R.layout.spinner_dropdown_item, parent, false) as TextView
+                view.text = listWithPlaceholder[position].name
+                view.setTextColor(resources.getColor(R.color.black, null))
+                return view
+            }
+        }
+        spinner.adapter = adapter
+    }
+
+    private fun setupFilterPanelUI(toggle: CardView, close: ImageView) {
+        toggle.setOnClickListener {
+            viewDimmer.visibility = View.VISIBLE
+            filterPanel.visibility = View.VISIBLE
+        }
+        val closeAction = View.OnClickListener { closeFilter() }
+        close.setOnClickListener(closeAction)
+        viewDimmer.setOnClickListener(closeAction)
+    }
+
+    private fun closeFilter() {
+        filterPanel.visibility = View.GONE
+        viewDimmer.visibility = View.GONE
+    }
+
+    private fun setupSearchTextWatcher(etSearch: EditText) {
+        etSearch.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 val searchText = s.toString()
-                val currentUsers = viewModel.otherUsers.value ?: emptyList()
-                val filteredList = currentUsers.filter {
-                    it.firstName.contains(searchText, ignoreCase = true)
-                }
-                userAdapter.updateUsers(filteredList)
+                val users = viewModel.otherUsers.value ?: emptyList()
+                userAdapter.updateUsers(users.filter {
+                    it.firstName!!.contains(searchText, ignoreCase = true) ||
+                            it.lastName?.contains(searchText, ignoreCase = true) == true
+                })
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
-
-        // 3. Primena filtera (Backend)
-        btnApplyFilters?.setOnClickListener {
-            try {
-                val sessionManager = SessionManager(requireContext())
-                val currentUserId = sessionManager.getUserId() ?: ""
-
-                // Uzimamo grad samo ako nije "Izaberi grad" (pozicija 0)
-                val selectedCity = if (spinnerCity.selectedItemPosition > 0) {
-                    spinnerCity.selectedItem.toString()
-                } else null
-
-                val filters = UserSearchRequestDto(
-                    city = selectedCity
-                    // Dodaj ostale filtere ovde
-                )
-
-                viewModel.performSearch(currentUserId, filters)
-
-                // Zatvaranje filtera nakon klika
-                cvFilterDetails?.visibility = View.GONE
-                ivFilterArrow?.rotation = 0f
-
-            } catch (e: Exception) {
-                Log.e("SearchError", "Greška: ${e.message}")
-                Toast.makeText(requireContext(), "Došlo je do greške", Toast.LENGTH_SHORT).show()
-            }
-        }
-
     }
 
     private fun updateHeader(user: UserProfileDto1) {
         val headerLayout = requireView().findViewById<LinearLayout>(R.id.headerLayout)
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
-        val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
-        usernameText.text = user.firstName
+        headerLayout.findViewById<TextView>(R.id.usernameText).text = user.firstName
 
-        val imageUrl = user.profileImageUrl?.let {
-            "http://softeng.pmf.kg.ac.rs:10000$it"
-        }
-
-        Glide.with(requireContext()).load(imageUrl).error(R.drawable.account_pic).circleCrop().into(profileImage)
+//        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
+        val imageUrl = user.profileImageUrl?.let { "http://softeng.pmf.kg.ac.rs:10000$it" }
+        Glide.with(requireContext())
+            .load(imageUrl)
+            .placeholder(R.drawable.account_pic)
+            .error(R.drawable.account_pic)
+            .circleCrop()
+            .into(profileImage)
     }
 }

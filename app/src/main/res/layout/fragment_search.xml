@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -29,18 +30,19 @@
             android:layout_height="55dp"
             android:layout_marginTop="16dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="4dp">
+            app:cardElevation="0dp">
 
             <EditText
                 android:id="@+id/etSearch"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@android:color/transparent"
+                android:background="@android:color/white"
                 android:drawableStart="@drawable/ic_search"
                 android:drawablePadding="12dp"
                 android:hint="Pretražite događaje..."
                 android:paddingHorizontal="20dp"
-                android:singleLine="true" />
+                android:singleLine="true"
+                android:textColor="@color/black"/>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
@@ -48,12 +50,14 @@
             android:layout_width="match_parent"
             android:layout_height="55dp"
             android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="2dp">
+            app:cardElevation="0dp">
 
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:background="@android:color/white"
                 android:paddingHorizontal="20dp">
 
                 <TextView
@@ -83,55 +87,6 @@
             android:visibility="gone"
             app:cardCornerRadius="20dp"
             app:cardElevation="4dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView style="@style/FilterLabelStyle" android:text="Grad" />
-                <Spinner android:id="@+id/spinnerCity" style="@style/FilterSpinnerStyle" />
-
-                <TextView style="@style/FilterLabelStyle" android:text="Tip aktivnosti" />
-                <Spinner android:id="@+id/spinnerActivity" style="@style/FilterSpinnerStyle" />
-
-                <TextView style="@style/FilterLabelStyle" android:text="Pol" />
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="2">
-
-                    <Button
-                        android:id="@+id/btnMale"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="Muški" />
-
-                    <Button
-                        android:id="@+id/btnFemale"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="Ženski" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/btnApplyFilters"
-                    android:layout_width="match_parent"
-                    android:layout_height="55dp"
-                    android:layout_marginTop="20dp"
-                    android:backgroundTint="#4B0082"
-                    android:text="Primeni"
-                    android:textAllCaps="false"
-                    app:cornerRadius="15dp" />
-            </LinearLayout>
         </androidx.cardview.widget.CardView>
     </LinearLayout>
 
@@ -139,10 +94,164 @@
         android:id="@+id/usersRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/searchSection" />
+
+
+    <View
+        android:id="@+id/viewDimmer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="10dp" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/filterPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:visibility="gone"
+        android:elevation="11dp"
+        app:layout_constraintTop_toBottomOf="@id/headerLayout"
+        android:layout_marginTop="83dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:clipToPadding="false"
+        android:paddingBottom="180dp"
+        android:descendantFocusability="blocksDescendants">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:background="@color/white">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Filteri"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#1A1A1A"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"/>
+
+                    <ImageView
+                        android:id="@+id/btnCloseFilter"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_close"
+                        android:padding="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Zatvori" />
+                </RelativeLayout>
+
+                <TextView style="@style/FilterLabelStyle" android:text="Grad" />
+                <Spinner android:id="@+id/spinnerCityFull" style="@style/FilterSpinnerStyle" />
+
+                <TextView style="@style/FilterLabelStyle" android:text="Tip aktivnosti" />
+                <Spinner android:id="@+id/spinnerActivityFull" style="@style/FilterSpinnerStyle" />
+
+                <TextView style="@style/FilterLabelStyle" android:text="Univerzitet" />
+                <Spinner android:id="@+id/spinnerUni" style="@style/FilterSpinnerStyle" />
+
+                <TextView style="@style/FilterLabelStyle" android:text="Fakultet" />
+                <Spinner android:id="@+id/spinnerFaculty" style="@style/FilterSpinnerStyle" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginEnd="8dp">
+                        <TextView style="@style/FilterLabelStyle" android:text="Program" />
+                        <Spinner android:id="@+id/spinnerLevel" style="@style/FilterSpinnerStyle" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="8dp">
+                        <TextView style="@style/FilterLabelStyle" android:text="Godina" />
+                        <Spinner android:id="@+id/spinnerYear" style="@style/FilterSpinnerStyle" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView style="@style/FilterLabelStyle" android:textColor="@color/purple_figma" android:text="Pol" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:weightSum="2"
+                    android:layout_marginBottom="16dp">
+                    <Button
+                        android:id="@+id/btnMaleFull"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+
+                        android:layout_width="0dp"
+                        android:layout_height="55dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:text="Muški"
+                        android:textAllCaps="false"
+                        app:cornerRadius="12dp" />
+                    <Button
+                        android:id="@+id/btnFemaleFull"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="55dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:text="Ženski"
+                        android:textAllCaps="false"
+                        app:cornerRadius="12dp" />
+                </LinearLayout>
+
+
+                <Button
+                    android:id="@+id/btnApplyFull"
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:text="Primeni"
+                    android:backgroundTint="#4B0082"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:layout_marginTop="8dp"
+                    app:cornerRadius="16dp" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </androidx.core.widget.NestedScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

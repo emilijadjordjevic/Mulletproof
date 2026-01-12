@@ -2,11 +2,14 @@ package com.example.start.home.settings
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -15,12 +18,17 @@ import com.example.start.R
 import com.example.start.profile.EditPreferencesActivity
 import com.example.start.profile.PreferencesViewActivity
 import com.example.start.profile.UserProfileActivity
+import com.example.start.shared.api.ApiInterface
+import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
-    private val userViewModel: UserProfileViewModel by viewModels()
+    private val userViewModel: UserProfileViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -29,9 +37,29 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         val nameText = view.findViewById<TextView>(R.id.tvName)
         val emailText = view.findViewById<TextView>(R.id.tvEmail)
 
+
+        val sessionManager = SessionManager(requireContext())
+        val userEmail = sessionManager.getEmail()
+
+
+        val btnDeleteAccount = view.findViewById<MaterialButton>(R.id.btnDeleteAccount)
+
+        btnDeleteAccount.setOnClickListener {
+            android.app.AlertDialog.Builder(requireContext())
+                .setTitle("Brisanje naloga")
+                .setMessage("Da li ste sigurni da želite trajno da obrišete svoj nalog? Ova akcija se ne može poništiti.")
+                .setPositiveButton("Obriši") { _, _ ->
+                    performDeleteAccount()
+                }
+                .setNegativeButton("Otkaži", null)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .show()
+        }
         userViewModel.profile.observe(viewLifecycleOwner) { user ->
             nameText.text = "${user.firstName} ${user.lastName}"
-            emailText.text = user.city ?: ""
+            emailText.text = userEmail ?: "Email nije dostupan"
+
+            Log.d("SettingsApi",userEmail!!)
 
             user.profileImageUrl?.let { imagePath ->
                 val fullUrl =
@@ -39,6 +67,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                         imagePath
                     else
                         "http://softeng.pmf.kg.ac.rs:10000/$imagePath"
+//                        "http://192.168.1.50:5050/$imagePath"
 
                 Glide.with(requireContext())
                     .load(fullUrl)
@@ -79,13 +108,22 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 
         val secondaryItems = listOf(
-            SettingItem("Tamna tema", R.drawable.dark_theme),
-            SettingItem("Notifikacije", R.drawable.notifications),
-            SettingItem("O nama", R.drawable.about_us)
+            SettingItem("Tamna tema", R.drawable.dark_theme, isSwitch = true),
+            SettingItem("Notifikacije", R.drawable.notifications, isSwitch = true),
+            SettingItem("O nama", R.drawable.about_us, isSwitch = false)
         )
 
         rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
             when (item.title) {
+
+                "Tamna tema" -> {
+                    if (item.isChecked) {
+                        // TODO: aktiviraj tamnu temu
+                    } else {
+                        // TODO: deaktiviraj
+                    }
+                }
+
                 "O nama" ->
                     startActivity(Intent(requireContext(), ONamaActivity::class.java))
 
@@ -109,6 +147,19 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                 .show()
         }
 
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Napuštanje aplikacije")
+                    .setMessage("Da li ste sigurni da želite da izađete? ")
+                    .setPositiveButton("Da") { _, _ ->
+                        requireActivity().finish() // Isključuje aplikaciju
+                    }
+                    .setNegativeButton("Ne", null)
+                    .show()
+            }
+        })
+
     }
 
     private fun performLogout() {
@@ -124,4 +175,25 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         startActivity(intent)
         requireActivity().finish()
     }
+    private fun performDeleteAccount() {
+        val apiInterface = RetrofitInstance.api
+
+        apiInterface.deleteAccount().enqueue(object : retrofit2.Callback<Void> {
+            override fun onResponse(call: retrofit2.Call<Void>, response: retrofit2.Response<Void>) {
+                if (response.isSuccessful) {
+                    Toast.makeText(requireContext(), "Nalog je uspešno obrisan", Toast.LENGTH_SHORT).show()
+                    performLogout()
+                } else {
+                    Toast.makeText(requireContext(),
+                        "Greška pri brisanju: ${response.code()}", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onFailure(call: retrofit2.Call<Void>, t: Throwable) {
+                Toast.makeText(requireContext(), "Greška na mreži: ${t.message}", Toast.LENGTH_SHORT).show()
+            }
+        })
+    }
 }
+
+

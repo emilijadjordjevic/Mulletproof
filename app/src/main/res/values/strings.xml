@@ -59,6 +59,7 @@
 
     <!-- JEZIK  -->
     <string name="zeljeni_jezik">Izaberite željeni jezik</string>
+    <string name="jezik">Jezik</string>
 
     <!-- PROMENA JEZIKA -->
     <string name="sigurna_lozinka">Vaša lozinka mora biti sigurna i jedinstvena</string>
