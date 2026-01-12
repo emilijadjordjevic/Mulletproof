@@ -48,6 +48,7 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+
 interface ApiInterface {
     @Headers("Content-Type: application/json")
     @POST("api/auth/start-registration")
@@ -231,6 +232,8 @@ interface ApiInterface {
     @DELETE("api/users/{id}")
     fun deleteUser(@Path("id") userId: String): Call<Void>
 
+    @DELETE("api/users/me")
+    fun deleteAccount(): Call<Void>
     // user filter
     @POST("api/users/search")
     suspend fun searchUsers(

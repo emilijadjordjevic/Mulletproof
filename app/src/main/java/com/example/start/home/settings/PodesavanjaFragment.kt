@@ -18,8 +18,13 @@ import com.example.start.R
 import com.example.start.profile.EditPreferencesActivity
 import com.example.start.profile.PreferencesViewActivity
 import com.example.start.profile.UserProfileActivity
+import com.example.start.shared.api.ApiInterface
+import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
@@ -37,7 +42,19 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         val userEmail = sessionManager.getEmail()
 
 
+        val btnDeleteAccount = view.findViewById<MaterialButton>(R.id.btnDeleteAccount)
 
+        btnDeleteAccount.setOnClickListener {
+            android.app.AlertDialog.Builder(requireContext())
+                .setTitle("Brisanje naloga")
+                .setMessage("Da li ste sigurni da želite trajno da obrišete svoj nalog? Ova akcija se ne može poništiti.")
+                .setPositiveButton("Obriši") { _, _ ->
+                    performDeleteAccount()
+                }
+                .setNegativeButton("Otkaži", null)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .show()
+        }
         userViewModel.profile.observe(viewLifecycleOwner) { user ->
             nameText.text = "${user.firstName} ${user.lastName}"
             emailText.text = userEmail ?: "Email nije dostupan"
@@ -149,4 +166,25 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         startActivity(intent)
         requireActivity().finish()
     }
+    private fun performDeleteAccount() {
+        val apiInterface = RetrofitInstance.api
+
+        apiInterface.deleteAccount().enqueue(object : retrofit2.Callback<Void> {
+            override fun onResponse(call: retrofit2.Call<Void>, response: retrofit2.Response<Void>) {
+                if (response.isSuccessful) {
+                    Toast.makeText(requireContext(), "Nalog je uspešno obrisan", Toast.LENGTH_SHORT).show()
+                    performLogout()
+                } else {
+                    Toast.makeText(requireContext(),
+                        "Greška pri brisanju: ${response.code()}", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onFailure(call: retrofit2.Call<Void>, t: Throwable) {
+                Toast.makeText(requireContext(), "Greška na mreži: ${t.message}", Toast.LENGTH_SHORT).show()
+            }
+        })
+    }
 }
+
+
