@@ -163,14 +163,36 @@
                         android:hint="@string/unesite_opis_d"
                         android:padding="12.dp"
                         android:inputType="textMultiLine" />
-
-                    <CheckBox
-                        android:id="@+id/cbJavni"
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="15.dp"
-                        android:text="@string/javni_dogadjaj"
-                        android:buttonTint="@color/purple_figma" />
+                        android:layout_marginTop="15dp"
+                        android:text="Kategorija"
+                        android:textStyle="bold"
+                        android:textColor="@color/arrow_gray" />
+
+                    <Spinner
+                        android:id="@+id/spCategory"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@android:color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="15dp"
+                        android:text="Tip aktivnosti"
+                        android:textStyle="bold"
+                        android:textColor="@color/arrow_gray" />
+
+                    <Spinner
+                        android:id="@+id/spOption"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/edit_text_bg" />
+
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnKreiraj"

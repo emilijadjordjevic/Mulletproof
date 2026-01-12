@@ -1,5 +1,6 @@
 package com.example.start.shared.api
 
+import com.example.start.CreateEventRequest
 import com.example.start.shared.data_classes.responses.ApiResponse
 import com.example.start.shared.data_classes.dtos.CompleteProfileDto
 import com.example.start.shared.data_classes.dtos.EmailRequest
@@ -42,6 +43,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
@@ -289,6 +291,11 @@ interface ApiInterface {
         @Path("userId") userId: String,
         @Path("targetUserId") targetUserId: String
     ): Response<Unit>
+
+    @POST("/api/events")
+    suspend fun createEvent(
+        @Body request: CreateEventRequest
+    ): Response<Void>
 
     @GET("api/relationships/{userId}/blocked")
     suspend fun getBlockedUsers(
