@@ -122,7 +122,7 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             //val intent = Intent(this, TipoviActivity::class.java)
             //startActivity(intent)
-            startLogin("54-2022@pmf.kg.ac.rs", "z")
+            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
 
 
 
