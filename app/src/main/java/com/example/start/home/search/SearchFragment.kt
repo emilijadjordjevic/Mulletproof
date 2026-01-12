@@ -334,7 +334,8 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
         headerLayout.findViewById<TextView>(R.id.usernameText).text = user.firstName
 
-        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
+//        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
+        val imageUrl = user.profileImageUrl?.let { "http://softeng.pmf.kg.ac.rs:10000$it" }
         Glide.with(requireContext())
             .load(imageUrl)
             .placeholder(R.drawable.account_pic)
