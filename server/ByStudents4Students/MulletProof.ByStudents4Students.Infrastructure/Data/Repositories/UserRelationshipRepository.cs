@@ -81,7 +81,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 
         public async Task<List<Guid>> GetExcludedUserIdsAsync(Guid userId)
         {
-            return await _context.UserRelationships
+            var relationshipExcluded = await _context.UserRelationships
                 .Where(r =>
                     r.Type == UserRelationshipType.Friend &&
                     (r.SourceUserId == userId || r.TargetUserId == userId)
@@ -91,6 +91,16 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Select(r =>
                     r.SourceUserId == userId ? r.TargetUserId : r.SourceUserId)
                 .ToListAsync();
+
+            var reportedUsers = await _context.UserReports
+                .Where(r => r.ReporterUserId == userId)
+                .Select(r => r.ReportedUserId)
+                .ToListAsync();
+
+            return relationshipExcluded
+                .Concat(reportedUsers)
+                .Distinct()
+                .ToList();
         }
 
         public async Task<List<UserRelationship>> GetPendingFriendRequestsAsync(Guid userId)

@@ -1,5 +1,7 @@
-﻿using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
 {
@@ -24,5 +26,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task<List<User>> SearchByFullNameAsync(Guid currentUserId, string query, int limit, CancellationToken ct = default);
         Task<Dictionary<Guid, string>> GetFullNamesByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
         Task<string?> GetFullNameByIdAsync(Guid userId, CancellationToken ct);
+        Task<UserStatusDto> GetStatusAsync(Guid userId);
+        Task ChangeStatusAsync(Guid userId, UserStatus newStatus);
     }
 }

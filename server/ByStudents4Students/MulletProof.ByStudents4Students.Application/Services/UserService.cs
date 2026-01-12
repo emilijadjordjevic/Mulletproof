@@ -219,5 +219,15 @@ namespace MulletProof.ByStudents4Students.Application.Services
                 StudyYearCode = u.StudyYear?.Code ?? string.Empty
             }).ToList();
         }
+        
+        public async Task<UserStatusDto> GetStatusAsync(Guid userId)
+        {
+            return await _userRepo.GetStatusAsync(userId);
+        }
+
+        public async Task ChangeStatusAsync(Guid userId, UserStatus userStatus)
+        {
+            await _userRepo.ChangeStatusAsync(userId, userStatus);
+        }
     }
 }

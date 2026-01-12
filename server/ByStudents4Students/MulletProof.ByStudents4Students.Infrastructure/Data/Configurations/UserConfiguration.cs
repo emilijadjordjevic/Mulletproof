@@ -146,6 +146,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                     EmailConfirmed = true
                 }
             );
+            
+            builder
+                .Property(u => u.Status)
+                .HasConversion<int>()
+                .IsRequired();
+
+            builder
+                .Property(u => u.StatusUpdatedAt)
+                .IsRequired(false);
         }
     }
 }
