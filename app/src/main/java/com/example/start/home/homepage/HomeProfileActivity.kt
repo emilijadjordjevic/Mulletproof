@@ -64,6 +64,9 @@ class HomeProfileActivity : AppCompatActivity() {
 
         // BLOCK todo kad se poveze backend
         btnBlock.setOnClickListener {
+            if(currentUserId == user.id){
+                Toast.makeText(this, "Ne možete blokirati sebe.", Toast.LENGTH_SHORT).show()
+            }
             android.app.AlertDialog.Builder(this)
                 .setTitle("Blokiranje")
                 .setMessage("Da li ste sigurni da želite da blokirate ovog korisnika?")

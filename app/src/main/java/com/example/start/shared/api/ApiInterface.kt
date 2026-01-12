@@ -26,6 +26,7 @@ import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
+import com.example.start.shared.data_classes.dtos.User
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
@@ -164,6 +165,7 @@ interface ApiInterface {
         @Query("city") city: String?,
         @Query("universityId") universityId: String?
     ): Response<List<UserProfileDto1>>
+
     @GET("api/users/me/options")
     suspend fun getMyOptionIds(): Response<List<Int>>
     @POST("api/users/me/change-password")
@@ -280,4 +282,15 @@ interface ApiInterface {
 
     @GET("api/users/search/activities")
     suspend fun getActivities(): Response<List<SearchOption>>
+
+    @DELETE("api/relationships/{userId}/block/{targetUserId}")
+    suspend fun unblockUser(
+        @Path("userId") userId: String,
+        @Path("targetUserId") targetUserId: String
+    ): Response<Unit>
+
+    @GET("api/relationships/{userId}/blocked")
+    suspend fun getBlockedUsers(
+        @Path("userId") userId: String
+    ) : Response<List<UserProfileDto1>>
 }

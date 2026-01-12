@@ -4,13 +4,22 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
+import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.home.settings.adapters.BlokiraniKorisnikAdapter
+import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.BlokiraniKorisnik
+import com.example.start.shared.data_classes.dtos.User
+import com.example.start.shared.storage.SessionManager
+import kotlinx.coroutines.launch
 
 class BlokiraniKorisnikActivity : AppCompatActivity() {
+
+    private lateinit var adapter: BlokiraniKorisnikAdapter
+    private val blockedUsersList = mutableListOf<UserProfileDto1>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_block_korisnici)
@@ -26,33 +35,49 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
 
         rv.layoutManager = LinearLayoutManager(this)
 
-        val data = listOf(
-            BlokiraniKorisnik(
-                "Marko Jovanović",
-                "2. godina",
-                "Elektrotehnički fakultet",
-                "Beograd"
-            ),
-            BlokiraniKorisnik(
-                "Jelena Nikolić",
-                "4. godina",
-                "Filozofski fakultet",
-                "Niš"
-            ),
-            BlokiraniKorisnik(
-                "Stefan Petrov",
-                "1. godina",
-                "Medicinski fakultet",
-                "Novi Sad"
-            )
-        )
+        adapter = BlokiraniKorisnikAdapter(blockedUsersList) { korisnik ->
+            odblokirajKorisnika(korisnik)
+        }
+        rv.adapter = adapter
 
-        rv.adapter = BlokiraniKorisnikAdapter(data) { korisnik ->
-            Toast.makeText(
-                this,
-                "Odblokiran: ${korisnik.imePrezime}",
-                Toast.LENGTH_SHORT
-            ).show()
+        ucitajBlokiraneKorisnike()
+    }
+
+    private fun ucitajBlokiraneKorisnike() {
+        val currentUserID = SessionManager(this).getUserId() ?: ""
+
+
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitInstance.api.getBlockedUsers(currentUserID)
+                if(response.isSuccessful && response.body() != null){
+                    blockedUsersList.clear()
+                    blockedUsersList.addAll(response.body()!!)
+                    adapter.notifyDataSetChanged()
+                }
+                else{
+                    Toast.makeText(this@BlokiraniKorisnikActivity, "Greška pri učitavanju", Toast.LENGTH_SHORT).show()
+                }
+            }
+            catch (e : Exception){
+                Toast.makeText(this@BlokiraniKorisnikActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+
+        }
+    }
+    private fun odblokirajKorisnika(korisnik: UserProfileDto1){
+        val currentUserId = SessionManager(this).getUserId() ?: ""
+
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitInstance.api.unblockUser(currentUserId, korisnik.id)
+                if (response.isSuccessful) {
+                    Toast.makeText(this@BlokiraniKorisnikActivity, "Odblokiran: ${korisnik.firstName}", Toast.LENGTH_SHORT).show()
+                    ucitajBlokiraneKorisnike()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@BlokiraniKorisnikActivity, "Greška pri odblokiranju", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }
