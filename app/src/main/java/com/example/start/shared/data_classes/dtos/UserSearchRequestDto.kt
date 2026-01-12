@@ -8,5 +8,6 @@ data class UserSearchRequestDto(
     val city: String? = null,
     val gender: Gender? = null,
     val studyYearId: String? = null,
-    val optionId: Int? = null
+    val optionId: Int? = null,
+    val programId: String? = null,
 )

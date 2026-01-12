@@ -1,11 +1,13 @@
 package com.example.start.home.search
 
+import android.util.Log
 import androidx.lifecycle.*
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.search.SearchOption
 import kotlinx.coroutines.launch
 
 class SearchViewModel(private val repo: UserRepository) : ViewModel() {
@@ -20,6 +22,12 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     val queryUsers: LiveData<List<UserProfileDto>> = _queryUsers
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
+
+    val activities = MutableLiveData<List<SearchOption>>()
+    val universities = MutableLiveData<List<SearchOption>>()
+    val faculties = MutableLiveData<List<SearchOption>>()
+    val programs = MutableLiveData<List<SearchOption>>()
+    val years = MutableLiveData<List<SearchOption>>()
 
     fun fetchCurrentUser() {
         viewModelScope.launch {
@@ -81,6 +89,47 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
             } catch (e: Exception) {
                 _error.value = "Mrežna greška: ${e.message}"
             }
+        }
+    }
+
+    fun loadInitialData() {
+        viewModelScope.launch {
+            try {
+                Log.d("ViewModel", "Započinjem učitavanje...")
+
+
+                val actRes = repo.getCategoryOptions(1)
+                if (actRes.isSuccessful) activities.value = actRes.body()
+
+                val uniRes = repo.getUniversities()
+                if (uniRes.isSuccessful) universities.value = uniRes.body()
+
+                Log.d("ViewModel", "Univerziteti odgovor: ${uniRes.body()}")
+            } catch (e: Exception) {
+                _error.value = "Greška pri učitavanju početnih podataka"
+            }
+        }
+    }
+
+    // Promenjeno u String jer su ID-jevi GUID-ovi
+    fun loadFaculties(uniId: String) {
+        viewModelScope.launch {
+            val res = repo.getFaculties(uniId)
+            if (res.isSuccessful) faculties.value = res.body()
+        }
+    }
+
+    fun loadPrograms(facId: String) {
+        viewModelScope.launch {
+            val res = repo.getPrograms(facId)
+            if (res.isSuccessful) programs.value = res.body()
+        }
+    }
+
+    fun loadYears(progId: String) {
+        viewModelScope.launch {
+            val res = repo.getYears(progId)
+            if (res.isSuccessful) years.value = res.body()
         }
     }
 }

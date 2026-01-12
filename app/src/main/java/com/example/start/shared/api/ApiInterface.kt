@@ -32,6 +32,7 @@ import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
+import com.example.start.shared.data_classes.dtos.search.SearchOption
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
 import retrofit2.Call
@@ -261,4 +262,19 @@ interface ApiInterface {
         @Path("chatId") chatId: String,
         @Body body: InviteToChatRequest
     ): ChatInviteDto
+
+    @GET("api/users/search/universities")
+    suspend fun getUniversities(): Response<List<SearchOption>>
+
+    @GET("api/users/search/universities/{universityId}/faculties")
+    suspend fun getFaculties(@Path("universityId") universityId: String): Response<List<SearchOption>>
+
+    @GET("api/users/search/faculties/{facultyId}/programs")
+    suspend fun getPrograms(@Path("facultyId") facultyId: String): Response<List<SearchOption>>
+
+    @GET("api/users/search/programs/{programId}/years")
+    suspend fun getYears(@Path("programId") programId: String): Response<List<SearchOption>>
+
+    @GET("api/users/search/activities")
+    suspend fun getActivities(): Response<List<SearchOption>>
 }
