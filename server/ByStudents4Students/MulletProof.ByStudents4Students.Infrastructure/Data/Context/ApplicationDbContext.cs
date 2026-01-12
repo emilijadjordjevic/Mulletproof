@@ -36,6 +36,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         public DbSet<MeetingParticipant> MeetingParticipants { get; set; } = null!;
         public DbSet<MeetingInvitation> MeetingInvitations{ get; set; } = null!;
         public DbSet<UserNotification> Notifications{ get; set; } = null!;
+        public DbSet<University> Universities { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

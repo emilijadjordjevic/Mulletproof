@@ -32,5 +32,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(f => f.Id == id);
         }
+
+        public async Task<List<Faculty>> GetByUniversityIdAsync(Guid universityId)
+        {
+            return await _context.Faculties
+                .Where(f => f.University.Id == universityId) 
+                .ToListAsync();
+        }
     }
 }
