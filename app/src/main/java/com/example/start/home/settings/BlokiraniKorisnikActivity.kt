@@ -1,6 +1,7 @@
 package com.example.start.home.settings
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -11,15 +12,14 @@ import com.example.start.R
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.home.settings.adapters.BlokiraniKorisnikAdapter
 import com.example.start.shared.api.RetrofitInstance
-import com.example.start.shared.data_classes.dtos.BlokiraniKorisnik
-import com.example.start.shared.data_classes.dtos.User
+import com.example.start.shared.data_classes.dtos.BlokiraniKorisnikResponse
 import com.example.start.shared.storage.SessionManager
 import kotlinx.coroutines.launch
 
 class BlokiraniKorisnikActivity : AppCompatActivity() {
 
     private lateinit var adapter: BlokiraniKorisnikAdapter
-    private val blockedUsersList = mutableListOf<UserProfileDto1>()
+    private val blockedUsersList = mutableListOf<BlokiraniKorisnikResponse>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_block_korisnici)
@@ -51,6 +51,9 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
             try {
                 val response = RetrofitInstance.api.getBlockedUsers(currentUserID)
                 if(response.isSuccessful && response.body() != null){
+
+                    Log.d("DEBUG_API", "Stigao korisnik: ${response.body()}")
+
                     blockedUsersList.clear()
                     blockedUsersList.addAll(response.body()!!)
                     adapter.notifyDataSetChanged()
@@ -65,14 +68,14 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
 
         }
     }
-    private fun odblokirajKorisnika(korisnik: UserProfileDto1){
+    private fun odblokirajKorisnika(korisnik: BlokiraniKorisnikResponse){
         val currentUserId = SessionManager(this).getUserId() ?: ""
 
         lifecycleScope.launch {
             try {
-                val response = RetrofitInstance.api.unblockUser(currentUserId, korisnik.id)
+                val response = RetrofitInstance.api.unblockUser(currentUserId, korisnik.userId)
                 if (response.isSuccessful) {
-                    Toast.makeText(this@BlokiraniKorisnikActivity, "Odblokiran: ${korisnik.firstName}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@BlokiraniKorisnikActivity, "Odblokiran: ${korisnik.username}", Toast.LENGTH_SHORT).show()
                     ucitajBlokiraneKorisnike()
                 }
             } catch (e: Exception) {

@@ -17,6 +17,7 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.example.start.auth.login.LoginDto
 import com.example.start.home.homepage.UserProfileDto1
+import com.example.start.shared.data_classes.dtos.BlokiraniKorisnikResponse
 import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
@@ -292,5 +293,5 @@ interface ApiInterface {
     @GET("api/relationships/{userId}/blocked")
     suspend fun getBlockedUsers(
         @Path("userId") userId: String
-    ) : Response<List<UserProfileDto1>>
+    ) : Response<List<BlokiraniKorisnikResponse>>
 }
