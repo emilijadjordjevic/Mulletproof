@@ -218,6 +218,7 @@
                     <Button
                         android:id="@+id/btnMaleFull"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+
                         android:layout_width="0dp"
                         android:layout_height="55dp"
                         android:layout_weight="1"
@@ -237,8 +238,6 @@
                         app:cornerRadius="12dp" />
                 </LinearLayout>
 
-                <TextView style="@style/FilterLabelStyle" android:text="Predmet" />
-                <Spinner android:id="@+id/spinnerSubject" style="@style/FilterSpinnerStyle" />
 
                 <Button
                     android:id="@+id/btnApplyFull"

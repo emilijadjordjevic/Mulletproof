@@ -71,6 +71,7 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
             try {
                 val response = repo.searchUsers(currentUserId, filters)
                 if (response.isSuccessful) {
+                    Log.d("SEARCH_DEBUG", "User: ${response.body()}")
                     _otherUsers.value = response.body().orEmpty()
                 } else _error.value = "Greška pri pretrazi: ${response.code()}"
             } catch (e: Exception) {
