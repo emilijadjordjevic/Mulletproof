@@ -3,6 +3,7 @@ package com.example.start.home.search
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -36,7 +37,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private lateinit var filterPanel: NestedScrollView
     private lateinit var viewDimmer: View
 
-    // Spinner reference
+
     private lateinit var spinnerCity: Spinner
     private lateinit var spinnerActivity: Spinner
     private lateinit var spinnerUni: Spinner
@@ -50,7 +51,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Inicijalizacija UI komponenti
+
         val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)
         filterPanel = view.findViewById(R.id.filterPanel)
         viewDimmer = view.findViewById(R.id.viewDimmer)
@@ -60,7 +61,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val btnMale = view.findViewById<Button>(R.id.btnMaleFull)
         val btnFemale = view.findViewById<Button>(R.id.btnFemaleFull)
 
-        // Povezivanje Spinnera iz tvog XML-a
+
         spinnerCity = view.findViewById(R.id.spinnerCityFull)
         spinnerActivity = view.findViewById(R.id.spinnerActivityFull)
         spinnerUni = view.findViewById(R.id.spinnerUni)
@@ -70,23 +71,23 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
         recyclerView = view.findViewById(R.id.usersRecyclerView)
 
-        // RecyclerView Setup
+
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         userAdapter = UserAdapter(mutableListOf())
         recyclerView.adapter = userAdapter
 
-        // ViewModel Setup
+
         val repo = UserRepository(RetrofitInstance.api)
         viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
 
-        // --- OBSERVERS ---
+
         setupObservers()
 
-        // Inicijalno učitavanje podataka
+
         if (viewModel.currentUser.value == null) viewModel.fetchCurrentUser()
         viewModel.loadInitialData() // Učitava univerzitete i aktivnosti
 
-        // Gradovi (Staticni spinner)
+
         val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad", "Novi Pazar")
 
         val cityAdapter = object : ArrayAdapter<String>(requireContext(), android.R.layout.simple_spinner_item, gradovi) {
@@ -106,29 +107,29 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
 //        spinnerCity.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, gradovi)
 
-        // --- LANČANA LOGIKA (Selection Listeners) ---
+
         setupChainListeners()
 
-        // --- UI LOGIKA (Otvaranje/Zatvaranje filtera) ---
+
         setupFilterPanelUI(cvFilterToggle, btnCloseFilter)
 
-        // --- PRETRAGA (TextWatcher) ---
+
         setupSearchTextWatcher(etSearch)
 
-        // --- APPLY FILTER DUGME ---
+
         btnApplyFull.setOnClickListener {
             applyFilters()
         }
 
         btnMale.setOnClickListener {
             if (selectedGender == Gender.Male) {
-                // Ako je već selektovano, poništi (unselect)
+
                 selectedGender = null
-                btnMale.setBackgroundResource(R.drawable.gender_button_default) // Tvoj default sivi/beli drawable
+                btnMale.setBackgroundResource(R.drawable.gender_button_default)
                 btnMale.setTextColor(resources.getColor(R.color.black))
             } else {
                 selectedGender = Gender.Male
-                // Oboji muško dugme u ljubičasto, a žensko vrati na default
+
                 btnMale.setBackgroundResource(R.drawable.gender_button_selected)
                 btnMale.setTextColor(resources.getColor(R.color.white))
 
@@ -174,7 +175,6 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             it?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
         }
 
-        // Posmatranje podataka za spinnere sa dodatim placeholder tekstom
         viewModel.universities.observe(viewLifecycleOwner) {
             setupSearchOptionSpinner(spinnerUni, it, "Izaberi univerzitet")
         }
@@ -195,7 +195,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
 
     private fun setupChainListeners() {
-        // 1. Univerzitet -> Fakultet
+
         spinnerUni.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
                 val selected = spinnerUni.selectedItem as? SearchOption
@@ -211,7 +211,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        // 2. Fakultet -> Program
+
         spinnerFaculty.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
                 val selected = spinnerFaculty.selectedItem as? SearchOption
@@ -225,7 +225,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        // 3. Program -> Godina
+
         spinnerProgram.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
                 val selected = spinnerProgram.selectedItem as? SearchOption
@@ -247,15 +247,14 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val sessionManager = SessionManager(requireContext())
         val currentUserId = sessionManager.getUserId() ?: ""
 
-        // Izvlačenje objekata iz spinnera
+
         val selectedUni = spinnerUni.selectedItem as? SearchOption
         val selectedFac = spinnerFaculty.selectedItem as? SearchOption
         val selectedProg = spinnerProgram.selectedItem as? SearchOption
         val selectedYear = spinnerYear.selectedItem as? SearchOption
         val selectedActivity = spinnerActivity.selectedItem as? SearchOption
 
-        // Kreiranje DTO-a sa proverom id.isNotEmpty()
-        // Ako je ID prazan (placeholder), šaljemo null kako bi backend ignorisao taj filter
+
         val filters = UserSearchRequestDto(
             universityId = if (selectedUni?.id?.isNullOrEmpty() == false) selectedUni.id else null,
             facultyId = if (selectedFac?.id?.isNullOrEmpty() == false) selectedFac.id else null,
@@ -266,17 +265,19 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             optionId = if (selectedActivity?.id?.isNullOrEmpty() == false) selectedActivity.id.toIntOrNull() else null
         )
 
-        // Slanje zahteva preko ViewModela
+
         viewModel.performSearch(currentUserId, filters)
 
         // Zatvaranje filter panela nakon primene
         closeFilter()
 
-        // Opciono: Skroluj RecyclerView na vrh da korisnik vidi nove rezultate
         recyclerView.scrollToPosition(0)
     }
 
     private fun setupSearchOptionSpinner(spinner: Spinner, items: List<SearchOption>, placeholder: String) {
+        // LOG ZA DEBUG: Vidi da li funkcija uopšte dobija stavke za Godinu
+        Log.d("SPINNER_DEBUG", "Punim spinner: ${placeholder}, broj stavki: ${items.size}")
+
         val listWithPlaceholder = mutableListOf(SearchOption(id = "", name = placeholder))
         listWithPlaceholder.addAll(items)
 
@@ -284,16 +285,13 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val v = super.getView(position, convertView, parent) as TextView
                 v.text = listWithPlaceholder[position].name
-
-                // PROMENI R.id u R.color OVDE:
-                v.setTextColor(resources.getColor(R.color.purple_figma, null))
+                v.setTextColor(resources.getColor(R.color.purple_figma, null)) // Tvoja ljubičasta
                 return v
             }
 
             override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = LayoutInflater.from(context).inflate(R.layout.spinner_dropdown_item, parent, false) as TextView
                 view.text = listWithPlaceholder[position].name
-                // Opciono: postavi boju teksta u dropdownu ako želiš
                 view.setTextColor(resources.getColor(R.color.black, null))
                 return view
             }
