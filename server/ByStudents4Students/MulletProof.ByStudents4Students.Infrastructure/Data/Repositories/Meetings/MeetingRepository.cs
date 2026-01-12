@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
@@ -56,6 +57,34 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                     .Include(m => m.Chat)
                     .OrderBy(m => m.StartsAt)
                     .ToListAsync(ct);
+        }
+
+        public async Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, DateTimeOffset nowUtc, CancellationToken ct = default)
+        {
+            return await _context.Meetings
+                .AsNoTracking()
+                .Where(m =>
+                    m.StartsAt < nowUtc &&
+                    (m.OrganizerId == userId || m.Participants.Any(p => p.UserId == userId))
+                )
+                .OrderByDescending(m => m.StartsAt)
+                .Select(m => new MeetingListItemDto(
+                    m.Id,
+                    m.Title,
+                    m.StartsAt,
+                    m.Location
+                ))
+                .ToListAsync(ct);
+        }
+
+        public async Task<List<Meeting>> GetPublicMeetingsAsync(CancellationToken ct)
+        {
+            return await _context.Meetings
+                .AsNoTracking()
+                .Where(m => m.IsPublic)
+                .Include(m => m.Participants)
+                .OrderBy(m => m.StartsAt)
+                .ToListAsync(ct);
         }
     }
 }

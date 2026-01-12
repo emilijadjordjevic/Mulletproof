@@ -137,8 +137,41 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 p.JoinedAt = DateTimeOffset.UtcNow;
             }
 
+            var meeting = await _meetings.GetByIdAsync(invite.MeetingId, ct)
+        ?? throw new KeyNotFoundException("Meeting not found.");
+
             await _invites.SaveChangesAsync(ct);
             await _participants.SaveChangesAsync(ct);
+
+             if (meeting.OrganizerId != _user.UserId)
+            {
+                var name = _user.FullName ?? "Korisnik";
+
+                var notif = new UserNotification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = meeting.OrganizerId,
+                    Type = NotificationType.MeetingInviteAccepted,
+                    Title = "Poziv prihvaćen",
+                    Body = $"{name} je prihvatio/la poziv za sastanak: {meeting.Title}",
+                    IsRead = false,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    MeetingId = invite.MeetingId,
+                    MeetingInviteId = null
+                };
+
+                await _notifs.AddAsync(notif, ct);
+                await _notifs.SaveChangesAsync(ct);
+
+                await _realtime.NotifyNotificationAsync(
+                    meeting.OrganizerId,
+                    new NotificationDto(
+                        notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                        notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
+                    ),
+                    ct
+                );
+            }
         }
 
         public async Task DeclineAsync(Guid inviteId, CancellationToken ct)

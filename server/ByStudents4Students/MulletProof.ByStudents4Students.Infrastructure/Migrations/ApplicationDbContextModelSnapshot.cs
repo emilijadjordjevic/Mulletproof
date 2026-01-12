@@ -567,6 +567,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
+                    b.Property<int?>("MaxParticipants")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("OrganizerId")
                         .HasColumnType("uuid");
 
@@ -622,6 +625,40 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("meeting_invitations", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingJoinRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MeetingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganizerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequesterUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeetingId");
+
+                    b.ToTable("MeetingJoinRequests");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingParticipant", b =>
@@ -1211,7 +1248,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7324),
+                            CreatedAt = new DateTime(2026, 1, 12, 11, 56, 22, 253, DateTimeKind.Utc).AddTicks(4960),
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1224,7 +1261,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7337),
+                            CreatedAt = new DateTime(2026, 1, 12, 11, 56, 22, 253, DateTimeKind.Utc).AddTicks(4977),
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1237,7 +1274,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7343),
+                            CreatedAt = new DateTime(2026, 1, 12, 11, 56, 22, 253, DateTimeKind.Utc).AddTicks(4995),
                             Email = "20-2019@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1250,7 +1287,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
-                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7347),
+                            CreatedAt = new DateTime(2026, 1, 12, 11, 56, 22, 253, DateTimeKind.Utc).AddTicks(5003),
                             Email = "12-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1263,7 +1300,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
-                            CreatedAt = new DateTime(2026, 1, 11, 14, 54, 1, 681, DateTimeKind.Utc).AddTicks(7351),
+                            CreatedAt = new DateTime(2026, 1, 12, 11, 56, 22, 253, DateTimeKind.Utc).AddTicks(5009),
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1453,6 +1490,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingInvitation", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", "Meeting")
+                        .WithMany()
+                        .HasForeignKey("MeetingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meeting");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingJoinRequest", b =>
                 {
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", "Meeting")
                         .WithMany()

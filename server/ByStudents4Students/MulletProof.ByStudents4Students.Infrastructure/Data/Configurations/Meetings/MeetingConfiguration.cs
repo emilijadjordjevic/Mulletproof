@@ -15,6 +15,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
             b.Property(x => x.Title).HasMaxLength(200).IsRequired();
             b.Property(x => x.Location).HasMaxLength(250).IsRequired();
             b.Property(x => x.Description).HasMaxLength(2000);
+            b.Property(x => x.MaxParticipants);
 
             b.HasIndex(x => x.OrganizerId);
             b.HasIndex(x => x.StartsAt);

@@ -14,6 +14,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Me
         Task<Meeting?> GetByIdAsync(Guid id, CancellationToken ct);
         Task AddAsync(Meeting meeting, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
+        Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, DateTimeOffset nowUtc, CancellationToken ct = default);
+        Task<List<Meeting>> GetPublicMeetingsAsync(CancellationToken ct);
 
         Task<bool> IsParticipantAsync(Guid meetingId, Guid userId, CancellationToken ct);
     }

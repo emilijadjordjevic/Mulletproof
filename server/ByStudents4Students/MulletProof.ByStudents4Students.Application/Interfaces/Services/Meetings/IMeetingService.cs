@@ -8,5 +8,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetin
         Task<MeetingDetailsDto> GetDetailsAsync(Guid meetingId, Guid userId, CancellationToken ct = default);
         Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct = default);
         Task UpdateAsync(Guid meetingId, Guid userId, UpdateMeetingRequest req, CancellationToken ct = default);
+        Task<List<PublicMeetingListItemDto>> GetPublicMeetingsAsync(Guid userId, CancellationToken ct = default);
+
+        Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, CancellationToken ct = default);
     }
 }

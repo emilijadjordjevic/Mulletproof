@@ -244,5 +244,36 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             foreach (var (targetUserId, dto) in realtimeToSend)
                 await _realtime.NotifyNotificationAsync(targetUserId, dto, ct);
         }
+
+        public Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, CancellationToken ct)
+            => _meetings.GetMyPastMeetingsAsync(userId, DateTimeOffset.UtcNow, ct);
+
+        public async Task<List<PublicMeetingListItemDto>> GetPublicMeetingsAsync(Guid userId, CancellationToken ct = default)
+        {
+            var list = await _meetings.GetPublicMeetingsAsync(ct);
+
+            var now = DateTimeOffset.UtcNow;
+
+            return list
+                .Where(m => m.StartsAt > now)
+                .Where(m => !m.Participants.Any(p => p.UserId == userId))
+                .Select(m =>
+                {
+                    var count = m.Participants.Count;
+                    var hasFree = m.MaxParticipants == null || count < m.MaxParticipants.Value;
+
+                    return new PublicMeetingListItemDto(
+                        m.Id,
+                        m.Title,
+                        m.StartsAt,
+                        m.Location,
+                        m.MaxParticipants,
+                        count,
+                        hasFree
+                    );
+                })
+                .Where(x => x.HasFreeSpots) // only not full
+                .ToList();
+        }
     }
 }

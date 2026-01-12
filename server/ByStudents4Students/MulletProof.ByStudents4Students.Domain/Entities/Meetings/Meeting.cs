@@ -21,6 +21,7 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Meetings
 
         //public Guid ChatId { get; set; }
         public Chats.Chat Chat { get; set; } = null!;
+        public int? MaxParticipants { get; set; }
 
         public ICollection<MeetingParticipant> Participants { get; set; } = new List<MeetingParticipant>();
     }
