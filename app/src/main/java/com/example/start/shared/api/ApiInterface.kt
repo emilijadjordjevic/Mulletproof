@@ -294,6 +294,7 @@ interface ApiInterface {
 
     @POST("/api/events")
     suspend fun createEvent(
+        @Query("userId") userId: String?,
         @Body request: CreateEventRequest
     ): Response<Void>
 

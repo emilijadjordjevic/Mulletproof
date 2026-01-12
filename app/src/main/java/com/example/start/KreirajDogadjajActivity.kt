@@ -76,18 +76,14 @@ class KreirajDogadjajActivity : AppCompatActivity() {
                     optionIds = emptyList()
                 )
                 val sessionManager = SessionManager(this)
-                val token = sessionManager.getToken()
+                val userId = sessionManager.getUserId()
 
-                if (token.isNullOrBlank()) {
-                    Toast.makeText(this, "Greška: Niste ulogovani!", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
+
 
                 lifecycleScope.launch {
                     try {
-                        val authHeader = "Bearer $token"
 
-                        val resp = RetrofitInstance.api.createEvent( request)
+                        val resp = RetrofitInstance.api.createEvent( userId , request)
 
                         if (resp.isSuccessful) {
                             Toast.makeText(this@KreirajDogadjajActivity, "Uspeh!", Toast.LENGTH_SHORT).show()
