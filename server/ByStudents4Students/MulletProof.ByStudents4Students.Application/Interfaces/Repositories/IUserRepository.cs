@@ -22,6 +22,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task<List<int>> GetOptionIdsByUserIdAsync(Guid userId);
         Task UpdatePasswordHashAsync(Guid userId, string passwordHash);
         Task<UserStatusDto> GetStatusAsync(Guid userId);
-        Task<UserStatusDto> ChangeStatusAsync(Guid userId, UserStatus newStatus);
+        Task ChangeStatusAsync(Guid userId, UserStatus newStatus);
     }
 }

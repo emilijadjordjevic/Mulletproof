@@ -2,11 +2,19 @@
 using MulletProof.ByStudents4Students.Application.DTOs.Statistics;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Common.Exceptions;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
     public class UserActivityRepository : IUserActivityRepository
     {
+        private readonly ApplicationDbContext _context;
+
+        public UserActivityRepository(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
         public async Task<IReadOnlyList<UserActivityHistoryDto>> GetActivityHistoryAsync(Guid userId)
         {
             return await _context.UserEvents
@@ -18,8 +26,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                     StartTime = ue.Event.StartTime,
                     EndTime = ue.Event.EndTime,
 
-                    EventType = ue.Event.EventOptions.Any(o =>
-                            o.Name == "Coffee" || o.Name == "Movies")
+                    EventType = ue.Event.EventOptions.Any(eo =>
+                            eo.Option.Name == "Coffee" || eo.Option.Name == "Movies")
                         ? "Hangout"
                         : "Study",
 
@@ -40,20 +48,20 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             var groupStudy = await userEvents
                 .CountAsync(ue =>
                     ue.Event.UserEvents.Count > 2 &&
-                    ue.Event.EventOptions.Any(o => o.Name == "Programming" || o.Name == "Physics"));
+                    ue.Event.EventOptions.Any(eo => eo.Option.Name == "Programming" || eo.Option.Name == "Physics"));
 
             var individualStudy = await userEvents
                 .CountAsync(ue =>
                     ue.Event.UserEvents.Count <= 2 &&
-                    ue.Event.EventOptions.Any(o => o.Name == "Programming" || o.Name == "Physics"));
+                    ue.Event.EventOptions.Any(eo => eo.Option.Name == "Programming" || eo.Option.Name == "Physics"));
 
             var hangout = await userEvents
                 .CountAsync(ue =>
-                    ue.Event.EventOptions.Any(o => o.Name == "Coffee" || o.Name == "Movies"));
+                    ue.Event.EventOptions.Any(eo => eo.Option.Name == "Coffee" || eo.Option.Name == "Movies"));
 
             var mostFrequentTopic = await userEvents
                 .SelectMany(ue => ue.Event.EventOptions)
-                .GroupBy(o => o.Name)
+                .GroupBy(eo => eo.Option.Name)
                 .OrderByDescending(g => g.Count())
                 .Select(g => g.Key)
                 .FirstOrDefaultAsync();
