@@ -29,9 +29,40 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
         {
             await _authService.VerifyEmailAsync(req);
-            var baseUrl = ConfigProvider.FrontendBaseUrl.TrimEnd('/');
-            var appLink = $"{baseUrl}/verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
-            return Redirect(appLink);
+
+            var appLink = $"mulletproof://verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
+
+            var htmlContent = $@"
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset='utf-8'>
+            <meta name='viewport' content='width=device-width, initial-scale=1'>
+            <title>Verifikacija uspešna</title>
+            <style>
+                body {{ font-family: sans-serif; text-align: center; padding: 40px; }}
+                .btn {{ 
+                    background-color: #6200EE; color: white; padding: 15px 30px; 
+                    text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block; margin-top: 20px;
+                }}
+            </style>
+        </head>
+        <body>
+            <h3>Email je uspešno verifikovan!</h3>
+            <p>Vraćamo te u aplikaciju...</p>
+            
+            <a href='{appLink}' class='btn'>Otvori aplikaciju</a>
+
+            <script>
+                // Pokušaj da automatski otvoriš aplikaciju nakon učitavanja
+                setTimeout(function() {{
+                    window.location.href = '{appLink}';
+                }}, 500);
+            </script>
+        </body>
+        </html>";
+
+            return Content(htmlContent, "text/html");
         }
 
         [HttpPost("set-password")]
