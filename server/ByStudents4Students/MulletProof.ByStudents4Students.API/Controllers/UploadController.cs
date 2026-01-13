@@ -32,8 +32,8 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             await using var stream = System.IO.File.Create(fullPath);
             await file.CopyToAsync(stream, ct);
 
-            var url = $"{Request.Scheme}://{Request.Host}/uploads/{finalName}";
-            return Ok(new { fileName = finalName, url });
+            var relativeUrl = $"/uploads/{finalName}";
+            return Ok(new { fileName = finalName, url = relativeUrl });
         }
     }
 }
