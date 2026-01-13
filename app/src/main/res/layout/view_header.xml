@@ -6,20 +6,15 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:padding="16dp"
-    android:background="@drawable/border"
-    >
-
+    android:background="@drawable/border">
 
     <de.hdodenhof.circleimageview.CircleImageView
         android:id="@+id/profileImage"
         android:layout_width="48dp"
         android:layout_height="wrap_content"
-
         android:scaleType="centerCrop"
         app:civ_border_width="2dp"
-        app:civ_border_color="#DDD6FF"
-        />
-
+        app:civ_border_color="#DDD6FF" />
 
     <TextView
         android:id="@+id/usernameText"
@@ -32,14 +27,26 @@
         android:textSize="20sp"
         android:textStyle="bold"/>
 
-    <!-- Notifications -->
+    <FrameLayout
+        android:id="@+id/settingsBtn"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_notification">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:src="@drawable/mapica"
+            app:tint="#540863" />
+    </FrameLayout>
+
     <FrameLayout
         android:id="@+id/notificationBtn"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:background="@drawable/bg_notification"
-        >
-
+        android:background="@drawable/bg_notification">
 
         <ImageView
             android:layout_width="24dp"
@@ -48,7 +55,6 @@
             android:src="@drawable/ic_bell"
             app:tint="#540863" />
 
-        <!-- Notification Dot -->
         <View
             android:layout_width="8dp"
             android:layout_height="8dp"
@@ -57,6 +63,5 @@
             android:layout_marginTop="4dp"
             android:background="@drawable/badge_circle" />
     </FrameLayout>
-
 
 </LinearLayout>
