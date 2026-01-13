@@ -55,8 +55,9 @@ namespace MulletProof.ByStudents4Students.Application.Services
             //var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}?token={token}&email={Uri.EscapeDataString(email)}";
             //// http://localhost:7208/api/auth/redirect
             ///
-            var baseUrl = ConfigProvider.FrontendBaseUrl.TrimEnd('/');
-            var verificationLink = $"{baseUrl}/verify-email?token={token}&email={Uri.EscapeDataString(email)}";
+
+            var baseUrl = ConfigProvider.FrontendUrl.TrimEnd('/');
+            var verificationLink = $"{baseUrl}?token={token}&email={Uri.EscapeDataString(email)}";
 
 
             var subject = "Verify your MulletProof account";
