@@ -17,6 +17,7 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import de.hdodenhof.circleimageview.CircleImageView
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import com.example.start.MapeActivity
 import com.example.start.NotifikacijeActivity
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -77,6 +78,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val notificationBtn = headerLayout.findViewById<FrameLayout>(R.id.notificationBtn)
         notificationBtn.setOnClickListener {
             val intent = Intent(requireContext(), NotifikacijeActivity::class.java)
+            startActivity(intent)
+        }
+        val mapaBtn = headerLayout.findViewById<FrameLayout>(R.id.mapaBtn)
+        mapaBtn.setOnClickListener {
+            val intent = Intent(requireContext(), MapeActivity::class.java)
             startActivity(intent)
         }
 

@@ -28,7 +28,7 @@
         android:textStyle="bold"/>
 
     <FrameLayout
-        android:id="@+id/settingsBtn"
+        android:id="@+id/mapaBtn"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_marginEnd="8dp"

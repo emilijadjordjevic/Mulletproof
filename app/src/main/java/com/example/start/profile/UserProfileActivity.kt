@@ -131,7 +131,7 @@ class UserProfileActivity : AppCompatActivity() {
 
         viewModel.updateResult.observe(this) { res ->
             when (res) {
-                is Resource.Loading -> setButtonLoading("Saving...")
+                is Resource.Loading -> setButtonLoading(getString(R.string.cuvanje))
                 is Resource.Success -> {
                     setButtonIdle()
                     toast(res.data)
@@ -380,7 +380,7 @@ class UserProfileActivity : AppCompatActivity() {
 
     private fun setButtonIdle() {
         btnUpdate.isEnabled = true
-        btnUpdate.text = "Save"
+        btnUpdate.text = getString(R.string.sacuvaj)
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

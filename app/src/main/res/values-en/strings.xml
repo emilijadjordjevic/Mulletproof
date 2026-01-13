@@ -101,4 +101,6 @@
     <!-- NOTIFIKACIJE -->
     <string name="notifikacije">Notifications</string>
 
+    <string name="sacuvaj">Save</string>
+    <string name="cuvanje">Saving...</string>
 </resources>

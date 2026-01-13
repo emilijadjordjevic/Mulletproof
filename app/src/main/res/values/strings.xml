@@ -101,4 +101,7 @@
     <!-- NOTIFIKACIJE -->
     <string name="notifikacije">Notifikacije</string>
 
+    <string name="sacuvaj">Sačuvaj</string>
+    <string name="cuvanje">Čuvanje...</string>
+
 </resources>
