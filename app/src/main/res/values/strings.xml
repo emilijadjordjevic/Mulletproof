@@ -119,6 +119,10 @@
     <string name="otkazi">Otkaži</string>
 
 
+    <string name="blokirani_stranica">Blokirani korisnici ne mogu da vide Vaš profil niti da vam šalju poruke.</string>
+    <string name="block">Blokirani korisnici</string>
+    <string name="odblokiraj">Odblokiraj</string>
+
 
 
 

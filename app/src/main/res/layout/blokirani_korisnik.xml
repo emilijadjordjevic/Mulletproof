@@ -5,13 +5,16 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
     card_view:cardCornerRadius="16dp"
-    card_view:cardElevation="6dp">
+    card_view:cardElevation="6dp"
+    android:background="#F5F3FF">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="16dp"
+        android:background="@color/white"
+        >
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -22,7 +25,6 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp">
 
-                <!-- User avatar -->
                 <ImageView
                     android:id="@+id/userAvatar"
                     android:layout_width="64dp"
@@ -30,16 +32,11 @@
                     android:src="@drawable/user_image"
                     android:scaleType="centerCrop"/>
 
-                <!-- Badge overlay -->
                 <FrameLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     >
 
-                    <!-- Background/block image (adjust size to fit avatar) -->
-
-
-                    <!-- Small white badge overlay -->
                     <ImageView
                         android:id="@+id/blockedBadge"
                         android:layout_width="24dp"
@@ -104,14 +101,16 @@
                     android:layout_height="wrap_content"/>
             </LinearLayout>
         </LinearLayout>
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/unblockButton"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="16dp"
-            android:text="Odblokiraj"
+            android:layout_marginStart="40dp"
+            android:layout_marginEnd="40dp"
+            android:text="@string/odblokiraj"
             android:textAllCaps="false"
+            android:letterSpacing="0"
             android:textColor="@color/purple_figma"
             android:backgroundTint="@android:color/white"
             card_view:cornerRadius="14dp"

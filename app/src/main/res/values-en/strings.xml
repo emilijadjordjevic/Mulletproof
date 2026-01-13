@@ -116,4 +116,9 @@
     <string name="izadji">Exit</string>
     <string name="otkazi">Cancel</string>
 
+    <string name="blokirani_stranica">Blocked users cannot see your profile or send you messages.</string>
+    <string name="block">Blocked users</string>
+    <string name="odblokiraj">Unblock</string>
+
+
 </resources>
