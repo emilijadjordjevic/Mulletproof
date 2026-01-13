@@ -108,6 +108,7 @@ builder.Services.AddScoped<IMeetingInvitationRepository, MeetingInvitationReposi
 builder.Services.AddScoped<IMeetingParticipantRepository, MeetingParticipantRepository>();
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<IMeetingJoinRequestRepository, MeetingJoinRequestRepository>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
@@ -141,6 +142,7 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IUniversityRepository, UniversityRepository>();
 builder.Services.AddScoped<IUserActivityService, UserActivityService>();
 builder.Services.AddScoped<IUserReportService, UserReportService>();
+builder.Services.AddScoped<IMeetingJoinRequestService, MeetingJoinRequestService>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
