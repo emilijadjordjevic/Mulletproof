@@ -104,4 +104,22 @@
     <string name="sacuvaj">Sačuvaj</string>
     <string name="cuvanje">Čuvanje...</string>
 
+    <string name="unesite_trenutnu_lozinku">Unesite trenutnu lozinku</string>
+    <string name="unesite_novu_lozinku">Unesite novu lozinku</string>
+    <string name="potvrdite_novu_lozinku">Potvrdite novu lozinku</string>
+
+    <string name="popunite_sva_polja">Popunite sva polja.</string>
+    <string name="lozinke_se_ne_poklapaju">Lozinke se ne poklapaju.</string>
+
+    <string name="lozinka_promenjena">Lozinka promenjena.</string>
+
+    <string name="napusti_stranicu">Napuštanje stranice</string>
+    <string name="siguran">Da li ste sigurni da želite da izađete? Promene neće biti sačuvane.</string>
+    <string name="izadji">Izađi</string>
+    <string name="otkazi">Otkaži</string>
+
+
+
+
+
 </resources>

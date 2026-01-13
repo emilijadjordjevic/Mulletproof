@@ -103,4 +103,17 @@
 
     <string name="sacuvaj">Save</string>
     <string name="cuvanje">Saving...</string>
+
+    <string name="unesite_trenutnu_lozinku">Enter a current password</string>
+    <string name="unesite_novu_lozinku">Enter a new password</string>
+    <string name="potvrdite_novu_lozinku">Confirm a new password</string>
+    <string name="popunite_sva_polja">Fill in all the fields.</string>
+    <string name="lozinke_se_ne_poklapaju">Passwords do not match.</string>
+    <string name="lozinka_promenjena">Password changed.</string>
+
+    <string name="napusti_stranicu">Leaving the page</string>
+    <string name="siguran">Are you sure you want to exit? Changes will not be saved.</string>
+    <string name="izadji">Exit</string>
+    <string name="otkazi">Cancel</string>
+
 </resources>

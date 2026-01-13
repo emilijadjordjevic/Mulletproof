@@ -2,6 +2,8 @@ package com.example.start.home.settings
 
 import android.os.Bundle
 import android.text.InputType
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.util.Log
 import android.view.View
 import android.widget.EditText
@@ -11,7 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.start.R
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.ViewModel
 import com.example.start.shared.utils.LocaleManager
 
 class PromenaLozinkeActivity : AppCompatActivity() {
@@ -21,32 +22,47 @@ class PromenaLozinkeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_promena_lozinke)
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                showExitConfirmationDialog()
+            }
+        })
         LocaleManager.applySavedLocale(this)
 
-        findViewById<ImageView>(R.id.btnBack).setOnClickListener {
-            finish()
+        findViewById<ImageView>(R.id.btnBack)?.setOnClickListener {
+            showExitConfirmationDialog()
         }
 
         val oldBlock = findViewById<View>(R.id.includeOldPassword)
         val newBlock = findViewById<View>(R.id.includeNewPassword)
         val confirmBlock = findViewById<View>(R.id.includeConfirmPassword)
 
-        val etOld = oldBlock.findViewById<EditText>(R.id.etPassword)
-        val etNew = newBlock.findViewById<EditText>(R.id.etPassword)
-        val etConfirm = confirmBlock.findViewById<EditText>(R.id.etPassword)
+        val etOld = oldBlock.findViewById<EditText>(R.id.etPassword).apply {
+            hint = getString(R.string.unesite_trenutnu_lozinku)
+        }
+        val etNew = newBlock.findViewById<EditText>(R.id.etPassword).apply {
+            hint = getString(R.string.unesite_novu_lozinku)
+        }
+        val etConfirm = confirmBlock.findViewById<EditText>(R.id.etPassword).apply {
+            hint = getString(R.string.potvrdite_novu_lozinku)
+        }
 
-        val toggleNew = newBlock.findViewById<ImageView>(R.id.btnToggle)
-        setupPasswordToggle(etNew, toggleNew)
+        setupPasswordToggle(etOld, oldBlock.findViewById(R.id.btnToggle))
+        setupPasswordToggle(etNew, newBlock.findViewById(R.id.btnToggle))
+        setupPasswordToggle(etConfirm, confirmBlock.findViewById(R.id.btnToggle))
 
         findViewById<View>(R.id.btnSave).setOnClickListener {
-            val oldPass = etOld.text.toString()
-            val newPass = etNew.text.toString()
-            val confirm = etConfirm.text.toString()
+            val oldPass = etOld.text.toString().trim()
+            val newPass = etNew.text.toString().trim()
+            val confirm = etConfirm.text.toString().trim()
 
-            Log.d("apilogin", oldPass)
+            if (oldPass.isEmpty() || newPass.isEmpty() || confirm.isEmpty()) {
+                Toast.makeText(this, getString(R.string.popunite_sva_polja), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             if (newPass != confirm) {
-                Toast.makeText(this, "Lozinke se ne poklapaju", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.lozinke_se_ne_poklapaju), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -58,17 +74,17 @@ class PromenaLozinkeActivity : AppCompatActivity() {
 
     private fun observeViewModel() {
         lifecycleScope.launchWhenStarted {
-            viewModel.success.collect {
-                if (it == true) {
-                    Toast.makeText(this@PromenaLozinkeActivity, "Lozinka promenjena", Toast.LENGTH_SHORT).show()
+            viewModel.success.collect { success ->
+                if (success == true) {
+                    Toast.makeText(this@PromenaLozinkeActivity, getString(R.string.lozinka_promenjena), Toast.LENGTH_SHORT).show()
                     finish()
                 }
             }
         }
 
         lifecycleScope.launchWhenStarted {
-            viewModel.error.collect {
-                it?.let {
+            viewModel.error.collect { errorMessage ->
+                errorMessage?.let {
                     Toast.makeText(this@PromenaLozinkeActivity, it, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -76,22 +92,29 @@ class PromenaLozinkeActivity : AppCompatActivity() {
     }
 
     private fun setupPasswordToggle(editText: EditText, toggle: ImageView) {
-        var visible = false
+        var isVisible = false
         toggle.setOnClickListener {
-            visible = !visible
-            editText.inputType =
-                if (visible)
-                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                else
-                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            isVisible = !isVisible
 
-            toggle.setImageResource(
-                if (visible) R.drawable.ic_eye else R.drawable.ic_eye_off
-            )
+            if (isVisible) {
+                editText.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                toggle.setImageResource(R.drawable.ic_eye)
+            } else {
+                editText.transformationMethod = PasswordTransformationMethod.getInstance()
+                toggle.setImageResource(R.drawable.ic_eye_off)
+            }
 
             editText.setSelection(editText.text.length)
         }
     }
+    private fun showExitConfirmationDialog() {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.napusti_stranicu)
+            .setMessage(R.string.siguran)
+            .setPositiveButton(R.string.izadji) { _, _ ->
+                finish()
+            }
+            .setNegativeButton(R.string.otkazi, null)
+            .show()
+    }
 }
-
-

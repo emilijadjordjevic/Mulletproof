@@ -22,14 +22,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <TextView
-            android:text="@string/promena_lozinke"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@color/black"
-            android:layout_marginBottom="16dp"/>
 
         <!-- stara -->
         <TextView
@@ -38,7 +30,7 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="@color/purple_figma"
+            android:textColor="@color/black"
             android:layout_marginBottom="16dp"/>
         <include
             android:id="@+id/includeOldPassword"
@@ -51,7 +43,7 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="@color/purple_figma"
+            android:textColor="@color/black"
             android:layout_marginBottom="16dp"/>
         <include
             android:id="@+id/includeNewPassword"
@@ -64,7 +56,7 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="@color/purple_figma"
+            android:textColor="@color/black"
             android:layout_marginBottom="16dp"/>
         <include
             android:id="@+id/includeConfirmPassword"
@@ -82,8 +74,10 @@
             android:textColor="@android:color/white"/>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textAlignment="center"
             android:text="@string/sigurna_lozinka"
             android:textColor="@android:color/darker_gray"
             android:textSize="14dp"/>
