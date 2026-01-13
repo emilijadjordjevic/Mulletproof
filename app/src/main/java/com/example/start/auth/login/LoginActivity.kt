@@ -23,12 +23,14 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
-import com.example.start.auth.preferences.TipoviActivity
 import kotlinx.coroutines.launch
 
 
 class LoginActivity : AppCompatActivity() {
-    private fun startLogin(email: String, password: String) {
+    private fun startLogin(email: String, password: String, btnLogin: MaterialButton) {
+
+        btnLogin.isEnabled = false
+        btnLogin.text = "Prijava u toku..."
 
         val request = LoginDto(email, password)
 
@@ -40,6 +42,9 @@ class LoginActivity : AppCompatActivity() {
                     call: Call<JwtResponse>,
                     response: Response<JwtResponse>
                 ) {
+                    btnLogin.isEnabled = true
+                    btnLogin.text = getString(R.string.prijava)
+
                     Log.d("API", "Success: ${response.code()}")
                     Log.d("API", "Body: ${response.body()}")
 
@@ -99,7 +104,10 @@ class LoginActivity : AppCompatActivity() {
                     Log.e("API", "Message: ${t.message}")
                     Log.e("API", "Cause: ${t.cause}")
                     Log.e("API", "Stacktrace:", t)
-                    //Toast.maketext(this@LoginActivity, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@LoginActivity, getString(R.string.error_network), Toast.LENGTH_SHORT).show()
+
+                    btnLogin.isEnabled = true
+                    btnLogin.text = getString(R.string.prijava)
 
                 }
             })
@@ -117,14 +125,6 @@ class LoginActivity : AppCompatActivity() {
         val pulseLogo = AnimationUtils.loadAnimation(this, R.anim.puls)
         logo.startAnimation(pulseLogo)
 
-//        val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
-
-        //ovde promeniti da ne vodi na klik do Tipova
-//        btnLogin.setOnClickListener {
-////            val intent = Intent(this, TipoviActivity::class.java)
-////            startActivity(intent)
-//            startLogin("23-2020@pmf.kg.ac.rs", "ema")
-//        }
 
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
@@ -145,7 +145,8 @@ class LoginActivity : AppCompatActivity() {
             var isValid = true
 
             if (email.isEmpty()) {
-                emailLayout.error = getString(R.string.error_field_required) // Napravi ovaj string u strings.xml
+                emailLayout.error =
+                    getString(R.string.error_field_required) // Napravi ovaj string u strings.xml
                 isValid = false
             } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 emailLayout.error = getString(R.string.error_invalid_email)
@@ -159,10 +160,9 @@ class LoginActivity : AppCompatActivity() {
             }
 
             if (isValid) {
-                startLogin(email, password)
+                startLogin(email, password, btnLogin)
             }
 
-            //startLogin("54-2022@pmf.kg.ac.rs", "z")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)

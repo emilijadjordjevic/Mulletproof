@@ -160,21 +160,22 @@ class HomeProfileActivity : AppCompatActivity() {
     }
 
     private fun bindInfoBoxes(user: UserProfileDto1) {
-
         // Gender box
         val genderBox = findViewById<View>(R.id.infoGender)
         genderBox.findViewById<TextView>(R.id.infoLabel).text = "Pol"
-        genderBox.findViewById<TextView>(R.id.infoValue).text =
-            GendertoText(user.gender!!)
+
+        // FIX: Sklonili smo !!. Sada prosleđujemo nullable Gender
+        genderBox.findViewById<TextView>(R.id.infoValue).text = GendertoText(user.gender)
 
         // City box
         val cityBox = findViewById<View>(R.id.infoCity)
         cityBox.findViewById<TextView>(R.id.infoLabel).text = "Grad"
-        cityBox.findViewById<TextView>(R.id.infoValue).text =
-            user.city
+
+        // FIX: Dodali smo default vrednost ako je grad null
+        cityBox.findViewById<TextView>(R.id.infoValue).text = user.city ?: "Nije uneto"
     }
 
-    private fun GendertoText(gender: Gender): String {
+    private fun GendertoText(gender: Gender?): String {
         return when (gender) {
             Gender.Male -> "Muški"
             Gender.Female -> "Ženski"
