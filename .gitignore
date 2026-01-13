@@ -8,3 +8,4 @@
 *.crt
 *.cer
 *.pfx
+/server/cv-service/venv/
