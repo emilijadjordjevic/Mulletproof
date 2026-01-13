@@ -45,7 +45,8 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
         val etDescription = view.findViewById<EditText>(R.id.etDescription)
         val cbPublic = view.findViewById<CheckBox>(R.id.cbPublic)
         val btnSave = view.findViewById<Button>(R.id.btnSave)
-        val btnPending = view.findViewById<MaterialButton>(R.id.btnPendingRequests)
+//        val btnPending = view.findViewById<MaterialButton>(R.id.btnPendingRequests)
+        val btnPending = view.findViewById<Button>(R.id.btnPendingRequests)
 
         setupDateTimePickers(etDate, etTime)
 

@@ -252,10 +252,10 @@ interface ApiInterface {
     suspend fun getPendingJoinRequests(@Path("meetingId") meetingId: String): Response<List<PendingJoinRequestDto>>
 
     @POST("api/meetings/join-requests/{requestId}/approve")
-    suspend fun approveJoinRequest(@Path("requestId") requestId: String): Response<Unit>
+    suspend fun approveJoinRequest(@Path("requestId") requestId: String)
 
     @POST("api/meetings/join-requests/{requestId}/decline")
-    suspend fun declineJoinRequest(@Path("requestId") requestId: String): Response<Unit>
+    suspend fun declineJoinRequest(@Path("requestId") requestId: String)
 
     // brisanje usera
     @DELETE("api/users/{id}")

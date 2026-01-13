@@ -114,15 +114,25 @@
                 android:textAllCaps="false"
                 app:cornerRadius="15dp" />
 
-            <com.google.android.material.button.MaterialButton
+<!--            <com.google.android.material.button.MaterialButton-->
+<!--                android:id="@+id/btnPendingRequests"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="Zahtevi za pridruživanje"-->
+<!--                android:layout_marginTop="12dp"-->
+<!--                app:backgroundTint="@color/purple_figma"-->
+<!--                app:tint="@android:color/white"-->
+<!--                app:cornerRadius="14dp" />-->
+
+            <Button
                 android:id="@+id/btnPendingRequests"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="55dp"
                 android:text="Zahtevi za pridruživanje"
                 android:layout_marginTop="12dp"
-                app:backgroundTint="@color/purple_figma"
-                app:tint="@android:color/white"
-                app:cornerRadius="14dp" />
+                android:backgroundTint="@color/purple_figma"
+                android:textColor="@color/white"
+                android:textAllCaps="false" />
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>

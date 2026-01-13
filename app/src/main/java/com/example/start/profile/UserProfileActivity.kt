@@ -305,7 +305,7 @@ class UserProfileActivity : AppCompatActivity() {
         selectedProgramId = user.studyProgramId
         selectedYearId = user.studyYearId
 
-        val url = user.profileImageUrl
+        val url = RetrofitInstance.BASE_URL + user.profileImageUrl
         if (!url.isNullOrBlank()) {
             ivProfile.load(url) {
                 placeholder(android.R.drawable.sym_def_app_icon)

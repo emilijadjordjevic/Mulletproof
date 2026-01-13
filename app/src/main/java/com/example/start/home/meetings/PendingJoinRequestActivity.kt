@@ -64,13 +64,15 @@ class PendingJoinRequestsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val resp = RetrofitInstance.api.approveJoinRequest(item.requestId)
-                if (resp.isSuccessful) {
-                    Toast.makeText(this@PendingJoinRequestsActivity, "Odobreno ✅", Toast.LENGTH_SHORT).show()
-                    load()
-                } else {
-                    Toast.makeText(this@PendingJoinRequestsActivity, "Ne može: ${resp.code()}", Toast.LENGTH_SHORT).show()
-                }
-            } catch (_: Exception) {
+//                if (resp.isSuccessful) {
+//                    Toast.makeText(this@PendingJoinRequestsActivity, "Odobreno ✅", Toast.LENGTH_SHORT).show()
+//                    load()
+//                } else {
+//                    Toast.makeText(this@PendingJoinRequestsActivity, "Ne može: ${resp.code()}", Toast.LENGTH_SHORT).show()
+//                }
+                load()
+            } catch (e: Exception) {
+                Log.e("PendingJoinRequests", "Approve error: ${e.message}", e)
                 Toast.makeText(this@PendingJoinRequestsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
             }
         }
@@ -80,13 +82,15 @@ class PendingJoinRequestsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val resp = RetrofitInstance.api.declineJoinRequest(item.requestId)
-                if (resp.isSuccessful) {
-                    Toast.makeText(this@PendingJoinRequestsActivity, "Odbijeno", Toast.LENGTH_SHORT).show()
-                    load()
-                } else {
-                    Toast.makeText(this@PendingJoinRequestsActivity, "Ne može: ${resp.code()}", Toast.LENGTH_SHORT).show()
-                }
-            } catch (_: Exception) {
+//                if (resp.isSuccessful) {
+//                    Toast.makeText(this@PendingJoinRequestsActivity, "Odbijeno", Toast.LENGTH_SHORT).show()
+//                    load()
+//                } else {
+//                    Toast.makeText(this@PendingJoinRequestsActivity, "Ne može: ${resp.code()}", Toast.LENGTH_SHORT).show()
+//                }
+                load()
+            } catch (e: Exception) {
+                Log.e("PendingJoinRequests", "Decline error: ${e.message}", e)
                 Toast.makeText(this@PendingJoinRequestsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
             }
         }

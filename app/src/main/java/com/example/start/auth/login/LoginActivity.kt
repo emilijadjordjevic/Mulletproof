@@ -23,6 +23,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
+import com.example.start.auth.preferences.TipoviActivity
 import kotlinx.coroutines.launch
 
 
@@ -116,16 +117,52 @@ class LoginActivity : AppCompatActivity() {
         val pulseLogo = AnimationUtils.loadAnimation(this, R.anim.puls)
         logo.startAnimation(pulseLogo)
 
-        val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
+//        val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
         //ovde promeniti da ne vodi na klik do Tipova
+//        btnLogin.setOnClickListener {
+////            val intent = Intent(this, TipoviActivity::class.java)
+////            startActivity(intent)
+//            startLogin("23-2020@pmf.kg.ac.rs", "ema")
+//        }
+
+        val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
+
+        val emailLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.emailLayout)
+        val passwordLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.passwordLayout)
+        val etEmail = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etEmail)
+        val etPassword = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etPassword)
+
+
         btnLogin.setOnClickListener {
-            //val intent = Intent(this, TipoviActivity::class.java)
-            //startActivity(intent)
-            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
+//            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
+            val email = etEmail.text.toString().trim()
+            val password = etPassword.text.toString().trim()
 
+            emailLayout.error = null
+            passwordLayout.error = null
 
+            var isValid = true
 
+            if (email.isEmpty()) {
+                emailLayout.error = getString(R.string.error_field_required) // Napravi ovaj string u strings.xml
+                isValid = false
+            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                emailLayout.error = getString(R.string.error_invalid_email)
+                isValid = false
+            }
+
+            // 2. Provera Lozinke
+            if (password.isEmpty()) {
+                passwordLayout.error = getString(R.string.error_field_required)
+                isValid = false
+            }
+
+            if (isValid) {
+                startLogin(email, password)
+            }
+
+            //startLogin("54-2022@pmf.kg.ac.rs", "z")
         }
 
         val toRegister: TextView = findViewById(R.id.tvRegister)

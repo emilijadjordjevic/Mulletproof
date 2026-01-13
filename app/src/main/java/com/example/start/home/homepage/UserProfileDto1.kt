@@ -9,9 +9,9 @@ import kotlinx.parcelize.Parcelize
 data class UserProfileDto1(
     @SerializedName("id")
     val id: String?,
-
-    @SerializedName("username")
-    val username: String?,
+//
+//    @SerializedName("username")
+//    val username: String?,
 
     @SerializedName("firstName")
     val firstName: String?,
