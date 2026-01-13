@@ -40,8 +40,7 @@ class JezikActivity : AppCompatActivity() {
 
         recreate()
     }
-
-    private fun updateUI(){
+    private fun updateUI() {
         val currentLang = LocaleManager.getSavedLanguage(this)
 
         val checkSr = findViewById<View>(R.id.checkSrpski)
@@ -49,17 +48,38 @@ class JezikActivity : AppCompatActivity() {
         val cardSr = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardSrpski)
         val cardEn = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardEngleski)
 
+        val tvSr = findViewById<TextView>(R.id.tvSrpski)
+        val tvEn = findViewById<TextView>(R.id.tvEngleski)
+
+        val purpleColor = resources.getColor(R.color.purple_figma, theme)
+        val defaultColor = android.graphics.Color.parseColor("#333333")
+
         if (currentLang == "sr") {
+            // SRPSKI SELEKTOVAN
             checkSr.visibility = View.VISIBLE
             checkEn.visibility = View.GONE
-            //ovo boji okvir selektovanog jezika
+
+            // Postavljamo okvir i boju teksta, font ne diramo
             cardSr.strokeWidth = dpToPx(2)
+            cardSr.strokeColor = purpleColor
+            tvSr.setTextColor(purpleColor)
+
+            // Resetujemo engleski na sivo
             cardEn.strokeWidth = 0
+            tvEn.setTextColor(defaultColor)
         } else {
+            // ENGLESKI SELEKTOVAN
             checkSr.visibility = View.GONE
             checkEn.visibility = View.VISIBLE
+
+            // Postavljamo okvir i boju teksta, font ne diramo
             cardEn.strokeWidth = dpToPx(2)
+            cardEn.strokeColor = purpleColor
+            tvEn.setTextColor(purpleColor)
+
+            // Resetujemo srpski na sivo
             cardSr.strokeWidth = 0
+            tvSr.setTextColor(defaultColor)
         }
     }
 
