@@ -27,7 +27,10 @@ import kotlinx.coroutines.launch
 
 
 class LoginActivity : AppCompatActivity() {
-    private fun startLogin(email: String, password: String) {
+    private fun startLogin(email: String, password: String, btnLogin: MaterialButton) {
+
+        btnLogin.isEnabled = false
+        btnLogin.text = "Prijava u toku..."
 
         val request = LoginDto(email, password)
 
@@ -39,6 +42,9 @@ class LoginActivity : AppCompatActivity() {
                     call: Call<JwtResponse>,
                     response: Response<JwtResponse>
                 ) {
+                    btnLogin.isEnabled = true
+                    btnLogin.text = getString(R.string.prijava)
+
                     Log.d("API", "Success: ${response.code()}")
                     Log.d("API", "Body: ${response.body()}")
 
@@ -98,7 +104,10 @@ class LoginActivity : AppCompatActivity() {
                     Log.e("API", "Message: ${t.message}")
                     Log.e("API", "Cause: ${t.cause}")
                     Log.e("API", "Stacktrace:", t)
-                    //Toast.maketext(this@LoginActivity, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@LoginActivity, getString(R.string.error_network), Toast.LENGTH_SHORT).show()
+
+                    btnLogin.isEnabled = true
+                    btnLogin.text = getString(R.string.prijava)
 
                 }
             })
@@ -116,15 +125,43 @@ class LoginActivity : AppCompatActivity() {
         val pulseLogo = AnimationUtils.loadAnimation(this, R.anim.puls)
         logo.startAnimation(pulseLogo)
 
+
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
-        //ovde promeniti da ne vodi na klik do Tipova
+        val emailLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.emailLayout)
+        val passwordLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.passwordLayout)
+        val etEmail = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etEmail)
+        val etPassword = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etPassword)
+
+
         btnLogin.setOnClickListener {
-            //val intent = Intent(this, TipoviActivity::class.java)
-            //startActivity(intent)
-            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
+//            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
+            val email = etEmail.text.toString().trim()
+            val password = etPassword.text.toString().trim()
 
+            emailLayout.error = null
+            passwordLayout.error = null
 
+            var isValid = true
+
+            if (email.isEmpty()) {
+                emailLayout.error =
+                    getString(R.string.error_field_required) // Napravi ovaj string u strings.xml
+                isValid = false
+            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                emailLayout.error = getString(R.string.error_invalid_email)
+                isValid = false
+            }
+
+            // 2. Provera Lozinke
+            if (password.isEmpty()) {
+                passwordLayout.error = getString(R.string.error_field_required)
+                isValid = false
+            }
+
+            if (isValid) {
+                startLogin(email, password, btnLogin)
+            }
 
         }
 

@@ -319,9 +319,13 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             override fun afterTextChanged(s: Editable?) {
                 val searchText = s.toString()
                 val users = viewModel.otherUsers.value ?: emptyList()
-                userAdapter.updateUsers(users.filter {
-                    it.firstName!!.contains(searchText, ignoreCase = true) ||
-                            it.lastName?.contains(searchText, ignoreCase = true) == true
+
+                userAdapter.updateUsers(users.filter { user ->
+                    // FIX: Koristimo ?. i elvis operator (== true)
+                    val matchesFirst = user.firstName?.contains(searchText, ignoreCase = true) == true
+                    val matchesLast = user.lastName?.contains(searchText, ignoreCase = true) == true
+
+                    matchesFirst || matchesLast
                 })
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
