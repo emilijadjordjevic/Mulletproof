@@ -9,11 +9,13 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.start.R
 import android.net.Uri
+import com.example.start.shared.utils.LocaleManager
 
 class ONamaActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_o_nama)
 
         val header = findViewById<View>(R.id.headerBlock)

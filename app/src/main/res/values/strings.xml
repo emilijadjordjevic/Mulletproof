@@ -123,7 +123,19 @@
     <string name="block">Blokirani korisnici</string>
     <string name="odblokiraj">Odblokiraj</string>
 
+    <string name="zajedno">Učimo pametnije - zajedno.</string>
+    <string name="sta_smo">Mulletproof je grupa studenata koja ima za cilj da razvije aplikaciju koja će pomoći studentima da se lakše povezuju, komuniciraju i razmenjuju svoja iskustva - i sve to na jednom mestu.</string>
+    <string name="misija">Naša misija je da pružimo vrhunsku tehnologiju koja omogućava našim korisnicima da ostvare svoje ciljeve i nadmaše očekivanja.</string>
+    <string name="podrska">Podrška 24/7</string>
 
+    <string name="tu_smo">Tu smo za vas non-stop - vaše zadovoljstvo je naš prioritet.</string>
+    <string name="resenja">Prilagođena rešenja</string>
+    <string name="projekat">Svaki projekat je jedinstven - kreiramo rešenja koja savršeno odgovaraju vašim potrebama.</string>
+    <string name="kontakt">Kontaktirajte nas</string>
+    <string name="o_nama">O nama</string>
+    <string name="spremni">Spremni smo da Vaše studentsko iskustvo učinimo boljim.</string>
+    <string name="por">Pošaljite nam poruku</string>
+    <string name="futer">© 2025 Mulletproof. Sva prava zadržana.</string>
 
 
 </resources>

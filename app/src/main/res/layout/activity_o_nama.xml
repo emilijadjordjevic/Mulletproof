@@ -58,7 +58,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Učimo pametnije – zajedno."
+                        android:text="@string/zajedno"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="#2D2D2D"
@@ -67,7 +67,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Mulletproof je grupa studenata koja ima za cilj da razvije aplikaciju koja će pomoći studentima da se lakše povezuju, komuniciraju i razmenjuju svoja iskustva – i sve to na jednom mestu."
+                        android:text="@string/sta_smo"
                         android:textSize="14sp"
                         android:textColor="#6B6B6B"
                         android:lineSpacingExtra="4dp"
@@ -76,7 +76,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Naša misija je da pružimo vrhunsku tehnologiju koja omogućava našim korisnicima da ostvare svoje ciljeve i nadmaše očekivanja."
+                        android:text="@string/misija"
                         android:textSize="14sp"
                         android:textColor="#6B6B6B"
                         android:lineSpacingExtra="4dp"/>
@@ -114,7 +114,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Podrška 24/7"
+                            android:text="@string/podrska"
                             android:textStyle="bold"
                             android:textSize="14sp"
                             android:textColor="#2D2D2D" />
@@ -122,7 +122,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Tu smo za vas non-stop – vaše zadovoljstvo je naš prioritet."
+                            android:text="@string/tu_smo"
                             android:textSize="13sp"
                             android:textColor="#6B6B6B" />
 
@@ -153,7 +153,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Prilagođena rešenja"
+                        android:text="@string/resenja"
                         android:textStyle="bold"
                         android:textSize="14sp"
                         android:textColor="#2D2D2D" />
@@ -161,7 +161,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Svaki projekat je jedinstven – kreiramo rešenja koja savršeno odgovaraju vašim potrebama."
+                        android:text="@string/projekat"
                         android:textSize="13sp"
                         android:textColor="#6B6B6B" />
                 </LinearLayout>
@@ -188,7 +188,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Kontaktirajte nas"
+                        android:text="@string/kontakt"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="#0F1B2D"
@@ -255,7 +255,7 @@
                         android:layout_marginTop="16dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Spremni smo da Vaše studentsko iskustvo učinimo boljim."
+                        android:text="@string/spremni"
                         android:textColor="#777777"
                         android:textSize="13sp"
                         android:gravity="center"/>
@@ -265,7 +265,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="12dp"
-                        android:text="Pošaljite nam poruku"
+                        android:text="@string/por"
                         android:textAllCaps="false"
                         android:textColor="@android:color/white"
                         android:backgroundTint="@color/purple_figma"
@@ -279,7 +279,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                android:text="© 2025 Mulletproof. Sva prava zadržana."
+                android:text="@string/futer"
                 android:textSize="12sp"
                 android:textColor="#999999"
                 android:gravity="center"/>

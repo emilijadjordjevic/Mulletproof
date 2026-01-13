@@ -25,7 +25,6 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_block_korisnici)
 
-        // 1. Inicijalizacija Headera
         val header = findViewById<View>(R.id.headerInclude)
         val btnBack = header.findViewById<ImageView>(R.id.btnBack)
 
@@ -33,17 +32,14 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
             finish()
         }
 
-        // 2. Inicijalizacija RecyclerView-a
         val rv = findViewById<RecyclerView>(R.id.usersRecyclerView)
         rv.layoutManager = LinearLayoutManager(this)
 
-        // 3. Postavljanje adaptera sa callback-om za odblokiranje
         adapter = BlokiraniKorisnikAdapter(blockedUsersList) { korisnik ->
             odblokirajKorisnika(korisnik)
         }
         rv.adapter = adapter
 
-        // 4. Prvo učitavanje podataka
         ucitajBlokiraneKorisnike()
     }
 
@@ -52,7 +48,6 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // Pozivamo API koji vraća List<BlokiraniKorisnikFinal>
                 val response = RetrofitInstance.api.getBlockedUsers(currentUserID)
 
                 if (response.isSuccessful && response.body() != null) {
@@ -81,7 +76,6 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
     private fun odblokirajKorisnika(korisnik: BlokiraniKorisnikResponse) {
         val currentUserId = SessionManager(this).getUserId() ?: ""
 
-        // Uzimamo ID iz našeg DTO-a (koji smo mapirali preko @SerializedName)
         val targetUserId = korisnik.id
 
         if (targetUserId == null) {
@@ -91,14 +85,12 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // Pozivamo DELETE rutu iz tvog ApiInterface-a
                 val response = RetrofitInstance.api.unblockUser(currentUserId, targetUserId)
 
                 if (response.isSuccessful) {
                     val ime = korisnik.firstName ?: "Korisnik"
                     Toast.makeText(this@BlokiraniKorisnikActivity, "Odblokiran: $ime", Toast.LENGTH_SHORT).show()
 
-                    // Osvežavamo listu nakon uspešnog odblokiranja
                     ucitajBlokiraneKorisnike()
                 } else {
                     Toast.makeText(this@BlokiraniKorisnikActivity, "Neuspešno odblokiranje", Toast.LENGTH_SHORT).show()

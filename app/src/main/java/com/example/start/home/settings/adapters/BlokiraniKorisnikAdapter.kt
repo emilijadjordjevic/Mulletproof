@@ -36,22 +36,18 @@ class BlokiraniKorisnikAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
 
-        // 1. Prikaz imena i prezimena (ako su null, stavi fallback na "Korisnik")
         val fullName = "${item.firstName ?: ""} ${item.lastName ?: ""}".trim()
         holder.name.text = if (fullName.isNotEmpty()) fullName else "Korisnik"
 
-        // 2. Postavljanje fakulteta i grada
         holder.faculty.text = item.facultyName ?: "Fakultet nije naveden"
         holder.city.text = item.city ?: "Grad nije naveden"
 
-        // 3. Sakrivamo "userYear" jer si rekla da je nebitno
         holder.year.visibility = View.GONE
 
-        // 4. Učitavanje slike profila
         val imageUrl = if (!item.profileImageUrl.isNullOrEmpty()) {
             RetrofitInstance.BASE_URL + item.profileImageUrl
         } else {
-            null // Coil će učitati placeholder
+            null
         }
 
         holder.avatar.load(imageUrl) {
@@ -61,7 +57,6 @@ class BlokiraniKorisnikAdapter(
             transformations(CircleCropTransformation())
         }
 
-        // 5. Akcija za dugme Odblokiraj
         holder.unblock.setOnClickListener {
             onUnblock(item)
         }
