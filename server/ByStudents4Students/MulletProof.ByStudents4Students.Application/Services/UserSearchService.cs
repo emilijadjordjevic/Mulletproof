@@ -24,7 +24,7 @@ namespace MulletProof.ByStudents4Students.Application.Services
             return users.Select(u => new UserSearchResultDto
             {
                 Id = u.Id,
-                Username = u.Username,
+                //Username = u.Username,
                 FirstName = u.FirstName, // Dodajemo pravo ime
                 LastName = u.LastName,   // Dodajemo prezime
                 City = u.City,
