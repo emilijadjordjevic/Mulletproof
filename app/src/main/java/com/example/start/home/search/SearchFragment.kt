@@ -46,7 +46,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private lateinit var spinnerProgram: Spinner
     private lateinit var spinnerYear: Spinner
     private var selectedGender: Gender? = null
-
+    private lateinit var btnResetFilters: TextView
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -61,6 +61,9 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val btnCloseFilter = view.findViewById<ImageView>(R.id.btnCloseFilter)
         val btnMale = view.findViewById<Button>(R.id.btnMaleFull)
         val btnFemale = view.findViewById<Button>(R.id.btnFemaleFull)
+
+        btnResetFilters = view.findViewById(R.id.btnResetFilters)
+        setupResetButton() // Pozovi funkciju za reset
 
 
         spinnerCity = view.findViewById(R.id.spinnerCityFull)
@@ -163,10 +166,48 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
                     closeFilter()
                 } else {
                     isEnabled = false
-                    requireActivity().onBackPressedDispatcher.onBackPressed()
+//                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                    android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Napuštanje aplikacije")
+                        .setMessage("Da li ste sigurni da želite da izađete?")
+                        .setPositiveButton("Da") { _, _ ->
+                            requireActivity().finish() // Zatvara celu aktivnost (izlazi iz aplikacije)
+                        }
+                        .setNegativeButton("Ne", null)
+                        .show()
                 }
             }
         })
+    }
+
+    private fun setupResetButton() {
+        btnResetFilters.setOnClickListener {
+
+
+            spinnerCity.setSelection(0)
+            spinnerActivity.setSelection(0)
+            spinnerUni.setSelection(0)
+
+
+            clearSpinner(spinnerFaculty, "Izaberi fakultet")
+            clearSpinner(spinnerProgram, "Izaberi program")
+            clearSpinner(spinnerYear, "Izaberi godinu")
+
+            selectedGender = null
+            val btnMale = requireView().findViewById<Button>(R.id.btnMaleFull)
+            val btnFemale = requireView().findViewById<Button>(R.id.btnFemaleFull)
+
+            btnMale.setBackgroundResource(R.drawable.gender_button_default)
+            btnMale.setTextColor(resources.getColor(R.color.black, null))
+            btnFemale.setBackgroundResource(R.drawable.gender_button_default)
+            btnFemale.setTextColor(resources.getColor(R.color.black, null))
+
+            // polje za tekst pretrage
+//            requireView().findViewById<EditText>(R.id.etSearch).text?.clear()
+
+            Log.d("SEARCH_DEBUG", "Filteri resetovani")
+            applyFilters()
+        }
     }
 
     private fun setupObservers() {
