@@ -12,6 +12,7 @@ import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 import com.example.start.shared.data_classes.dtos.search.SearchOption
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.ApiResponse
@@ -82,7 +83,7 @@ class UserRepository(private val api: ApiInterface) {
         return api.getPrograms(facId)
     }
 
-    suspend fun getYears(progId: String): Response<List<SearchOption>> {
+    suspend fun getYears(progId: String): Response<List<ProgramYearResponse>> {
         return api.getYears(progId)
     }
 

@@ -87,8 +87,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
         val imageUrl = user.profileImageUrl?.let {
-            "http://softeng.pmf.kg.ac.rs:10000$it"
-//            "http://192.168.1.50:5050$it"
+//            "http://softeng.pmf.kg.ac.rs:10000$it"
+            "http://192.168.1.50:5050$it" // zare
+//            "http://192.168.1.7:5050$it" // ana
+
         }
 
         Glide.with(requireContext()).load(imageUrl).error(R.drawable.account_pic).circleCrop().into(profileImage)

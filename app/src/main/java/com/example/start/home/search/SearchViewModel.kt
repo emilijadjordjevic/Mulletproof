@@ -7,6 +7,7 @@ import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 import com.example.start.shared.data_classes.dtos.search.SearchOption
 import kotlinx.coroutines.launch
 
@@ -129,8 +130,18 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
 
     fun loadYears(progId: String) {
         viewModelScope.launch {
-            val res = repo.getYears(progId)
-            if (res.isSuccessful) years.value = res.body()
+            // Primer u Fragmentu/ViewModelu gde dobijaš podatke
+            val response = repo.getYears(progId)
+            if (response.isSuccessful) {
+                val yearsAsOptions = response.body()?.map { year ->
+                    SearchOption(
+                        id = year.id,
+                        name = year.code // Ovde mapiraš 'code' na 'name'
+                    )
+                } ?: emptyList()
+
+                years.value = yearsAsOptions
+            }
         }
     }
 }

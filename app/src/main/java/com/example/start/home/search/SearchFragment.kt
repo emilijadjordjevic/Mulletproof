@@ -27,6 +27,7 @@ import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.storage.SessionManager
 import de.hdodenhof.circleimageview.CircleImageView
 import androidx.core.view.isVisible
+import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 
 class SearchFragment : Fragment(R.layout.fragment_search) {
 
@@ -299,6 +300,38 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         spinner.adapter = adapter
     }
 
+    private fun setupYearSpinner(spinner: Spinner, items: List<ProgramYearResponse>, placeholder: String) {
+        // LOG ZA DEBUG: Vidi da li funkcija uopšte dobija stavke za Godinu
+        Log.d("SPINNER_DEBUG", "Punim spinner: ${placeholder}, broj stavki: ${items.size}")
+
+        val listWithPlaceholder = mutableListOf(
+            ProgramYearResponse(
+                id = "",
+                code = placeholder,
+                yearNumber = 0, // Placeholder nema godinu
+                level = ""
+            )
+        )
+        listWithPlaceholder.addAll(items)
+
+        val adapter = object : ArrayAdapter<ProgramYearResponse>(requireContext(), android.R.layout.simple_spinner_item, listWithPlaceholder) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.text = listWithPlaceholder[position].code
+                v.setTextColor(resources.getColor(R.color.purple_figma, null)) // Tvoja ljubičasta
+                return v
+            }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = LayoutInflater.from(context).inflate(R.layout.spinner_dropdown_item, parent, false) as TextView
+                view.text = listWithPlaceholder[position].code
+                view.setTextColor(resources.getColor(R.color.black, null))
+                return view
+            }
+        }
+        spinner.adapter = adapter
+    }
+
     private fun setupFilterPanelUI(toggle: CardView, close: ImageView) {
         toggle.setOnClickListener {
             viewDimmer.visibility = View.VISIBLE
@@ -339,7 +372,11 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         headerLayout.findViewById<TextView>(R.id.usernameText).text = user.firstName
 
 //        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
-        val imageUrl = user.profileImageUrl?.let { "http://softeng.pmf.kg.ac.rs:10000$it" }
+        val imageUrl = user.profileImageUrl?.let {
+            //            "http://softeng.pmf.kg.ac.rs:10000$it"
+            "http://192.168.1.50:5050$it" // zare
+//            "http://192.168.1.7:5050$it" // ana
+        }
         Glide.with(requireContext())
             .load(imageUrl)
             .placeholder(R.drawable.account_pic)
