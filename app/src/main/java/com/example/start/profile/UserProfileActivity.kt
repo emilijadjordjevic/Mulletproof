@@ -283,8 +283,66 @@ class UserProfileActivity : AppCompatActivity() {
         return first to last
     }
 
+//    private fun displayUserProfile(user: UserProfileDto) {
+//        isUpdatingUI = true
+//
+//        val fullName = "${user.firstName ?: ""} ${user.lastName ?: ""}".trim()
+//        etFullName.setText(if (fullName.isNotEmpty()) fullName else "Not set")
+//
+//        when (user.gender) {
+//            Gender.Male -> rbMale.isChecked = true
+//            Gender.Female -> rbFemale.isChecked = true
+//            Gender.Other -> rbOther.isChecked = true
+//            null -> rgGender.clearCheck()
+//        }
+//
+//        etUniversity.setText(user.universityName ?: "Not set")
+//        etFaculty.setText(user.facultyName ?: "Not set")
+//        actvCity.setText(user.city ?: "", false)
+//
+//        actvStudyProgram.setText(user.studyProgramName ?: "", false)
+//        actvStudyLevel.setText(user.studyYearCode ?: "", false)
+//
+//        selectedProgramId = user.studyProgramId
+//        selectedYearId = user.studyYearId
+//
+//        val url = RetrofitInstance.BASE_URL + user.profileImageUrl
+//        if (!url.isNullOrBlank()) {
+//            ivProfile.load(url) {
+//                placeholder(android.R.drawable.sym_def_app_icon)
+//                error(android.R.drawable.sym_def_app_icon)
+//            }
+//        } else {
+//            ivProfile.setImageResource(android.R.drawable.sym_def_app_icon)
+//        }
+//
+//        isUpdatingUI = false
+//    }
+
     private fun displayUserProfile(user: UserProfileDto) {
         isUpdatingUI = true
+
+        val cleanBaseUrl = RetrofitInstance.BASE_URL.let {
+            if (it.endsWith("/api/")) it.substring(0, it.length - 4) else it
+        }
+
+        val url = user.profileImageUrl?.let { cleanBaseUrl + it }
+
+        ivProfile.load(url) {
+
+            crossfade(true)
+            crossfade(150)
+
+
+            placeholder(android.R.color.transparent)
+
+
+            error(R.drawable.account_pic)
+
+
+            diskCachePolicy(coil.request.CachePolicy.ENABLED)
+            memoryCachePolicy(coil.request.CachePolicy.ENABLED)
+        }
 
         val fullName = "${user.firstName ?: ""} ${user.lastName ?: ""}".trim()
         etFullName.setText(if (fullName.isNotEmpty()) fullName else "Not set")
@@ -305,16 +363,6 @@ class UserProfileActivity : AppCompatActivity() {
 
         selectedProgramId = user.studyProgramId
         selectedYearId = user.studyYearId
-
-        val url = RetrofitInstance.BASE_URL + user.profileImageUrl
-        if (!url.isNullOrBlank()) {
-            ivProfile.load(url) {
-                placeholder(android.R.drawable.sym_def_app_icon)
-                error(android.R.drawable.sym_def_app_icon)
-            }
-        } else {
-            ivProfile.setImageResource(android.R.drawable.sym_def_app_icon)
-        }
 
         isUpdatingUI = false
     }
