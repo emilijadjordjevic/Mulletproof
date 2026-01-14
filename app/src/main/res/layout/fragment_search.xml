@@ -216,26 +216,31 @@
                     android:weightSum="2"
                     android:layout_marginBottom="16dp">
                     <Button
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                         android:id="@+id/btnMaleFull"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-
                         android:layout_width="0dp"
-                        android:layout_height="55dp"
+                        android:layout_height="50dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="4dp"
                         android:text="Muški"
                         android:textAllCaps="false"
-                        app:cornerRadius="12dp" />
+                        android:background="@drawable/bg_gender_button"
+                        android:textColor="@color/gender_text_color"
+                        app:backgroundTint="@null" />
                     <Button
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                         android:id="@+id/btnFemaleFull"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="55dp"
+                        android:layout_height="50dp"
                         android:layout_weight="1"
+
                         android:layout_marginStart="4dp"
                         android:text="Ženski"
                         android:textAllCaps="false"
-                        app:cornerRadius="12dp" />
+                        android:background="@drawable/bg_gender_button"
+                        android:textColor="@color/gender_text_color"
+                        app:backgroundTint="@null" />
+
                 </LinearLayout>
 
 
@@ -244,7 +249,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="55dp"
                     android:text="Primeni"
-                    android:backgroundTint="#4B0082"
+                    android:backgroundTint="@color/purple_figma"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:layout_marginTop="8dp"
