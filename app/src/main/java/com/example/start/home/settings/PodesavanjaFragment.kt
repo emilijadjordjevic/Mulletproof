@@ -14,6 +14,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.example.start.PromenaStatusaActivity
 import com.example.start.R
 import com.example.start.profile.EditPreferencesActivity
 import com.example.start.profile.PreferencesViewActivity
@@ -100,6 +101,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                 "Blokirani korisnici" -> startActivity(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
                 "Jezik" -> startActivity(Intent(requireContext(), JezikActivity::class.java))
                 "Promena lozinke" -> startActivity(Intent(requireContext(), PromenaLozinkeActivity::class.java))
+                "Promena statusa" -> startActivity(Intent(requireContext(), PromenaStatusaActivity::class.java))
                 else -> Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
             }
         }
