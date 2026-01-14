@@ -62,7 +62,6 @@ class HomeProfileActivity : AppCompatActivity() {
 
         val currentUserId = SessionManager(this).getUserId() ?: ""
 
-        // BLOCK todo kad se poveze backend
         btnBlock.setOnClickListener {
             if(currentUserId == user.id){
                 Toast.makeText(this, "Ne možete blokirati sebe.", Toast.LENGTH_SHORT).show()
@@ -76,6 +75,7 @@ class HomeProfileActivity : AppCompatActivity() {
                             val response = RetrofitInstance.api.blockUser(currentUserId, user.id!!)
                             if (response.isSuccessful) {
                                 Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
+                                setResult(RESULT_OK)
                                 finish() // Zatvori profil jer je korisnik blokiran
                             } else {
                                 Toast.makeText(this@HomeProfileActivity, "Greška pri blokiranju", Toast.LENGTH_SHORT).show()

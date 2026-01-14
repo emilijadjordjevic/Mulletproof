@@ -1,5 +1,6 @@
 package com.example.start.home.search
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.cardview.widget.CardView
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
@@ -27,6 +29,8 @@ import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.storage.SessionManager
 import de.hdodenhof.circleimageview.CircleImageView
 import androidx.core.view.isVisible
+import com.example.start.home.homepage.HomeActivity
+import com.example.start.home.homepage.HomeProfileActivity
 import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 
 class SearchFragment : Fragment(R.layout.fragment_search) {
@@ -47,6 +51,8 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private lateinit var spinnerYear: Spinner
     private var selectedGender: Gender? = null
     private lateinit var btnResetFilters: TextView
+
+
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -77,7 +83,10 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        userAdapter = UserAdapter(mutableListOf())
+        userAdapter = UserAdapter(mutableListOf()) { user ->
+            // Pozivamo metodu iz HomeActivity
+            (activity as? HomeActivity)?.openUserProfile(user)
+        }
         recyclerView.adapter = userAdapter
 
 
@@ -89,7 +98,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
 
         if (viewModel.currentUser.value == null) viewModel.fetchCurrentUser()
-        viewModel.loadInitialData() // Učitava univerzitete i aktivnosti
+        viewModel.loadInitialData()
 
 
         val gradovi = listOf("Izaberi grad", "Beograd", "Kragujevac", "Niš", "Novi Sad", "Novi Pazar")
@@ -180,6 +189,20 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         })
     }
 
+    private fun applyLocalFilter(searchText: String) {
+        val allUsers = viewModel.otherUsers.value ?: emptyList()
+
+        val filteredList = if (searchText.isEmpty()) {
+            allUsers
+        } else {
+            allUsers.filter { user ->
+                user.firstName?.contains(searchText, ignoreCase = true) == true ||
+                        user.lastName?.contains(searchText, ignoreCase = true) == true
+            }
+        }
+        userAdapter.updateUsers(filteredList)
+    }
+
     private fun setupResetButton() {
         btnResetFilters.setOnClickListener {
 
@@ -212,7 +235,10 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
     private fun setupObservers() {
         viewModel.currentUser.observe(viewLifecycleOwner) { it?.let { updateHeader(it) } }
-        viewModel.otherUsers.observe(viewLifecycleOwner) { userAdapter.updateUsers(it) }
+        viewModel.otherUsers.observe(viewLifecycleOwner) {
+
+            applyLocalFilter(viewModel.currentSearchText)
+        }
         viewModel.error.observe(viewLifecycleOwner) {
             it?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
         }
@@ -389,18 +415,13 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     }
 
     private fun setupSearchTextWatcher(etSearch: EditText) {
+        etSearch.setText(viewModel.currentSearchText)
+
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
-                val searchText = s.toString()
-                val users = viewModel.otherUsers.value ?: emptyList()
-
-                userAdapter.updateUsers(users.filter { user ->
-                    // FIX: Koristimo ?. i elvis operator (== true)
-                    val matchesFirst = user.firstName?.contains(searchText, ignoreCase = true) == true
-                    val matchesLast = user.lastName?.contains(searchText, ignoreCase = true) == true
-
-                    matchesFirst || matchesLast
-                })
+                val query = s.toString()
+                viewModel.currentSearchText = query // Snimi u ViewModel
+                applyLocalFilter(query) // Filtriraj odmah
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}

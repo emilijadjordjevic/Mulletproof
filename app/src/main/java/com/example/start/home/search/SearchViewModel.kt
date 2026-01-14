@@ -30,6 +30,8 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     val programs = MutableLiveData<List<SearchOption>>()
     val years = MutableLiveData<List<SearchOption>>()
 
+    var currentSearchText: String = ""
+
     fun fetchCurrentUser() {
         viewModelScope.launch {
             try {

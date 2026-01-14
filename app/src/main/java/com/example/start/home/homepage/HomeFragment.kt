@@ -17,6 +17,7 @@ import com.example.start.shared.data_classes.dtos.UserProfileDto
 import de.hdodenhof.circleimageview.CircleImageView
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import com.example.start.MapeActivity
 import com.example.start.NotifikacijeActivity
 
@@ -26,13 +27,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private lateinit var userAdapter: UserAdapter
     private lateinit var viewModel: HomeViewModel
 
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         recyclerView = view.findViewById(R.id.usersRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        userAdapter = UserAdapter(mutableListOf())
+        userAdapter = UserAdapter(mutableListOf()) { user ->
+            // Pozivamo metodu iz HomeActivity
+            (activity as? HomeActivity)?.openUserProfile(user)
+        }
         recyclerView.adapter = userAdapter
 
         viewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]

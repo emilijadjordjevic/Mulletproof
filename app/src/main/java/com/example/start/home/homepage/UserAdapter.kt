@@ -14,7 +14,8 @@ import com.google.android.material.button.MaterialButton
 
 
 class UserAdapter(
-    private val users: MutableList<UserProfileDto1>
+    private val users: MutableList<UserProfileDto1>,
+    private val onUserClick: (UserProfileDto1) -> Unit
 ) : RecyclerView.Adapter<UserAdapter.UserViewHolder>() {
 
     class UserViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -55,13 +56,14 @@ class UserAdapter(
 
         holder.button.setOnClickListener {
             // TODO: Open profile
-            val context = it.context
-            val intent = Intent(context, HomeProfileActivity::class.java)
-
-            // ✅ pass whole object
-            intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
-
-            context.startActivity(intent)
+//            val context = it.context
+//            val intent = Intent(context, HomeProfileActivity::class.java)
+//
+//            // ✅ pass whole object
+//            intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
+//
+//            context.startActivity(intent)
+            onUserClick(user)
         }
     }
 
