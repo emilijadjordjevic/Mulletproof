@@ -18,6 +18,7 @@ using MulletProof.ByStudents4Students.Application.Services.Chats;
 using MullerProof.ByStudents4Students.Hubs.Service;
 using MulletProof.ByStudents4Students.Common.Registry;
 using MullerProof.ByStudents4Students.Hubs.Hubs;
+using MulletProof.ByStudents4Students.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,6 +103,9 @@ builder.Services.AddScoped<IUserRelationshipService, UserRelationshipService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();
 builder.Services.AddScoped<IUserActivityService, UserActivityService>();
 builder.Services.AddScoped<IUserReportService, UserReportService>();
+builder.Services.AddScoped<IProfileImageService, ProfileImageService>();
+
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
