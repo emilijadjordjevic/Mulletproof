@@ -149,6 +149,13 @@ interface ApiInterface {
         @Part image: MultipartBody.Part
     ): Response<UploadPictureResponse>
 
+    @Multipart
+    @POST("api/users/me/upload-picture")
+    suspend fun uploadMyPicture(
+        @Part image: MultipartBody.Part
+    ): Response<UploadPictureResponse>
+
+
     @GET("api/category/{categoryId}/options")
     suspend fun getOptionsByCategory(
         @Path("categoryId") categoryId: Int

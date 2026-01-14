@@ -55,6 +55,7 @@ class EditPreferencesFragment : Fragment() {
                 val meResp = repo.getMe()
                 if (meResp.isSuccessful) {
                     val me = meResp.body()
+
                     binding.tvName.text =
                         listOfNotNull(me?.firstName, me?.lastName)
                             .joinToString(" ")
@@ -62,6 +63,16 @@ class EditPreferencesFragment : Fragment() {
 
                     binding.tvUniFac.text =
                         listOfNotNull(me?.universityName, me?.facultyName).joinToString(" • ")
+                    val fullUrl = RetrofitInstance.BASE_URL + me?.profileImageUrl
+                    val raw = me?.profileImageUrl
+                    Log.d("PrefsView", "BASE_URL='${RetrofitInstance.BASE_URL}'")
+                    Log.d("PrefsView", "profileImageUrl(raw)='$raw'")
+                    Log.d("PrefsView", "profileImageUrl(full)='$fullUrl'")
+                    com.bumptech.glide.Glide.with(this@EditPreferencesFragment)
+                        .load(RetrofitInstance.BASE_URL + me?.profileImageUrl)
+                        .placeholder(R.drawable.user_image)
+                        .error(R.drawable.user_image)
+                        .into(binding.ivUserAvatar)
                 }
 
                 val myIdsResp = repo.getMyOptionIds()

@@ -19,6 +19,7 @@
         android:theme="@style/Theme.Start"
         android:usesCleartextTraffic="true">
 
+
         <activity
             android:name=".home.homepage.HomeActivity"
             android:exported="false" />

@@ -30,6 +30,8 @@ import com.example.start.profile.viewmodels.UserViewModel
 import com.example.start.profile.viewmodels.UserViewModelFactory
 import com.google.android.material.imageview.ShapeableImageView
 import java.io.File
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class UserProfileActivity : AppCompatActivity() {
 
@@ -306,14 +308,35 @@ class UserProfileActivity : AppCompatActivity() {
         selectedProgramId = user.studyProgramId
         selectedYearId = user.studyYearId
 
-        val url = RetrofitInstance.BASE_URL + user.profileImageUrl
-        if (!url.isNullOrBlank()) {
-            ivProfile.load(url) {
-                placeholder(android.R.drawable.sym_def_app_icon)
-                error(android.R.drawable.sym_def_app_icon)
+        val raw = user.profileImageUrl
+        log("profileImageUrl(raw) = '$raw'")
+        log("BASE_URL = '${RetrofitInstance.BASE_URL}'")
+
+        val fullUrl = raw
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?.let { path ->
+                if (path.startsWith("http://") || path.startsWith("https://")) path
+                else RetrofitInstance.BASE_URL.trimEnd('/') + "/" + path.trimStart('/')
+            }
+
+        log("profileImageUrl(full) = '$fullUrl'")
+
+        if (fullUrl != null) {
+            ivProfile.load(fullUrl) {
+                listener(
+                    onStart = { log("Coil start: $fullUrl") },
+                    onSuccess = { _, _ -> log("Coil SUCCESS: $fullUrl") },
+                    onError = { _, result ->
+                        logE("Coil ERROR: $fullUrl", result.throwable)
+                        log("Coil ERROR message=${result.throwable?.message}")
+                    }
+                )
+                placeholder(R.drawable.user_image)
+                error(R.drawable.user_image)
             }
         } else {
-            ivProfile.setImageResource(android.R.drawable.sym_def_app_icon)
+            ivProfile.setImageResource(R.drawable.user_image)
         }
 
         isUpdatingUI = false
@@ -358,11 +381,41 @@ class UserProfileActivity : AppCompatActivity() {
     }
 
     private fun uploadImage(userId: String, uri: Uri) {
-        try {
-            val file = uriToTempFile(uri)
-            viewModel.uploadPicture(userId, file)
-        } catch (e: Exception) {
-            toast("Error uploading image: ${e.message}")
+        lifecycleScope.launch {
+            try {
+                val file = uriToTempFile(uri)
+
+                log("UPLOAD start file=${file.name} size=${file.length()}")
+
+                val resp = UserRepository(RetrofitInstance.api).uploadMyPicture(file)
+
+                log("UPLOAD code=${resp.code()} ok=${resp.isSuccessful}")
+
+                if (resp.isSuccessful) {
+                    val body = resp.body()
+                    log("UPLOAD body=$body")
+
+                    val rawUrl = body?.imageUrl
+                    val fullUrl = rawUrl
+                        ?.let { path ->
+                            if (path.startsWith("http")) path
+                            else RetrofitInstance.BASE_URL.trimEnd('/') + "/" + path.trimStart('/')
+                        }
+
+                    log("UPLOAD imageUrl(raw)=$rawUrl")
+                    log("UPLOAD imageUrl(full)=$fullUrl")
+
+                    viewModel.getMe()
+
+                } else {
+                    val err = resp.errorBody()?.string()
+                    log("UPLOAD errorBody=$err")
+                    toast("Upload failed: ${resp.code()}")
+                }
+            } catch (e: Exception) {
+                logE("UPLOAD exception", e)
+                toast("Error uploading image: ${e.message}")
+            }
         }
     }
 
