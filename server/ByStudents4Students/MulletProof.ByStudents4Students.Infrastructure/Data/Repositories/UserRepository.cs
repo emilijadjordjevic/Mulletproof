@@ -69,11 +69,18 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Where(u => u.Id != excludedUserId)
                 .Where(u => !blockedUserIds.Contains(u.Id));
 
-            if (!string.IsNullOrEmpty(city))
+            if (!string.IsNullOrEmpty(city) && universityId.HasValue)
+            {
+                query = query.Where(u => u.City == city || u.UniversityId == universityId);
+            }
+            else if (!string.IsNullOrEmpty(city))
+            {
                 query = query.Where(u => u.City == city);
-
-            if (universityId.HasValue)
+            }
+            else if (universityId.HasValue)
+            {
                 query = query.Where(u => u.UniversityId == universityId);
+            }
 
             return await query.ToListAsync();
         }
