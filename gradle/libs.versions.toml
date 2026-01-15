@@ -18,6 +18,7 @@ core = "1.17.0"
 navigationFragmentKtx = "2.9.6"
 navigationUiKtx = "2.9.6"
 coreI18n = "1.0.0"
+swiperefreshlayout = "1.2.0"
 
 
 [libraries]
@@ -45,6 +46,7 @@ androidx-core = { group = "androidx.core", name = "core", version.ref = "core" }
 androidx-navigation-fragment-ktx = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigationFragmentKtx" }
 androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigationUiKtx" }
 androidx-core-i18n = { group = "androidx.core", name = "core-i18n", version.ref = "coreI18n" }
+androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 
 
 [plugins]

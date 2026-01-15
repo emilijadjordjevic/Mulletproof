@@ -32,7 +32,7 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
 
     var currentSearchText: String = ""
 
-    fun fetchCurrentUser() {
+    fun fetchCurrentUser(shouldFetchOthers: Boolean = true) {
         viewModelScope.launch {
             try {
                 val response = repo.getMe1()
@@ -40,7 +40,9 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
                     val user = response.body()
                     _currentUser.value = user
 
-                    user?.let { fetchUsersExceptMe(it.id!!) }
+                    if (shouldFetchOthers) {
+                        user?.let { fetchUsersExceptMe(it.id!!) }
+                    }
                 } else {
                     _error.value = "Error: ${response.code()}"
                 }

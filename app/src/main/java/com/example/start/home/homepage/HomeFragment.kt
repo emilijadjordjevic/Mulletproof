@@ -31,6 +31,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val swipeRefresh = view.findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.swipeRefresh)
+
+        swipeRefresh.setColorSchemeResources(R.color.purple_figma)
+
+        swipeRefresh.setOnRefreshListener {
+            viewModel.fetchCurrentUser()
+        }
+
         recyclerView = view.findViewById(R.id.usersRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
@@ -50,13 +58,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         // Observe filtered users for RecyclerView
         viewModel.filteredUsers.observe(viewLifecycleOwner) { users ->
             userAdapter.updateUsers(users)
+
+            swipeRefresh.isRefreshing = false
         }
 
         // Observe errors
         viewModel.error.observe(viewLifecycleOwner) { error ->
             error?.let {
                 Log.d("Greska", it)
-                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                swipeRefresh.isRefreshing = false
+            }
         }
 
 

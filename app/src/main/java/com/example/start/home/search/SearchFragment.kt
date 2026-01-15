@@ -51,6 +51,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private lateinit var spinnerYear: Spinner
     private var selectedGender: Gender? = null
     private lateinit var btnResetFilters: TextView
+    private lateinit var swipeRefresh: androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 
 
@@ -131,7 +132,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
 
         btnApplyFull.setOnClickListener {
-            applyFilters()
+            applyFilters(closePanel = true)
         }
 
         btnMale.setOnClickListener {
@@ -165,6 +166,18 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
                 btnMale.setBackgroundResource(R.drawable.gender_button_default)
                 btnMale.setTextColor(resources.getColor(R.color.black))
             }
+        }
+
+        swipeRefresh = view.findViewById(R.id.swipeRefresh)
+        swipeRefresh.setColorSchemeResources(R.color.purple_figma)
+
+        swipeRefresh.setOnRefreshListener {
+
+            viewModel.fetchCurrentUser(false)
+            applyFilters(closePanel = false)
+//            viewModel.loadInitialData()
+
+//            applyFilters()
         }
 
 
@@ -235,12 +248,19 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
     private fun setupObservers() {
         viewModel.currentUser.observe(viewLifecycleOwner) { it?.let { updateHeader(it) } }
-        viewModel.otherUsers.observe(viewLifecycleOwner) {
 
+        viewModel.otherUsers.observe(viewLifecycleOwner) {
             applyLocalFilter(viewModel.currentSearchText)
+
+            swipeRefresh.isRefreshing = false
         }
+
         viewModel.error.observe(viewLifecycleOwner) {
-            it?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() }
+            it?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+
+                swipeRefresh.isRefreshing = false
+            }
         }
 
         viewModel.universities.observe(viewLifecycleOwner) {
@@ -311,7 +331,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         setupSearchOptionSpinner(spinner, emptyList(), placeholder)
     }
 
-    private fun applyFilters() {
+    private fun applyFilters(closePanel: Boolean = true) {
         val sessionManager = SessionManager(requireContext())
         val currentUserId = sessionManager.getUserId() ?: ""
 
@@ -336,8 +356,10 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
         viewModel.performSearch(currentUserId, filters)
 
-        // Zatvaranje filter panela nakon primene
-        closeFilter()
+
+        if (closePanel) {
+            closeFilter()
+        }
 
         recyclerView.scrollToPosition(0)
     }
