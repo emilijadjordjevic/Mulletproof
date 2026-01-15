@@ -135,6 +135,7 @@ class UserProfileActivity : AppCompatActivity() {
                 is Resource.Success -> {
                     setButtonIdle()
                     toast(res.data)
+                    setResult(RESULT_OK)
                     finish()
                 }
                 is Resource.Error -> {

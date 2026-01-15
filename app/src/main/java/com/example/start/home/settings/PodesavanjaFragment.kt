@@ -98,7 +98,12 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
         rvSettings.adapter = PodesavanjaAdapter(items) { item ->
             when (item.title) {
-                "Informacije o korisniku" -> startActivity(Intent(requireContext(), UserProfileActivity::class.java))
+//                "Informacije o korisniku" -> startActivity(Intent(requireContext(), UserProfileActivity::class.java))
+                "Informacije o korisniku" -> {
+                    val intent = Intent(requireContext(), UserProfileActivity::class.java)
+                    // Koristimo isti launcher koji već osvežava sve podatke
+                    (activity as? HomeActivity)?.profileLauncher?.launch(intent)
+                }
 //                "Korisničke preference" -> startActivity(Intent(requireContext(), PreferencesViewActivity::class.java))
                 "Korisničke preference" -> {
                     val intent = Intent(requireContext(), PreferencesViewActivity::class.java)
