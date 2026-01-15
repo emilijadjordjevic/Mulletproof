@@ -99,7 +99,12 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSettings.adapter = PodesavanjaAdapter(items) { item ->
             when (item.title) {
                 "Informacije o korisniku" -> startActivity(Intent(requireContext(), UserProfileActivity::class.java))
-                "Korisničke preference" -> startActivity(Intent(requireContext(), PreferencesViewActivity::class.java))
+//                "Korisničke preference" -> startActivity(Intent(requireContext(), PreferencesViewActivity::class.java))
+                "Korisničke preference" -> {
+                    val intent = Intent(requireContext(), PreferencesViewActivity::class.java)
+                    (activity as? HomeActivity)?.profileLauncher?.launch(intent)
+                }
+
 //                "Blokirani korisnici" -> startActivity(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
                 "Blokirani korisnici" -> {
                     val intent = Intent(requireContext(), BlokiraniKorisnikActivity::class.java)

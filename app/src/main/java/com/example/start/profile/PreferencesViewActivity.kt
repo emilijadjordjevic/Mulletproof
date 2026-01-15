@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.start.databinding.ActivityPreferencesViewBinding
@@ -19,6 +20,14 @@ import com.example.start.R
 
 class PreferencesViewActivity : AppCompatActivity() {
 
+    private val editPrefsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            setResult(RESULT_OK)
+            loadViewMode()
+        }
+    }
     private lateinit var binding: ActivityPreferencesViewBinding
     private val repo by lazy { UserRepository(RetrofitInstance.api) }
 
@@ -32,7 +41,9 @@ class PreferencesViewActivity : AppCompatActivity() {
         binding.btnClose.setOnClickListener { finish() }
 
         binding.btnEdit.setOnClickListener {
-            startActivity(Intent(this, EditPreferencesActivity::class.java))
+//            startActivity(Intent(this, EditPreferencesActivity::class.java))
+            val intent = Intent(this, EditPreferencesActivity::class.java)
+            editPrefsLauncher.launch(intent)
         }
 
         loadViewMode()

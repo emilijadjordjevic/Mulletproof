@@ -120,6 +120,10 @@ class EditPreferencesFragment : Fragment() {
                     ).show()
                     originalOptionIds.clear()
                     originalOptionIds.addAll(ids)
+
+                    // da bi update usere koji se prikazuju
+                    requireActivity().setResult(android.app.Activity.RESULT_OK)
+
                     requireActivity().finish()
                 } else {
                     Toast.makeText(
