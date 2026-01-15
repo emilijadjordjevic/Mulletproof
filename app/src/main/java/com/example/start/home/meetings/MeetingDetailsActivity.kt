@@ -53,18 +53,50 @@ class MeetingDetailsActivity : AppCompatActivity() {
         loadDetails()
     }
 
+//    private fun loadDetails() {
+//        lifecycleScope.launch {
+//            try {
+//                val resp = RetrofitInstance.api.getMeetingDetails(meetingId)
+//                if (!resp.isSuccessful) {
+//                    Toast.makeText(this@MeetingDetailsActivity, "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()
+//                    return@launch
+//                }
+//                details = resp.body()
+//
+//                if (pendingTab == 1 && !details?.chatId.isNullOrBlank()) {
+//                    selectTab(1)
+//                }
+//
+//            } catch (e: Exception) {
+//                Toast.makeText(this@MeetingDetailsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+//            }
+//        }
+//    }
+
     private fun loadDetails() {
+        val sessionManager = com.example.start.shared.storage.SessionManager(this)
+        val currentUserId = sessionManager.getUserId()
+
         lifecycleScope.launch {
             try {
                 val resp = RetrofitInstance.api.getMeetingDetails(meetingId)
-                if (!resp.isSuccessful) {
-                    Toast.makeText(this@MeetingDetailsActivity, "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()
-                    return@launch
-                }
-                details = resp.body()
+                if (resp.isSuccessful) {
+                    details = resp.body()
 
-                if (pendingTab == 1 && !details?.chatId.isNullOrBlank()) {
-                    selectTab(1)
+                    // Provera: Ako korisnik NIJE organizator, sakrij Edit tab
+                    if (details?.organizerId != currentUserId) {
+                        tabEdit.visibility = android.view.View.GONE
+                        // sakrij i dugme za brisanje u toolbar-u
+                        findViewById<ImageButton>(R.id.btnDelete).visibility = android.view.View.GONE
+                    } else {
+                        tabEdit.visibility = android.view.View.VISIBLE
+                        findViewById<ImageButton>(R.id.btnDelete).visibility = android.view.View.VISIBLE
+                    }
+
+                    if (pendingTab == 1 && !details?.chatId.isNullOrBlank()) {
+                        selectTab(1)
+                    }
+
                 }
 
             } catch (e: Exception) {
@@ -73,7 +105,48 @@ class MeetingDetailsActivity : AppCompatActivity() {
         }
     }
 
+//    private fun selectTab(index: Int) {
+//        selectedTab = index
+//
+//        if (index == 1 && details?.chatId.isNullOrBlank()) {
+//            pendingTab = 1
+//            Toast.makeText(this, "Učitavam chat...", Toast.LENGTH_SHORT).show()
+//            return
+//        }
+//        pendingTab = null
+//        val fragment = when (index) {
+//            0 -> MeetingInfoFragment.newInstance(meetingId)
+//
+//            1 -> {
+//                val chatId = details?.chatId
+//                if (chatId.isNullOrBlank()) {
+//                    Toast.makeText(this, "Učitavam chat...", Toast.LENGTH_SHORT).show()
+//                    return
+//                }
+//                MeetingChatFragment.newInstance(chatId)
+//            }
+//
+//            else -> MeetingEditFragment.newInstance(meetingId)
+//        }
+//
+//        supportFragmentManager.beginTransaction()
+//            .replace(R.id.fragmentContainer, fragment)
+//            .commit()
+//
+//        updateTabStyles(index)
+//    }
+
     private fun selectTab(index: Int) {
+
+        val sessionManager = com.example.start.shared.storage.SessionManager(this)
+        val currentUserId = sessionManager.getUserId()
+
+        // Ako neko pokuša da otvori Edit (index 2), a nije organizator (i podaci su učitani)
+        if (index == 2 && details != null && details?.organizerId != currentUserId) {
+            Toast.makeText(this, "Samo organizator može da menja sastanak", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         selectedTab = index
 
         if (index == 1 && details?.chatId.isNullOrBlank()) {
