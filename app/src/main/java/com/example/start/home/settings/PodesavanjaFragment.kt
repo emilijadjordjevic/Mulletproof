@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -41,6 +42,13 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
         val sessionManager = SessionManager(requireContext())
         val userEmail = sessionManager.getEmail()
+
+        val userInfoCard = view.findViewById<LinearLayout>(R.id.userInfoCard)
+
+        userInfoCard.setOnClickListener {
+            val intent = Intent(requireContext(), UserProfileActivity::class.java)
+            (activity as? HomeActivity)?.profileLauncher?.launch(intent)
+        }
 
 
         val btnDeleteAccount = view.findViewById<MaterialButton>(R.id.btnDeleteAccount)
@@ -185,7 +193,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         val sessionManager = SessionManager(requireContext())
         sessionManager.logout()
 
-        val intent = Intent(requireContext(), com.example.start.auth.login.LoginActivity::class.java)
+        val intent = Intent(requireContext(), com.example.start.MainActivity::class.java)
 
         // cisti istoriju aktivnosti tako da Back dugme ne vraca na podesavanja
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

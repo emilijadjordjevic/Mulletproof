@@ -20,6 +20,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.start.MapeActivity
 import com.example.start.NotifikacijeActivity
+import com.example.start.profile.UserProfileActivity
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
@@ -91,6 +92,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
         val usernameText = headerLayout.findViewById<TextView>(R.id.usernameText)
         usernameText.text = user.firstName
+
+        val openProfileClick = View.OnClickListener {
+            val intent = Intent(requireContext(), UserProfileActivity::class.java)
+            // Koristimo launcher iz HomeActivity da bismo imali refresh pri povratku
+            (activity as? HomeActivity)?.profileLauncher?.launch(intent)
+        }
+
+        profileImage.setOnClickListener(openProfileClick)
+        usernameText.setOnClickListener(openProfileClick)
 
         val notificationBtn = headerLayout.findViewById<FrameLayout>(R.id.notificationBtn)
         notificationBtn.setOnClickListener {

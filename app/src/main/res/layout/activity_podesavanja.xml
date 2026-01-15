@@ -80,6 +80,7 @@
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
+                    android:id="@+id/userInfoCard"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:layout_width="match_parent"
@@ -127,9 +128,8 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:layout_marginStart="24dp"
-                android:layout_marginBottom="8dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
                 android:textColor="#000"/>
 
             <androidx.cardview.widget.CardView
@@ -156,11 +156,9 @@
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:paddingTop="16dp"
-                android:paddingBottom="16dp"
                 android:layout_marginStart="24dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
                 android:textColor="#000"/>
 
             <androidx.cardview.widget.CardView

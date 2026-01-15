@@ -31,6 +31,7 @@ import de.hdodenhof.circleimageview.CircleImageView
 import androidx.core.view.isVisible
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.home.homepage.HomeProfileActivity
+import com.example.start.profile.UserProfileActivity
 import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 
 class SearchFragment : Fragment(R.layout.fragment_search) {
@@ -454,6 +455,16 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val headerLayout = requireView().findViewById<LinearLayout>(R.id.headerLayout)
         val profileImage = headerLayout.findViewById<CircleImageView>(R.id.profileImage)
         headerLayout.findViewById<TextView>(R.id.usernameText).text = user.firstName
+
+        val openProfileClick = View.OnClickListener {
+            val intent = Intent(requireContext(), UserProfileActivity::class.java)
+            // Koristimo launcher iz HomeActivity da bismo imali refresh pri povratku
+            (activity as? HomeActivity)?.profileLauncher?.launch(intent)
+        }
+
+        profileImage.setOnClickListener(openProfileClick)
+        headerLayout.findViewById<TextView>(R.id.usernameText).setOnClickListener(openProfileClick)
+
 
 //        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
         val imageUrl = user.profileImageUrl?.let {
