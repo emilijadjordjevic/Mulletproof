@@ -482,6 +482,42 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "meeting_user_reviews",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeetingId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ReviewerUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ReviewedUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Rating = table.Column<int>(type: "integer", nullable: false),
+                    Comment = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "NOW()"),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_meeting_user_reviews", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_meeting_user_reviews_meetings_MeetingId",
+                        column: x => x.MeetingId,
+                        principalTable: "meetings",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_meeting_user_reviews_users_ReviewedUserId",
+                        column: x => x.ReviewedUserId,
+                        principalTable: "users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_meeting_user_reviews_users_ReviewerUserId",
+                        column: x => x.ReviewerUserId,
+                        principalTable: "users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MeetingJoinRequests",
                 columns: table => new
                 {
@@ -699,11 +735,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 columns: new[] { "Id", "City", "CreatedAt", "Email", "EmailConfirmed", "FacultyId", "FirstName", "Gender", "LastName", "PasswordHash", "ProfileImageUrl", "Status", "StatusUpdatedAt", "StudyProgramId", "StudyYearId", "UniversityId", "Username" },
                 values: new object[,]
                 {
-                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 12, 22, 37, 15, 438, DateTimeKind.Utc).AddTicks(8971), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
-                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 12, 22, 37, 15, 438, DateTimeKind.Utc).AddTicks(8894), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
-                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 12, 22, 37, 15, 438, DateTimeKind.Utc).AddTicks(8922), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
-                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 12, 22, 37, 15, 438, DateTimeKind.Utc).AddTicks(8949), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
-                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 12, 22, 37, 15, 438, DateTimeKind.Utc).AddTicks(8962), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" }
+                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 15, 21, 37, 6, 288, DateTimeKind.Utc).AddTicks(9379), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
+                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 15, 21, 37, 6, 288, DateTimeKind.Utc).AddTicks(9337), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
+                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 15, 21, 37, 6, 288, DateTimeKind.Utc).AddTicks(9356), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
+                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 15, 21, 37, 6, 288, DateTimeKind.Utc).AddTicks(9370), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
+                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 15, 21, 37, 6, 288, DateTimeKind.Utc).AddTicks(9375), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -809,6 +845,22 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 name: "IX_meeting_participants_UserId",
                 table: "meeting_participants",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meeting_user_reviews_MeetingId_ReviewerUserId_ReviewedUserId",
+                table: "meeting_user_reviews",
+                columns: new[] { "MeetingId", "ReviewerUserId", "ReviewedUserId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meeting_user_reviews_ReviewedUserId",
+                table: "meeting_user_reviews",
+                column: "ReviewedUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meeting_user_reviews_ReviewerUserId",
+                table: "meeting_user_reviews",
+                column: "ReviewerUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MeetingJoinRequests_MeetingId",
@@ -958,6 +1010,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "meeting_participants");
+
+            migrationBuilder.DropTable(
+                name: "meeting_user_reviews");
 
             migrationBuilder.DropTable(
                 name: "MeetingJoinRequests");
