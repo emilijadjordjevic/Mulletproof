@@ -27,6 +27,8 @@ namespace MulletProof.ByStudents4Students.Common.Config
 
         #region AppSettings
         public static string FrontendUrl { get; private set; } = string.Empty;
+        public static string FrontendBaseUrl { get; private set; } = string.Empty;
+        public static string ApiBaseUrl { get; private set; } = string.Empty;
 
         #endregion
 
@@ -60,6 +62,8 @@ namespace MulletProof.ByStudents4Students.Common.Config
             #region AppSettings
 
             FrontendUrl = configuration["AppSettings:FrontendUrl"] ?? string.Empty;
+            FrontendBaseUrl = configuration["AppSettings:FrontendBaseUrl"] ?? string.Empty;
+            ApiBaseUrl = configuration["AppSettings:ApiBaseUrl"] ?? string.Empty;
 
             #endregion
 

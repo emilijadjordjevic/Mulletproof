@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MulletProof.ByStudents4Students.Application\MulletProof.ByStudents4Students.Application.csproj" />
+    <ProjectReference Include="..\MulletProof.ByStudents4Students.Common\MulletProof.ByStudents4Students.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,7 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Category;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
 {
@@ -21,6 +22,10 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task<User?> GetByIdWithProfileRefsAsync(Guid id);
         Task<List<int>> GetOptionIdsByUserIdAsync(Guid userId);
         Task UpdatePasswordHashAsync(Guid userId, string passwordHash);
+        Task DeleteAsync(User user, CancellationToken ct = default);
+        Task<List<User>> SearchByFullNameAsync(Guid currentUserId, string query, int limit, CancellationToken ct = default);
+        Task<Dictionary<Guid, string>> GetFullNamesByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
+        Task<string?> GetFullNameByIdAsync(Guid userId, CancellationToken ct);
         Task<UserStatusDto> GetStatusAsync(Guid userId);
         Task ChangeStatusAsync(Guid userId, UserStatus newStatus);
     }

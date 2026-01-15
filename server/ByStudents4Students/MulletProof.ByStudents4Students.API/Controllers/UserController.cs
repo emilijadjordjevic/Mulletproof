@@ -7,7 +7,7 @@ using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Application.Services;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {
@@ -186,6 +186,35 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var userId = User.GetUserId();
             await _userService.ReplaceUserOptionsAsync(userId, dto.OptionIds);
             return Ok(new { message = "Preferences updated." });
+        }
+
+        [Authorize]
+        [HttpDelete("me")]
+        public async Task<IActionResult> DeleteMe(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _userService.DeleteUserAsync(userId, ct);
+            return Ok(new { message = "Account deleted." });
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteUser(Guid id, CancellationToken ct)
+        {
+            await _userService.DeleteUserAsync(id, ct);
+            return Ok(new { message = "User deleted." });
+        }
+
+        [HttpPost("search-query")]
+        [Authorize]
+        public async Task<ActionResult<List<UserProfileDto>>> SearchUsersByQuery([FromBody] UserQuerySearchRequest req, CancellationToken ct)
+        {
+            if (req == null || string.IsNullOrWhiteSpace(req.Query))
+                return Ok(new List<UserProfileDto>());
+
+            var currentUserId = User.GetUserId();
+
+            var users = await _userService.SearchUsersByQueryAsync(currentUserId, req, ct);
+            return Ok(users);
         }
 
         [HttpGet("{userId}/status")]

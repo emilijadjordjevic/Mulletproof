@@ -1,7 +1,7 @@
 ﻿using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Application.Services
 {
@@ -78,16 +78,16 @@ namespace MulletProof.ByStudents4Students.Application.Services
             }).ToList();
         }
 
-        public async Task<IReadOnlyList<BlockedUserDto>> GetBlockedUsersAsync(Guid userId)
-        {
-            var relationships = await _repository.GetBlockedUsersAsync(userId);
+        //public async Task<IReadOnlyList<BlockedUserDto>> GetBlockedUsersAsync(Guid userId)
+        //{
+        //    var relationships = await _repository.GetBlockedUsersAsync(userId);
 
-            return relationships.Select(r => new BlockedUserDto
-            {
-                UserId = r.TargetUser.Id,
-                Username = r.TargetUser.Username
-            }).ToList();
-        }
+        //    return relationships.Select(r => new BlockedUserDto
+        //    {
+        //        UserId = r.TargetUser.Id,
+        //        Username = r.TargetUser.Username
+        //    }).ToList();
+        //}
 
         public async Task SendFriendRequestAsync(Guid senderId, Guid receiverId)
         {
@@ -164,5 +164,40 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             await _repository.DeleteAsync(request);
         }
+
+        public async Task<IReadOnlyList<UserProfileDto>> GetBlockedUsersAsync(Guid userId)
+        {
+            var relationships = await _repository.GetBlockedUsersAsync(userId);
+
+            return relationships.Select(r =>
+            {
+                var u = r.TargetUser;
+
+                return new UserProfileDto
+                {
+                    Id = u.Id,
+                    FirstName = u.FirstName,
+                    LastName = u.LastName,
+                    ProfileImageUrl = u.ProfileImageUrl,
+                    Gender = u.Gender,
+                    City = u.City,
+
+                    UniversityId = u.UniversityId,
+                    UniversityName = u.University?.Name,
+
+                    FacultyId = u.FacultyId,
+                    FacultyName = u.Faculty?.Name,
+
+                    StudyProgramId = u.StudyProgramId,
+                    StudyProgramName = u.StudyProgram?.Name,
+
+                    StudyYearId = u.StudyYearId,
+                    StudyYearCode = u.StudyYear?.Code,
+
+                    Status = u.Status
+                };
+            }).ToList();
+        }
+
     }
 }

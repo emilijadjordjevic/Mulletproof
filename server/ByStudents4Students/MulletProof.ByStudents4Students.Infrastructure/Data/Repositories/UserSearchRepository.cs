@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
@@ -20,6 +20,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             IQueryable<User> query = _context.Users
                 .Include(u => u.University)
                 .Include(u => u.Faculty)
+                .Include(u => u.StudyProgram)      
+                .Include(u => u.StudyYear)         
                 .Include(u => u.UserOptions);
 
             query = query.Where(u => u.Id != currentUserId);

@@ -1,4 +1,6 @@
-﻿namespace MulletProof.ByStudents4Students.Domain.Entities.Event
+﻿using MulletProof.ByStudents4Students.Domain.Entities.Users;
+
+namespace MulletProof.ByStudents4Students.Domain.Entities.Event
 {
     public class Event
     {
@@ -13,7 +15,7 @@
         public string? Location { get; set; }
 
         public Guid CreatedByUserId { get; set; }
-        public User.User CreatedByUser { get; set; } = null!;
+        public User CreatedByUser { get; set; } = null!;
 
         public Guid? UniversityId { get; set; }
         public Guid? FacultyId { get; set; }

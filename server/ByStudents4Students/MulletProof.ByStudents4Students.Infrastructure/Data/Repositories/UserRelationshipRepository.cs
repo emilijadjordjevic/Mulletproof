@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
@@ -39,13 +39,28 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .ToListAsync();
         }
 
+        //public async Task<List<UserRelationship>> GetBlockedUsersAsync(Guid userId)
+        //{
+        //    return await _context.UserRelationships
+        //        .Include(r => r.TargetUser)
+        //        .Where(r =>
+        //            r.Type == UserRelationshipType.Blocked &&
+        //            r.SourceUserId == userId)
+        //        .ToListAsync();
+        //}
+
         public async Task<List<UserRelationship>> GetBlockedUsersAsync(Guid userId)
         {
             return await _context.UserRelationships
+                .Where(r => r.Type == UserRelationshipType.Blocked && r.SourceUserId == userId)
                 .Include(r => r.TargetUser)
-                .Where(r =>
-                    r.Type == UserRelationshipType.Blocked &&
-                    r.SourceUserId == userId)
+                    .ThenInclude(u => u.University)
+                .Include(r => r.TargetUser)
+                    .ThenInclude(u => u.Faculty)
+                .Include(r => r.TargetUser)
+                    .ThenInclude(u => u.StudyProgram)
+                .Include(r => r.TargetUser)
+                    .ThenInclude(u => u.StudyYear)
                 .ToListAsync();
         }
 

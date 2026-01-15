@@ -3,7 +3,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Config;
 using MulletProof.ByStudents4Students.Domain.Entities;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Application.Services
 {
@@ -51,9 +51,13 @@ namespace MulletProof.ByStudents4Students.Application.Services
             await _verificationRepository.AddAsync(record);
 
             //var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}/verify-email?token={token}&email={Uri.EscapeDataString(email)}";
-            
-            var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}?token={token}&email={Uri.EscapeDataString(email)}";
-            // http://localhost:7208/api/auth/redirect
+
+            //var verificationLink = $"{ConfigProvider.FrontendUrl.TrimEnd('/')}?token={token}&email={Uri.EscapeDataString(email)}";
+            //// http://localhost:7208/api/auth/redirect
+            ///
+
+            var baseUrl = ConfigProvider.FrontendUrl.TrimEnd('/');
+            var verificationLink = $"{baseUrl}?token={token}&email={Uri.EscapeDataString(email)}";
 
 
             var subject = "Verify your MulletProof account";

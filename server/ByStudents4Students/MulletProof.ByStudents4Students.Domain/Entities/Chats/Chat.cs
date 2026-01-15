@@ -9,6 +9,9 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Chats
         public string? Title { get; set; }
         public DateTimeOffset CreatedAt { get; set; }
 
+        public Guid MeetingId { get; set; } 
+        public Meetings.Meeting Meeting { get; set; } = null!;
+
         public ICollection<ChatMember> Members { get; set; } = new List<ChatMember>();
         public ICollection<ChatMessage> Messages { get; set; } = new List<ChatMessage>();
         public ICollection<ChatInvite> Invites { get; set; } = new List<ChatInvite>();

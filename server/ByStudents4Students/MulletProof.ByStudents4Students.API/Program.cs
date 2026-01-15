@@ -1,17 +1,30 @@
-using MulletProof.ByStudents4Students.Application.Mapping;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using MullerProof.ByStudents4Students.Hubs.Hubs;
+using MullerProof.ByStudents4Students.Hubs.Service;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.ExternalSystems.Geo;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Geo;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Notifications;
+using MulletProof.ByStudents4Students.Application.Mapping;
 using MulletProof.ByStudents4Students.Application.Services;
+using MulletProof.ByStudents4Students.Application.Services.Chats;
+using MulletProof.ByStudents4Students.Application.Services.ExternalSystems.Geo;
+using MulletProof.ByStudents4Students.Application.Services.Meetings;
+using MulletProof.ByStudents4Students.Application.Services.Notifications;
 using MulletProof.ByStudents4Students.Common.Config;
+using MulletProof.ByStudents4Students.Common.Registry;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text.Json.Serialization;
-using System.Text;
-using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Services.Chats;
@@ -19,6 +32,11 @@ using MullerProof.ByStudents4Students.Hubs.Service;
 using MulletProof.ByStudents4Students.Common.Registry;
 using MullerProof.ByStudents4Students.Hubs.Hubs;
 using MulletProof.ByStudents4Students.Infrastructure;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Geo;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meetings;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notifications;
+using System.Text;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +79,20 @@ builder.Services.AddSwaggerGen(c =>
         { jwtSecurityScheme, Array.Empty<string>() }
     });
 });
+
+builder.Services.AddHttpClient<NominatimClient>(http =>
+{
+    http.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+    http.Timeout = TimeSpan.FromSeconds(10);
+
+    http.DefaultRequestHeaders.UserAgent.ParseAdd(
+        "BS4S/1.0 (contact: mulletproof68@gmail.com)"
+    );
+
+    http.DefaultRequestHeaders.AcceptLanguage.Clear();
+    http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
+});
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(ConfigProvider.ConnectionString));
 
@@ -77,6 +109,14 @@ builder.Services.AddScoped<IChatInviteRepository, ChatInviteRepository>();
 builder.Services.AddScoped<IChatRepository, ChatRepository>();
 builder.Services.AddScoped<IChatMemberRepository, ChatMemberRepository>();
 builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+builder.Services.AddScoped<IMeetingRepository, MeetingRepository>();
+builder.Services.AddScoped<IMeetingInvitationRepository, MeetingInvitationRepository>();
+builder.Services.AddScoped<IMeetingParticipantRepository, MeetingParticipantRepository>();
+builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<IMeetingJoinRequestRepository, MeetingJoinRequestRepository>();
+
+builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IUserEventRepository, UserEventRepository>();
 builder.Services.AddScoped<IUserRelationshipRepository, UserRelationshipRepository>();
@@ -95,27 +135,38 @@ builder.Services.AddScoped<IFacultyUniversityService, UniversityFacultyService>(
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<IGeoService, GeoService>();
 builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IUserEventService, UserEventService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
 builder.Services.AddScoped<IUserRelationshipService, UserRelationshipService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();
+builder.Services.AddScoped<IMeetingService, MeetingService>();
+builder.Services.AddScoped<IMeetingInviteService, MeetingInviteService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IUniversityRepository, UniversityRepository>();
 builder.Services.AddScoped<IUserActivityService, UserActivityService>();
 builder.Services.AddScoped<IUserReportService, UserReportService>();
 builder.Services.AddScoped<IProfileImageService, ProfileImageService>();
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<IMeetingJoinRequestService, MeetingJoinRequestService>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<IConnectionRegistry, ConnectionRegistry>();
 
-builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
+//builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUserContext, UserContext>();
+
+builder.Services.Configure<FormOptions>(o =>
+{
+    o.MultipartBodyLengthLimit = 200 * 1024 * 1024;
+});
 
 builder.Services.AddCors(options =>
 {
@@ -135,6 +186,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<UserMappingProfile>();
     cfg.AddProfile<FacultyUniversityProfile>();
     cfg.AddProfile<UserMappingProfile>();
+    cfg.AddProfile<SearchMappingProfile>();
 });
 
 
@@ -154,30 +206,33 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    //app.UseDeveloperExceptionPage();
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+//if (app.Environment.IsDevelopment())
+//{
+//    //app.UseDeveloperExceptionPage();
+//    app.UseSwagger();
+//    app.UseSwaggerUI();
+//}
 //else
 //{
-//    app.UseExceptionHandler("/error"); // or your handler
+//    app.UseExceptionHandler("/error");
 //}
 
 //app.UseHttpsRedirection();
+app.UseSwagger();
+app.UseSwaggerUI();
 app.UseStaticFiles();
+app.UseDefaultFiles();
 app.MapHub<ChatHub>("/hubs/chat");
 app.UseRouting();
 
 
-app.UseMiddleware<MulletProof.ByStudents4Students.API.Middleware.ErrorHandlingMiddleware>();
+//app.UseMiddleware<MulletProof.ByStudents4Students.API.Middleware.ErrorHandlingMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
-app.UseStaticFiles();
+//app.UseStaticFiles();
 
 app.Run();

@@ -1,4 +1,5 @@
 ﻿using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
+using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats
 {
@@ -6,5 +7,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Ch
     {
         Task ChatMessageReceived(ChatMessageDto message);
         Task ChatInviteReceived(ChatInviteDto invite);
+        Task NotificationReceived(NotificationDto notification);
     }
 }

@@ -6,7 +6,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 using System.IdentityModel.Tokens.Jwt;
 
 public class AuthService : IAuthService
@@ -66,17 +66,25 @@ public class AuthService : IAuthService
         if (!isValid)
             throw new UnauthorizedException("Invalid or expired verification link.");
 
+        var uniFaculty = await _facultyService.GetUniversityAndFaculty(email);
+        if (uniFaculty == null)
+            throw new BadRequestException("Faculty/university not found for this email domain.");
+
         var user = await _userRepo.GetByEmailAsync(email);
         if (user == null)
         {
-            user = new User { Email = email, EmailConfirmed = true, CreatedAt = DateTime.UtcNow };
-            await _userRepo.AddAsync(user); 
+            user = new User { Email = email, EmailConfirmed = true, CreatedAt = DateTime.UtcNow, FacultyId = uniFaculty.FacultyId, UniversityId = uniFaculty.UniversityId };
+            await _userRepo.AddAsync(user);
+            return;
         }
-        else if (!user.EmailConfirmed)
-        {
+
+        if (!user.EmailConfirmed)
             user.EmailConfirmed = true;
-            await _userRepo.UpdateAsync(user);
-        }
+
+        if (user.FacultyId == null) user.FacultyId = uniFaculty.FacultyId;
+        if (user.UniversityId == null) user.UniversityId = uniFaculty.UniversityId;
+
+        await _userRepo.UpdateAsync(user);
     }
 
     public async Task<LoginResponse> SetPasswordAsync(LoginDto dto)

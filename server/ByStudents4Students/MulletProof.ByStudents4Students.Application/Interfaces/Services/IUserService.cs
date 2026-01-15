@@ -3,7 +3,7 @@ using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.Auth;
 using MulletProof.ByStudents4Students.Application.DTOs.Other;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
-using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
 {
@@ -23,6 +23,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task UpdateUserProfileAsync(Guid userId, UpdateUserProfileDto dto);
         Task<List<int>> GetUserOptionIdsAsync(Guid userId);
         Task ChangePasswordAsync(Guid userId, ChangePasswordDto dto);
+        Task DeleteUserAsync(Guid userId, CancellationToken ct = default);
+        Task<List<UserProfileDto>> SearchUsersByQueryAsync(Guid currentUserId, UserQuerySearchRequest req, CancellationToken ct);
         Task<UserStatusDto> GetStatusAsync(Guid userId);
         Task ChangeStatusAsync(Guid userId, UserStatus userStatus);
     }

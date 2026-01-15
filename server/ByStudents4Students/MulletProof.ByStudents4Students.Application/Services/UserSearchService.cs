@@ -23,12 +23,25 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             return users.Select(u => new UserSearchResultDto
             {
-                UserId = u.Id,
-                Username = u.Username,
+                Id = u.Id,
+                //Username = u.Username,
+                FirstName = u.FirstName, // Dodajemo pravo ime
+                LastName = u.LastName,   // Dodajemo prezime
                 City = u.City,
+                Gender = u.Gender.ToString(), // Pretvaramo enum u string za Android
                 ProfileImageUrl = u.ProfileImageUrl,
-                UniversityName = u.University?.Name,
-                FacultyName = u.Faculty?.Name
+
+                // Univerzitet i Fakultet (ID i Name)
+                UniversityId = u.Faculty?.UniversityId,
+                UniversityName = u.Faculty?.University?.Name,
+                FacultyId = u.FacultyId,
+                FacultyName = u.Faculty?.Name,
+
+                // Program i Godina (ID i Name/Code)
+                StudyProgramId = u.StudyProgramId,
+                StudyProgramName = u.StudyProgram?.Name,
+                StudyYearId = u.StudyYearId,
+                StudyYearCode = u.StudyYear?.Code
             }).ToList();
         }
     }
