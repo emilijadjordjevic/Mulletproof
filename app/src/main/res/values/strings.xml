@@ -137,5 +137,16 @@
     <string name="por">Pošaljite nam poruku</string>
     <string name="futer">© 2025 Mulletproof. Sva prava zadržana.</string>
 
+    <string name="promena_statusa">Promena statusa</string>
+    <string name="sacuvaj_status">Sačuvaj status</string>
+    <string name="trenutni_status">Trenutni status</string>
+    <string name="dostupan_ucenje">Dostupan za učenje</string>
+    <string name="status_zauzet">Zauzet</string>
+    <string name="status_kafa">Dostupan za kafu</string>
+    <string name="dostupan_ucenje">Dostupan za učenje</string>
+
+
+
+
 
 </resources>

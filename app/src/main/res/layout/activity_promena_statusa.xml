@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8F7FF"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <include
+        android:id="@+id/headerBlock"
+        layout="@layout/header_promena_statusa"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="4dp"
+        app:strokeWidth="0dp">
+
+        <RadioGroup
+            android:id="@+id/statusRadioGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp">
+
+            <RadioButton
+                android:id="@+id/radioStudying"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:text="@string/dostupan_ucenje"
+                android:drawableStart="@drawable/ic_book"
+                android:drawablePadding="12dp"
+                android:buttonTint="@color/purple_figma"
+                android:layout_margin="4dp"/>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginHorizontal="16dp"/>
+
+            <RadioButton
+                android:id="@+id/radioCoffee"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:text="@string/status_kafa"
+                android:drawableStart="@drawable/ic_coffee"
+                android:drawablePadding="12dp"
+                android:buttonTint="@color/purple_figma"
+                android:layout_margin="4dp"/>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginHorizontal="16dp"/>
+
+            <RadioButton
+                android:id="@+id/radioBusy"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:text="@string/status_zauzet"
+                android:drawableStart="@drawable/ic_info"
+                android:drawablePadding="12dp"
+                android:buttonTint="@color/purple_figma"
+                android:layout_margin="4dp"/>
+        </RadioGroup>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="2dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/trenutni_status"
+                android:textColor="#9E9E9E"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/statusDot"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/circle_green" />
+
+                <TextView
+                    android:id="@+id/currentStatusText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/dostupan_ucenje"
+                    android:textColor="#1A1A1A"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSaveStatus"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="@string/sacuvaj_status"
+        android:textAllCaps="false"
+        android:textSize="18sp"
+        app:cornerRadius="16dp"
+        app:backgroundTint="@color/purple_figma" />
+
+</LinearLayout>

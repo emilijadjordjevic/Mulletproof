@@ -134,6 +134,9 @@
     <string name="por">Send us a message</string>
     <string name="futer">© 2025 Mulletproof. All rights reserved.</string>
 
+    <string name="promena_statusa">Change status</string>
+    <string name="sacuvaj_status">Save status</string>
+
 
 
 </resources>

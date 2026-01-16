@@ -1,6 +1,8 @@
 package com.example.start.shared.api
 
 import com.example.start.CreateEventRequest
+import com.example.start.StatusResponse
+import com.example.start.UpdateStatusRequest
 import com.example.start.shared.data_classes.responses.ApiResponse
 import com.example.start.shared.data_classes.dtos.CompleteProfileDto
 import com.example.start.shared.data_classes.dtos.EmailRequest
@@ -326,4 +328,16 @@ interface ApiInterface {
     suspend fun getBlockedUsers(
         @Path("userId") userId: String
     ) : Response<List<BlokiraniKorisnikResponse>>
+
+
+    //status
+    @GET("/api/users/{userId}/status")
+    fun getUserStatus(
+        @Path("userId") userId: String
+    ): Call<StatusResponse>
+
+    @PUT("/api/users/me/status")
+    fun updateMyStatus(
+        @Body request: UpdateStatusRequest
+    ): Call<Void>
 }

@@ -53,6 +53,7 @@
         <activity android:name=".home.settings.PodesavanjaActivity"/>
         <activity android:name=".home.settings.BlokiraniKorisnikActivity" />
         <activity android:name=".home.settings.PromenaLozinkeActivity" />
+        <activity android:name=".PromenaStatusaActivity" />
         <activity android:name=".home.settings.JezikActivity" />
         <activity android:name=".profile.UserProfileActivity" />
         <activity
