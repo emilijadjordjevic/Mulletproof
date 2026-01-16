@@ -29,8 +29,10 @@
 
 
         <activity android:name=".MapeActivity"/>
-        <activity android:name=".KreirajSastanakActivity"/>
-        <activity android:name=".KreirajDogadjajActivity"/>
+<!--        <activity android:name=".home.meetings.CreateSastanakFragment"/>-->
+<!--        <activity android:name=".home.meetings.CreateDogadjajFragment"/>-->
+
+        <activity android:name=".home.meetings.KreirajActivity"/>
         <activity android:name=".NotifikacijeActivity"/>
 
 <!--        <activity android:name=".MapeActivity"/>-->

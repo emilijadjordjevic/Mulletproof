@@ -1,0 +1,217 @@
+package com.example.start.home.meetings
+
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.os.Build
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.Log
+import android.view.View
+import android.widget.*
+import androidx.annotation.RequiresApi
+import androidx.cardview.widget.CardView
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.start.ParticipantSearchAdapter
+import com.example.start.R
+import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.UserProfileDto
+import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
+import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.Calendar
+
+class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
+
+    private var currentSelectedOptionId: Int? = null
+    private val selectedUsers = linkedMapOf<String, UserProfileDto>()
+
+    private var pickedDateIso: String? = null   // "YYYY-MM-DD"
+    private var pickedTimeIso: String? = null   // "HH:mm"
+
+    private var searchJob: Job? = null
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // Inicijalizacija View-ova preko prosleđenog 'view' parametra
+        val etNaslov = view.findViewById<EditText>(R.id.etNaslov)
+        val etDatum = view.findViewById<EditText>(R.id.etDatum)
+        val etVreme = view.findViewById<EditText>(R.id.etVreme)
+        val etLokacija = view.findViewById<EditText>(R.id.etLokacija)
+        val etOpis = view.findViewById<EditText>(R.id.etOpis)
+        val cbJavni = view.findViewById<CheckBox>(R.id.cbJavni)
+        val btnKreiraj = view.findViewById<Button>(R.id.btnKreiraj)
+
+        // Pozivanje setup funkcija
+        setupCategoryOptionDropdowns(view)
+        setupParticipantsSearch(view)
+        setupDateTimePickers(etDatum, etVreme)
+
+        btnKreiraj.setOnClickListener {
+            val title = etNaslov.text.toString().trim()
+            val location = etLokacija.text.toString().trim()
+            val description = etOpis.text.toString().trim().ifBlank { null }
+            val isPublic = cbJavni.isChecked
+
+            if (title.isBlank()) { etNaslov.error = "Naslov je obavezan"; return@setOnClickListener }
+            if (location.isBlank()) { etLokacija.error = "Lokacija je obavezna"; return@setOnClickListener }
+            if (etDatum.text.isBlank()) { etDatum.error = "Datum je obavezan"; return@setOnClickListener }
+            if (etVreme.text.isBlank()) { etVreme.error = "Vreme je obavezno"; return@setOnClickListener }
+
+            val selectedOptionId = currentSelectedOptionId ?: run {
+                Toast.makeText(requireContext(), "Izaberi tip aktivnosti", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val invitedIds = selectedUsers.keys.toList()
+            val dateIso = pickedDateIso ?: return@setOnClickListener
+            val timeIso = pickedTimeIso ?: return@setOnClickListener
+            val startsAtUtc = "${dateIso}T${timeIso}:00Z"
+
+            val req = CreateMeetingRequest(
+                title = title,
+                startsAt = startsAtUtc,
+                location = location,
+                description = description,
+                isPublic = isPublic,
+                activityTypeOptionId = selectedOptionId,
+                invitedUserIds = invitedIds
+            )
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val resp = RetrofitInstance.api.createMeeting(req)
+                    if (resp.isSuccessful) {
+                        Toast.makeText(requireContext(), "Sastanak kreiran!", Toast.LENGTH_SHORT).show()
+                        requireActivity().finish()
+                    } else {
+                        Toast.makeText(requireContext(), "Greška: ${resp.code()}", Toast.LENGTH_LONG).show()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Mrežna greška", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun setupParticipantsSearch(view: View) {
+        val etSearch = view.findViewById<EditText>(R.id.etParticipantSearch)
+        val rv = view.findViewById<RecyclerView>(R.id.rvParticipantResults)
+        val card = view.findViewById<CardView>(R.id.cardParticipantResults)
+        val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupParticipants)
+
+        rv.layoutManager = LinearLayoutManager(requireContext())
+        val adapter = ParticipantSearchAdapter(onClick = { user ->
+            addParticipantChip(user, chipGroup)
+            card.visibility = View.GONE
+            etSearch.setText("")
+        })
+        rv.adapter = adapter
+
+        etSearch.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                val q = s?.toString()?.trim().orEmpty()
+                searchJob?.cancel()
+                if (q.isBlank()) {
+                    card.visibility = View.GONE
+                    return
+                }
+                searchJob = viewLifecycleOwner.lifecycleScope.launch {
+                    delay(350)
+                    try {
+                        val body = UserQuerySearchRequestDto(query = q, limit = 20)
+                        val resp = RetrofitInstance.api.searchUsersByQuery(body)
+                        if (resp.isSuccessful) {
+                            val list = resp.body().orEmpty().filter { it.id !in selectedUsers.keys }
+                            adapter.submit(list)
+                            card.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+                        }
+                    } catch (e: Exception) { card.visibility = View.GONE }
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+    }
+
+    private fun addParticipantChip(user: UserProfileDto, chipGroup: ChipGroup) {
+        if (selectedUsers.containsKey(user.id)) return
+        selectedUsers[user.id] = user
+        val displayName = listOfNotNull(user.firstName, user.lastName).joinToString(" ").ifBlank { "Korisnik" }
+
+        val chip = Chip(requireContext()).apply {
+            text = displayName
+            isCloseIconVisible = true
+            setOnCloseIconClickListener {
+                selectedUsers.remove(user.id)
+                chipGroup.removeView(this)
+            }
+        }
+        chipGroup.addView(chip)
+    }
+
+    private fun setupCategoryOptionDropdowns(view: View) {
+        val spCategory = view.findViewById<Spinner>(R.id.spCategory)
+        val spOption = view.findViewById<Spinner>(R.id.spOption)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val categories = RetrofitInstance.api.getAllCategories()
+                val catAdapter = ArrayAdapter(requireContext(), R.layout.spinner_item_black, categories.map { it.name })
+                spCategory.adapter = catAdapter
+
+                fun fillOptionsFor(catIndex: Int) {
+                    val options = categories[catIndex].options
+                    val optAdapter = ArrayAdapter(requireContext(), R.layout.spinner_item_black, options.map { it.name })
+                    spOption.adapter = optAdapter
+                    currentSelectedOptionId = options.firstOrNull()?.id
+                }
+
+                fillOptionsFor(0)
+                spCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(p0: AdapterView<*>?, v: View?, pos: Int, id: Long) { fillOptionsFor(pos) }
+                    override fun onNothingSelected(p0: AdapterView<*>?) {}
+                }
+                spOption.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(p0: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                        currentSelectedOptionId = categories[spCategory.selectedItemPosition].options[pos].id
+                    }
+                    override fun onNothingSelected(p0: AdapterView<*>?) {}
+                }
+            } catch (e: Exception) {
+                Log.e("SastanakFragment", "Error categories: ${e.message}")
+            }
+        }
+    }
+
+    private fun setupDateTimePickers(etDatum: EditText, etVreme: EditText) {
+        etDatum.setOnClickListener { openDatePicker(etDatum) }
+        etVreme.setOnClickListener { openTimePicker(etVreme) }
+    }
+
+    private fun openDatePicker(etDatum: EditText) {
+        val c = Calendar.getInstance()
+        val datePicker = DatePickerDialog(requireContext(), { _, y, m, d ->
+            pickedDateIso = "%04d-%02d-%02d".format(y, m + 1, d)
+            etDatum.setText("%02d.%02d.%04d.".format(d, m + 1, y))
+        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
+        datePicker.show()
+    }
+
+    private fun openTimePicker(etVreme: EditText) {
+        val c = Calendar.getInstance()
+        TimePickerDialog(requireContext(), { _, h, min ->
+            pickedTimeIso = "%02d:%02d".format(h, min)
+            etVreme.setText(pickedTimeIso)
+        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
+    }
+}
