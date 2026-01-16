@@ -14,12 +14,9 @@ namespace MulletProof.ByStudents4Students.Application.DTOs.Event
 
         public string? Location { get; set; }
 
-        public Guid CreatedByUserId { get; set; }
+        public string? ImageUrl { get; set; }
 
-        public Guid? UniversityId { get; set; }
-        public Guid? FacultyId { get; set; }
-        public Guid? StudyProgramId { get; set; }
-        public Guid? StudyYearId { get; set; }
+        public Guid CreatedByUserId { get; set; }
 
         public List<OptionDto> Options { get; set; } = new();
 

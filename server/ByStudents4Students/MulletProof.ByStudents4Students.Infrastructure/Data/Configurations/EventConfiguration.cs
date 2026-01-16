@@ -28,6 +28,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             builder.Property(e => e.Location)
                 .HasMaxLength(300);
 
+            builder.Property(e => e.ImageUrl)
+                .HasMaxLength(500);
+
             builder.HasOne(e => e.CreatedByUser)
                 .WithMany()
                 .HasForeignKey(e => e.CreatedByUserId)
