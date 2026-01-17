@@ -241,8 +241,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:weightSum="2"
+                    android:weightSum="3"
                     android:layout_marginBottom="16dp">
+
                     <Button
                         style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                         android:id="@+id/btnMaleFull"
@@ -251,19 +252,35 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="4dp"
                         android:text="Muški"
+                        android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
                         android:textColor="@color/gender_text_color"
                         app:backgroundTint="@null" />
+
                     <Button
                         style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                         android:id="@+id/btnFemaleFull"
                         android:layout_width="0dp"
                         android:layout_height="50dp"
                         android:layout_weight="1"
-
-                        android:layout_marginStart="4dp"
+                        android:layout_marginHorizontal="4dp"
                         android:text="Ženski"
+                        android:textSize="12sp"
+                        android:textAllCaps="false"
+                        android:background="@drawable/bg_gender_button"
+                        android:textColor="@color/gender_text_color"
+                        app:backgroundTint="@null" />
+
+                    <Button
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:id="@+id/btnOtherFull"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:text="Drugo"
+                        android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
                         android:textColor="@color/gender_text_color"

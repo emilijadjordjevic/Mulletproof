@@ -67,18 +67,20 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val etSearch = view.findViewById<EditText>(R.id.etSearch)
         val btnApplyFull = view.findViewById<Button>(R.id.btnApplyFull)
         val btnCloseFilter = view.findViewById<ImageView>(R.id.btnCloseFilter)
+
         val btnMale = view.findViewById<Button>(R.id.btnMaleFull)
         val btnFemale = view.findViewById<Button>(R.id.btnFemaleFull)
+        val btnOther = view.findViewById<Button>(R.id.btnOtherFull)
 
         btnResetFilters = view.findViewById(R.id.btnResetFilters)
-        setupResetButton() // Pozovi funkciju za reset
+        setupResetButton()
 
 
         spinnerCity = view.findViewById(R.id.spinnerCityFull)
         spinnerActivity = view.findViewById(R.id.spinnerActivityFull)
         spinnerUni = view.findViewById(R.id.spinnerUni)
         spinnerFaculty = view.findViewById(R.id.spinnerFaculty)
-        spinnerProgram = view.findViewById(R.id.spinnerLevel) // U XML-u ti je ID spinnerLevel za programe
+        spinnerProgram = view.findViewById(R.id.spinnerLevel)
         spinnerYear = view.findViewById(R.id.spinnerYear)
 
         recyclerView = view.findViewById(R.id.usersRecyclerView)
@@ -150,6 +152,9 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
                 btnFemale.setBackgroundResource(R.drawable.gender_button_default)
                 btnFemale.setTextColor(resources.getColor(R.color.black))
+
+                btnOther.setBackgroundResource(R.drawable.gender_button_default)
+                btnOther.setTextColor(resources.getColor(R.color.black, null))
             }
         }
 
@@ -160,12 +165,33 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
                 btnFemale.setTextColor(resources.getColor(R.color.black))
             } else {
                 selectedGender = Gender.Female
-                // Oboji žensko dugme u ljubičasto, a muško vrati na default
+
                 btnFemale.setBackgroundResource(R.drawable.gender_button_selected)
                 btnFemale.setTextColor(resources.getColor(R.color.white))
 
                 btnMale.setBackgroundResource(R.drawable.gender_button_default)
                 btnMale.setTextColor(resources.getColor(R.color.black))
+
+                btnOther.setBackgroundResource(R.drawable.gender_button_default)
+                btnOther.setTextColor(resources.getColor(R.color.black, null))
+            }
+        }
+
+        btnOther.setOnClickListener {
+            if (selectedGender == Gender.Other) {
+                selectedGender = null
+                btnOther.setBackgroundResource(R.drawable.gender_button_default)
+                btnOther.setTextColor(resources.getColor(R.color.black, null))
+            } else {
+                selectedGender = Gender.Other
+
+                btnOther.setBackgroundResource(R.drawable.gender_button_selected)
+                btnOther.setTextColor(resources.getColor(R.color.white, null))
+
+                btnMale.setBackgroundResource(R.drawable.gender_button_default)
+                btnMale.setTextColor(resources.getColor(R.color.black, null))
+                btnFemale.setBackgroundResource(R.drawable.gender_button_default)
+                btnFemale.setTextColor(resources.getColor(R.color.black, null))
             }
         }
 
@@ -233,12 +259,14 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             selectedGender = null
             val btnMale = requireView().findViewById<Button>(R.id.btnMaleFull)
             val btnFemale = requireView().findViewById<Button>(R.id.btnFemaleFull)
+            val btnOther = requireView().findViewById<Button>(R.id.btnOtherFull)
 
             btnMale.setBackgroundResource(R.drawable.gender_button_default)
             btnMale.setTextColor(resources.getColor(R.color.black, null))
             btnFemale.setBackgroundResource(R.drawable.gender_button_default)
             btnFemale.setTextColor(resources.getColor(R.color.black, null))
-
+            btnOther.setBackgroundResource(R.drawable.gender_button_default)
+            btnOther.setTextColor(resources.getColor(R.color.black, null))
             // polje za tekst pretrage
 //            requireView().findViewById<EditText>(R.id.etSearch).text?.clear()
 
@@ -343,6 +371,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val selectedYear = spinnerYear.selectedItem as? SearchOption
         val selectedActivity = spinnerActivity.selectedItem as? SearchOption
 
+        Log.d("jovan", selectedGender.toString())
 
         val filters = UserSearchRequestDto(
             universityId = if (selectedUni?.id?.isNullOrEmpty() == false) selectedUni.id else null,
@@ -350,7 +379,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             programId = if (selectedProg?.id?.isNullOrEmpty() == false) selectedProg.id else null,
             studyYearId = if (selectedYear?.id?.isNullOrEmpty() == false) selectedYear.id else null,
             city = if (spinnerCity.selectedItemPosition > 0) spinnerCity.selectedItem.toString() else null,
-            gender = selectedGender, // Ova varijabla treba da se puni na klik btnMale/btnFemale
+            gender = selectedGender,
             optionId = if (selectedActivity?.id?.isNullOrEmpty() == false) selectedActivity.id.toIntOrNull() else null
         )
 
