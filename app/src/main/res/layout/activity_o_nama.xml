@@ -265,6 +265,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="12dp"
+                        android:letterSpacing="0"
                         android:text="@string/por"
                         android:textAllCaps="false"
                         android:textColor="@android:color/white"
