@@ -340,4 +340,9 @@ interface ApiInterface {
     fun updateMyStatus(
         @Body request: UpdateStatusRequest
     ): Call<Void>
+
+    @GET("api/users/{userId}/options")
+    suspend fun getUserOptionIds(
+        @Path("userId") userId: String
+    ): Response<List<OptionDto>>
 }

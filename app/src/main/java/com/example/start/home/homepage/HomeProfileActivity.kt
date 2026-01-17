@@ -1,6 +1,7 @@
 package com.example.start.home.homepage
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -9,6 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
@@ -18,6 +20,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
+import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
 
 class HomeProfileActivity : AppCompatActivity() {
@@ -48,6 +51,8 @@ class HomeProfileActivity : AppCompatActivity() {
 
         bindUser(user)
         bindInfoBoxes(user)
+
+        loadUserInterests(user.id!!)
 
         Log.d("Korisnik", user.toString())
 
@@ -160,19 +165,76 @@ class HomeProfileActivity : AppCompatActivity() {
 
     }
 
+    private fun loadUserInterests(userId: String) {
+        val flexInterests = findViewById<com.google.android.flexbox.FlexboxLayout>(R.id.flexInterests)
+
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitInstance.api.getUserOptionIds(userId)
+
+                if (response.isSuccessful) {
+                    val interests = response.body().orEmpty()
+
+                    flexInterests.removeAllViews()
+
+//                    if (interests.isEmpty()) {
+//                        // ako je lista prazna -> sakriti ceo naslov "Interesovanja"
+//                        return@launch
+//                    }
+
+                    interests.forEach { item ->
+
+                        val chip = createInterestChip(item.name)
+                        flexInterests.addView(chip)
+                    }
+                } else {
+                    Log.e("API_ERROR", "Greška: ${response.code()}")
+                }
+            } catch (e: Exception) {
+                Log.e("Interests", "Greška pri učitavanju: ${e.message}")
+            }
+        }
+    }
+
+    private fun createInterestChip(interestName: String): Chip {
+        return Chip(this).apply {
+            text = interestName
+            isCheckable = false
+            isClickable = false
+
+
+            chipBackgroundColor = ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.white)
+            )
+            setTextColor(ContextCompat.getColor(context, R.color.purple_figma))
+            chipStrokeColor =ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.purple_figma)
+            )
+            chipStrokeWidth = 2f
+
+
+            val params = com.google.android.flexbox.FlexboxLayout.LayoutParams(
+                com.google.android.flexbox.FlexboxLayout.LayoutParams.WRAP_CONTENT,
+                com.google.android.flexbox.FlexboxLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.setMargins(0, 0, 16, 16) // desna i donja margina
+            layoutParams = params
+        }
+    }
+
     private fun bindInfoBoxes(user: UserProfileDto1) {
-        // Gender box
+
         val genderBox = findViewById<View>(R.id.infoGender)
         genderBox.findViewById<TextView>(R.id.infoLabel).text = "Pol"
 
-        // FIX: Sklonili smo !!. Sada prosleđujemo nullable Gender
+
         genderBox.findViewById<TextView>(R.id.infoValue).text = GendertoText(user.gender)
 
-        // City box
+
         val cityBox = findViewById<View>(R.id.infoCity)
         cityBox.findViewById<TextView>(R.id.infoLabel).text = "Grad"
 
-        // FIX: Dodali smo default vrednost ako je grad null
+
         cityBox.findViewById<TextView>(R.id.infoValue).text = user.city ?: "Nije uneto"
     }
 

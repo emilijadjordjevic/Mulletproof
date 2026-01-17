@@ -282,12 +282,11 @@
                         android:layout_marginBottom="12dp"/>
 
                     <com.google.android.flexbox.FlexboxLayout
+                        android:id="@+id/flexInterests"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:flexWrap="wrap"
                         app:alignItems="flex_start">
-
-                        <!-- Chips go here -->
 
                     </com.google.android.flexbox.FlexboxLayout>
 
