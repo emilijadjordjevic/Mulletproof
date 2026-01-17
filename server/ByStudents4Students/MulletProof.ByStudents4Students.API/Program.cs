@@ -29,6 +29,7 @@ using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notifications;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Firebase;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -109,6 +110,7 @@ builder.Services.AddScoped<IMeetingParticipantRepository, MeetingParticipantRepo
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IMeetingJoinRequestRepository, MeetingJoinRequestRepository>();
+builder.Services.AddScoped<IFcmPushNotificationsService, FcmPushNotificationService>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
@@ -117,6 +119,7 @@ builder.Services.AddScoped<IUserRelationshipRepository, UserRelationshipReposito
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IUserActivityRepository, UserActivityRepository>();
 builder.Services.AddScoped<IUserReportRepository, UserReportRepository>();
+builder.Services.AddScoped<IFcmTokenRepository, FcmTokenRepository>();
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
@@ -196,6 +199,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+    FirebaseInitializer.Initialize(configuration, logger);
+}
 
 //if (app.Environment.IsDevelopment())
 //{

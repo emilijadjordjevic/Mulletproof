@@ -8,3 +8,4 @@
 *.crt
 *.cer
 *.pfx
+firebase-adminsdk.json

@@ -37,7 +37,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         public DbSet<UserNotification> Notifications { get; set; } = null!;
         public DbSet<MeetingJoinRequest> MeetingJoinRequests { get; set; } = null!;
         public DbSet<MeetingInvitation> MeetingInvitations{ get; set; } = null!;
-        public DbSet<University> Universities { get; set; }
+        public DbSet<University> Universities { get; set; } = null!;
+        public DbSet<UserFcmToken> FcmTokens { get; set; } = null!;
 
         public DbSet<UserReport> UserReports { get; set; } = null!;
 
