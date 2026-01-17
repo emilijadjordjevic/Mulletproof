@@ -9,6 +9,7 @@
 
     <application
         android:name=".MyApp"
+        android:windowSoftInputMode="adjustResize"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -21,25 +22,25 @@
 
         <activity
             android:name=".home.homepage.HomeActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".auth.login.LoginActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
         />
 
 
-        <activity android:name=".MapeActivity"/>
-<!--        <activity android:name=".home.meetings.CreateSastanakFragment"/>-->
-<!--        <activity android:name=".home.meetings.CreateDogadjajFragment"/>-->
+        <activity android:name=".MapeActivity" android:windowSoftInputMode="adjustResize"/>
 
-        <activity android:name=".home.meetings.KreirajActivity"/>
-        <activity android:name=".NotifikacijeActivity"/>
 
-<!--        <activity android:name=".MapeActivity"/>-->
-<!--        <activity android:name=".KreirajSastanakActivity"/>-->
-<!--        <activity android:name=".KreirajDogadjajActivity"/>-->
+        <activity android:name=".home.meetings.KreirajActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".NotifikacijeActivity" android:windowSoftInputMode="adjustResize"/>
+
+
         <activity
             android:name=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true">
                 <intent-filter>
                     <action android:name="android.intent.action.MAIN" />
@@ -48,23 +49,25 @@
         </activity>
 
 
-        <activity android:name=".auth.preferences.TipoviActivity" />
-        <activity android:name=".home.settings.ONamaActivity" />
-        <activity android:name=".auth.preferences.AkademskaInteresovanjaActivity" />
-        <activity android:name=".auth.preferences.StilUcenjaActivity"/>
-        <activity android:name=".home.settings.PodesavanjaActivity"/>
-        <activity android:name=".home.settings.BlokiraniKorisnikActivity" />
-        <activity android:name=".home.settings.PromenaLozinkeActivity" />
-        <activity android:name=".PromenaStatusaActivity" />
-        <activity android:name=".home.settings.JezikActivity" />
-        <activity android:name=".profile.UserProfileActivity" />
+        <activity android:name=".auth.preferences.TipoviActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".home.settings.ONamaActivity"  android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".auth.preferences.AkademskaInteresovanjaActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".auth.preferences.StilUcenjaActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".home.settings.PodesavanjaActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".home.settings.BlokiraniKorisnikActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".home.settings.PromenaLozinkeActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".PromenaStatusaActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".home.settings.JezikActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".profile.UserProfileActivity" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".profile.EditPreferencesActivity"
-            android:exported="false" />
-        <activity android:name=".profile.PreferencesViewActivity" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".profile.PreferencesViewActivity" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".auth.register.Register"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -77,12 +80,13 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".home.homepage.HomeProfileActivity" />
-        <activity android:name=".home.meetings.MeetingHistoryActivity" />
-        <activity android:name=".home.meetings.PendingJoinRequestsActivity" />
+        <activity android:name=".home.homepage.HomeProfileActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".home.meetings.MeetingHistoryActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".home.meetings.PendingJoinRequestsActivity" android:windowSoftInputMode="adjustResize"/>
 
         <activity
             android:name=".home.meetings.MeetingDetailsActivity"
+            android:windowSoftInputMode="adjustResize"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
 

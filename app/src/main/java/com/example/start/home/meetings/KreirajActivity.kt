@@ -19,6 +19,7 @@ class KreirajActivity : AppCompatActivity() {
 
         LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_kreiraj)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         val btnSastanak = findViewById<MaterialButton>(R.id.btnSastanakTab)
         val btnDogadjaj = findViewById<MaterialButton>(R.id.btnDogadjajTab)

@@ -50,6 +50,23 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         val etOpis = view.findViewById<EditText>(R.id.etOpis)
         val cbJavni = view.findViewById<CheckBox>(R.id.cbJavni)
         val btnKreiraj = view.findViewById<Button>(R.id.btnKreiraj)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val imeInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+            val isKeyboardVisible = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+
+            v.setPadding(0, 0, 0, imeInsets.bottom)
+
+            if (isKeyboardVisible) {
+                v.postDelayed({
+                    val focusedView = v.findFocus()
+                    if (focusedView != null) {
+                        val scrollView = v as? ScrollView
+                        scrollView?.smoothScrollTo(0, focusedView.top - 50)
+                    }
+                }, 100)
+            }
+            insets
+        }
 
         // Pozivanje setup funkcija
         setupCategoryOptionDropdowns(view)
@@ -110,6 +127,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupParticipants)
 
         rv.layoutManager = LinearLayoutManager(requireContext())
+        rv.isNestedScrollingEnabled = false
         val adapter = ParticipantSearchAdapter(onClick = { user ->
             addParticipantChip(user, chipGroup)
             card.visibility = View.GONE

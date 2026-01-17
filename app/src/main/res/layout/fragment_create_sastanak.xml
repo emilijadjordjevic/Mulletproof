@@ -248,6 +248,9 @@
                     android:textColor="@color/white"
                     android:textStyle="bold"
                     app:cornerRadius="12dp" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="150dp" />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>

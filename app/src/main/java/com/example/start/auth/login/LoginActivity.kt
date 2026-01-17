@@ -135,7 +135,6 @@ class LoginActivity : AppCompatActivity() {
 
 
         btnLogin.setOnClickListener {
-//            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString().trim()
 
@@ -146,7 +145,7 @@ class LoginActivity : AppCompatActivity() {
 
             if (email.isEmpty()) {
                 emailLayout.error =
-                    getString(R.string.error_field_required) // Napravi ovaj string u strings.xml
+                    getString(R.string.error_field_required)
                 isValid = false
             } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 emailLayout.error = getString(R.string.error_invalid_email)

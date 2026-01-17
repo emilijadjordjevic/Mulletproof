@@ -35,6 +35,23 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
         // Dugme btnSastanak uklanjamo jer tabovima upravlja glavni Activity
 
         setupDateTimePickers(etDatum, etVreme)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val imeInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+            val isKeyboardVisible = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+
+            v.setPadding(0, 0, 0, imeInsets.bottom)
+
+            if (isKeyboardVisible) {
+                v.postDelayed({
+                    val focusedView = v.findFocus()
+                    if (focusedView != null) {
+                        val scrollView = v as? ScrollView
+                        scrollView?.smoothScrollTo(0, focusedView.top - 50)
+                    }
+                }, 100)
+            }
+            insets
+        }
 
         btnKreiraj.setOnClickListener {
             val title = etNaslov.text.toString().trim()
