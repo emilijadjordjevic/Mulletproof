@@ -27,6 +27,10 @@ import kotlinx.coroutines.launch
 
 
 class LoginActivity : AppCompatActivity() {
+
+    private lateinit var emailLayout: com.google.android.material.textfield.TextInputLayout
+    private lateinit var passwordLayout: com.google.android.material.textfield.TextInputLayout
+
     private fun startLogin(email: String, password: String, btnLogin: MaterialButton) {
 
         btnLogin.isEnabled = false
@@ -94,8 +98,21 @@ class LoginActivity : AppCompatActivity() {
                         }
 
                     } else {
+
+
                         Log.e("API", "Login error: ${response.code()}")
-                        Toast.makeText(this@LoginActivity, "Login error: ${response.code()}", Toast.LENGTH_LONG).show()
+                        when (response.code()) {
+                            404 -> {
+                                emailLayout.error = getString(R.string.error_invalid_credentials)
+                            }
+                            401 -> {
+                                passwordLayout.error = getString(R.string.pogresna_lozinka)
+                            }
+                            else -> {
+                                passwordLayout.error = "Greška pri prijavi:"
+                            }
+                        }
+//                        Toast.makeText(this@LoginActivity, "Login error: ${response.code()}", Toast.LENGTH_LONG).show()
                     }
                 }
 
@@ -108,10 +125,12 @@ class LoginActivity : AppCompatActivity() {
 
                     btnLogin.isEnabled = true
                     btnLogin.text = getString(R.string.prijava)
+                    passwordLayout.error = getString(R.string.error_network)
 
                 }
             })
     }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -128,8 +147,8 @@ class LoginActivity : AppCompatActivity() {
 
         val btnLogin = findViewById<MaterialButton>(R.id.btnLogin)
 
-        val emailLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.emailLayout)
-        val passwordLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.passwordLayout)
+        emailLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.emailLayout)
+        passwordLayout = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.passwordLayout)
         val etEmail = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etEmail)
         val etPassword = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etPassword)
 

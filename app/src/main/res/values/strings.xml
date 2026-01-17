@@ -53,6 +53,7 @@
     <string name="error_generic">Greška: %1$d</string>
     <string name="error_network">Greška u komunikaciji sa serverom</string>
 
+
     <string name="registracija_konacno">REGISTRACIJA</string>
     <string name="vasa_profilna">Vaša profilna slika</string>
     <string name="ucitaj_sliku">Učitaj sliku</string>
@@ -143,8 +144,6 @@
     <string name="dostupan_ucenje">Dostupan za učenje</string>
     <string name="status_zauzet">Zauzet</string>
     <string name="status_kafa">Dostupan za kafu</string>
-
-
 
 
 
