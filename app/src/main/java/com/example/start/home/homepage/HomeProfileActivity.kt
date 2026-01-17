@@ -5,6 +5,8 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
@@ -19,6 +21,7 @@ import com.google.android.material.button.MaterialButton
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
@@ -120,9 +123,80 @@ class HomeProfileActivity : AppCompatActivity() {
 
         // REPORT todo kad se poveze backend
         btnReport.setOnClickListener {
-            Toast.makeText(this, "Prijava poslata administraciji", Toast.LENGTH_SHORT).show()
+            showReportDialog(user.id)
+//            Toast.makeText(this, "Prijava poslata administraciji", Toast.LENGTH_SHORT).show()
         }
 
+    }
+
+    private fun showReportDialog(targetUserId: String) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_report, null)
+
+
+        val reasonsMap = mapOf(
+            "Spam" to 1,
+            "Neprimeren sadržaj" to 2,
+            "Uznemiravanje" to 3,
+            "Lažni profil" to 4,
+            "Ostalo" to 5
+        )
+
+        val dropdown = dialogView.findViewById<AutoCompleteTextView>(R.id.tvReasonDropdown)
+        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, reasonsMap.keys.toList())
+        dropdown.setAdapter(adapter)
+
+        dropdown.setOnItemClickListener { _, _, _, _ ->
+            dropdown.clearFocus()
+        }
+
+        val etDescription = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etDescription)
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setView(dialogView)
+            .setPositiveButton("Pošalji") { _, _ ->
+                val selectedReasonText = dropdown.text.toString()
+                val reasonId = reasonsMap[selectedReasonText] ?: 5 // Default na 'Other'
+                val description = etDescription.text.toString().trim()
+
+                if (selectedReasonText.isNotEmpty()) {
+                    sendReport(targetUserId, reasonId, description)
+                } else {
+                    Toast.makeText(this, "Izaberite razlog", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Otkaži", null)
+            .create()
+
+        dialog.show()
+
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
+        dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+    }
+
+    private fun sendReport(userId: String, reasonId: Int, description: String) {
+        lifecycleScope.launch {
+            try {
+                val request = ReportRequest(reason = reasonId, description = description)
+                val response = RetrofitInstance.api.reportUser(userId, request)
+
+                if (response.isSuccessful) {
+                    Toast.makeText(this@HomeProfileActivity, "Prijava poslata!", Toast.LENGTH_SHORT).show()
+
+
+                    setResult(RESULT_OK)
+                    finish()
+
+                } else {
+                    val errorMsg = response.errorBody()?.string()
+                    Log.e("REPORT_ERROR", "Kod: ${response.code()}, Body: $errorMsg")
+                    Toast.makeText(this@HomeProfileActivity, "Greška pri slanju prijave", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Log.e("REPORT_ERROR", "Greška: ${e.message}")
+                Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     @SuppressLint("SetTextI18n")
@@ -179,6 +253,7 @@ class HomeProfileActivity : AppCompatActivity() {
 
 //                    if (interests.isEmpty()) {
 //                        // ako je lista prazna -> sakriti ceo naslov "Interesovanja"
+//                        // ili dodati "Korisnik nema interesovanja"
 //                        return@launch
 //                    }
 

@@ -27,6 +27,7 @@ import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
+import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
@@ -345,4 +346,10 @@ interface ApiInterface {
     suspend fun getUserOptionIds(
         @Path("userId") userId: String
     ): Response<List<OptionDto>>
+
+    @POST("api/users/users/{userId}/report")
+    suspend fun reportUser(
+        @Path("userId") userId: String,
+        @Body request: ReportRequest
+    ): Response<Unit>
 }
