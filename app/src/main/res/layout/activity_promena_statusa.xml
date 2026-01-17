@@ -19,7 +19,8 @@
         android:layout_height="wrap_content"
         app:cardCornerRadius="20dp"
         app:cardElevation="4dp"
-        app:strokeWidth="0dp">
+        app:strokeWidth="0dp"
+        android:background="@color/white">
 
         <RadioGroup
             android:id="@+id/statusRadioGroup"
@@ -37,25 +38,27 @@
                 android:buttonTint="@color/purple_figma"
                 android:layout_margin="4dp"/>
 
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginHorizontal="16dp"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/white" android:layout_marginHorizontal="16dp"/>
 
             <RadioButton
                 android:id="@+id/radioCoffee"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:text="@string/status_kafa"
+                android:textColor="@color/purple_figma"
                 android:drawableStart="@drawable/ic_coffee"
                 android:drawablePadding="12dp"
                 android:buttonTint="@color/purple_figma"
                 android:layout_margin="4dp"/>
 
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginHorizontal="16dp"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/white" android:layout_marginHorizontal="16dp"/>
 
             <RadioButton
                 android:id="@+id/radioBusy"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:text="@string/status_zauzet"
+                android:textColor="@color/purple_figma"
                 android:drawableStart="@drawable/ic_info"
                 android:drawablePadding="12dp"
                 android:buttonTint="@color/purple_figma"
@@ -74,7 +77,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="16dp"
+            android:background="@color/white">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -88,7 +92,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                >
 
                 <View
                     android:id="@+id/statusDot"
@@ -118,6 +123,8 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:text="@string/sacuvaj_status"
+        android:textColor="@color/white"
+        android:letterSpacing="0"
         android:textAllCaps="false"
         android:textSize="18sp"
         app:cornerRadius="16dp"

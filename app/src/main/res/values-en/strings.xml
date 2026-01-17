@@ -136,7 +136,29 @@
 
     <string name="promena_statusa">Change status</string>
     <string name="sacuvaj_status">Save status</string>
+    <string name="trenutni_status">Current status</string>
+    <string name="dostupan_ucenje">Available for studying</string>
+    <string name="status_zauzet">Busy</string>
+    <string name="status_kafa">Available for coffee</string>
 
+
+
+    <string name="brisanje_naloga">Delete account</string>
+    <string name="odjava">Sign out</string>
+    <string name="informacije_o_korisniku">User information</string>
+    <string name="preference">User preferences</string>
+    <string name="tamna_tema">Dark theme</string>
+    <string name="podesavanja_profila">User settings</string>
+    <string name="opcije">Options</string>
+    <string name="podesavanja">Settings</string>
+    <string name="obrisi">Delete</string>
+
+    <string name="da">Yes</string>
+    <string name="ne">No</string>
+    <string name="potvrda_brisanja">Are you sure you want to delete your account permanently?</string>
+    <string name="potvrda_odjave">Are you sure you want to sign out?</string>
+    <string name="nalog_obrisan">Account deleted successfully</string>
+    <string name="greska_mreza">Error</string>
 
 
 </resources>

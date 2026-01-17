@@ -117,8 +117,16 @@ class LoginActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, imeInsets.bottom + systemBars.bottom)
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+            // Samo dodajemo padding na dno celog ekrana kada tastatura izađe
+            v.setPadding(0, 0, 0, imeInsets.bottom)
             insets
         }
         val logo = findViewById<ImageView>(R.id.logoImage)
@@ -133,7 +141,8 @@ class LoginActivity : AppCompatActivity() {
         val etEmail = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etEmail)
         val etPassword = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etPassword)
 
-
+        etPassword.transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
+        etPassword.typeface = android.graphics.Typeface.DEFAULT_BOLD
         btnLogin.setOnClickListener {
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString().trim()
