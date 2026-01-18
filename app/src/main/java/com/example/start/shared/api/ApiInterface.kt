@@ -25,6 +25,7 @@ import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
+import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.ReportRequest
@@ -355,4 +356,7 @@ interface ApiInterface {
 
     @GET("api/users/search/faculties")
     suspend fun getAllFaculties(): Response<List<SearchOption>>
+
+    @GET("/api/events")
+    suspend fun getAllEvents(): Response<List<EventDto>>
 }

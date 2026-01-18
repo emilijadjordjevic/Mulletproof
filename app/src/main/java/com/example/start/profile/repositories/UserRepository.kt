@@ -3,6 +3,7 @@ package com.example.start.profile.repositories
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.api.ApiInterface
 import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.OptionDto
 import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
@@ -93,5 +94,9 @@ class UserRepository(private val api: ApiInterface) {
 
     suspend fun getAllFaculties():  Response<List<SearchOption>> {
         return api.getAllFaculties()
+    }
+
+    suspend fun getAllEvents():  Response<List<EventDto>> {
+        return api.getAllEvents()
     }
 }

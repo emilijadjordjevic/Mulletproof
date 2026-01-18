@@ -1,6 +1,5 @@
 package com.example.start.home.homepage
 
-import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,7 +8,6 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.start.R
-import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.google.android.material.button.MaterialButton
 
 
@@ -29,7 +27,7 @@ class UserAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.user_card_item, parent, false)
+            .inflate(R.layout.item_user_card, parent, false)
         return UserViewHolder(view)
     }
 
