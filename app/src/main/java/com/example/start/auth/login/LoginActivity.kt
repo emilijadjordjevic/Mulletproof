@@ -23,6 +23,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
+import com.example.start.ForgotPasswordActivity
 import kotlinx.coroutines.launch
 
 
@@ -125,7 +126,6 @@ class LoginActivity : AppCompatActivity() {
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
-            // Samo dodajemo padding na dno celog ekrana kada tastatura izađe
             v.setPadding(0, 0, 0, imeInsets.bottom)
             insets
         }
@@ -178,6 +178,12 @@ class LoginActivity : AppCompatActivity() {
         toRegister.setOnClickListener {
             val registerIntent = Intent(this, Register::class.java)
             startActivity(registerIntent)
+        }
+
+        val tvForgotPassword = findViewById<TextView>(R.id.tvForgotPassword)
+        tvForgotPassword.setOnClickListener {
+            val forgotPasswordIntent = Intent(this, ForgotPasswordActivity::class.java)
+            startActivity(forgotPasswordIntent)
         }
 
     }

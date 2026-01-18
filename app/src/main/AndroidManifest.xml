@@ -33,6 +33,8 @@
 
         <activity android:name=".MapeActivity" android:windowSoftInputMode="adjustResize"/>
 
+        <activity android:name=".ForgotPasswordActivity" android:windowSoftInputMode="adjustResize"/>
+
 
         <activity android:name=".home.meetings.KreirajActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".NotifikacijeActivity" android:windowSoftInputMode="adjustResize"/>
