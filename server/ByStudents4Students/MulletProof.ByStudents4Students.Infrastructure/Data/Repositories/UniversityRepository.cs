@@ -12,7 +12,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
     public class UniversityRepository : IUniversityRepository
     {
-        private readonly ApplicationDbContext _context; // Tvoj DbContext
+        private readonly ApplicationDbContext _context;
         public UniversityRepository(ApplicationDbContext context) => _context = context;
 
         public async Task<List<University>> GetAllAsync()

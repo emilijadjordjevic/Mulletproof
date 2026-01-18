@@ -11,5 +11,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
 
         Task<List<SearchOptionDto>> GetAllUniversitiesAsync();
         Task<List<SearchOptionDto>> GetFacultiesByUniversityIdAsync(Guid universityId);
+        Task<IEnumerable<SearchOptionDto>> GetAllFacultiesAsync();
     }
 }

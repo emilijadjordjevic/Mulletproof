@@ -13,15 +13,17 @@ namespace MulletProof.ByStudents4Students.Application.Services
         IStudyProgramRepository _studyProgramRepository;
         IStudyYearRepository _studyYearRepository;
         IUniversityRepository _universityRepository;
+        IFacultyRepository _facultyRepository;  
         IMapper _mapper;
 
-        public UniversityFacultyService(IFacultyRepository repo, IMapper mapper, IStudyProgramRepository studyProgramRepository, IStudyYearRepository studyYearRepository, IUniversityRepository universityRepository)
+        public UniversityFacultyService(IFacultyRepository repo, IMapper mapper, IStudyProgramRepository studyProgramRepository, IStudyYearRepository studyYearRepository, IUniversityRepository universityRepository, IFacultyRepository facultyRepository)
         {
             _repo = repo;
             _mapper = mapper;
             _studyProgramRepository = studyProgramRepository;
             _studyYearRepository = studyYearRepository;
             _universityRepository = universityRepository;
+            _facultyRepository = facultyRepository;
         }
 
         public async Task<List<StudyProgramDto>> GetStudyProgramsForFacultyAsync(Guid facultyId)
@@ -61,11 +63,21 @@ namespace MulletProof.ByStudents4Students.Application.Services
             return _mapper.Map<List<SearchOptionDto>>(universities);
         }
 
-        // 2. Dobijanje fakulteta za izabrani univerzitet
+        
         public async Task<List<SearchOptionDto>> GetFacultiesByUniversityIdAsync(Guid universityId)
         {
             var faculties = await _repo.GetByUniversityIdAsync(universityId);
             return _mapper.Map<List<SearchOptionDto>>(faculties);
+        }
+
+        public async Task<IEnumerable<SearchOptionDto>> GetAllFacultiesAsync()
+        {
+            var faculties = await _facultyRepository.GetAllAsync(); 
+            return faculties.Select(f => new SearchOptionDto
+            {
+                Id = f.Id.ToString(),
+                Name = f.Name
+            });
         }
 
     }
