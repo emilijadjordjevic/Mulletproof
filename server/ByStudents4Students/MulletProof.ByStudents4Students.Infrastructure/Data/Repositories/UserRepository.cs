@@ -40,29 +40,47 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 
         public async Task<IEnumerable<User>> GetAllExceptAsync(Guid excludedUserId)
         {
+            var blockedUserIds = _context.UserRelationships
+                .Where(r => (r.SourceUserId == excludedUserId || r.TargetUserId == excludedUserId)
+                            && r.Type == UserRelationshipType.Blocked)
+                .Select(r => r.SourceUserId == excludedUserId ? r.TargetUserId : r.SourceUserId);
+
             return await _context.Users
                 .Include(u => u.Faculty)
                 .Include(u => u.StudyProgram)
                 .Include(u => u.StudyYear)
                 .Include(u => u.University)
                 .Where(u => u.Id != excludedUserId)
+                .Where(u => !blockedUserIds.Contains(u.Id))
                 .ToListAsync();
         }
 
         public async Task<IEnumerable<User>> GetFilteredAsync(Guid excludedUserId, string? city, Guid? universityId)
         {
+            var blockedUserIds = _context.UserRelationships
+                .Where(r => (r.SourceUserId == excludedUserId || r.TargetUserId == excludedUserId)
+                            && r.Type == UserRelationshipType.Blocked)
+                .Select(r => r.SourceUserId == excludedUserId ? r.TargetUserId : r.SourceUserId);
             var query = _context.Users
                 .Include(u => u.Faculty)
                 .Include(u => u.StudyProgram)
                 .Include(u => u.StudyYear)
                 .Include(u => u.University)
-                .Where(u => u.Id != excludedUserId);
+                .Where(u => u.Id != excludedUserId)
+                .Where(u => !blockedUserIds.Contains(u.Id));
 
-            if (!string.IsNullOrEmpty(city))
+            if (!string.IsNullOrEmpty(city) && universityId.HasValue)
+            {
+                query = query.Where(u => u.City == city || u.UniversityId == universityId);
+            }
+            else if (!string.IsNullOrEmpty(city))
+            {
                 query = query.Where(u => u.City == city);
-
-            if (universityId.HasValue)
+            }
+            else if (universityId.HasValue)
+            {
                 query = query.Where(u => u.UniversityId == universityId);
+            }
 
             return await query.ToListAsync();
         }
