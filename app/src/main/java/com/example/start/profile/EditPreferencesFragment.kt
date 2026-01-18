@@ -42,7 +42,7 @@ class EditPreferencesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnClose.setOnClickListener { closeScreen() }
+        binding.headerBlock.btnClose.setOnClickListener { closeScreen() }
         binding.btnCancel.setOnClickListener { closeScreen() }
         binding.btnSave.setOnClickListener { saveOptions() }
 

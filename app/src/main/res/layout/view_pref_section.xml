@@ -11,10 +11,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Akademska interesovanja"
-        android:fontFamily="@font/outfit"
         android:textStyle="bold"
-        android:textColor="@color/purple_figma"
-        android:textSize="14sp"
+        android:textColor="@color/black"
+        android:textSize="18dp"
         android:layout_marginBottom="8dp"/>
 
     <com.google.android.material.chip.ChipGroup

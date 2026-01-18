@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_page"
+    android:background="#F5F3FF"
     android:fillViewport="true">
 
     <LinearLayout
@@ -15,33 +15,12 @@
         android:paddingTop="28dp"
         android:paddingBottom="20dp">
 
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:paddingBottom="10dp">
-
-            <TextView
-                android:id="@+id/tvTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Uredi preference"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/outfit"
-                android:textColor="@color/text_primary" />
-
-            <ImageButton
-                android:id="@+id/btnClose"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:background="@android:color/transparent"
-                android:src="@android:drawable/ic_menu_close_clear_cancel"
-                app:tint="@color/purple_figma"
-                android:contentDescription="Close" />
-        </RelativeLayout>
+        <include
+            android:id="@+id/headerBlock"
+            layout="@layout/header_za_preference"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
 
         <LinearLayout
             android:layout_width="match_parent"
