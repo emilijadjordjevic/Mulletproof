@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.*
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
+import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
@@ -29,6 +30,9 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     val faculties = MutableLiveData<List<SearchOption>>()
     val programs = MutableLiveData<List<SearchOption>>()
     val years = MutableLiveData<List<SearchOption>>()
+
+    private val _searchEvents = MutableLiveData<List<EventDto>>()
+    val searchEvents: LiveData<List<EventDto>> = _searchEvents
 
     var currentSearchText: String = ""
 
@@ -181,6 +185,24 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
             }
         }
     }
+
+    // todo
+//    fun performEventSearch(city: String?, startDate: Long?, endDate: Long?) {
+//        viewModelScope.launch {
+//            try {
+//                val startStr = startDate?.let { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(it) }
+//                val endStr = endDate?.let { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(it) }
+//
+//                val response = repo.searchEvents(city, startStr, endStr)
+//                if (response.isSuccessful) {
+//                    _searchEvents.value = response.body().orEmpty()
+//                }
+//            } catch (e: Exception) {
+//                _error.value = "Greška pri pretrazi događaja"
+//            }
+//        }
+//    }
+
 }
 
 class SearchViewModelFactory(private val repo: UserRepository) : ViewModelProvider.Factory {

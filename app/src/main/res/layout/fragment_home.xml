@@ -35,7 +35,7 @@
             android:text="Korisnici"
             android:textAllCaps="false"
             app:cornerRadius="12dp"
-            app:icon="@drawable/ic_kalendar"
+            app:icon="@drawable/users_tab"
             app:iconGravity="textStart"
             app:iconPadding="8dp"
             android:backgroundTint="@color/purple_figma"
