@@ -49,7 +49,14 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         public async Task<IActionResult> GetActivities()
         {
             var options = await _categoryService.GetOptionsByCategoryIdAsync(1);
-            return Ok(options); // Ako si podesio AutoMapper u servisu ili ovde
+            return Ok(options); 
+        }
+
+        [HttpGet("faculties")]
+        public async Task<IActionResult> GetAllFaculties()
+        { 
+            var faculties = await _academicService.GetAllFacultiesAsync();
+            return Ok(faculties);
         }
     }
 }

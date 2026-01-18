@@ -7,5 +7,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task<Faculty?> GetByDomainAsync(string domain);
         Task<Faculty?> GetByIdAsync(Guid id);
         Task<List<Faculty>> GetByUniversityIdAsync(Guid universityId);
+        Task<List<Faculty>> GetAllAsync();
     }
 }
