@@ -38,7 +38,9 @@
                 android:layout_height="match_parent"
                 android:background="@android:color/white"
                 android:drawableStart="@drawable/ic_search"
+                android:drawableEnd="@drawable/ic_close"
                 android:drawablePadding="12dp"
+                android:drawableTint="#757575"
                 android:hint="Pretražite događaje..."
                 android:paddingHorizontal="20dp"
                 android:singleLine="true"
@@ -154,15 +156,36 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Filteri"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="#1A1A1A"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
                         android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"/>
+                        android:layout_centerVertical="true">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Filteri"
+                            android:textSize="20sp"
+                            android:textStyle="bold"
+                            android:textColor="#1A1A1A" />
+
+                        <TextView
+                            android:id="@+id/tvFilterCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_filter_count"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:text="0"
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" /> </LinearLayout>
+
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -196,6 +219,27 @@
                             android:contentDescription="Zatvori" />
                     </LinearLayout>
                 </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp">
+                </RelativeLayout>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgActiveFilters"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="4dp"
+                    app:shapeAppearance="@style/ShapeAppearance.App.SmallComponent" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E0E0E0"
+                    android:layout_marginBottom="16dp" />
 
                 <TextView style="@style/FilterLabelStyle" android:text="Grad" />
                 <Spinner android:id="@+id/spinnerCityFull" style="@style/FilterSpinnerStyle" />
@@ -255,7 +299,7 @@
                         android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
-                        android:textColor="@color/gender_text_color"
+                        android:textColor="@color/gender_text_selector"
                         app:backgroundTint="@null" />
 
                     <Button
@@ -269,7 +313,7 @@
                         android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
-                        android:textColor="@color/gender_text_color"
+                        android:textColor="@color/gender_text_selector"
                         app:backgroundTint="@null" />
 
                     <Button
@@ -283,7 +327,7 @@
                         android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
-                        android:textColor="@color/gender_text_color"
+                        android:textColor="@color/gender_text_selector"
                         app:backgroundTint="@null" />
 
                 </LinearLayout>

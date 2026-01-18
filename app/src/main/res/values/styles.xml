@@ -131,4 +131,18 @@
         <item name="android:paddingStart">12dp</item>
     </style>
 
+    <style name="CustomFilterChipStyle" parent="Widget.MaterialComponents.Chip.Entry">
+        <item name="chipBackgroundColor">@color/purple_figma</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="closeIconTint">@color/white</item>
+        <item name="chipCornerRadius">8dp</item>
+        <item name="chipIconVisible">false</item>
+        <item name="closeIconVisible">true</item>
+    </style>
+
+    <style name="ShapeAppearance.App.SmallComponent" parent="ShapeAppearance.MaterialComponents.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
 </resources>
