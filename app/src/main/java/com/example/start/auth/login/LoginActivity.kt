@@ -24,6 +24,8 @@ import retrofit2.Callback
 import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.tasks.await
 
 
 class LoginActivity : AppCompatActivity() {
@@ -79,6 +81,21 @@ class LoginActivity : AppCompatActivity() {
                                     session.saveUserId(myId)
                                     Log.d("LOGIN", "Saved userId=$myId")
 
+                                    try {
+                                        val fcmToken = FirebaseMessaging.getInstance().token.await()
+                                        Log.d("LOGIN", "FCM Token: $fcmToken")
+
+                                        val fcmResp = RetrofitInstance.api.registerFcmToken(mapOf("token" to fcmToken))
+                                        if (fcmResp.isSuccessful) {
+                                            session.saveFcmToken(fcmToken)
+                                            Log.d("LOGIN", "FCM token registered")
+                                        } else {
+                                            Log.w("LOGIN", "Failed to register FCM token: ${fcmResp.code()}")
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("LOGIN", "FCM token error", e)
+                                        // Continue anyway - not critical
+                                    }
                                     AppRealtime.start(applicationContext)
                                     startActivity(Intent(this@LoginActivity, HomeActivity::class.java))
                                     finish()

@@ -36,6 +36,14 @@ class SessionManager(context: Context) {
 //        prefs.edit { clear() }
 //    }
 
+    fun saveFcmToken(token: String) {
+        prefs.edit { putString("fcm_token", token) }
+    }
+
+    fun getFcmToken(): String? {
+        return prefs.getString("fcm_token", null)
+    }
+
     fun logout() {
         prefs.edit().clear().apply()
     }

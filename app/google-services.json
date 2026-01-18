@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "440043159674",
+    "project_id": "mulletproof-c68dd",
+    "storage_bucket": "mulletproof-c68dd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:440043159674:android:9fe3a91d55a12b5e2e3bc3",
+        "android_client_info": {
+          "package_name": "com.example.start"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDW2my7mHKYkE6mRtqAt10QiZ9Fszcjo-Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

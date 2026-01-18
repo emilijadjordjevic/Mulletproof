@@ -210,6 +210,12 @@ interface ApiInterface {
     @GET("api/meetings/my")
     suspend fun getMyMeetings(): Response<List<MeetingListItemDto>>
 
+    @POST("api/notifications/register-fcm-token")
+    suspend fun registerFcmToken(@Body body: Map<String, String>): Response<Unit>
+
+    @DELETE("api/notifications/unregister-fcm-token")
+    suspend fun unregisterFcmToken() : Response<Unit>
+
     @GET("api/meetings/{id}")
     suspend fun getMeetingDetails(@Path("id") id: String): Response<MeetingDetailsDto>
 
@@ -221,6 +227,7 @@ interface ApiInterface {
 
     @POST("api/notifications/{id}/read")
     suspend fun markNotificationRead(@Path("id") id: String): Response<Unit>
+
 
     @POST("api/meetings/invites/{inviteId}/accept")
     suspend fun acceptMeetingInvite(@Path("inviteId") inviteId: String): Response<Unit>
