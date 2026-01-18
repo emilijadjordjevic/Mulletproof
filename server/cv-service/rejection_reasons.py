@@ -1,0 +1,7 @@
+from enum import Enum
+
+class RejectionReason(str, Enum):
+    IMAGE_BLURRY = "IMAGE_BLURRY"
+    NO_FACE_DETECTED = "NO_FACE_DETECTED"
+    MULTIPLE_FACES_DETECTED = "MULTIPLE_FACES_DETECTED"
+    FACE_TOO_SMALL = "FACE_TOO_SMALL"

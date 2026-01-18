@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs.Event;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 
@@ -51,6 +52,14 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         {
             await _userEventService.LeaveAsync(id, userId);
             return Ok();
+        }
+
+        [Authorize]
+        [HttpPut("{id}/image")]
+        public async Task<IActionResult> UploadEventImage(Guid id, IFormFile file)
+        {
+            var url = await _eventService.UploadEventImageAsync(id, file);
+            return Ok(new { ImageUrl = url });
         }
     }
 }

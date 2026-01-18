@@ -37,18 +37,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                     .ThenInclude(eo => eo.Option)
                 .Include(e => e.UserEvents);
 
-            if (filter.UniversityId.HasValue)
-                query = query.Where(e => e.UniversityId == filter.UniversityId);
-
-            if (filter.FacultyId.HasValue)
-                query = query.Where(e => e.FacultyId == filter.FacultyId);
-
-            if (filter.StudyProgramId.HasValue)
-                query = query.Where(e => e.StudyProgramId == filter.StudyProgramId);
-
-            if (filter.StudyYearId.HasValue)
-                query = query.Where(e => e.StudyYearId == filter.StudyYearId);
-
             if (filter.FromDate.HasValue)
                 query = query.Where(e => e.StartTime >= filter.FromDate);
 
@@ -64,6 +52,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             return await query
                 .OrderBy(e => e.StartTime)
                 .ToListAsync();
+        }
+
+        public async Task UpdateAsync(Event @event)
+        {
+            _context.Events.Update(@event);
+            await _context.SaveChangesAsync();
         }
     }
 }

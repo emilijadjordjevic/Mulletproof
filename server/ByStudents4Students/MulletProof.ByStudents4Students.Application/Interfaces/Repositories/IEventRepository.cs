@@ -8,5 +8,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task AddAsync(Event @event);
         Task<Event?> GetByIdAsync(Guid id);
         Task<List<Event>> GetFilteredAsync(EventFilterDto filter);
+        Task UpdateAsync(Event @event);
     }
 }

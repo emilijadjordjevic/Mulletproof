@@ -26,6 +26,12 @@ using MulletProof.ByStudents4Students.Common.Registry;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
+using MulletProof.ByStudents4Students.Application.Services.Chats;
+using MullerProof.ByStudents4Students.Hubs.Service;
+using MulletProof.ByStudents4Students.Common.Registry;
+using MullerProof.ByStudents4Students.Hubs.Hubs;
+using MulletProof.ByStudents4Students.Infrastructure;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notifications;
@@ -145,6 +151,9 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IUniversityRepository, UniversityRepository>();
 builder.Services.AddScoped<IUserActivityService, UserActivityService>();
 builder.Services.AddScoped<IUserReportService, UserReportService>();
+builder.Services.AddScoped<IProfileImageService, ProfileImageService>();
+
+builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<IMeetingJoinRequestService, MeetingJoinRequestService>();
 
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();

@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using MulletProof.ByStudents4Students.Application.DTOs.Event;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Domain.Entities.Event;
 
 namespace MulletProof.ByStudents4Students.Application.Services
@@ -11,12 +13,14 @@ namespace MulletProof.ByStudents4Students.Application.Services
         private readonly IEventRepository _eventRepository;
         private readonly ICategoryRepository _categoryRepository;
         private readonly IMapper _mapper;
+        private readonly IImageService _imageService;
 
-        public EventService(IEventRepository eventRepository, ICategoryRepository categoryRepository, IMapper mapper)
+        public EventService(IEventRepository eventRepository, ICategoryRepository categoryRepository, IMapper mapper, IImageService imageService)
         {
             _eventRepository = eventRepository;
             _categoryRepository = categoryRepository;
             _mapper = mapper;
+            _imageService = imageService;
         }
 
         public async Task<Guid> CreateAsync(CreateEventDto dto, Guid userId)
@@ -36,11 +40,8 @@ namespace MulletProof.ByStudents4Students.Application.Services
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
                 Location = dto.Location,
-                CreatedByUserId = userId,
-                UniversityId = dto.UniversityId,
-                FacultyId = dto.FacultyId,
-                StudyProgramId = dto.StudyProgramId,
-                StudyYearId = dto.StudyYearId
+                ImageUrl = dto.ImageUrl,
+                CreatedByUserId = userId
             };
 
             foreach (var option in options)
@@ -71,6 +72,27 @@ namespace MulletProof.ByStudents4Students.Application.Services
         {
             var events = await _eventRepository.GetFilteredAsync(filter);
             return _mapper.Map<List<EventDetailsDto>>(events);
+        }
+
+        public async Task<string> UploadEventImageAsync(Guid eventId, IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                throw new BadRequestException("No image uploaded.");
+
+            var @event = await _eventRepository.GetByIdAsync(eventId)
+                        ?? throw new NotFoundException("Event not found");
+
+            if (!string.IsNullOrEmpty(@event.ImageUrl))
+            {
+                await _imageService.DeleteImageAsync(@event.ImageUrl);
+            }
+
+            var url = await _imageService.UploadImageAsync(file);
+            @event.ImageUrl = url;
+
+            await _eventRepository.UpdateAsync(@event);
+
+            return url;
         }
     }
 }
