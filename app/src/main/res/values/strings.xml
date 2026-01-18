@@ -163,5 +163,8 @@
     <string name="nalog_obrisan">Nalog uspešno obrisan</string>
     <string name="greska_mreza">Greška na mreži</string>
 
+    <string name="uredi_pref">Uredi preference</string>
+    <string name="pref">Preference</string>
+
 
 </resources>

@@ -160,5 +160,8 @@
     <string name="nalog_obrisan">Account deleted successfully</string>
     <string name="greska_mreza">Error</string>
 
+    <string name="uredi_pref">Edit preferences</string>
+    <string name="pref">Preferences</string>
+
 
 </resources>
