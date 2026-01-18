@@ -87,9 +87,11 @@ class UserRepository(private val api: ApiInterface) {
         return api.getYears(progId)
     }
 
-    // Za aktivnosti (kategorije)
     suspend fun getCategoryOptions(categoryId: Int): Response<List<SearchOption>> {
-        // Iako šalješ 1, API vraća Response<List<SearchOption>>
         return api.getActivities()
+    }
+
+    suspend fun getAllFaculties():  Response<List<SearchOption>> {
+        return api.getAllFaculties()
     }
 }

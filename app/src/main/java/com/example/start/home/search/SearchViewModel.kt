@@ -98,30 +98,63 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+//    fun loadInitialData() {
+//        viewModelScope.launch {
+//            try {
+//                Log.d("ViewModel", "Započinjem učitavanje...")
+//
+//
+//                val actRes = repo.getCategoryOptions(1)
+//                if (actRes.isSuccessful) activities.value = actRes.body()
+//
+//                val uniRes = repo.getUniversities()
+//                if (uniRes.isSuccessful) universities.value = uniRes.body()
+//
+//                Log.d("ViewModel", "Univerziteti odgovor: ${uniRes.body()}")
+//            } catch (e: Exception) {
+//                _error.value = "Greška pri učitavanju početnih podataka"
+//            }
+//        }
+//    }
+
     fun loadInitialData() {
         viewModelScope.launch {
             try {
-                Log.d("ViewModel", "Započinjem učitavanje...")
-
-
                 val actRes = repo.getCategoryOptions(1)
                 if (actRes.isSuccessful) activities.value = actRes.body()
 
                 val uniRes = repo.getUniversities()
                 if (uniRes.isSuccessful) universities.value = uniRes.body()
 
-                Log.d("ViewModel", "Univerziteti odgovor: ${uniRes.body()}")
+                // NOVO: Učitaj sve fakultete inicijalno
+                loadAllFaculties()
+
             } catch (e: Exception) {
                 _error.value = "Greška pri učitavanju početnih podataka"
             }
         }
     }
 
-    // Promenjeno u String jer su ID-jevi GUID-ovi
+
     fun loadFaculties(uniId: String) {
         viewModelScope.launch {
             val res = repo.getFaculties(uniId)
             if (res.isSuccessful) faculties.value = res.body()
+        }
+    }
+
+    fun loadAllFaculties() {
+        viewModelScope.launch {
+            try {
+                val res = repo.getAllFaculties()
+                if (res.isSuccessful) {
+                    faculties.value = res.body()
+                } else {
+                    _error.value = "Greška pri učitavanju svih fakulteta"
+                }
+            } catch (e: Exception) {
+                _error.value = "Mrežna greška: ${e.message}"
+            }
         }
     }
 

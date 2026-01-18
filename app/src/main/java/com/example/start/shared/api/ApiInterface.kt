@@ -352,4 +352,7 @@ interface ApiInterface {
         @Path("userId") userId: String,
         @Body request: ReportRequest
     ): Response<Unit>
+
+    @GET("api/users/search/faculties")
+    suspend fun getAllFaculties(): Response<List<SearchOption>>
 }

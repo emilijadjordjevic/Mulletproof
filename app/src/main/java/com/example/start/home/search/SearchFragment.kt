@@ -251,8 +251,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             spinnerActivity.setSelection(0)
             spinnerUni.setSelection(0)
 
-
-            clearSpinner(spinnerFaculty, "Izaberi fakultet")
+            viewModel.loadAllFaculties()
             clearSpinner(spinnerProgram, "Izaberi program")
             clearSpinner(spinnerYear, "Izaberi godinu")
 
@@ -271,7 +270,26 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 //            requireView().findViewById<EditText>(R.id.etSearch).text?.clear()
 
             Log.d("SEARCH_DEBUG", "Filteri resetovani")
-            applyFilters()
+//            applyFilters()
+
+            val sessionManager = SessionManager(requireContext())
+            val currentUserId = sessionManager.getUserId() ?: ""
+
+            val emptyFilters = UserSearchRequestDto(
+                universityId = null,
+                facultyId = null,
+                programId = null,
+                studyYearId = null,
+                city = null,
+                gender = null,
+                optionId = null
+            )
+
+            viewModel.performSearch(currentUserId, emptyFilters)
+
+            // closeFilter()
+            recyclerView.scrollToPosition(0)
+
         }
     }
 
@@ -316,11 +334,14 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         spinnerUni.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
                 val selected = spinnerUni.selectedItem as? SearchOption
+
                 if (selected != null && selected.id.isNotEmpty()) {
+
                     viewModel.loadFaculties(selected.id)
                 } else {
-                    // Ako se vrati na "Izaberi...", isprazni sve ispod
-                    clearSpinner(spinnerFaculty, "Izaberi fakultet")
+
+                    viewModel.loadAllFaculties()
+
                     clearSpinner(spinnerProgram, "Izaberi program")
                     clearSpinner(spinnerYear, "Izaberi godinu")
                 }
@@ -508,4 +529,6 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
             .circleCrop()
             .into(profileImage)
     }
+
+
 }
