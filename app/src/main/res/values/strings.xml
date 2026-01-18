@@ -168,4 +168,7 @@
 
     <string name="info_o_dogadjaju">Informacije o događaju</string>
 
+
+    <string name="zaboravili_ste">Zaboravili ste lozinku?</string>
+    <string name="tekst_ispod">Unesite svoj akademski email i poslaćemo vam link za resetovanje lozinke</string>
 </resources>
