@@ -70,4 +70,6 @@ class PodesavanjaAdapter(
 data class SettingItem(val title: String,
                        val icon: Int,
                        val isSwitch: Boolean = false,
-                       var isChecked: Boolean = false)
+                       var isChecked: Boolean = false,
+
+                       val id: Int = 0)

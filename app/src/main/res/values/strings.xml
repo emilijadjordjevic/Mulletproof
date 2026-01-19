@@ -53,7 +53,6 @@
     <string name="error_generic">Greška: %1$d</string>
     <string name="error_network">Greška u komunikaciji sa serverom</string>
 
-
     <string name="registracija_konacno">REGISTRACIJA</string>
     <string name="vasa_profilna">Vaša profilna slika</string>
     <string name="ucitaj_sliku">Učitaj sliku</string>
@@ -165,9 +164,33 @@
     <string name="stat_rating">Ocena</string>
     <string name="stat_meetings">Sastanci</string>
     <string name="stat_reviews">Recenzije</string>
+    <string name="brisanje_naloga">Brisanje naloga</string>
+    <string name="odjava">Odjava</string>
+    <string name="informacije_o_korisniku">Informacije o korisniku</string>
+    <string name="preference">Korisničke preference</string>
+    <string name="tamna_tema">Tamna tema</string>
+    <string name="podesavanja_profila">Podešavanja profila</string>
+    <string name="opcije">Opcije</string>
+    <string name="podesavanja">Podešavanja</string>
+    <string name="obrisi">Obriši</string>
+
+    <string name="da">Da</string>
+    <string name="ne">Ne</string>
+    <string name="potvrda_brisanja">Da li ste sigurni da želite trajno obrisati nalog?</string>
+    <string name="potvrda_odjave">Da li ste sigurni da želite da se odjavite?</string>
+    <string name="nalog_obrisan">Nalog uspešno obrisan</string>
+    <string name="greska_mreza">Greška na mreži</string>
 
     <string name="rate_user_title">Oceni korisnika</string>
     <string name="rate_submit">Pošalji ocenu</string>
     <string name="rate_success">Hvala na oceni!</string>
     <string name="rate_error">Greška pri slanju ocene</string>
+    <string name="uredi_pref">Uredi preference</string>
+    <string name="pref">Preference</string>
+
+    <string name="info_o_dogadjaju">Informacije o događaju</string>
+
+
+    <string name="zaboravili_ste">Zaboravili ste lozinku?</string>
+    <string name="tekst_ispod">Unesite svoj akademski email i poslaćemo vam link za resetovanje lozinke</string>
 </resources>

@@ -3,20 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F7FF"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:background="#F5F3FF"
+    android:orientation="vertical">
 
     <include
         android:id="@+id/headerBlock"
         layout="@layout/header_promena_statusa"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_margin="16dp"
         app:cardCornerRadius="20dp"
         app:cardElevation="4dp"
         app:strokeWidth="0dp">
@@ -25,6 +24,7 @@
             android:id="@+id/statusRadioGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/white"
             android:padding="8dp">
 
             <RadioButton
@@ -32,49 +32,58 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:text="@string/dostupan_ucenje"
+                android:textColor="@color/purple_figma"
                 android:drawableStart="@drawable/ic_book"
                 android:drawablePadding="12dp"
                 android:buttonTint="@color/purple_figma"
-                android:layout_margin="4dp"/>
+                android:paddingStart="12dp"
+                android:background="@android:color/transparent"/>
 
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginHorizontal="16dp"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F5F3FF" android:layout_marginHorizontal="16dp"/>
 
             <RadioButton
                 android:id="@+id/radioCoffee"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:text="@string/status_kafa"
+                android:textColor="@color/purple_figma"
                 android:drawableStart="@drawable/ic_coffee"
                 android:drawablePadding="12dp"
                 android:buttonTint="@color/purple_figma"
-                android:layout_margin="4dp"/>
+                android:paddingStart="12dp"
+                android:background="@android:color/transparent"/>
 
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginHorizontal="16dp"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F5F3FF" android:layout_marginHorizontal="16dp"/>
 
             <RadioButton
                 android:id="@+id/radioBusy"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:text="@string/status_zauzet"
+                android:textColor="@color/purple_figma"
                 android:drawableStart="@drawable/ic_info"
                 android:drawablePadding="12dp"
                 android:buttonTint="@color/purple_figma"
-                android:layout_margin="4dp"/>
+                android:paddingStart="12dp"
+                android:background="@android:color/transparent"/>
         </RadioGroup>
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
         app:cardCornerRadius="20dp"
-        app:cardElevation="2dp">
+        app:cardElevation="2dp"
+        app:strokeWidth="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="16dp"
+            android:background="@color/white">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -117,7 +126,10 @@
         android:id="@+id/btnSaveStatus"
         android:layout_width="match_parent"
         android:layout_height="56dp"
+        android:layout_margin="16dp"
+        android:letterSpacing="0"
         android:text="@string/sacuvaj_status"
+        android:textColor="@color/white"
         android:textAllCaps="false"
         android:textSize="18sp"
         app:cornerRadius="16dp"

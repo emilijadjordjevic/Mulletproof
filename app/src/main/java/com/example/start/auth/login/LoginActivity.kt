@@ -23,6 +23,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
+import com.example.start.ForgotPasswordActivity
 import kotlinx.coroutines.launch
 
 
@@ -136,8 +137,15 @@ class LoginActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, imeInsets.bottom + systemBars.bottom)
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(0, 0, 0, imeInsets.bottom)
             insets
         }
         val logo = findViewById<ImageView>(R.id.logoImage)
@@ -152,9 +160,9 @@ class LoginActivity : AppCompatActivity() {
         val etEmail = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etEmail)
         val etPassword = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etPassword)
 
-
+        etPassword.transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
+        etPassword.typeface = android.graphics.Typeface.DEFAULT_BOLD
         btnLogin.setOnClickListener {
-//            startLogin("31-2022@pmf.kg.ac.rs", "ana123")
             val email = etEmail.text.toString().trim()
             val password = etPassword.text.toString().trim()
 
@@ -165,7 +173,7 @@ class LoginActivity : AppCompatActivity() {
 
             if (email.isEmpty()) {
                 emailLayout.error =
-                    getString(R.string.error_field_required) // Napravi ovaj string u strings.xml
+                    getString(R.string.error_field_required)
                 isValid = false
             } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 emailLayout.error = getString(R.string.error_invalid_email)
@@ -189,6 +197,12 @@ class LoginActivity : AppCompatActivity() {
         toRegister.setOnClickListener {
             val registerIntent = Intent(this, Register::class.java)
             startActivity(registerIntent)
+        }
+
+        val tvForgotPassword = findViewById<TextView>(R.id.tvForgotPassword)
+        tvForgotPassword.setOnClickListener {
+            val forgotPasswordIntent = Intent(this, ForgotPasswordActivity::class.java)
+            startActivity(forgotPasswordIntent)
         }
 
     }

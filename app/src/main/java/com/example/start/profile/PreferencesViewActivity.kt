@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.bumptech.glide.Glide
 import com.example.start.databinding.ActivityPreferencesViewBinding
 import com.example.start.databinding.ViewPrefSectionBinding
 import com.example.start.profile.repositories.UserRepository
@@ -38,10 +39,9 @@ class PreferencesViewActivity : AppCompatActivity() {
         binding = ActivityPreferencesViewBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.btnClose.setOnClickListener { finish() }
+        binding.headerBlock.btnClose.setOnClickListener { finish() }
 
         binding.btnEdit.setOnClickListener {
-//            startActivity(Intent(this, EditPreferencesActivity::class.java))
             val intent = Intent(this, EditPreferencesActivity::class.java)
             editPrefsLauncher.launch(intent)
         }
@@ -60,11 +60,32 @@ class PreferencesViewActivity : AppCompatActivity() {
                 val meResp = repo.getMe()
                 if (meResp.isSuccessful) {
                     val me = meResp.body()
+
                     binding.tvName.text =
                         listOfNotNull(me?.firstName, me?.lastName).joinToString(" ").ifBlank { "Korisnik" }
 
                     binding.tvUniFac.text =
-                        listOfNotNull(me?.universityName, me?.facultyName).joinToString(" • ")
+                        listOfNotNull(me?.universityName, me?.facultyName).joinToString("  ")
+
+
+                    val imageUrl = me?.profileImageUrl?.let {
+                        "http://192.168.1.7:5050$it" // ana IP
+                    }
+
+                    Glide.with(this@PreferencesViewActivity)
+                        .load(imageUrl)
+                        .error(R.drawable.user_image)
+                        .placeholder(R.drawable.user_image)
+                        .circleCrop()
+                        .into(binding.ivUserAvatar)
+
+                    Glide.with(this@PreferencesViewActivity)
+                        .load(imageUrl)
+                        .error(R.drawable.account_pic)
+                        .placeholder(R.drawable.account_pic)
+                        .circleCrop()
+                        .into(binding.headerBlock.profileImage)
+
                 }
 
                 val myIdsResp = repo.getMyOptionIds()
@@ -89,6 +110,7 @@ class PreferencesViewActivity : AppCompatActivity() {
                 renderViewMode(categoriesWithOptions)
 
             } catch (e: Exception) {
+                Log.e("PrefsView", "Greska: ", e)
                 Toast.makeText(this@PreferencesViewActivity, "Greška: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }

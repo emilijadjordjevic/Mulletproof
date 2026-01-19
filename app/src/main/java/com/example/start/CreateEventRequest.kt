@@ -6,9 +6,6 @@ data class CreateEventRequest(
     val startTime: String,
     val endTime: String,
     val location: String,
-    val universityId: String? = null,
-    val facultyId: String? = null,
-    val studyProgramId: String? = null,
-    val studyYearId: String? = null,
+    val imageUrl: String? = null,
     val optionIds: List<Int> = emptyList()
 )

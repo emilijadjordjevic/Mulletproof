@@ -9,6 +9,9 @@
         <item name="android:shadowDy">4</item>
         <item name="android:shadowRadius">4</item>
     </style>
+    <style name="RoundedCorner16">
+        <item name="cornerSize">16dp</item>
+    </style>
     <style name="TextInputHintOverlay" parent="">
         <item name="hintTextColor">@android:color/white</item>
         <item name="android:textStyle">bold</item>
