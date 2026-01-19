@@ -126,6 +126,7 @@ builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IUserActivityRepository, UserActivityRepository>();
 builder.Services.AddScoped<IUserReportRepository, UserReportRepository>();
 builder.Services.AddScoped<IFcmTokenRepository, FcmTokenRepository>();
+builder.Services.AddScoped<IMeetingUserReviewRepository, MeetingUserReviewRepository>();
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
@@ -152,6 +153,8 @@ builder.Services.AddScoped<IUniversityRepository, UniversityRepository>();
 builder.Services.AddScoped<IUserActivityService, UserActivityService>();
 builder.Services.AddScoped<IUserReportService, UserReportService>();
 builder.Services.AddScoped<IProfileImageService, ProfileImageService>();
+builder.Services.AddScoped<IMeetingUserReviewService, MeetingUserReviewService>();
+
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<IMeetingJoinRequestService, MeetingJoinRequestService>();

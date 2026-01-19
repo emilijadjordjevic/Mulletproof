@@ -18,5 +18,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Me
         Task<List<Meeting>> GetPublicMeetingsAsync(CancellationToken ct);
 
         Task<bool> IsParticipantAsync(Guid meetingId, Guid userId, CancellationToken ct);
+        Task<int> CountForUserAsync(Guid userId, CancellationToken ct);
     }
 }

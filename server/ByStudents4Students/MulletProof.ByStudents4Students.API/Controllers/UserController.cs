@@ -246,5 +246,12 @@ namespace MulletProof.ByStudents4Students.API.Controllers
 
             return Ok();
         }
+
+        [HttpGet("{userId:guid}/meetings")]
+        public async Task<IActionResult> GetUserMeetingCount(Guid userId, CancellationToken ct)
+        {
+            var count = await _userService.GetMeetingCountAsync(userId, ct);
+            return Ok(new { count });
+        }
     }
 }

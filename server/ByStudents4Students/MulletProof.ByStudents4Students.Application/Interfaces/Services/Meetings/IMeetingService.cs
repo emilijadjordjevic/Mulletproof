@@ -11,5 +11,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetin
         Task<List<PublicMeetingListItemDto>> GetPublicMeetingsAsync(Guid userId, CancellationToken ct = default);
 
         Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, CancellationToken ct = default);
+        Task<int> GetMeetingCountForUserAsync(Guid userId, CancellationToken ct);
     }
 }

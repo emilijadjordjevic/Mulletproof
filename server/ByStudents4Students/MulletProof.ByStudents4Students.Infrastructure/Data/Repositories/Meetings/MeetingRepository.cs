@@ -86,5 +86,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                 .OrderBy(m => m.StartsAt)
                 .ToListAsync(ct);
         }
+
+        public async Task<int> CountForUserAsync(Guid userId, CancellationToken ct)
+        {
+            return await _context.Meetings
+                .Where(m => m.Participants.Any(p => p.UserId == userId))
+                .CountAsync(ct);
+        }
     }
 }

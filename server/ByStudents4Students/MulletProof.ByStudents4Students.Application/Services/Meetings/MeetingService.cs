@@ -275,5 +275,10 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 .Where(x => x.HasFreeSpots) // only not full
                 .ToList();
         }
+
+        public async Task<int> GetMeetingCountForUserAsync(Guid userId, CancellationToken ct)
+        {
+            return await _meetings.CountForUserAsync(userId, ct);
+        }
     }
 }

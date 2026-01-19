@@ -27,5 +27,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task<List<UserProfileDto>> SearchUsersByQueryAsync(Guid currentUserId, UserQuerySearchRequest req, CancellationToken ct);
         Task<UserStatusDto> GetStatusAsync(Guid userId);
         Task ChangeStatusAsync(Guid userId, UserStatus userStatus);
+        Task<int> GetMeetingCountAsync(Guid userId, CancellationToken ct);
     }
 }

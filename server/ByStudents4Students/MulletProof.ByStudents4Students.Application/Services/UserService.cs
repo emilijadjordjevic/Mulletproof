@@ -6,6 +6,7 @@ using MulletProof.ByStudents4Students.Application.DTOs.Other;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
@@ -18,13 +19,15 @@ namespace MulletProof.ByStudents4Students.Application.Services
         private readonly IStudySelectionService _studySelection;
         private readonly IImageService _imageService;
         private readonly IMapper _mapper;
+        private readonly IMeetingService _meetingService;
 
-        public UserService(IUserRepository userRepo, IImageService imageService, IMapper mapper, IStudySelectionService studySelectionService)
+        public UserService(IUserRepository userRepo, IImageService imageService, IMapper mapper, IStudySelectionService studySelectionService, IMeetingService meetingService)
         {
             _userRepo = userRepo;
             _imageService = imageService;
             _mapper = mapper;
             _studySelection = studySelectionService;
+            _meetingService = meetingService;
         }
         public async Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId)
         {
@@ -228,6 +231,11 @@ namespace MulletProof.ByStudents4Students.Application.Services
         public async Task ChangeStatusAsync(Guid userId, UserStatus userStatus)
         {
             await _userRepo.ChangeStatusAsync(userId, userStatus);
+        }
+
+        public async Task<int> GetMeetingCountAsync(Guid userId, CancellationToken ct)
+        {
+            return await _meetingService.GetMeetingCountForUserAsync(userId, ct);
         }
     }
 }
