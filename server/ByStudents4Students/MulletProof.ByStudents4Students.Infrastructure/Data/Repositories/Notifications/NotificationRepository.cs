@@ -36,5 +36,16 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notif
         }
 
         public Task SaveChangesAsync(CancellationToken ct) => _db.SaveChangesAsync(ct);
+
+        public async Task DeleteForMeetingAsync(Guid meetingId, CancellationToken ct)
+        {
+            var notifs = await _db.Notifications
+                .Where(n => n.MeetingId == meetingId
+                         || (n.MeetingInviteId != null && _db.MeetingInvitations.Any(i => i.Id == n.MeetingInviteId && i.MeetingId == meetingId))
+                         || (n.ChatId != null && _db.Chats.Any(c => c.Id == n.ChatId && c.MeetingId == meetingId)))
+                .ToListAsync(ct);
+
+            _db.Notifications.RemoveRange(notifs);
+        }
     }
 }

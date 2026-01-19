@@ -86,5 +86,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                 .OrderBy(m => m.StartsAt)
                 .ToListAsync(ct);
         }
+
+        public Task DeleteAsync(Meeting meeting, CancellationToken ct)
+        {
+            _context.Meetings.Remove(meeting);
+            return Task.CompletedTask;
+        }
     }
 }

@@ -275,5 +275,30 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 .Where(x => x.HasFreeSpots) // only not full
                 .ToList();
         }
+
+        public async Task DeleteAsync(Guid meetingId, Guid userId, CancellationToken ct)
+        {
+            var meeting = await _meetings.GetByIdAsync(meetingId, ct)
+                ?? throw new KeyNotFoundException("Meeting not found.");
+
+            if (meeting.OrganizerId != userId)
+                throw new UnauthorizedAccessException("Only organizer can delete this meeting.");
+
+            await _notifs.DeleteForMeetingAsync(meetingId, ct); // implementiramo dole
+
+            await _invites.DeleteForMeetingAsync(meetingId, ct);
+
+            if (meeting.Chat != null)
+                await _chats.DeleteByMeetingIdAsync(meetingId, ct);
+
+            await _meetings.DeleteAsync(meeting, ct);
+
+            await _meetings.SaveChangesAsync(ct);
+            await _invites.SaveChangesAsync(ct);
+            await _notifs.SaveChangesAsync(ct);
+            await _chats.SaveChangesAsync(ct);
+
+        }
+
     }
 }
