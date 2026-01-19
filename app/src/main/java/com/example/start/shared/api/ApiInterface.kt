@@ -28,7 +28,9 @@ import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
+import com.example.start.shared.data_classes.dtos.MeetingsCountResponse
 import com.example.start.shared.data_classes.dtos.ReportRequest
+import com.example.start.shared.data_classes.dtos.ReviewsResponse
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
@@ -359,4 +361,10 @@ interface ApiInterface {
 
     @GET("/api/events")
     suspend fun getAllEvents(): Response<List<EventDto>>
+
+    @GET("api/users/{userId}/reviews")
+    suspend fun getUserReviews(@Path("userId") userId: String): Response<ReviewsResponse>
+
+    @GET("api/users/{userId}/meetings")
+    suspend fun getUserMeetingsCount(@Path("userId") userId: String): Response<MeetingsCountResponse>
 }

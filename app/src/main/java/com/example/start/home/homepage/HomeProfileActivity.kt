@@ -24,6 +24,7 @@ import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.chip.Chip
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 class HomeProfileActivity : AppCompatActivity() {
@@ -56,6 +57,7 @@ class HomeProfileActivity : AppCompatActivity() {
         bindInfoBoxes(user)
 
         loadUserInterests(user.id!!)
+        loadUserStatistics(user.id)
 
         Log.d("Korisnik", user.toString())
 
@@ -325,6 +327,43 @@ class HomeProfileActivity : AppCompatActivity() {
             Gender.Other -> "Drugo"
             else -> "Greška"
         }
+    }
+
+    private fun loadUserStatistics(targetUserId: String) {
+        lifecycleScope.launch {
+            try {
+                val reviewsDeferred = async { RetrofitInstance.api.getUserReviews(targetUserId) }
+                val meetingsDeferred = async { RetrofitInstance.api.getUserMeetingsCount(targetUserId) }
+
+                val reviewsRes = reviewsDeferred.await()
+                val meetingsRes = meetingsDeferred.await()
+
+                if (reviewsRes.isSuccessful && meetingsRes.isSuccessful) {
+                    val reviewsData = reviewsRes.body()
+                    val avgRating = reviewsData?.averageRating ?: 0.0
+                    val reviewsCount = reviewsData?.reviews?.size ?: 0
+
+                    val meetingsCount = meetingsRes.body()?.count ?: 0
+
+                    updateStatisticsUI(avgRating, reviewsCount, meetingsCount)
+                } else {
+                    Log.e("STAT_ERROR", "Greška: ${reviewsRes.code()} / ${meetingsRes.code()}")
+                }
+            } catch (e: Exception) {
+                Log.e("STAT_ERROR", "Mrežna greška: ${e.message}")
+            }
+        }
+    }
+
+    private fun updateStatisticsUI(rating: Double, reviewsCount: Int, meetingsCount: Int) {
+        val tvRatingValue = findViewById<TextView>(R.id.tvRatingValue)
+        val tvMeetingsCount = findViewById<TextView>(R.id.tvMeetingsCount)
+        val tvReviewsCount = findViewById<TextView>(R.id.tvReviewsCount)
+
+        tvRatingValue.text = "★ ${String.format("%.1f", rating)}"
+
+        tvMeetingsCount.text = meetingsCount.toString()
+        tvReviewsCount.text = reviewsCount.toString()
     }
 }
 

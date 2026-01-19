@@ -161,4 +161,8 @@
     <string name="report_error">Greška pri slanju prijave</string>
     <string name="report_network_error">Mrežna greška</string>
 
+    <string name="stat_title">Statistika</string>
+    <string name="stat_rating">Ocena</string>
+    <string name="stat_meetings">Sastanci</string>
+    <string name="stat_reviews">Recenzije</string>
 </resources>

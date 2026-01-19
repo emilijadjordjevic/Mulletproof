@@ -152,5 +152,8 @@
     <string name="report_error">Error sending report</string>
     <string name="report_network_error">Network error</string>
 
-
+    <string name="stat_title">Statistics</string>
+    <string name="stat_rating">Rating</string>
+    <string name="stat_meetings">Meetings</string>
+    <string name="stat_reviews">Reviews</string>
 </resources>
