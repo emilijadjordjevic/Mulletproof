@@ -15,6 +15,7 @@ import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
 import androidx.lifecycle.lifecycleScope
 import android.widget.Toast
+import com.bumptech.glide.Glide
 import com.example.start.R
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
@@ -42,7 +43,7 @@ class EditPreferencesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnClose.setOnClickListener { closeScreen() }
+        binding.headerBlock.btnClose.setOnClickListener { closeScreen() }
         binding.btnCancel.setOnClickListener { closeScreen() }
         binding.btnSave.setOnClickListener { saveOptions() }
 
@@ -62,31 +63,37 @@ class EditPreferencesFragment : Fragment() {
                             .ifBlank { "Korisnik" }
 
                     binding.tvUniFac.text =
-                        listOfNotNull(me?.universityName, me?.facultyName).joinToString(" • ")
-                    val fullUrl = RetrofitInstance.BASE_URL + me?.profileImageUrl
-                    val raw = me?.profileImageUrl
-                    Log.d("PrefsView", "BASE_URL='${RetrofitInstance.BASE_URL}'")
-                    Log.d("PrefsView", "profileImageUrl(raw)='$raw'")
-                    Log.d("PrefsView", "profileImageUrl(full)='$fullUrl'")
-                    com.bumptech.glide.Glide.with(this@EditPreferencesFragment)
-                        .load(RetrofitInstance.BASE_URL + me?.profileImageUrl)
-                        .placeholder(R.drawable.user_image)
+                        listOfNotNull(me?.universityName, me?.facultyName).joinToString("  ")
+
+
+                    val imageUrl = me?.profileImageUrl?.let {
+                        "http://192.168.1.7:5050$it" //ana IP adresa
+                    }
+                    Glide.with(this@EditPreferencesFragment)
+                        .load(imageUrl)
                         .error(R.drawable.user_image)
+                        .placeholder(R.drawable.user_image)
+                        .circleCrop()
                         .into(binding.ivUserAvatar)
+
+                    Glide.with(this@EditPreferencesFragment)
+                        .load(imageUrl)
+                        .error(R.drawable.account_pic)
+                        .placeholder(R.drawable.account_pic)
+                        .circleCrop()
+                        .into(binding.headerBlock.profileImage)
                 }
 
                 val myIdsResp = repo.getMyOptionIds()
                 Log.d("Prefs", "ME/OPTIONS code=${myIdsResp.code()} body=${myIdsResp.body()}")
-                Log.d("Prefs", "ME/OPTIONS err=${myIdsResp.errorBody()?.string()}")
+
                 if (myIdsResp.isSuccessful) {
                     val ids = myIdsResp.body().orEmpty()
-                    Log.d("Prefs", "ME/OPTIONS ids loaded = $ids")
                     originalOptionIds.clear()
                     originalOptionIds.addAll(ids)
 
                     selectedOptionIds.clear()
                     selectedOptionIds.addAll(ids)
-                    Log.d("Prefs", "selectedOptionIds NOW = $selectedOptionIds")
                 }
 
                 val categories: List<CategoryDto> = repo.getAllCategories()
@@ -97,12 +104,6 @@ class EditPreferencesFragment : Fragment() {
                             repo.getOptionsByCategory(cat.id)
                         else
                             cat.options
-
-                        Log.d("Prefs", "CATEGORY ${cat.id} ${cat.name}")
-                        options.forEach {
-                            Log.d("Prefs", "→ option name=${it.name} id=${it.id}")
-                        }
-
                         Pair(cat, options)
                     }
                 }.awaitAll()
@@ -110,6 +111,7 @@ class EditPreferencesFragment : Fragment() {
                 renderCategories(categoriesWithOptions)
 
             } catch (e: Exception) {
+                Log.e("EditPrefs", "Greška pri učitavanju: ", e)
                 Toast.makeText(requireContext(), "Greška: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
@@ -131,6 +133,9 @@ class EditPreferencesFragment : Fragment() {
                     ).show()
                     originalOptionIds.clear()
                     originalOptionIds.addAll(ids)
+
+                    requireActivity().setResult(android.app.Activity.RESULT_OK)
+
                     requireActivity().finish()
                 } else {
                     Toast.makeText(

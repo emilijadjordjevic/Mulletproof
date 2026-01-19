@@ -62,6 +62,10 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         uploadBtn = view.findViewById(R.id.btnUploadImage)
 
         genderRadioGroup = view.findViewById(R.id.genderRadioGroup)
+
+        genderRadioGroup.check(R.id.radioFemale)
+        selectedGender = "female"
+
         profileImage = view.findViewById(R.id.profileImage)
 
         val logo = view.findViewById<ImageView>(R.id.logoImage)

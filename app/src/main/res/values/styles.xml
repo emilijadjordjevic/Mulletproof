@@ -9,6 +9,9 @@
         <item name="android:shadowDy">4</item>
         <item name="android:shadowRadius">4</item>
     </style>
+    <style name="RoundedCorner16">
+        <item name="cornerSize">16dp</item>
+    </style>
     <style name="TextInputHintOverlay" parent="">
         <item name="hintTextColor">@android:color/white</item>
         <item name="android:textStyle">bold</item>
@@ -129,6 +132,20 @@
         <item name="android:layout_marginBottom">16dp</item>
         <item name="android:background">@drawable/bg_filter_spinner</item>
         <item name="android:paddingStart">12dp</item>
+    </style>
+
+    <style name="CustomFilterChipStyle" parent="Widget.MaterialComponents.Chip.Entry">
+        <item name="chipBackgroundColor">@color/purple_figma</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="closeIconTint">@color/white</item>
+        <item name="chipCornerRadius">8dp</item>
+        <item name="chipIconVisible">false</item>
+        <item name="closeIconVisible">true</item>
+    </style>
+
+    <style name="ShapeAppearance.App.SmallComponent" parent="ShapeAppearance.MaterialComponents.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
     </style>
 
 </resources>

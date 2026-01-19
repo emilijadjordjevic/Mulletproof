@@ -4,9 +4,11 @@ import android.util.Log
 import androidx.lifecycle.*
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.profile.repositories.UserRepository
+import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 import com.example.start.shared.data_classes.dtos.search.SearchOption
 import kotlinx.coroutines.launch
 
@@ -29,7 +31,12 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     val programs = MutableLiveData<List<SearchOption>>()
     val years = MutableLiveData<List<SearchOption>>()
 
-    fun fetchCurrentUser() {
+    private val _searchEvents = MutableLiveData<List<EventDto>>()
+    val searchEvents: LiveData<List<EventDto>> = _searchEvents
+
+    var currentSearchText: String = ""
+
+    fun fetchCurrentUser(shouldFetchOthers: Boolean = true) {
         viewModelScope.launch {
             try {
                 val response = repo.getMe1()
@@ -37,7 +44,9 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
                     val user = response.body()
                     _currentUser.value = user
 
-                    user?.let { fetchUsersExceptMe(it.id!!) }
+                    if (shouldFetchOthers) {
+                        user?.let { fetchUsersExceptMe(it.id!!) }
+                    }
                 } else {
                     _error.value = "Error: ${response.code()}"
                 }
@@ -93,30 +102,63 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+//    fun loadInitialData() {
+//        viewModelScope.launch {
+//            try {
+//                Log.d("ViewModel", "Započinjem učitavanje...")
+//
+//
+//                val actRes = repo.getCategoryOptions(1)
+//                if (actRes.isSuccessful) activities.value = actRes.body()
+//
+//                val uniRes = repo.getUniversities()
+//                if (uniRes.isSuccessful) universities.value = uniRes.body()
+//
+//                Log.d("ViewModel", "Univerziteti odgovor: ${uniRes.body()}")
+//            } catch (e: Exception) {
+//                _error.value = "Greška pri učitavanju početnih podataka"
+//            }
+//        }
+//    }
+
     fun loadInitialData() {
         viewModelScope.launch {
             try {
-                Log.d("ViewModel", "Započinjem učitavanje...")
-
-
                 val actRes = repo.getCategoryOptions(1)
                 if (actRes.isSuccessful) activities.value = actRes.body()
 
                 val uniRes = repo.getUniversities()
                 if (uniRes.isSuccessful) universities.value = uniRes.body()
 
-                Log.d("ViewModel", "Univerziteti odgovor: ${uniRes.body()}")
+                // NOVO: Učitaj sve fakultete inicijalno
+                loadAllFaculties()
+
             } catch (e: Exception) {
                 _error.value = "Greška pri učitavanju početnih podataka"
             }
         }
     }
 
-    // Promenjeno u String jer su ID-jevi GUID-ovi
+
     fun loadFaculties(uniId: String) {
         viewModelScope.launch {
             val res = repo.getFaculties(uniId)
             if (res.isSuccessful) faculties.value = res.body()
+        }
+    }
+
+    fun loadAllFaculties() {
+        viewModelScope.launch {
+            try {
+                val res = repo.getAllFaculties()
+                if (res.isSuccessful) {
+                    faculties.value = res.body()
+                } else {
+                    _error.value = "Greška pri učitavanju svih fakulteta"
+                }
+            } catch (e: Exception) {
+                _error.value = "Mrežna greška: ${e.message}"
+            }
         }
     }
 
@@ -129,10 +171,38 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
 
     fun loadYears(progId: String) {
         viewModelScope.launch {
-            val res = repo.getYears(progId)
-            if (res.isSuccessful) years.value = res.body()
+            // Primer u Fragmentu/ViewModelu gde dobijaš podatke
+            val response = repo.getYears(progId)
+            if (response.isSuccessful) {
+                val yearsAsOptions = response.body()?.map { year ->
+                    SearchOption(
+                        id = year.id,
+                        name = year.code // Ovde mapiraš 'code' na 'name'
+                    )
+                } ?: emptyList()
+
+                years.value = yearsAsOptions
+            }
         }
     }
+
+    // todo
+//    fun performEventSearch(city: String?, startDate: Long?, endDate: Long?) {
+//        viewModelScope.launch {
+//            try {
+//                val startStr = startDate?.let { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(it) }
+//                val endStr = endDate?.let { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(it) }
+//
+//                val response = repo.searchEvents(city, startStr, endStr)
+//                if (response.isSuccessful) {
+//                    _searchEvents.value = response.body().orEmpty()
+//                }
+//            } catch (e: Exception) {
+//                _error.value = "Greška pri pretrazi događaja"
+//            }
+//        }
+//    }
+
 }
 
 class SearchViewModelFactory(private val repo: UserRepository) : ViewModelProvider.Factory {

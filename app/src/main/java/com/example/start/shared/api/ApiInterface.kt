@@ -1,6 +1,8 @@
 package com.example.start.shared.api
 
 import com.example.start.CreateEventRequest
+import com.example.start.StatusResponse
+import com.example.start.UpdateStatusRequest
 import com.example.start.shared.data_classes.responses.ApiResponse
 import com.example.start.shared.data_classes.dtos.CompleteProfileDto
 import com.example.start.shared.data_classes.dtos.EmailRequest
@@ -23,8 +25,12 @@ import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
+import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
+import com.example.start.shared.data_classes.dtos.MeetingsCountResponse
+import com.example.start.shared.data_classes.dtos.ReportRequest
+import com.example.start.shared.data_classes.dtos.ReviewsResponse
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
@@ -37,6 +43,7 @@ import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
+import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 import com.example.start.shared.data_classes.dtos.search.SearchOption
 import com.example.start.shared.data_classes.responses.MessageResponse
 import okhttp3.MultipartBody
@@ -318,7 +325,7 @@ interface ApiInterface {
     suspend fun getPrograms(@Path("facultyId") facultyId: String): Response<List<SearchOption>>
 
     @GET("api/users/search/programs/{programId}/years")
-    suspend fun getYears(@Path("programId") programId: String): Response<List<SearchOption>>
+    suspend fun getYears(@Path("programId") programId: String): Response<List<ProgramYearResponse>>
 
     @GET("api/users/search/activities")
     suspend fun getActivities(): Response<List<SearchOption>>
@@ -329,14 +336,58 @@ interface ApiInterface {
         @Path("targetUserId") targetUserId: String
     ): Response<Unit>
 
-    @POST("/api/events")
-    suspend fun createEvent(
-        @Query("userId") userId: String?,
-        @Body request: CreateEventRequest
-    ): Response<Void>
 
     @GET("api/relationships/{userId}/blocked")
     suspend fun getBlockedUsers(
         @Path("userId") userId: String
     ) : Response<List<BlokiraniKorisnikResponse>>
+
+
+    //status
+    @GET("/api/users/{userId}/status")
+    fun getUserStatus(
+        @Path("userId") userId: String
+    ): Call<StatusResponse>
+
+    @PUT("/api/users/me/status")
+    fun updateMyStatus(
+        @Body request: UpdateStatusRequest
+    ): Call<Void>
+
+    @POST("/api/events")
+    suspend fun createEvent(
+        @Query("userId") userId: String,
+        @Body request: CreateEventRequest
+    ): Response<String>
+
+    @Multipart
+    @PUT("/api/events/{id}/image")
+    suspend fun uploadEventImage(
+        @Path("id") eventId: String,
+        @Part image: MultipartBody.Part
+    ): Response<Unit>
+
+    @GET("api/users/{userId}/options")
+    suspend fun getUserOptionIds(
+        @Path("userId") userId: String
+    ): Response<List<OptionDto>>
+
+    @POST("api/users/users/{userId}/report")
+    suspend fun reportUser(
+        @Path("userId") userId: String,
+        @Body request: ReportRequest
+    ): Response<Unit>
+
+    @GET("api/users/search/faculties")
+    suspend fun getAllFaculties(): Response<List<SearchOption>>
+
+    @GET("/api/events")
+    suspend fun getAllEvents(): Response<List<EventDto>>
+
+    @GET("api/users/{userId}/reviews")
+    suspend fun getUserReviews(@Path("userId") userId: String): Response<ReviewsResponse>
+
+    @GET("api/users/{userId}/meetings")
+    suspend fun getUserMeetingsCount(@Path("userId") userId: String): Response<MeetingsCountResponse>
 }
+data class EventResponse(val id: String)

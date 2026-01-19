@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F3FF">
+
+    <include
+        android:id="@+id/headerBlock"
+        layout="@layout/header_sastanak"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/tabContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:weightSum="2"
+        app:layout_constraintTop_toBottomOf="@id/headerBlock">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSastanakTab"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4.dp"
+            android:text="@string/sastanak"
+            android:textAllCaps="false"
+            app:cornerRadius="12.dp"
+            app:icon="@drawable/ic_kalendar"
+            app:iconGravity="textStart"
+            app:iconPadding="8.dp"
+            android:backgroundTint="@color/purple_figma"
+            android:textColor="@color/white"
+            app:iconTint="@color/white"
+            />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDogadjajTab"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4.dp"
+            android:text="@string/dogadjaj"
+            android:textAllCaps="false"
+            app:cornerRadius="12.dp"
+            app:icon="@drawable/ic_event"
+            app:iconGravity="textStart"
+            app:iconPadding="8.dp"
+            android:textColor="@color/purple_figma"
+            app:iconTint="@color/purple_figma"
+            app:strokeColor="@color/purple_figma"
+            android:backgroundTint="@color/white" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintTop_toBottomOf="@id/tabContainer"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintVertical_bias="0.0" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

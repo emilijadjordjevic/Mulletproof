@@ -9,8 +9,8 @@
     <include
         android:id="@+id/headerLayout"
         layout="@layout/view_header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="72dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -38,7 +38,9 @@
                 android:layout_height="match_parent"
                 android:background="@android:color/white"
                 android:drawableStart="@drawable/ic_search"
+                android:drawableEnd="@drawable/ic_close"
                 android:drawablePadding="12dp"
+                android:drawableTint="#757575"
                 android:hint="Pretražite događaje..."
                 android:paddingHorizontal="20dp"
                 android:singleLine="true"
@@ -90,18 +92,25 @@
         </androidx.cardview.widget.CardView>
     </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/usersRecyclerView"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchSection" />
+        app:layout_constraintTop_toBottomOf="@id/searchSection">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/usersRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp" />
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 
     <View
@@ -147,27 +156,90 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Filteri"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="#1A1A1A"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
                         android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"/>
+                        android:layout_centerVertical="true">
 
-                    <ImageView
-                        android:id="@+id/btnCloseFilter"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Filteri"
+                            android:textSize="20sp"
+                            android:textStyle="bold"
+                            android:textColor="#1A1A1A" />
+
+                        <TextView
+                            android:id="@+id/tvFilterCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_filter_count"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:text="0"
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" /> </LinearLayout>
+
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:src="@drawable/ic_close"
-                        android:padding="4dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Zatvori" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnResetFilters"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Resetuj"
+                            android:textColor="@color/purple_figma"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:padding="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true" />
+
+                        <ImageView
+                            android:id="@+id/btnCloseFilter"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:src="@drawable/ic_close"
+                            android:padding="4dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Zatvori" />
+                    </LinearLayout>
                 </RelativeLayout>
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp">
+                </RelativeLayout>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cgActiveFilters"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="4dp"
+                    app:shapeAppearance="@style/ShapeAppearance.App.SmallComponent" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E0E0E0"
+                    android:layout_marginBottom="16dp" />
 
                 <TextView style="@style/FilterLabelStyle" android:text="Grad" />
                 <Spinner android:id="@+id/spinnerCityFull" style="@style/FilterSpinnerStyle" />
@@ -213,29 +285,51 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:weightSum="2"
+                    android:weightSum="3"
                     android:layout_marginBottom="16dp">
-                    <Button
-                        android:id="@+id/btnMaleFull"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
 
+                    <Button
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:id="@+id/btnMaleFull"
                         android:layout_width="0dp"
-                        android:layout_height="55dp"
+                        android:layout_height="50dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="4dp"
                         android:text="Muški"
+                        android:textSize="12sp"
                         android:textAllCaps="false"
-                        app:cornerRadius="12dp" />
+                        android:background="@drawable/bg_gender_button"
+                        android:textColor="@color/gender_text_selector"
+                        app:backgroundTint="@null" />
+
                     <Button
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                         android:id="@+id/btnFemaleFull"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="55dp"
+                        android:layout_height="50dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="4dp"
+                        android:text="Ženski"
+                        android:textSize="12sp"
+                        android:textAllCaps="false"
+                        android:background="@drawable/bg_gender_button"
+                        android:textColor="@color/gender_text_selector"
+                        app:backgroundTint="@null" />
+
+                    <Button
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:id="@+id/btnOtherFull"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
                         android:layout_weight="1"
                         android:layout_marginStart="4dp"
-                        android:text="Ženski"
+                        android:text="Drugo"
+                        android:textSize="12sp"
                         android:textAllCaps="false"
-                        app:cornerRadius="12dp" />
+                        android:background="@drawable/bg_gender_button"
+                        android:textColor="@color/gender_text_selector"
+                        app:backgroundTint="@null" />
+
                 </LinearLayout>
 
 
@@ -244,7 +338,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="55dp"
                     android:text="Primeni"
-                    android:backgroundTint="#4B0082"
+                    android:backgroundTint="@color/purple_figma"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:layout_marginTop="8dp"

@@ -13,7 +13,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
-import com.example.start.KreirajSastanakActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
@@ -50,7 +49,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         }
 
         addMeetingFab.setOnClickListener {
-            startActivity(Intent(requireContext(), KreirajSastanakActivity::class.java))
+            startActivity(Intent(requireContext(), KreirajActivity::class.java))
         }
 
         // --- adapters ---
@@ -82,10 +81,10 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         // default
         switchTab(Tab.MY)
 
-        addMeetingFab.setOnClickListener {
-            val intent = Intent(requireContext(), KreirajSastanakActivity::class.java)
-            startActivity(intent)
-        }
+//        addMeetingFab.setOnClickListener {
+//            val intent = Intent(requireContext(), KreirajActivity::class.java)
+//            startActivity(intent)
+//        }
 
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {

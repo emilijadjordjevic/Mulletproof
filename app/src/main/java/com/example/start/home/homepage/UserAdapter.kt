@@ -1,6 +1,5 @@
 package com.example.start.home.homepage
 
-import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,12 +8,12 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.start.R
-import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.google.android.material.button.MaterialButton
 
 
 class UserAdapter(
-    private val users: MutableList<UserProfileDto1>
+    private val users: MutableList<UserProfileDto1>,
+    private val onUserClick: (UserProfileDto1) -> Unit
 ) : RecyclerView.Adapter<UserAdapter.UserViewHolder>() {
 
     class UserViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -28,7 +27,7 @@ class UserAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.user_card_item, parent, false)
+            .inflate(R.layout.item_user_card, parent, false)
         return UserViewHolder(view)
     }
 
@@ -40,8 +39,9 @@ class UserAdapter(
         holder.city.text = user.city
 
         val imageUrl = user.profileImageUrl?.let {
-            "http://softeng.pmf.kg.ac.rs:10000$it"
-//            "http://192.168.1.50:5050$it"
+//            "http://softeng.pmf.kg.ac.rs:10000$it"
+            "http://192.168.1.50:5050$it" // zare
+//            "http://192.168.1.7:5050$it" // ana
         }
 
         Glide.with(holder.itemView)
@@ -54,13 +54,14 @@ class UserAdapter(
 
         holder.button.setOnClickListener {
             // TODO: Open profile
-            val context = it.context
-            val intent = Intent(context, HomeProfileActivity::class.java)
-
-            // ✅ pass whole object
-            intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
-
-            context.startActivity(intent)
+//            val context = it.context
+//            val intent = Intent(context, HomeProfileActivity::class.java)
+//
+//            // ✅ pass whole object
+//            intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
+//
+//            context.startActivity(intent)
+            onUserClick(user)
         }
     }
 

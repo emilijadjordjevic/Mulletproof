@@ -10,9 +10,9 @@ import com.example.start.shared.utils.LocaleManager
 class JezikActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Primeni pre setContentView
         LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_jezik)
-
 
         val header = findViewById<View>(R.id.headerBlock)
         val back = header.findViewById<View>(R.id.btnBack)
@@ -32,14 +32,25 @@ class JezikActivity : AppCompatActivity() {
         }
     }
 
-    private fun promeniJezik(izaberi:String){
-        LocaleManager.saveLocale(this, izaberi)
-        LocaleManager.applySavedLocale(this)
+    private fun promeniJezik(izaberi: String) {
+        val currentLang = LocaleManager.getSavedLanguage(this)
 
-        updateUI()
+        // Ako je kliknuto na već aktivan jezik, ne radi ništa
+        if (izaberi == currentLang) return
 
+        // 1. Promeni jezik u celoj aplikaciji
+        LocaleManager.setLocale(this, izaberi)
+
+        // 2. Javi sistemu da je došlo do promene (opciono, ali dobro za UX)
+        setResult(RESULT_OK)
+
+        // 3. Recreate osvežava samo ovaj ekran trenutno
         recreate()
+
+        // SAVET: Ako želiš da se i HomeActivity odmah osveži u pozadini,
+        // ovde bi mogao ići onaj "agresivni" restart, ali probali smo bez njega.
     }
+
     private fun updateUI() {
         val currentLang = LocaleManager.getSavedLanguage(this)
 
@@ -54,30 +65,23 @@ class JezikActivity : AppCompatActivity() {
         val purpleColor = resources.getColor(R.color.purple_figma, theme)
         val defaultColor = android.graphics.Color.parseColor("#333333")
 
+        // Osveži naslov na novom jeziku (bitno zbog recreate)
+        findViewById<TextView>(R.id.titleText).text = getString(R.string.jezik)
+
         if (currentLang == "sr") {
-            // SRPSKI SELEKTOVAN
             checkSr.visibility = View.VISIBLE
             checkEn.visibility = View.GONE
-
-            // Postavljamo okvir i boju teksta, font ne diramo
             cardSr.strokeWidth = dpToPx(2)
             cardSr.strokeColor = purpleColor
             tvSr.setTextColor(purpleColor)
-
-            // Resetujemo engleski na sivo
             cardEn.strokeWidth = 0
             tvEn.setTextColor(defaultColor)
         } else {
-            // ENGLESKI SELEKTOVAN
             checkSr.visibility = View.GONE
             checkEn.visibility = View.VISIBLE
-
-            // Postavljamo okvir i boju teksta, font ne diramo
             cardEn.strokeWidth = dpToPx(2)
             cardEn.strokeColor = purpleColor
             tvEn.setTextColor(purpleColor)
-
-            // Resetujemo srpski na sivo
             cardSr.strokeWidth = 0
             tvSr.setTextColor(defaultColor)
         }
@@ -86,5 +90,4 @@ class JezikActivity : AppCompatActivity() {
     private fun dpToPx(dp: Int): Int {
         return (dp * resources.displayMetrics.density).toInt()
     }
-
 }

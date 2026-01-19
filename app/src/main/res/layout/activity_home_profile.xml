@@ -282,12 +282,11 @@
                         android:layout_marginBottom="12dp"/>
 
                     <com.google.android.flexbox.FlexboxLayout
+                        android:id="@+id/flexInterests"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:flexWrap="wrap"
                         app:alignItems="flex_start">
-
-                        <!-- Chips go here -->
 
                     </com.google.android.flexbox.FlexboxLayout>
 
@@ -334,16 +333,17 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvRatingValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="★ 4.5"
+                                android:text="★ 0.0"
                                 android:textColor="#FACC15"
                                 android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Ocena"
+                                android:text="@string/stat_rating"
                                 android:textColor="#6B7280"
                                 android:textSize="13sp" />
                         </LinearLayout>
@@ -356,16 +356,17 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvMeetingsCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="12"
+                                android:text="0"
                                 android:textColor="#111827"
                                 android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sastanci"
+                                android:text="@string/stat_meetings"
                                 android:textColor="#6B7280"
                                 android:textSize="13sp" />
                         </LinearLayout>
@@ -378,16 +379,17 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvReviewsCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="8"
+                                android:text="0"
                                 android:textColor="#111827"
                                 android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Recenzije"
+                                android:text="@string/stat_reviews"
                                 android:textColor="#6B7280"
                                 android:textSize="13sp" />
                         </LinearLayout>

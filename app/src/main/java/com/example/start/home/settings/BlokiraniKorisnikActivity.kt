@@ -88,6 +88,8 @@ class BlokiraniKorisnikActivity : AppCompatActivity() {
                 val response = RetrofitInstance.api.unblockUser(currentUserId, targetUserId)
 
                 if (response.isSuccessful) {
+                    setResult(RESULT_OK)
+
                     val ime = korisnik.firstName ?: "Korisnik"
                     Toast.makeText(this@BlokiraniKorisnikActivity, "Odblokiran: $ime", Toast.LENGTH_SHORT).show()
 

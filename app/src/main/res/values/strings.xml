@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Start</string>
+    <string name="app_name">BS4S</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="basic_info">Osnovne informacije</string>
     <string name="full_name">Ime i prezime</string>
@@ -137,5 +137,60 @@
     <string name="por">Pošaljite nam poruku</string>
     <string name="futer">© 2025 Mulletproof. Sva prava zadržana.</string>
 
+    <string name="promena_statusa">Promena statusa</string>
+    <string name="sacuvaj_status">Sačuvaj status</string>
+    <string name="trenutni_status">Trenutni status</string>
+    <string name="dostupan_ucenje">Dostupan za učenje</string>
+    <string name="status_zauzet">Zauzet</string>
+    <string name="status_kafa">Dostupan za kafu</string>
 
+    <!-- Report -->
+    <string name="report_user">Prijavite korisnika</string>
+    <string name="report_reason">Izaberite razlog prijave</string>
+    <string name="report_description">Dodatni opis</string>
+    <string name="report_spam">Spam</string>
+    <string name="report_inappropriate">Neprimeren sadržaj</string>
+    <string name="report_harassment">Uznemiravanje</string>
+    <string name="report_fake_profile">Lažni profil</string>
+    <string name="report_other">Ostalo</string>
+    <string name="report_send">Pošalji</string>
+    <string name="report_cancel">Otkaži</string>
+    <string name="report_select_reason">Izaberite razlog</string>
+    <string name="report_success">Prijava poslata!</string>
+    <string name="report_error">Greška pri slanju prijave</string>
+    <string name="report_network_error">Mrežna greška</string>
+
+    <string name="stat_title">Statistika</string>
+    <string name="stat_rating">Ocena</string>
+    <string name="stat_meetings">Sastanci</string>
+    <string name="stat_reviews">Recenzije</string>
+    <string name="brisanje_naloga">Brisanje naloga</string>
+    <string name="odjava">Odjava</string>
+    <string name="informacije_o_korisniku">Informacije o korisniku</string>
+    <string name="preference">Korisničke preference</string>
+    <string name="tamna_tema">Tamna tema</string>
+    <string name="podesavanja_profila">Podešavanja profila</string>
+    <string name="opcije">Opcije</string>
+    <string name="podesavanja">Podešavanja</string>
+    <string name="obrisi">Obriši</string>
+
+    <string name="da">Da</string>
+    <string name="ne">Ne</string>
+    <string name="potvrda_brisanja">Da li ste sigurni da želite trajno obrisati nalog?</string>
+    <string name="potvrda_odjave">Da li ste sigurni da želite da se odjavite?</string>
+    <string name="nalog_obrisan">Nalog uspešno obrisan</string>
+    <string name="greska_mreza">Greška na mreži</string>
+
+    <string name="rate_user_title">Oceni korisnika</string>
+    <string name="rate_submit">Pošalji ocenu</string>
+    <string name="rate_success">Hvala na oceni!</string>
+    <string name="rate_error">Greška pri slanju ocene</string>
+    <string name="uredi_pref">Uredi preference</string>
+    <string name="pref">Preference</string>
+
+    <string name="info_o_dogadjaju">Informacije o događaju</string>
+
+
+    <string name="zaboravili_ste">Zaboravili ste lozinku?</string>
+    <string name="tekst_ispod">Unesite svoj akademski email i poslaćemo vam link za resetovanje lozinke</string>
 </resources>

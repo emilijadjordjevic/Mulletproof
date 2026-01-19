@@ -1,14 +1,18 @@
 package com.example.start.home.homepage
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.UserProfileDto
@@ -17,7 +21,10 @@ import com.google.android.material.button.MaterialButton
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.storage.SessionManager
+import com.google.android.material.chip.Chip
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 class HomeProfileActivity : AppCompatActivity() {
@@ -49,6 +56,9 @@ class HomeProfileActivity : AppCompatActivity() {
         bindUser(user)
         bindInfoBoxes(user)
 
+        loadUserInterests(user.id!!)
+        loadUserStatistics(user.id)
+
         Log.d("Korisnik", user.toString())
 
         val btnBack = findViewById<TextView>(R.id.btnBack)
@@ -62,7 +72,6 @@ class HomeProfileActivity : AppCompatActivity() {
 
         val currentUserId = SessionManager(this).getUserId() ?: ""
 
-        // BLOCK todo kad se poveze backend
         btnBlock.setOnClickListener {
             if(currentUserId == user.id){
                 Toast.makeText(this, "Ne možete blokirati sebe.", Toast.LENGTH_SHORT).show()
@@ -76,6 +85,7 @@ class HomeProfileActivity : AppCompatActivity() {
                             val response = RetrofitInstance.api.blockUser(currentUserId, user.id!!)
                             if (response.isSuccessful) {
                                 Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
+                                setResult(RESULT_OK)
                                 finish() // Zatvori profil jer je korisnik blokiran
                             } else {
                                 Toast.makeText(this@HomeProfileActivity, "Greška pri blokiranju", Toast.LENGTH_SHORT).show()
@@ -115,9 +125,85 @@ class HomeProfileActivity : AppCompatActivity() {
 
         // REPORT todo kad se poveze backend
         btnReport.setOnClickListener {
-            Toast.makeText(this, "Prijava poslata administraciji", Toast.LENGTH_SHORT).show()
+            showReportDialog(user.id)
+//            Toast.makeText(this, "Prijava poslata administraciji", Toast.LENGTH_SHORT).show()
         }
 
+    }
+
+    private fun showReportDialog(targetUserId: String) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_report, null)
+
+        val reasonsMap = mapOf(
+            getString(R.string.report_spam) to 1,
+            getString(R.string.report_inappropriate) to 2,
+            getString(R.string.report_harassment) to 3,
+            getString(R.string.report_fake_profile) to 4,
+            getString(R.string.report_other) to 5
+        )
+
+        val dropdown = dialogView.findViewById<AutoCompleteTextView>(R.id.tvReasonDropdown)
+        val reasonLayout = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.reasonLayout)
+        val etDescription = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etDescription)
+
+
+        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, reasonsMap.keys.toList())
+        dropdown.setAdapter(adapter)
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setView(dialogView)
+            .setPositiveButton(getString(R.string.report_send), null)
+            .setNegativeButton(getString(R.string.report_cancel), null)
+            .create()
+
+        dialog.show()
+
+        val positiveButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+        val negativeButton = dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE)
+
+        positiveButton.setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
+        negativeButton.setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
+        dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+
+        positiveButton.setOnClickListener {
+            val selectedReasonText = dropdown.text.toString()
+            val reasonId = reasonsMap[selectedReasonText]
+            val description = etDescription.text.toString().trim()
+
+            if (reasonId != null) {
+                reasonLayout.error = null
+                sendReport(targetUserId, reasonId, description)
+                dialog.dismiss()
+            } else {
+                reasonLayout.error = getString(R.string.report_select_reason)
+            }
+        }
+
+        dropdown.setOnItemClickListener { _, _, _, _ ->
+            reasonLayout.error = null
+            dropdown.clearFocus()
+        }
+    }
+
+    private fun sendReport(userId: String, reasonId: Int, description: String) {
+        lifecycleScope.launch {
+            try {
+                val request = ReportRequest(reason = reasonId, description = description)
+                val response = RetrofitInstance.api.reportUser(userId, request)
+
+                if (response.isSuccessful) {
+                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_success), Toast.LENGTH_SHORT).show()
+                    setResult(RESULT_OK)
+                    finish()
+                } else {
+                    Log.e("REPORT_ERROR", "Kod: ${response.code()}")
+                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_error), Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Log.e("REPORT_ERROR", "Greška: ${e.message}")
+                Toast.makeText(this@HomeProfileActivity, getString(R.string.report_network_error), Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     @SuppressLint("SetTextI18n")
@@ -144,8 +230,9 @@ class HomeProfileActivity : AppCompatActivity() {
         val profileImage = findViewById<ImageView>(R.id.profileImage)
 
         val imageUrl = user.profileImageUrl?.let {
-            "http://softeng.pmf.kg.ac.rs:10000$it"
-//            "http://192.168.1.50:5050$it"
+//            "http://softeng.pmf.kg.ac.rs:10000$it"
+            "http://192.168.1.50:5050$it" // zare
+//            "http://192.168.1.7:5050$it" // ana
         }
 
         Log.d("imggg", imageUrl.toString())
@@ -159,19 +246,77 @@ class HomeProfileActivity : AppCompatActivity() {
 
     }
 
+    private fun loadUserInterests(userId: String) {
+        val flexInterests = findViewById<com.google.android.flexbox.FlexboxLayout>(R.id.flexInterests)
+
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitInstance.api.getUserOptionIds(userId)
+
+                if (response.isSuccessful) {
+                    val interests = response.body().orEmpty()
+
+                    flexInterests.removeAllViews()
+
+//                    if (interests.isEmpty()) {
+//                        // ako je lista prazna -> sakriti ceo naslov "Interesovanja"
+//                        // ili dodati "Korisnik nema interesovanja"
+//                        return@launch
+//                    }
+
+                    interests.forEach { item ->
+
+                        val chip = createInterestChip(item.name)
+                        flexInterests.addView(chip)
+                    }
+                } else {
+                    Log.e("API_ERROR", "Greška: ${response.code()}")
+                }
+            } catch (e: Exception) {
+                Log.e("Interests", "Greška pri učitavanju: ${e.message}")
+            }
+        }
+    }
+
+    private fun createInterestChip(interestName: String): Chip {
+        return Chip(this).apply {
+            text = interestName
+            isCheckable = false
+            isClickable = false
+
+
+            chipBackgroundColor = ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.white)
+            )
+            setTextColor(ContextCompat.getColor(context, R.color.purple_figma))
+            chipStrokeColor =ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.purple_figma)
+            )
+            chipStrokeWidth = 2f
+
+
+            val params = com.google.android.flexbox.FlexboxLayout.LayoutParams(
+                com.google.android.flexbox.FlexboxLayout.LayoutParams.WRAP_CONTENT,
+                com.google.android.flexbox.FlexboxLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.setMargins(0, 0, 16, 16) // desna i donja margina
+            layoutParams = params
+        }
+    }
+
     private fun bindInfoBoxes(user: UserProfileDto1) {
-        // Gender box
+
         val genderBox = findViewById<View>(R.id.infoGender)
         genderBox.findViewById<TextView>(R.id.infoLabel).text = "Pol"
 
-        // FIX: Sklonili smo !!. Sada prosleđujemo nullable Gender
+
         genderBox.findViewById<TextView>(R.id.infoValue).text = GendertoText(user.gender)
 
-        // City box
+
         val cityBox = findViewById<View>(R.id.infoCity)
         cityBox.findViewById<TextView>(R.id.infoLabel).text = "Grad"
 
-        // FIX: Dodali smo default vrednost ako je grad null
+
         cityBox.findViewById<TextView>(R.id.infoValue).text = user.city ?: "Nije uneto"
     }
 
@@ -182,6 +327,43 @@ class HomeProfileActivity : AppCompatActivity() {
             Gender.Other -> "Drugo"
             else -> "Greška"
         }
+    }
+
+    private fun loadUserStatistics(targetUserId: String) {
+        lifecycleScope.launch {
+            try {
+                val reviewsDeferred = async { RetrofitInstance.api.getUserReviews(targetUserId) }
+                val meetingsDeferred = async { RetrofitInstance.api.getUserMeetingsCount(targetUserId) }
+
+                val reviewsRes = reviewsDeferred.await()
+                val meetingsRes = meetingsDeferred.await()
+
+                if (reviewsRes.isSuccessful && meetingsRes.isSuccessful) {
+                    val reviewsData = reviewsRes.body()
+                    val avgRating = reviewsData?.averageRating ?: 0.0
+                    val reviewsCount = reviewsData?.reviews?.size ?: 0
+
+                    val meetingsCount = meetingsRes.body()?.count ?: 0
+
+                    updateStatisticsUI(avgRating, reviewsCount, meetingsCount)
+                } else {
+                    Log.e("STAT_ERROR", "Greška: ${reviewsRes.code()} / ${meetingsRes.code()}")
+                }
+            } catch (e: Exception) {
+                Log.e("STAT_ERROR", "Mrežna greška: ${e.message}")
+            }
+        }
+    }
+
+    private fun updateStatisticsUI(rating: Double, reviewsCount: Int, meetingsCount: Int) {
+        val tvRatingValue = findViewById<TextView>(R.id.tvRatingValue)
+        val tvMeetingsCount = findViewById<TextView>(R.id.tvMeetingsCount)
+        val tvReviewsCount = findViewById<TextView>(R.id.tvReviewsCount)
+
+        tvRatingValue.text = "★ ${String.format("%.1f", rating)}"
+
+        tvMeetingsCount.text = meetingsCount.toString()
+        tvReviewsCount.text = reviewsCount.toString()
     }
 }
 

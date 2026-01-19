@@ -2,23 +2,22 @@ package com.example.start.home.settings
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.example.start.PromenaStatusaActivity
 import com.example.start.R
-import com.example.start.profile.EditPreferencesActivity
+import com.example.start.home.homepage.HomeActivity
 import com.example.start.profile.PreferencesViewActivity
 import com.example.start.profile.UserProfileActivity
-import com.example.start.shared.api.ApiInterface
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
@@ -33,41 +32,20 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        setupClickListeners(view)
+
         val profileImage = view.findViewById<ImageView>(R.id.profileIcon)
         val nameText = view.findViewById<TextView>(R.id.tvName)
         val emailText = view.findViewById<TextView>(R.id.tvEmail)
-
-
         val sessionManager = SessionManager(requireContext())
-        val userEmail = sessionManager.getEmail()
 
-
-        val btnDeleteAccount = view.findViewById<MaterialButton>(R.id.btnDeleteAccount)
-
-        btnDeleteAccount.setOnClickListener {
-            android.app.AlertDialog.Builder(requireContext())
-                .setTitle("Brisanje naloga")
-                .setMessage("Da li ste sigurni da želite trajno da obrišete svoj nalog? Ova akcija se ne može poništiti.")
-                .setPositiveButton("Obriši") { _, _ ->
-                    performDeleteAccount()
-                }
-                .setNegativeButton("Otkaži", null)
-                .setIcon(android.R.drawable.ic_dialog_alert)
-                .show()
-        }
         userViewModel.profile.observe(viewLifecycleOwner) { user ->
             nameText.text = "${user.firstName} ${user.lastName}"
-            emailText.text = userEmail ?: "Email nije dostupan"
-
-            Log.d("SettingsApi",userEmail!!)
+            emailText.text = sessionManager.getEmail() ?: "Email nije dostupan"
 
             user.profileImageUrl?.let { imagePath ->
-                val fullUrl =
-                    if (imagePath.startsWith("http"))
-                        imagePath
-                    else
-                        "http://softeng.pmf.kg.ac.rs:10000/$imagePath"
-                        //"http://192.168.1.50:5050/$imagePath"
+                val fullUrl = if (imagePath.startsWith("http")) imagePath
+                else "http://192.168.1.50:5050/$imagePath"
 
                 Glide.with(requireContext())
                     .load(fullUrl)
@@ -77,30 +55,50 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
                     .into(profileImage)
             }
         }
-
         userViewModel.loadProfile()
 
-        // === SETTINGS LIST ===
+        refreshUI(view)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        view?.let { refreshUI(it) }
+    }
+
+    private fun refreshUI(view: View) {
+        view.findViewById<TextView>(R.id.tvTitle).text = getString(R.string.podesavanja)
+
+        view.findViewById<TextView>(R.id.podprof).text = getString(R.string.podesavanja_profila)
+
+        view.findViewById<TextView>(R.id.opcije).text = getString(R.string.opcije)
+
+        view.findViewById<MaterialButton>(R.id.btnLogout).text = getString(R.string.odjava)
+        view.findViewById<MaterialButton>(R.id.btnDeleteAccount).text = getString(R.string.brisanje_naloga)
+
+        setupLists(view)
+    }
+
+    private fun setupLists(view: View) {
         val rvSettings = view.findViewById<RecyclerView>(R.id.rvSettings)
         rvSettings.layoutManager = LinearLayoutManager(requireContext())
 
         val items = listOf(
-            SettingItem("Informacije o korisniku", R.drawable.user_icon),
-            SettingItem("Korisničke preference", R.drawable.preference_icon),
-            SettingItem("Promena lozinke", R.drawable.lock_icon),
-            SettingItem("Jezik", R.drawable.language_icon),
-            SettingItem("Blokirani korisnici", R.drawable.block_icon),
-            SettingItem("Promena statusa", R.drawable.status_icon)
+            SettingItem(getString(R.string.informacije_o_korisniku), R.drawable.user_icon, id = 1),
+            SettingItem(getString(R.string.preference), R.drawable.preference_icon, id = 2),
+            SettingItem(getString(R.string.promena_lozinke), R.drawable.lock_icon, id = 3),
+            SettingItem(getString(R.string.jezik), R.drawable.language_icon, id = 4),
+            SettingItem(getString(R.string.block), R.drawable.block_icon, id = 5),
+            SettingItem(getString(R.string.promena_statusa), R.drawable.status_icon, id = 6)
         )
 
         rvSettings.adapter = PodesavanjaAdapter(items) { item ->
-            when (item.title) {
-                "Informacije o korisniku" -> startActivity(Intent(requireContext(), UserProfileActivity::class.java))
-                "Korisničke preference" -> startActivity(Intent(requireContext(), PreferencesViewActivity::class.java))
-                "Blokirani korisnici" -> startActivity(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
-                "Jezik" -> startActivity(Intent(requireContext(), JezikActivity::class.java))
-                "Promena lozinke" -> startActivity(Intent(requireContext(), PromenaLozinkeActivity::class.java))
-                else -> Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
+            when (item.id) {
+                1 -> (activity as? HomeActivity)?.profileLauncher?.launch(Intent(requireContext(), UserProfileActivity::class.java))
+                2 -> (activity as? HomeActivity)?.profileLauncher?.launch(Intent(requireContext(), PreferencesViewActivity::class.java))
+                3 -> startActivity(Intent(requireContext(), PromenaLozinkeActivity::class.java))
+                4 -> startActivity(Intent(requireContext(), JezikActivity::class.java))
+                5 -> (activity as? HomeActivity)?.profileLauncher?.launch(Intent(requireContext(), BlokiraniKorisnikActivity::class.java))
+                6 -> startActivity(Intent(requireContext(), PromenaStatusaActivity::class.java))
             }
         }
 
@@ -108,92 +106,75 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 
         val secondaryItems = listOf(
-            SettingItem("Tamna tema", R.drawable.dark_theme, isSwitch = true),
-            SettingItem("Notifikacije", R.drawable.notifications, isSwitch = true),
-            SettingItem("O nama", R.drawable.about_us, isSwitch = false)
+            SettingItem(getString(R.string.tamna_tema), R.drawable.dark_theme, isSwitch = true, id = 10),
+            SettingItem(getString(R.string.notifikacije), R.drawable.notifications, isSwitch = true, id = 11),
+            SettingItem(getString(R.string.o_nama), R.drawable.about_us, isSwitch = false, id = 12)
         )
 
         rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
-            when (item.title) {
-
-                "Tamna tema" -> {
-                    if (item.isChecked) {
-                        // TODO: aktiviraj tamnu temu
-                    } else {
-                        // TODO: deaktiviraj
-                    }
-                }
-
-                "O nama" ->
-                    startActivity(Intent(requireContext(), ONamaActivity::class.java))
-
-                else ->
-                    Toast.makeText(requireContext(), "Klik: ${item.title}", Toast.LENGTH_SHORT).show()
+            if (item.id == 10) {
+                val mode = if (item.isChecked) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode)
+            } else if (item.id == 12) {
+                startActivity(Intent(requireContext(), ONamaActivity::class.java))
             }
         }
+    }
 
-        // logout
-        val btnLogout = view.findViewById<MaterialButton>(R.id.btnLogout)
-
-        btnLogout.setOnClickListener {
-            // Prikaz dijaloga za potvrdu (opciono, ali preporučljivo za bolji UX)
-            android.app.AlertDialog.Builder(requireContext())
-                .setTitle("Odjava")
-                .setMessage("Da li ste sigurni da želite da se odjavite?")
-                .setPositiveButton("Da") { _, _ ->
-                    performLogout()
-                }
-                .setNegativeButton("Ne", null)
-                .show()
+    private fun setupClickListeners(view: View) {
+        view.findViewById<LinearLayout>(R.id.userInfoCard).setOnClickListener {
+            val intent = Intent(requireContext(), UserProfileActivity::class.java)
+            (activity as? HomeActivity)?.profileLauncher?.launch(intent)
         }
+
+        view.findViewById<MaterialButton>(R.id.btnLogout).setOnClickListener { prikaziLogoutDijalog() }
+        view.findViewById<MaterialButton>(R.id.btnDeleteAccount).setOnClickListener { prikaziDeleteDijalog() }
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Napuštanje aplikacije")
-                    .setMessage("Da li ste sigurni da želite da izađete? ")
-                    .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish() // Isključuje aplikaciju
-                    }
-                    .setNegativeButton("Ne", null)
-                    .show()
-            }
+            override fun handleOnBackPressed() { requireActivity().finish() }
         })
+    }
 
+    private fun prikaziLogoutDijalog() {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.odjava))
+            .setMessage(getString(R.string.potvrda_odjave))
+            .setPositiveButton(getString(R.string.da)) { _, _ -> performLogout() }
+            .setNegativeButton(getString(R.string.ne), null)
+            .show()
+    }
+
+    private fun prikaziDeleteDijalog() {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.brisanje_naloga))
+            .setMessage(getString(R.string.potvrda_brisanja))
+            .setPositiveButton(getString(R.string.obrisi)) { _, _ -> performDeleteAccount() }
+            .setNegativeButton(getString(R.string.otkazi), null)
+            .setIcon(android.R.drawable.ic_dialog_alert)
+            .show()
     }
 
     private fun performLogout() {
-
         val sessionManager = SessionManager(requireContext())
         sessionManager.logout()
-
         val intent = Intent(requireContext(), com.example.start.auth.login.LoginActivity::class.java)
-
-        // cisti istoriju aktivnosti tako da Back dugme ne vraca na podesavanja
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-
         startActivity(intent)
         requireActivity().finish()
     }
-    private fun performDeleteAccount() {
-        val apiInterface = RetrofitInstance.api
 
-        apiInterface.deleteAccount().enqueue(object : retrofit2.Callback<Void> {
-            override fun onResponse(call: retrofit2.Call<Void>, response: retrofit2.Response<Void>) {
+    private fun performDeleteAccount() {
+        RetrofitInstance.api.deleteAccount().enqueue(object : Callback<Void> {
+            override fun onResponse(call: Call<Void>, response: Response<Void>) {
                 if (response.isSuccessful) {
-                    Toast.makeText(requireContext(), "Nalog je uspešno obrisan", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.nalog_obrisan), Toast.LENGTH_SHORT).show()
                     performLogout()
-                } else {
-                    Toast.makeText(requireContext(),
-                        "Greška pri brisanju: ${response.code()}", Toast.LENGTH_SHORT).show()
                 }
             }
-
-            override fun onFailure(call: retrofit2.Call<Void>, t: Throwable) {
-                Toast.makeText(requireContext(), "Greška na mreži: ${t.message}", Toast.LENGTH_SHORT).show()
+            override fun onFailure(call: Call<Void>, t: Throwable) {
+                Toast.makeText(requireContext(), getString(R.string.greska_mreza), Toast.LENGTH_SHORT).show()
             }
         })
     }
 }
-
-

@@ -3,14 +3,20 @@ package com.example.start.home.homepage
 import android.util.Log
 import androidx.lifecycle.*
 import com.example.start.profile.repositories.UserRepository
+import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import kotlinx.coroutines.launch
 
 class HomeViewModel(private val repo: UserRepository) : ViewModel() {
+    private val _events = MutableLiveData<List<EventDto>>()
+    val events: LiveData<List<EventDto>> = _events
+
     init {
         // Ovo se pokreće čim se ViewModel kreira
 
         fetchCurrentUser()
+
+        fetchEvents()
     }
     private val _currentUser = MutableLiveData<UserProfileDto1?>()
     val currentUser: LiveData<UserProfileDto1?> = _currentUser
@@ -59,9 +65,27 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+
+
     // Call this after profile update
     fun refreshUserAfterProfileUpdate() {
         fetchCurrentUser()
+    }
+
+    fun fetchEvents() {
+        viewModelScope.launch {
+            try {
+                val response = repo.getAllEvents()
+                if (response.isSuccessful) {
+                    _events.value = response.body() ?: emptyList()
+                } else {
+                    _error.value = "Greška pri učitavanju događaja: ${response.code()}"
+                    Log.e("dogadjaji", response.toString())
+                }
+            } catch (e: Exception) {
+                _error.value = "Mrežna greška: ${e.message}"
+            }
+        }
     }
 }
 

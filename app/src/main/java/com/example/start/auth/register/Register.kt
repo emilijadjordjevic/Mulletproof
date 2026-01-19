@@ -13,7 +13,13 @@ class Register : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_register)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
+            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+            view.setPadding(0, 0, 0, ime.bottom)
+            insets
+        }
         val logo = findViewById<ImageView>(R.id.logoImage)
         val pulseLogo = AnimationUtils.loadAnimation(this, R.anim.puls)
         logo.startAnimation(pulseLogo)

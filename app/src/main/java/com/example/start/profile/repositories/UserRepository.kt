@@ -3,6 +3,7 @@ package com.example.start.profile.repositories
 import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.api.ApiInterface
 import com.example.start.shared.data_classes.dtos.CategoryDto
+import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.OptionDto
 import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
@@ -12,6 +13,7 @@ import com.example.start.shared.data_classes.dtos.UpdateUserProfileDto
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
+import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 import com.example.start.shared.data_classes.dtos.search.SearchOption
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.ApiResponse
@@ -88,13 +90,19 @@ class UserRepository(private val api: ApiInterface) {
         return api.getPrograms(facId)
     }
 
-    suspend fun getYears(progId: String): Response<List<SearchOption>> {
+    suspend fun getYears(progId: String): Response<List<ProgramYearResponse>> {
         return api.getYears(progId)
     }
 
-    // Za aktivnosti (kategorije)
     suspend fun getCategoryOptions(categoryId: Int): Response<List<SearchOption>> {
-        // Iako šalješ 1, API vraća Response<List<SearchOption>>
         return api.getActivities()
+    }
+
+    suspend fun getAllFaculties():  Response<List<SearchOption>> {
+        return api.getAllFaculties()
+    }
+
+    suspend fun getAllEvents():  Response<List<EventDto>> {
+        return api.getAllEvents()
     }
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- REGISTRACIJA -->
-    <string name="app_name">Start</string>
+    <string name="app_name">BS4S</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="basic_info">Basic info</string>
     <string name="full_name">Full name</string>
@@ -134,6 +134,59 @@
     <string name="por">Send us a message</string>
     <string name="futer">© 2025 Mulletproof. All rights reserved.</string>
 
+    <string name="promena_statusa">Change status</string>
+    <string name="sacuvaj_status">Save status</string>
+    <string name="trenutni_status">Current status</string>
+    <string name="dostupan_ucenje">Available for studying</string>
+    <string name="status_zauzet">Busy</string>
+    <string name="status_kafa">Available for coffee</string>
 
 
+
+    <string name="brisanje_naloga">Delete account</string>
+    <string name="odjava">Sign out</string>
+    <string name="informacije_o_korisniku">User information</string>
+    <string name="preference">User preferences</string>
+    <string name="tamna_tema">Dark theme</string>
+    <string name="podesavanja_profila">User settings</string>
+    <string name="opcije">Options</string>
+    <string name="podesavanja">Settings</string>
+    <string name="obrisi">Delete</string>
+
+    <string name="report_user">Report user</string>
+    <string name="report_reason">Choose report reason</string>
+    <string name="report_description">Additional description</string>
+    <string name="report_spam">Spam</string>
+    <string name="report_inappropriate">Inappropriate content</string>
+    <string name="report_harassment">Harassment</string>
+    <string name="report_fake_profile">Fake profile</string>
+    <string name="report_other">Other</string>
+    <string name="report_send">Send</string>
+    <string name="report_cancel">Cancel</string>
+    <string name="report_select_reason">Please select a reason</string>
+    <string name="report_success">Report sent!</string>
+    <string name="report_error">Error sending report</string>
+    <string name="report_network_error">Network error</string>
+    <string name="da">Yes</string>
+    <string name="ne">No</string>
+    <string name="potvrda_brisanja">Are you sure you want to delete your account permanently?</string>
+    <string name="potvrda_odjave">Are you sure you want to sign out?</string>
+    <string name="nalog_obrisan">Account deleted successfully</string>
+    <string name="greska_mreza">Error</string>
+
+    <string name="stat_title">Statistics</string>
+    <string name="stat_rating">Rating</string>
+    <string name="stat_meetings">Meetings</string>
+    <string name="stat_reviews">Reviews</string>
+    <string name="uredi_pref">Edit preferences</string>
+    <string name="pref">Preferences</string>
+
+    <string name="info_o_dogadjaju">Event information</string>
+
+    <string name="zaboravili_ste">Forgot your password?</string>
+    <string name="tekst_ispod">Enter your academic email and we\'ll send you a password reset link</string>
+    <string name="rate_user_title">Rate user</string>
+    <string name="rate_submit">Submit rating</string>
+    <string name="rate_success">Thanks for the rating!</string>
+    <string name="rate_error">Error sending rating</string>
 </resources>

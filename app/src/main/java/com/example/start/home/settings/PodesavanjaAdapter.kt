@@ -30,11 +30,13 @@ class PodesavanjaAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
 
-        if (position < items.size - 1) {
-            holder.itemView.setBackgroundResource(R.drawable.item_bottom_border)
-        } else {
-            holder.itemView.setBackgroundResource(android.R.color.transparent)
-        }
+        holder.itemView.setBackgroundResource(R.drawable.item_bottom_border)
+//        if (position < items.size - 1) {
+//            holder.itemView.setBackgroundResource(R.drawable.item_bottom_border)
+//        } else {
+////            holder.itemView.setBackgroundResource(android.R.color.transparent)
+//            holder.itemView.setBackgroundResource(R.drawable.item_no_border)
+//        }
 
         holder.icon.setImageResource(item.icon)
         holder.title.text = item.title
@@ -68,4 +70,6 @@ class PodesavanjaAdapter(
 data class SettingItem(val title: String,
                        val icon: Int,
                        val isSwitch: Boolean = false,
-                       var isChecked: Boolean = false)
+                       var isChecked: Boolean = false,
+
+                       val id: Int = 0)
