@@ -165,4 +165,9 @@
     <string name="stat_rating">Ocena</string>
     <string name="stat_meetings">Sastanci</string>
     <string name="stat_reviews">Recenzije</string>
+
+    <string name="rate_user_title">Oceni korisnika</string>
+    <string name="rate_submit">Pošalji ocenu</string>
+    <string name="rate_success">Hvala na oceni!</string>
+    <string name="rate_error">Greška pri slanju ocene</string>
 </resources>

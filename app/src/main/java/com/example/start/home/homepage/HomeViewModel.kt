@@ -80,6 +80,7 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
                     _events.value = response.body() ?: emptyList()
                 } else {
                     _error.value = "Greška pri učitavanju događaja: ${response.code()}"
+                    Log.e("dogadjaji", response.toString())
                 }
             } catch (e: Exception) {
                 _error.value = "Mrežna greška: ${e.message}"

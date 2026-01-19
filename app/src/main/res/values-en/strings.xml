@@ -156,4 +156,9 @@
     <string name="stat_rating">Rating</string>
     <string name="stat_meetings">Meetings</string>
     <string name="stat_reviews">Reviews</string>
+
+    <string name="rate_user_title">Rate user</string>
+    <string name="rate_submit">Submit rating</string>
+    <string name="rate_success">Thanks for the rating!</string>
+    <string name="rate_error">Error sending rating</string>
 </resources>
