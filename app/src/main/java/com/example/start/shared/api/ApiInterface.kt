@@ -217,6 +217,9 @@ interface ApiInterface {
     @GET("api/meetings/my")
     suspend fun getMyMeetings(): Response<List<MeetingListItemDto>>
 
+    @DELETE("api/meetings/{id}")
+    suspend fun deleteMeeting(@Path("id") id: String): Response<Unit>
+
     @POST("api/notifications/register-fcm-token")
     suspend fun registerFcmToken(@Body body: Map<String, String>): Response<Unit>
 

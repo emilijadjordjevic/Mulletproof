@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 
@@ -32,9 +31,7 @@ class MeetingsAdapter(
         holder.time.text = item.startsAt
         holder.location.text = item.location
 
-        holder.itemView.setOnClickListener {
-            onItemClick(item)
-        }
+        holder.itemView.setOnClickListener { onItemClick(item) }
     }
 
     override fun getItemCount() = items.size

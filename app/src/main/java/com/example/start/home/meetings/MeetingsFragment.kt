@@ -1,5 +1,6 @@
 package com.example.start.home.meetings
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -8,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -33,6 +35,19 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
     private enum class Tab { MY, PUBLIC }
     private var currentTab: Tab = Tab.MY
 
+    private lateinit var detailsLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        detailsLauncher =
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                if (result.resultCode == Activity.RESULT_OK) {
+                    if (currentTab == Tab.MY) loadMyMeetings() else loadPublicMeetings()
+                }
+            }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -41,7 +56,6 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
 
         addMeetingFab = view.findViewById(R.id.addMeetingFab)
 
-        // existing header actions
         val headerLayout = view.findViewById<View>(R.id.headerLayout)
         val meetingHistory = headerLayout.findViewById<FrameLayout>(R.id.meetingHistory)
         meetingHistory.setOnClickListener {
@@ -57,7 +71,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
             val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
                 putExtra("MEETING_ID", meeting.id)
             }
-            startActivity(intent)
+            detailsLauncher.launch(intent)
         }
 
         publicAdapter = PublicMeetingsAdapter(
@@ -67,7 +81,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
                 val intent = Intent(requireContext(), MeetingDetailsActivity::class.java).apply {
                     putExtra("MEETING_ID", m.id)
                 }
-                startActivity(intent)
+                detailsLauncher.launch(intent)
             }
         )
 
@@ -78,31 +92,28 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         tabMy.setOnClickListener { switchTab(Tab.MY) }
         tabPublic.setOnClickListener { switchTab(Tab.PUBLIC) }
 
-        // default
+        // default tab
         switchTab(Tab.MY)
 
-//        addMeetingFab.setOnClickListener {
-//            val intent = Intent(requireContext(), KreirajActivity::class.java)
-//            startActivity(intent)
-//        }
-
-
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Napuštanje aplikacije")
-                    .setMessage("Da li ste sigurni da želite da izađete? ")
-                    .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish()
-                    }
-                    .setNegativeButton("Ne", null)
-                    .show()
+        // back press confirm
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    android.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Napuštanje aplikacije")
+                        .setMessage("Da li ste sigurni da želite da izađete?")
+                        .setPositiveButton("Da") { _, _ -> requireActivity().finish() }
+                        .setNegativeButton("Ne", null)
+                        .show()
+                }
             }
-        })
+        )
     }
 
     override fun onResume() {
         super.onResume()
+        // optional: you can keep it, it won't break anything
         if (currentTab == Tab.MY) loadMyMeetings() else loadPublicMeetings()
     }
 
@@ -112,7 +123,6 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
         val tabMy = view?.findViewById<TextView>(R.id.tabMy)
         val tabPublic = view?.findViewById<TextView>(R.id.tabPublic)
 
-        // simple styles (re-use your selected drawable)
         if (tab == Tab.MY) {
             tabMy?.setBackgroundResource(R.drawable.bg_tab_selected)
             tabMy?.setTextColor(resources.getColor(android.R.color.white, null))
@@ -184,7 +194,6 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
                 val resp = RetrofitInstance.api.requestJoin(m.id, null)
                 if (resp.isSuccessful) {
                     Toast.makeText(requireContext(), "Zahtev poslat ✅", Toast.LENGTH_SHORT).show()
-                    // refresh public list (so you don't request twice)
                     loadPublicMeetings()
                 } else {
                     Toast.makeText(requireContext(), "Ne može: ${resp.code()}", Toast.LENGTH_SHORT).show()
