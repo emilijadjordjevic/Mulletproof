@@ -145,7 +145,20 @@
     <string name="status_zauzet">Zauzet</string>
     <string name="status_kafa">Dostupan za kafu</string>
 
-
-
+    <!-- Report -->
+    <string name="report_user">Prijavite korisnika</string>
+    <string name="report_reason">Izaberite razlog prijave</string>
+    <string name="report_description">Dodatni opis</string>
+    <string name="report_spam">Spam</string>
+    <string name="report_inappropriate">Neprimeren sadržaj</string>
+    <string name="report_harassment">Uznemiravanje</string>
+    <string name="report_fake_profile">Lažni profil</string>
+    <string name="report_other">Ostalo</string>
+    <string name="report_send">Pošalji</string>
+    <string name="report_cancel">Otkaži</string>
+    <string name="report_select_reason">Izaberite razlog</string>
+    <string name="report_success">Prijava poslata!</string>
+    <string name="report_error">Greška pri slanju prijave</string>
+    <string name="report_network_error">Mrežna greška</string>
 
 </resources>

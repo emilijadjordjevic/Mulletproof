@@ -132,46 +132,55 @@ class HomeProfileActivity : AppCompatActivity() {
     private fun showReportDialog(targetUserId: String) {
         val dialogView = layoutInflater.inflate(R.layout.dialog_report, null)
 
-
         val reasonsMap = mapOf(
-            "Spam" to 1,
-            "Neprimeren sadržaj" to 2,
-            "Uznemiravanje" to 3,
-            "Lažni profil" to 4,
-            "Ostalo" to 5
+            getString(R.string.report_spam) to 1,
+            getString(R.string.report_inappropriate) to 2,
+            getString(R.string.report_harassment) to 3,
+            getString(R.string.report_fake_profile) to 4,
+            getString(R.string.report_other) to 5
         )
 
         val dropdown = dialogView.findViewById<AutoCompleteTextView>(R.id.tvReasonDropdown)
+        val reasonLayout = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.reasonLayout)
+        val etDescription = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etDescription)
+
+
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, reasonsMap.keys.toList())
         dropdown.setAdapter(adapter)
 
-        dropdown.setOnItemClickListener { _, _, _, _ ->
-            dropdown.clearFocus()
-        }
-
-        val etDescription = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etDescription)
-
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setView(dialogView)
-            .setPositiveButton("Pošalji") { _, _ ->
-                val selectedReasonText = dropdown.text.toString()
-                val reasonId = reasonsMap[selectedReasonText] ?: 5 // Default na 'Other'
-                val description = etDescription.text.toString().trim()
-
-                if (selectedReasonText.isNotEmpty()) {
-                    sendReport(targetUserId, reasonId, description)
-                } else {
-                    Toast.makeText(this, "Izaberite razlog", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton("Otkaži", null)
+            .setPositiveButton(getString(R.string.report_send), null)
+            .setNegativeButton(getString(R.string.report_cancel), null)
             .create()
 
         dialog.show()
 
-        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
-        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
+        val positiveButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+        val negativeButton = dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE)
+
+        positiveButton.setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
+        negativeButton.setTextColor(ContextCompat.getColor(this, R.color.purple_figma))
         dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+
+        positiveButton.setOnClickListener {
+            val selectedReasonText = dropdown.text.toString()
+            val reasonId = reasonsMap[selectedReasonText]
+            val description = etDescription.text.toString().trim()
+
+            if (reasonId != null) {
+                reasonLayout.error = null
+                sendReport(targetUserId, reasonId, description)
+                dialog.dismiss()
+            } else {
+                reasonLayout.error = getString(R.string.report_select_reason)
+            }
+        }
+
+        dropdown.setOnItemClickListener { _, _, _, _ ->
+            reasonLayout.error = null
+            dropdown.clearFocus()
+        }
     }
 
     private fun sendReport(userId: String, reasonId: Int, description: String) {
@@ -181,20 +190,16 @@ class HomeProfileActivity : AppCompatActivity() {
                 val response = RetrofitInstance.api.reportUser(userId, request)
 
                 if (response.isSuccessful) {
-                    Toast.makeText(this@HomeProfileActivity, "Prijava poslata!", Toast.LENGTH_SHORT).show()
-
-
+                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_success), Toast.LENGTH_SHORT).show()
                     setResult(RESULT_OK)
                     finish()
-
                 } else {
-                    val errorMsg = response.errorBody()?.string()
-                    Log.e("REPORT_ERROR", "Kod: ${response.code()}, Body: $errorMsg")
-                    Toast.makeText(this@HomeProfileActivity, "Greška pri slanju prijave", Toast.LENGTH_SHORT).show()
+                    Log.e("REPORT_ERROR", "Kod: ${response.code()}")
+                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_error), Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 Log.e("REPORT_ERROR", "Greška: ${e.message}")
-                Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@HomeProfileActivity, getString(R.string.report_network_error), Toast.LENGTH_SHORT).show()
             }
         }
     }

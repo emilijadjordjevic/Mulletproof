@@ -137,6 +137,20 @@
     <string name="promena_statusa">Change status</string>
     <string name="sacuvaj_status">Save status</string>
 
+    <string name="report_user">Report user</string>
+    <string name="report_reason">Choose report reason</string>
+    <string name="report_description">Additional description</string>
+    <string name="report_spam">Spam</string>
+    <string name="report_inappropriate">Inappropriate content</string>
+    <string name="report_harassment">Harassment</string>
+    <string name="report_fake_profile">Fake profile</string>
+    <string name="report_other">Other</string>
+    <string name="report_send">Send</string>
+    <string name="report_cancel">Cancel</string>
+    <string name="report_select_reason">Please select a reason</string>
+    <string name="report_success">Report sent!</string>
+    <string name="report_error">Error sending report</string>
+    <string name="report_network_error">Network error</string>
 
 
 </resources>
