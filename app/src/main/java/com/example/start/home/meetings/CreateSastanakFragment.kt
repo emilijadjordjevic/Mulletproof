@@ -184,12 +184,12 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val categories = RetrofitInstance.api.getAllCategories()
-                val catAdapter = ArrayAdapter(requireContext(), R.layout.spinner_item_black, categories.map { it.name })
+                val catAdapter = ArrayAdapter(requireContext(), R.layout.spiner_dizajn, categories.map { it.name })
                 spCategory.adapter = catAdapter
 
                 fun fillOptionsFor(catIndex: Int) {
                     val options = categories[catIndex].options
-                    val optAdapter = ArrayAdapter(requireContext(), R.layout.spinner_item_black, options.map { it.name })
+                    val optAdapter = ArrayAdapter(requireContext(), R.layout.spiner_dizajn, options.map { it.name })
                     spOption.adapter = optAdapter
                     currentSelectedOptionId = options.firstOrNull()?.id
                 }

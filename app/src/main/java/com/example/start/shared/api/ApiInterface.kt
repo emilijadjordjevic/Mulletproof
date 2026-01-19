@@ -318,11 +318,6 @@ interface ApiInterface {
         @Path("targetUserId") targetUserId: String
     ): Response<Unit>
 
-    @POST("/api/events")
-    suspend fun createEvent(
-        @Query("userId") userId: String?,
-        @Body request: CreateEventRequest
-    ): Response<Void>
 
     @GET("api/relationships/{userId}/blocked")
     suspend fun getBlockedUsers(
@@ -340,4 +335,18 @@ interface ApiInterface {
     fun updateMyStatus(
         @Body request: UpdateStatusRequest
     ): Call<Void>
+
+    @POST("/api/events")
+    suspend fun createEvent(
+        @Query("userId") userId: String,
+        @Body request: CreateEventRequest
+    ): Response<String>
+
+    @Multipart
+    @PUT("/api/events/{id}/image")
+    suspend fun uploadEventImage(
+        @Path("id") eventId: String,
+        @Part image: MultipartBody.Part
+    ): Response<Unit>
 }
+data class EventResponse(val id: String)
