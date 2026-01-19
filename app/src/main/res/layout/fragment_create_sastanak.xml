@@ -166,7 +166,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:layout_marginTop="5dp"
-                    android:background="@drawable/edit_text_bg" />
+                    android:background="@drawable/edit_text_bg"
+                    android:popupBackground="#FFFFFF"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:overlapAnchor="false"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -181,7 +185,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:layout_marginTop="5dp"
-                    android:background="@drawable/edit_text_bg" />
+                    android:background="@drawable/edit_text_bg"
+                    android:popupBackground="#FFFFFF"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:overlapAnchor="false" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -250,7 +258,7 @@
                     app:cornerRadius="12dp" />
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="150dp" />
+                    android:layout_height="40dp" />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>
