@@ -6,8 +6,8 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
+using MulletProof.ByStudents4Students.Domain.Entities;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
-using System.IdentityModel.Tokens.Jwt;
 
 public class AuthService : IAuthService
 {
@@ -16,6 +16,7 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly IImageService _imageService;
     private readonly IFacultyUniversityService _facultyService;
+    private readonly IPasswordResetTokenRepository _passwordResetRepo;
     IMapper _mapper;
 
     public AuthService(
@@ -24,6 +25,7 @@ public class AuthService : IAuthService
         IEmailService emailService,
         IImageService imageService,
         IFacultyUniversityService facultyService,
+        IPasswordResetTokenRepository passwordResetRepo,
         IMapper mapper)
     {
         _userRepo = userRepo;
@@ -31,6 +33,7 @@ public class AuthService : IAuthService
         _emailService = emailService;
         _imageService = imageService;
         _facultyService = facultyService;
+        _passwordResetRepo = passwordResetRepo;
         _mapper = mapper;
     }
 
@@ -170,5 +173,49 @@ public class AuthService : IAuthService
         var response = await _facultyService.GetUniversityAndFaculty(domain);
 
         return response;
+    }
+
+    public async Task RequestPasswordResetAsync(string email)
+    {
+        email = email.Trim().ToLowerInvariant();
+
+        var user = await _userRepo.GetByEmailAsync(email);
+        if (user == null)
+            return;
+
+        await _passwordResetRepo.InvalidateAllForUserAsync(user.Id);
+
+        var rawToken = ResetTokenHelper.GenerateRawToken();
+        var tokenHash = ResetTokenHelper.HashToken(rawToken);
+
+        var resetToken = new PasswordResetToken
+        {
+            UserId = user.Id,
+            TokenHash = tokenHash,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(30)
+        };
+
+        await _passwordResetRepo.AddAsync(resetToken);
+
+        await _emailService.SendPasswordResetEmailAsync(user.Email, rawToken);
+    }
+
+    public async Task ResetPasswordAsync(PasswordResetConfirmDto dto)
+    {
+        var tokenHash = ResetTokenHelper.HashToken(dto.Token);
+
+        var record = await _passwordResetRepo.GetByTokenHashAsync(tokenHash)
+            ?? throw new UnauthorizedException("Invalid or expired token.");
+
+        if (record.IsUsed || record.ExpiresAt < DateTime.UtcNow)
+            throw new UnauthorizedException("Invalid or expired token.");
+
+        var user = record.User;
+
+        user.PasswordHash = PasswordHelper.HashPassword(dto.NewPassword);
+        await _userRepo.UpdateAsync(user);
+
+        record.IsUsed = true;
+        await _passwordResetRepo.UpdateAsync(record);
     }
 }

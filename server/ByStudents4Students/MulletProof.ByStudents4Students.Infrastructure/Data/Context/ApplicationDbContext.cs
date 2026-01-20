@@ -41,6 +41,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Context
         public DbSet<University> Universities { get; set; }
 
         public DbSet<UserReport> UserReports { get; set; } = null!;
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

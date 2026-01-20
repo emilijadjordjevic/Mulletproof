@@ -233,7 +233,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         }
 
         [Authorize]
-        [HttpPost("users/{userId}/report")]
+        [HttpPost("{userId}/report")]
         public async Task<IActionResult> ReportUser(Guid userId, [FromBody] ReportUserRequestDto request)
         {
             var reporterId = User.GetUserId();
