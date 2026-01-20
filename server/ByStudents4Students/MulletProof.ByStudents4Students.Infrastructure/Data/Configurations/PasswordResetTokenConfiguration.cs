@@ -8,7 +8,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<PasswordResetToken> builder)
         {
-            builder.ToTable("PasswordResetTokens");
+            builder.ToTable("password_reset_tokens");
 
             builder.HasKey(x => x.Id);
 
@@ -30,3 +30,4 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                    .IsUnique();
         }
     }
+}

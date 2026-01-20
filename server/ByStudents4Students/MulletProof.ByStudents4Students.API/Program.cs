@@ -115,6 +115,7 @@ builder.Services.AddScoped<IMeetingParticipantRepository, MeetingParticipantRepo
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IMeetingJoinRequestRepository, MeetingJoinRequestRepository>();
+builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
