@@ -98,8 +98,7 @@
         <activity
             android:name=".home.meetings.MeetingDetailsActivity"
             android:windowSoftInputMode="adjustResize"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+            android:screenOrientation="portrait" />
 
     </application>
 

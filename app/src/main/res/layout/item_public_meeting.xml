@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="14dp">
+    android:padding="14dp"
+    android:background="@color/white">
 
     <TextView
         android:id="@+id/title"
@@ -13,7 +14,8 @@
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/btnJoin"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        android:textColor="#333"/>
 
     <TextView
         android:id="@+id/time"
@@ -21,7 +23,8 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="@id/title"
         app:layout_constraintTop_toBottomOf="@id/title"
-        app:layout_constraintEnd_toEndOf="@id/title"/>
+        app:layout_constraintEnd_toEndOf="@id/title"
+        android:textColor="#333"/>
 
     <TextView
         android:id="@+id/location"
@@ -29,7 +32,8 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="@id/title"
         app:layout_constraintTop_toBottomOf="@id/time"
-        app:layout_constraintEnd_toEndOf="@id/title"/>
+        app:layout_constraintEnd_toEndOf="@id/title"
+        android:textColor="#333"/>
 
     <TextView
         android:id="@+id/capacity"
@@ -37,13 +41,14 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="@id/title"
         app:layout_constraintTop_toBottomOf="@id/location"
-        app:layout_constraintEnd_toEndOf="@id/title"/>
+        app:layout_constraintEnd_toEndOf="@id/title"
+        android:textColor="#333"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnJoin"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Prijavi se"
+        android:text="@string/prijavi_se"
         app:backgroundTint="@color/purple_figma"
         app:tint="@android:color/white"
         app:cornerRadius="14dp"

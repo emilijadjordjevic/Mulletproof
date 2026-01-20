@@ -190,6 +190,29 @@
 
     <string name="info_o_dogadjaju">Informacije o događaju</string>
 
+    <string name="naslovv">Naslov</string>
+    <string name="datumm">Datum</string>
+    <string name="vremee">Vreme</string>
+    <string name="loc">Lokacija</string>
+    <string name="javnisas">Javni sastanak</string>
+    <string name="sacuvaj_izmene">Sačuvaj izmene</string>
+    <string name="zahtev">Zahtevi za pridruživanje</string>
+    <string name="organizator">Organizator</string>
+    <string name="datum_i_vreme">Datum i vreme</string>
+    <string name="prijavi_se">Prijavi se</string>
+    <string name="moji">Moji</string>
+    <string name="javni">Javni</string>
+    <string name="nema_sastanaka">Nema zakazanih sastanaka</string>
+    <string name="informacije">Informacije</string>
+    <string name="chat">Ćaskanje</string>
+    <string name="detalji">Detalji</string>
+
+    <string name="istorija_sastanaka">Istorija sastanaka</string>
+    <string name="nema_zavrsenih">Nema završenih sastanaka</string>
+
+
+
+
 
     <string name="zaboravili_ste">Zaboravili ste lozinku?</string>
     <string name="tekst_ispod">Unesite svoj akademski email i poslaćemo vam link za resetovanje lozinke</string>

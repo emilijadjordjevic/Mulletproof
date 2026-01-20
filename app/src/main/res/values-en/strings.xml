@@ -189,4 +189,23 @@
     <string name="rate_submit">Submit rating</string>
     <string name="rate_success">Thanks for the rating!</string>
     <string name="rate_error">Error sending rating</string>
+
+    <string name="naslovv">Title</string>
+    <string name="datumm">Date</string>
+    <string name="vremee">Time</string>
+    <string name="loc">Location</string>
+    <string name="javnisas">Public event</string>
+    <string name="sacuvaj_izmene">Save changes</string>
+    <string name="zahtev">Joining requests</string>
+    <string name="organizator">Organizer</string>
+    <string name="datum_i_vreme">Date and time</string>
+    <string name="prijavi_se">Sign in</string>
+    <string name="moji">My</string>
+    <string name="javni">Public</string>
+    <string name="nema_sastanaka">No meetings scheduled</string>
+    <string name="informacije">Information</string>
+    <string name="chat">Chat</string>
+    <string name="detalji">Details</string>
+
+    <string name="istorija_sastanaka">Meeting history</string>
 </resources>
