@@ -266,20 +266,21 @@ interface ApiInterface {
     @GET("api/meetings/my/past")
     suspend fun getMyPastMeetings(): Response<List<MeetingListItemDto>>
 
+    @Headers("Content-Type: application/json")
     @POST("api/meetings/{meetingId}/join-requests")
     suspend fun requestJoin(
         @Path("meetingId") meetingId: String,
-        @Body message: String? = null
+        @Body message: String
     ): Response<String>
 
     @GET("api/meetings/{meetingId}/join-requests/pending")
     suspend fun getPendingJoinRequests(@Path("meetingId") meetingId: String): Response<List<PendingJoinRequestDto>>
 
     @POST("api/meetings/join-requests/{requestId}/approve")
-    suspend fun approveJoinRequest(@Path("requestId") requestId: String)
+    suspend fun approveJoinRequest(@Path("requestId") requestId: String): Response<Unit>
 
     @POST("api/meetings/join-requests/{requestId}/decline")
-    suspend fun declineJoinRequest(@Path("requestId") requestId: String)
+    suspend fun declineJoinRequest(@Path("requestId") requestId: String): Response<Unit>
 
     // brisanje usera
     @DELETE("api/users/{id}")
