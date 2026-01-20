@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
 object AppRealtime {
 
     private var hub: ChatHubManager? = null
@@ -28,7 +29,10 @@ object AppRealtime {
     val notifs = _notifs.asSharedFlow()
 
     fun start(context: Context) {
-        if (hub != null) return
+        if (hub != null) {
+            Log.d("AppRealtime", "SignalR already connected")
+            return
+        }
 
         val appCtx = context.applicationContext
         val session = SessionManager(appCtx)
@@ -46,9 +50,13 @@ object AppRealtime {
                     },
                     onInvite = { invite ->
                         _invites.tryEmit(invite)
+                    },
+                    onNotification = { notif ->  // ADD THIS
+                        _notifs.tryEmit(notif)
+                        Log.d("AppRealtime", "Notification received via SignalR: ${notif.title}")
                     }
                 )
-                Log.d("AppRealtime", "SignalR connected")
+                Log.d("AppRealtime", "SignalR connected successfully")
             } catch (e: Exception) {
                 Log.e("AppRealtime", "SignalR connect failed", e)
                 hub = null
@@ -62,6 +70,7 @@ object AppRealtime {
 
     fun emitNotif(n: NotificationDto) {
         _notifs.tryEmit(n)
+        Log.d("AppRealtime", "Notification emitted: ${n.title}")
     }
 
     fun getHub(): ChatHubManager? = hub
@@ -69,5 +78,6 @@ object AppRealtime {
     fun stop() {
         hub?.disconnect()
         hub = null
+        Log.d("AppRealtime", "SignalR disconnected")
     }
 }

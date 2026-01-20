@@ -9,9 +9,10 @@ plugins {
 }
 android {
     namespace = "com.example.start"
-    compileSdk {
-        version = release(36)
-    }
+//    compileSdk {
+//        version = release(36)
+//    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.start"
