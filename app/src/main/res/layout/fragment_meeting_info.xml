@@ -18,7 +18,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="24dp"
+            android:background="@color/white">
 
             <TextView
                 android:id="@+id/tvInfoTitle"
@@ -51,7 +52,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Datum i vreme"
+                        android:text="@string/datum_i_vreme"
                         android:textColor="#888888"
                         android:textSize="14sp" />
 
@@ -87,7 +88,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Lokacija"
+                        android:text="@string/loc"
                         android:textColor="#888888"
                         android:textSize="14sp" />
 
@@ -124,7 +125,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Organizator"
+                        android:text="@string/organizator"
                         android:textColor="#888888"
                         android:textSize="14sp" />
 

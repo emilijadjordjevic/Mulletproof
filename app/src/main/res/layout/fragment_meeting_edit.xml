@@ -4,11 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="20dp"
+    android:clipToPadding="false"
     android:background="#F5F3FF">
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="30dp"
         android:layout_marginHorizontal="12dp"
         app:cardCornerRadius="20dp">
 
@@ -16,18 +18,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="20dp"
+            android:background="@color/white">
 
             <TextView
-                android:text="Naslov"
+                android:text="@string/naslovv"
+                android:textColor="#333"
                 style="@style/LabelStyle" />
 
             <EditText
                 android:id="@+id/etTitle"
+                android:textColor="#333"
                 android:hint="Projektni sastanak - PMF"
                 style="@style/EditTextRounded" />
 
-            <!-- ✅ Date / Time (novo) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -43,13 +47,15 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:text="Datum"
+                        android:text="@string/datumm"
+                        android:textColor="#333"
                         style="@style/LabelStyle" />
 
                     <EditText
                         android:id="@+id/etDate"
                         style="@style/EditTextRounded"
                         android:hint="YYYY-MM-DD"
+                        android:textColor="#333"
                         android:focusable="false"
                         android:clickable="true"
                         android:cursorVisible="false" />
@@ -62,11 +68,13 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:text="Vreme"
-                        style="@style/LabelStyle" />
+                        android:text="@string/vremee"
+                        style="@style/LabelStyle"
+                        android:textColor="#333"/>
 
                     <EditText
                         android:id="@+id/etTime"
+                        android:textColor="#333"
                         style="@style/EditTextRounded"
                         android:hint="HH:MM"
                         android:focusable="false"
@@ -76,32 +84,38 @@
             </LinearLayout>
 
             <TextView
-                android:text="Lokacija"
+                android:text="@string/loc"
                 style="@style/LabelStyle"
-                android:layout_marginTop="16dp" />
+                android:layout_marginTop="16dp"
+                android:textColor="#333"/>
 
             <EditText
                 android:id="@+id/etLocation"
                 android:hint="Svečana sala, PMF Kragujevac"
-                style="@style/EditTextRounded" />
+                style="@style/EditTextRounded"
+                android:textColor="#333"/>
 
             <TextView
                 android:text="Opis"
                 style="@style/LabelStyle"
-                android:layout_marginTop="16dp" />
+                android:layout_marginTop="16dp"
+                android:textColor="#333"/>
 
             <EditText
                 android:id="@+id/etDescription"
                 android:layout_height="120dp"
                 android:gravity="top"
-                style="@style/EditTextRounded" />
+                style="@style/EditTextRounded"
+                android:textColor="#333"/>
 
             <CheckBox
                 android:id="@+id/cbPublic"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Javni sastanak" />
+                android:text="@string/javnisas"
+                android:textColor="#333"
+                android:buttonTint="@color/purple_figma"/>
 
             <Button
                 android:id="@+id/btnSave"
@@ -109,31 +123,24 @@
                 android:layout_height="55dp"
                 android:layout_marginTop="16dp"
                 android:backgroundTint="@color/purple_figma"
-                android:text="Sačuvaj izmene"
+                android:text="@string/sacuvaj_izmene"
                 android:textColor="@color/white"
                 android:textAllCaps="false"
                 app:cornerRadius="15dp" />
 
-<!--            <com.google.android.material.button.MaterialButton-->
-<!--                android:id="@+id/btnPendingRequests"-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:text="Zahtevi za pridruživanje"-->
-<!--                android:layout_marginTop="12dp"-->
-<!--                app:backgroundTint="@color/purple_figma"-->
-<!--                app:tint="@android:color/white"-->
-<!--                app:cornerRadius="14dp" />-->
 
             <Button
                 android:id="@+id/btnPendingRequests"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
-                android:text="Zahtevi za pridruživanje"
+                android:text="@string/zahtev"
                 android:layout_marginTop="12dp"
                 android:backgroundTint="@color/purple_figma"
                 android:textColor="@color/white"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                app:cornerRadius="15dp"/>
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>
+
 </ScrollView>
