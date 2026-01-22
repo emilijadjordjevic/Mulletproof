@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260118230606_InitialCreate")]
+    [Migration("20260122004020_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -557,6 +557,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsPublic")
                         .HasColumnType("boolean");
 
@@ -567,6 +570,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
                     b.Property<int?>("MaxParticipants")
                         .HasColumnType("integer");
+
+                    b.Property<string>("OnlineMeetingUrl")
+                        .HasColumnType("text");
 
                     b.Property<Guid>("OrganizerId")
                         .HasColumnType("uuid");
@@ -618,6 +624,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("InvitedUserId");
 
                     b.HasIndex("MeetingId", "InvitedUserId")
                         .IsUnique();
@@ -1325,7 +1335,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                            CreatedAt = new DateTime(2026, 1, 18, 23, 6, 5, 825, DateTimeKind.Utc).AddTicks(9996),
+                            CreatedAt = new DateTime(2026, 1, 22, 0, 40, 19, 816, DateTimeKind.Utc).AddTicks(7200),
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1339,7 +1349,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-                            CreatedAt = new DateTime(2026, 1, 18, 23, 6, 5, 826, DateTimeKind.Utc).AddTicks(15),
+                            CreatedAt = new DateTime(2026, 1, 22, 0, 40, 19, 816, DateTimeKind.Utc).AddTicks(7227),
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1353,7 +1363,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-                            CreatedAt = new DateTime(2026, 1, 18, 23, 6, 5, 826, DateTimeKind.Utc).AddTicks(22),
+                            CreatedAt = new DateTime(2026, 1, 22, 0, 40, 19, 816, DateTimeKind.Utc).AddTicks(7240),
                             Email = "20-2019@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1367,7 +1377,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
-                            CreatedAt = new DateTime(2026, 1, 18, 23, 6, 5, 826, DateTimeKind.Utc).AddTicks(48),
+                            CreatedAt = new DateTime(2026, 1, 22, 0, 40, 19, 816, DateTimeKind.Utc).AddTicks(7250),
                             Email = "12-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1381,7 +1391,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
-                            CreatedAt = new DateTime(2026, 1, 18, 23, 6, 5, 826, DateTimeKind.Utc).AddTicks(56),
+                            CreatedAt = new DateTime(2026, 1, 22, 0, 40, 19, 816, DateTimeKind.Utc).AddTicks(7260),
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1603,11 +1613,27 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingInvitation", b =>
                 {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "InvitedByUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "InvitedUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", "Meeting")
                         .WithMany()
                         .HasForeignKey("MeetingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("InvitedByUser");
+
+                    b.Navigation("InvitedUser");
 
                     b.Navigation("Meeting");
                 });

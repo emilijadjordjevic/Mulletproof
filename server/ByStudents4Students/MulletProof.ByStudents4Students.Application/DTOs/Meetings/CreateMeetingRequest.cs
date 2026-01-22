@@ -7,6 +7,9 @@
         string? Description,
         bool IsPublic,
         int ActivityTypeOptionId,
-        List<Guid>? InvitedUserIds 
+        List<Guid>? InvitedUserIds,
+        int? MaxParticipants,
+        bool IsOnline,
+        string? OnlineMeetingUrl
     );
 }

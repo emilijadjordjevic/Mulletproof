@@ -47,6 +47,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
         {
             return _context.MeetingInvitations
                 .AsNoTracking()
+                .Include(i => i.InvitedUser)
                 .Where(i => i.MeetingId == meetingId && i.Status == MeetingInviteStatus.Pending)
                 .OrderByDescending(i => i.CreatedAt)
                 .ToListAsync(ct);
