@@ -69,5 +69,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
 
             return Ok(new { message = "FCM token unregistered successfully" });
         }
+
+        [HttpGet("unread-count")]
+        public async Task<ActionResult<object>> GetUnreadCount(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            var count = await _service.GetUnreadCountAsync(userId, ct);
+            return Ok(new { count, hasUnread = count > 0 });
+        }
     }
 }

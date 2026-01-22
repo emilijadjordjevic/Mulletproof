@@ -164,6 +164,28 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 
             await _requests.SaveChangesAsync(ct);
 
+            var meeting = await _meetings.GetByIdAsync(req.MeetingId, ct)
+                ?? throw new KeyNotFoundException("Meeting not found.");
+
+            var notif = new UserNotification
+            {
+                Id = Guid.NewGuid(),
+                UserId = req.RequesterUserId,
+                Type = NotificationType.MeetingJoinRequestDeclined,
+                Title = "Odbijeno",
+                Body = $"Odbijen ti je zahtev za: {meeting.Title}",
+                IsRead = false,
+                CreatedAt = DateTimeOffset.UtcNow,
+                MeetingId = meeting.Id
+            };
+
+            await _notifs.AddAsync(notif, ct);
+            await _notifs.SaveChangesAsync(ct);
+
+            await _realtime.NotifyNotificationAsync(
+                req.RequesterUserId,
+                new NotificationDto(notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                    notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId),  ct);
         }
 
         public async Task<List<(Guid RequestId, Guid RequesterUserId, string? Message, DateTimeOffset CreatedAt)>> GetPendingAsync(Guid meetingId, CancellationToken ct)
