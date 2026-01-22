@@ -1,6 +1,7 @@
 package com.example.start.shared.api
 
 import com.example.start.CreateEventRequest
+import com.example.start.PasswordResetRequest
 import com.example.start.StatusResponse
 import com.example.start.UpdateStatusRequest
 import com.example.start.shared.data_classes.responses.ApiResponse
@@ -375,5 +376,15 @@ interface ApiInterface {
 
     @GET("api/users/{userId}/meetings")
     suspend fun getUserMeetingsCount(@Path("userId") userId: String): Response<MeetingsCountResponse>
+
+    @Multipart
+    @POST("/api/profile-images/validate")
+    fun validateImage(
+        @Part file: MultipartBody.Part
+    ): Call<Unit>
+
+    @POST("api/auth/password-reset/request")
+    fun requestPasswordReset(@Body request: PasswordResetRequest): Call<Void>
+
 }
 data class EventResponse(val id: String)
