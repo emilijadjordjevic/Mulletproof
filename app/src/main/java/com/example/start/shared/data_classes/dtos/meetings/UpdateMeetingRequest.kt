@@ -6,5 +6,8 @@ data class UpdateMeetingRequest(
     val location: String,
     val description: String?,
     val isPublic: Boolean,
-    val activityTypeOptionId: Int
+    val activityTypeOptionId: Int,
+    val maxParticipants: Int?,
+    val isOnline: Boolean,
+    val onlineMeetingUrl: String?
 )

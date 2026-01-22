@@ -246,6 +246,50 @@
                     android:buttonTint="@color/purple_figma"
                     android:textColor="#333"/>
 
+                <CheckBox
+                    android:id="@+id/cbOnline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Online sastanak"
+                    android:buttonTint="@color/purple_figma"
+                    android:textColor="#333"/>
+
+                <EditText
+                    android:id="@+id/etOnlineUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/edit_text_bg"
+                    android:hint="https://meet.google.com/..."
+                    android:paddingStart="12dp"
+                    android:inputType="textUri"
+                    android:textColor="#111111"
+                    android:textColorHint="#888888"
+                    android:textSize="16sp"
+                    android:visibility="gone"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:text="Maksimalan broj učesnika (opciono)"
+                    android:textStyle="bold"
+                    android:textColor="#333"/>
+
+                <EditText
+                    android:id="@+id/etMaxParticipants"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/edit_text_bg"
+                    android:hint="Npr. 10"
+                    android:paddingStart="12dp"
+                    android:inputType="number"
+                    android:textColor="#111111"
+                    android:textColorHint="#888888"
+                    android:textSize="16sp"/>
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnKreiraj"
                     android:layout_width="match_parent"

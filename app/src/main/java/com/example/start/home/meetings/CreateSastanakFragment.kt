@@ -33,8 +33,8 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
     private var currentSelectedOptionId: Int? = null
     private val selectedUsers = linkedMapOf<String, UserProfileDto>()
 
-    private var pickedDateIso: String? = null   // "YYYY-MM-DD"
-    private var pickedTimeIso: String? = null   // "HH:mm"
+    private var pickedDateIso: String? = null
+    private var pickedTimeIso: String? = null
 
     private var searchJob: Job? = null
 
@@ -42,14 +42,28 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Inicijalizacija View-ova preko prosleđenog 'view' parametra
         val etNaslov = view.findViewById<EditText>(R.id.etNaslov)
         val etDatum = view.findViewById<EditText>(R.id.etDatum)
         val etVreme = view.findViewById<EditText>(R.id.etVreme)
         val etLokacija = view.findViewById<EditText>(R.id.etLokacija)
         val etOpis = view.findViewById<EditText>(R.id.etOpis)
         val cbJavni = view.findViewById<CheckBox>(R.id.cbJavni)
+        val cbOnline = view.findViewById<CheckBox>(R.id.cbOnline)
+        val etOnlineUrl = view.findViewById<EditText>(R.id.etOnlineUrl)
+        val etMaxParticipants = view.findViewById<EditText>(R.id.etMaxParticipants)
         val btnKreiraj = view.findViewById<Button>(R.id.btnKreiraj)
+
+        // Toggle URL field visibility based on online checkbox
+        cbOnline.setOnCheckedChangeListener { _, isChecked ->
+            etOnlineUrl.visibility = if (isChecked) View.VISIBLE else View.GONE
+            if (!isChecked) {
+                etOnlineUrl.setText("")
+                etLokacija.isEnabled = true
+            } else {
+                etLokacija.isEnabled = true // Keep enabled for online location description
+            }
+        }
+
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
             val imeInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
             val isKeyboardVisible = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
@@ -68,7 +82,6 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             insets
         }
 
-        // Pozivanje setup funkcija
         setupCategoryOptionDropdowns(view)
         setupParticipantsSearch(view)
         setupDateTimePickers(etDatum, etVreme)
@@ -78,11 +91,25 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             val location = etLokacija.text.toString().trim()
             val description = etOpis.text.toString().trim().ifBlank { null }
             val isPublic = cbJavni.isChecked
+            val isOnline = cbOnline.isChecked
+            val onlineUrl = etOnlineUrl.text.toString().trim().ifBlank { null }
+            val maxParticipantsStr = etMaxParticipants.text.toString().trim()
+            val maxParticipants = if (maxParticipantsStr.isNotBlank()) maxParticipantsStr.toIntOrNull() else null
 
             if (title.isBlank()) { etNaslov.error = "Naslov je obavezan"; return@setOnClickListener }
             if (location.isBlank()) { etLokacija.error = "Lokacija je obavezna"; return@setOnClickListener }
             if (etDatum.text.isBlank()) { etDatum.error = "Datum je obavezan"; return@setOnClickListener }
             if (etVreme.text.isBlank()) { etVreme.error = "Vreme je obavezno"; return@setOnClickListener }
+
+            if (isOnline && onlineUrl.isNullOrBlank()) {
+                etOnlineUrl.error = "URL je obavezan za online sastanak"
+                return@setOnClickListener
+            }
+
+            if (maxParticipants != null && maxParticipants < 2) {
+                etMaxParticipants.error = "Minimum 2 učesnika"
+                return@setOnClickListener
+            }
 
             val selectedOptionId = currentSelectedOptionId ?: run {
                 Toast.makeText(requireContext(), "Izaberi tip aktivnosti", Toast.LENGTH_SHORT).show()
@@ -101,7 +128,10 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                 description = description,
                 isPublic = isPublic,
                 activityTypeOptionId = selectedOptionId,
-                invitedUserIds = invitedIds
+                invitedUserIds = invitedIds,
+                maxParticipants = maxParticipants,
+                isOnline = isOnline,
+                onlineMeetingUrl = onlineUrl
             )
 
             viewLifecycleOwner.lifecycleScope.launch {
@@ -111,10 +141,11 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                         Toast.makeText(requireContext(), "Sastanak kreiran!", Toast.LENGTH_SHORT).show()
                         requireActivity().finish()
                     } else {
-                        Toast.makeText(requireContext(), "Greška: ${resp.code()}", Toast.LENGTH_LONG).show()
+                        val errorBody = resp.errorBody()?.string()
+                        Toast.makeText(requireContext(), "Greška: ${resp.code()}\n$errorBody", Toast.LENGTH_LONG).show()
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(requireContext(), "Mrežna greška", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Mrežna greška: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }

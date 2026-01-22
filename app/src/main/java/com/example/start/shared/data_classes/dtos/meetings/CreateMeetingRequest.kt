@@ -7,5 +7,8 @@ data class CreateMeetingRequest(
     val description: String?,
     val isPublic: Boolean,
     val activityTypeOptionId: Int,
-    val invitedUserIds: List<String>
+    val invitedUserIds: List<String>,
+    val maxParticipants: Int?,
+    val isOnline: Boolean,
+    val onlineMeetingUrl: String?
 )
