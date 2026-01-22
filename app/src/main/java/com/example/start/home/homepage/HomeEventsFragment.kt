@@ -33,7 +33,7 @@ class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
 
 
         eventAdapter = EventAdapter(emptyList()) { event ->
-            // TODO: Prikaži događaj
+            // TODO: Prikaz dogadjaja
 
             Toast.makeText(context, "Kliknuto na: ${event.title}", Toast.LENGTH_SHORT).show()
         }

@@ -186,6 +186,22 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+    fun fetchEvents() {
+        viewModelScope.launch {
+            try {
+                val response = repo.getAllEvents()
+                if (response.isSuccessful) {
+                    _searchEvents.value = response.body() ?: emptyList()
+                } else {
+                    _error.value = "Greška pri učitavanju događaja: ${response.code()}"
+                    Log.e("dogadjaji", response.toString())
+                }
+            } catch (e: Exception) {
+                _error.value = "Mrežna greška: ${e.message}"
+            }
+        }
+    }
+
     // todo
 //    fun performEventSearch(city: String?, startDate: Long?, endDate: Long?) {
 //        viewModelScope.launch {
@@ -202,6 +218,7 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
 //            }
 //        }
 //    }
+
 
 }
 
