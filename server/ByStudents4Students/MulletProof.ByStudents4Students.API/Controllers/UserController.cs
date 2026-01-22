@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs;
 using MulletProof.ByStudents4Students.Application.DTOs.Category;
+using MulletProof.ByStudents4Students.Application.DTOs.Location;
 using MulletProof.ByStudents4Students.Application.DTOs.University;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
@@ -19,13 +20,15 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         private readonly IStudySelectionService _studySelection;
         private readonly IUserRecommendationService _userRecommendationService;
         private readonly IUserReportService _userReportService;
+        private readonly IUserLocationService _location;
 
-        public UserController(IUserService userService, IStudySelectionService studySelectionService, IUserRecommendationService userRecommendationService, IUserReportService userReportService)
+        public UserController(IUserService userService, IStudySelectionService studySelectionService, IUserRecommendationService userRecommendationService, IUserReportService userReportService, IUserLocationService location)
         {
             _userService = userService;
             _studySelection = studySelectionService;
             _userRecommendationService = userRecommendationService;
             _userReportService = userReportService;
+            _location = location;
         }
         
         [Authorize]
@@ -245,6 +248,45 @@ namespace MulletProof.ByStudents4Students.API.Controllers
                 request.Description);
 
             return Ok();
+        }
+
+        [Authorize]
+        [HttpPut("me/location")]
+        public async Task<IActionResult> UpdateMyLocation([FromBody] UpdateMyLocationRequest req, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _location.UpdateMyLocationAsync(userId, req, ct);
+            return NoContent();
+        }
+
+        [Authorize]
+        [HttpDelete("me/location")]
+        public async Task<IActionResult> ClearMyLocation(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _location.ClearMyLocationAsync(userId, ct);
+            return NoContent();
+        }
+
+        [Authorize]
+        [HttpGet("nearby")]
+        public async Task<ActionResult<List<NearbyUserDto>>> Nearby(
+            [FromQuery] double radiusMeters = 3000,
+            [FromQuery] int limit = 50,
+            CancellationToken ct = default)
+        {
+            var userId = User.GetUserId();
+            var items = await _location.GetNearbyAsync(userId, radiusMeters, limit, ct);
+            return Ok(items);
+        }
+
+        [Authorize]
+        [HttpGet("me/location")]
+        public async Task<ActionResult<MyLocationDto>> GetMyLocation(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            var dto = await _location.GetMyLocationAsync(userId, ct);
+            return Ok(dto);
         }
     }
 }

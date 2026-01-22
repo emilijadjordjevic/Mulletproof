@@ -23,19 +23,14 @@ using MulletProof.ByStudents4Students.Application.Services.Meetings;
 using MulletProof.ByStudents4Students.Application.Services.Notifications;
 using MulletProof.ByStudents4Students.Common.Config;
 using MulletProof.ByStudents4Students.Common.Registry;
+using MulletProof.ByStudents4Students.Infrastructure;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats;
-using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
-using MulletProof.ByStudents4Students.Application.Services.Chats;
-using MullerProof.ByStudents4Students.Hubs.Service;
-using MulletProof.ByStudents4Students.Common.Registry;
-using MullerProof.ByStudents4Students.Hubs.Hubs;
-using MulletProof.ByStudents4Students.Infrastructure;
+using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Firebase;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Geo;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notifications;
-using MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.ExternalSystems.Firebase;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -117,6 +112,7 @@ builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IMeetingJoinRequestRepository, MeetingJoinRequestRepository>();
 builder.Services.AddScoped<IFcmPushNotificationsService, FcmPushNotificationService>();
+builder.Services.AddScoped<IUserLocationService, UserLocationService>();
 
 builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
@@ -219,7 +215,7 @@ using (var scope = app.Services.CreateScope())
 
 //if (app.Environment.IsDevelopment())
 //{
-//    //app.UseDeveloperExceptionPage();
+//    app.UseDeveloperExceptionPage();
 //    app.UseSwagger();
 //    app.UseSwaggerUI();
 //}

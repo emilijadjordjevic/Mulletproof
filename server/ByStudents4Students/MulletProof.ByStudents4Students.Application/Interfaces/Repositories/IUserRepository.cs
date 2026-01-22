@@ -2,6 +2,8 @@ using MulletProof.ByStudents4Students.Domain.Entities.Category;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Domain.Entities.Users.Enum;
+using MulletProof.ByStudents4Students.Application.DTOs.Location;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
 {
@@ -28,5 +30,18 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task<string?> GetFullNameByIdAsync(Guid userId, CancellationToken ct);
         Task<UserStatusDto> GetStatusAsync(Guid userId);
         Task ChangeStatusAsync(Guid userId, UserStatus newStatus);
+
+        Task UpdateLocationAsync(Guid userId, double lat, double lon, double? accuracyMeters, UserLocationSource source, bool isVisible, CancellationToken ct);
+        Task ClearLocationAsync(Guid userId, CancellationToken ct);
+
+        Task<List<(User user, double distanceMeters)>> GetNearbyAsync(
+            Guid currentUserId,
+            double lat,
+            double lon,
+            double radiusMeters,
+            int limit,
+            CancellationToken ct = default);
+
+        Task<MyLocationDto?> GetMyLocationAsync(Guid userId, CancellationToken ct = default);
     }
 }

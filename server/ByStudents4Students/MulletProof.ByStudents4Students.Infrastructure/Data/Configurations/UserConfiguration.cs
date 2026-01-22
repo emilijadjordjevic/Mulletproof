@@ -72,6 +72,21 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 .HasForeignKey(uo => uo.UserId) 
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.Property(u => u.Latitude).IsRequired(false);
+            builder.Property(u => u.Longitude).IsRequired(false);
+            builder.Property(u => u.LocationAccuracyMeters).IsRequired(false);
+
+            builder.Property(u => u.LocationSource)
+                .HasConversion<int>()
+                .IsRequired(false);
+
+            builder.Property(u => u.LocationUpdatedAt)
+                .IsRequired(false);
+
+            builder.Property(u => u.IsLocationVisible)
+                .IsRequired()
+                .HasDefaultValue(false);
+
             var pmfKgFacultyId = Guid.Parse("11111111-1111-1111-1111-111111111111");
             var infProgId = Guid.Parse("7280D630-EA3B-487A-8FCC-F119FB9B5E89");
 

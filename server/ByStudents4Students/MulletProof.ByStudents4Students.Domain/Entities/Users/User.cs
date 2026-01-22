@@ -1,4 +1,5 @@
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
+using MulletProof.ByStudents4Students.Domain.Entities.Users.Enum;
 
 namespace MulletProof.ByStudents4Students.Domain.Entities.Users
 {
@@ -36,5 +37,12 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Users
         public UserStatus Status { get; set; }
         public DateTime? StatusUpdatedAt { get; set; }
 
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+        public double? LocationAccuracyMeters { get; set; }
+        public UserLocationSource? LocationSource { get; set; }
+        public DateTimeOffset? LocationUpdatedAt { get; set; }
+
+        public bool IsLocationVisible { get; set; } = false;
     }
 }

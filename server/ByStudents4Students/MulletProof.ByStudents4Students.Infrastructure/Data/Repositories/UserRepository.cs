@@ -1,14 +1,12 @@
-using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
-using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
-using MulletProof.ByStudents4Students.Domain.Entities.Users;
-using MulletProof.ByStudents4Students.Domain.Entities.Category;
-using Microsoft.EntityFrameworkCore;
+using MulletProof.ByStudents4Students.Application.DTOs.Location;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Domain.Entities.Category;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 // using MulletProof.ByStudents4Students.Domain.Entities.User;
+using MulletProof.ByStudents4Students.Domain.Entities.Users.Enum;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
@@ -101,7 +99,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             catch (Exception ex)
             {
                 Console.WriteLine(ex);
-                throw; 
+                throw;
             }
         }
 
@@ -177,7 +175,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Include(u => u.StudyProgram)
                 .Include(u => u.StudyYear)
                 .FirstOrDefaultAsync(u => u.Id == id);
-            
+
         }
 
         public async Task ReplaceUserOptionsAsync(Guid userId, List<int> optionIds)
@@ -322,6 +320,101 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 throw new NotFoundException("User not found");
 
             return result;
+        }
+
+        public async Task UpdateLocationAsync(Guid userId, double lat, double lon, double? accuracyMeters, UserLocationSource source, bool isVisible, CancellationToken ct)
+        {
+            if (lat is < -90 or > 90) throw new BadRequestException("Invalid latitude.");
+            if (lon is < -180 or > 180) throw new BadRequestException("Invalid longitude.");
+
+            var affected = await _context.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.Latitude, lat)
+                    .SetProperty(u => u.Longitude, lon)
+                    .SetProperty(u => u.LocationAccuracyMeters, accuracyMeters)
+                    .SetProperty(u => u.LocationSource, source)
+                    .SetProperty(u => u.IsLocationVisible, isVisible)
+                    .SetProperty(u => u.LocationUpdatedAt, DateTimeOffset.UtcNow), ct);
+
+            if (affected == 0) throw new NotFoundException("User not found");
+        }
+
+        public async Task ClearLocationAsync(Guid userId, CancellationToken ct)
+        {
+            var affected = await _context.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.Latitude, (double?)null)
+                    .SetProperty(u => u.Longitude, (double?)null)
+                    .SetProperty(u => u.LocationAccuracyMeters, (double?)null)
+                    .SetProperty(u => u.LocationSource, (UserLocationSource?)null)
+                    .SetProperty(u => u.LocationUpdatedAt, DateTimeOffset.UtcNow), ct);
+
+            if (affected == 0) throw new NotFoundException("User not found");
+        }
+
+        public async Task<List<(User user, double distanceMeters)>> GetNearbyAsync(
+            Guid currentUserId,
+            double lat,
+            double lon,
+            double radiusMeters,
+            int limit,
+            CancellationToken ct)
+        {
+            if (lat is < -90 or > 90) throw new BadRequestException("Invalid latitude.");
+            if (lon is < -180 or > 180) throw new BadRequestException("Invalid longitude.");
+
+            radiusMeters = Math.Clamp(radiusMeters, 50, 50_000);
+            limit = Math.Clamp(limit, 1, 100);
+
+            const double R = 6371000.0;
+            var latRad = lat * (Math.PI / 180.0);
+            var lonRad = lon * (Math.PI / 180.0);
+
+            var blockedUserIds = _context.UserRelationships
+                .Where(r => (r.SourceUserId == currentUserId || r.TargetUserId == currentUserId)
+                            && r.Type == UserRelationshipType.Blocked)
+                .Select(r => r.SourceUserId == currentUserId ? r.TargetUserId : r.SourceUserId);
+
+            var rows = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id != currentUserId)
+                .Where(u => u.IsLocationVisible)
+                .Where(u => u.Latitude != null && u.Longitude != null)
+                .Where(u => !blockedUserIds.Contains(u.Id))
+                .Select(u => new
+                {
+                    User = u,
+                    Dist =
+                        2.0 * R * Math.Asin(Math.Sqrt(
+                            Math.Pow(Math.Sin(((u.Latitude!.Value * (Math.PI / 180.0)) - latRad) / 2.0), 2.0) +
+                            Math.Cos(latRad) * Math.Cos(u.Latitude!.Value * (Math.PI / 180.0)) *
+                            Math.Pow(Math.Sin(((u.Longitude!.Value * (Math.PI / 180.0)) - lonRad) / 2.0), 2.0)
+                        ))
+                })
+                .Where(x => x.Dist <= radiusMeters)
+                .OrderBy(x => x.Dist)
+                .Take(limit)
+                .ToListAsync(ct);
+
+            return rows.Select(x => (x.User, x.Dist)).ToList();
+        }
+
+        public async Task<MyLocationDto?> GetMyLocationAsync(Guid userId, CancellationToken ct)
+        {
+            return await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => new MyLocationDto(
+                    u.Latitude,
+                    u.Longitude,
+                    u.LocationAccuracyMeters,
+                    u.LocationSource != null ? u.LocationSource.ToString() : null,
+                    u.LocationUpdatedAt,
+                    u.IsLocationVisible
+                ))
+                .FirstOrDefaultAsync(ct);
         }
     }
 }
