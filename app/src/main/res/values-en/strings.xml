@@ -235,5 +235,12 @@
     <string name="odobri">Approve</string>
     <string name="prikazi_profil">View profile</string>
 
+    <string name="pretrazite_dogadjaje">Search events...</string>
+    <string name="filteri">Filters</string>
+    <string name="resetuj">Reset</string>
+    <string name="tip_aktivnosti">Activity type</string>
+    <string name="drugo">Other</string>
+    <string name="primeni">Apply</string>
+
     <string name="istorija_sastanaka">Meeting history</string>
 </resources>
