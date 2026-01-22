@@ -41,7 +41,7 @@
                 android:drawableEnd="@drawable/ic_close"
                 android:drawablePadding="12dp"
                 android:drawableTint="#757575"
-                android:hint="Pretražite događaje..."
+                android:hint="@string/pretrazite_dogadjaje"
                 android:paddingHorizontal="20dp"
                 android:singleLine="true"
                 android:textColor="@color/black"/>
@@ -66,7 +66,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
-                    android:text="Filteri"
+                    android:text="@string/filteri"
                     android:textColor="#1A1A1A"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -167,7 +167,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Filteri"
+                            android:text="@string/filteri"
                             android:textSize="20sp"
                             android:textStyle="bold"
                             android:textColor="#1A1A1A" />
@@ -199,7 +199,7 @@
                             android:id="@+id/btnResetFilters"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Resetuj"
+                            android:text="@string/resetuj"
                             android:textColor="@color/purple_figma"
                             android:textSize="14sp"
                             android:textStyle="bold"
@@ -241,16 +241,16 @@
                     android:background="#E0E0E0"
                     android:layout_marginBottom="16dp" />
 
-                <TextView style="@style/FilterLabelStyle" android:text="Grad" />
+                <TextView style="@style/FilterLabelStyle" android:text="@string/city" />
                 <Spinner android:id="@+id/spinnerCityFull" style="@style/FilterSpinnerStyle" />
 
-                <TextView style="@style/FilterLabelStyle" android:text="Tip aktivnosti" />
+                <TextView style="@style/FilterLabelStyle" android:text="@string/tip_aktivnosti" />
                 <Spinner android:id="@+id/spinnerActivityFull" style="@style/FilterSpinnerStyle" />
 
-                <TextView style="@style/FilterLabelStyle" android:text="Univerzitet" />
+                <TextView style="@style/FilterLabelStyle" android:text="@string/university" />
                 <Spinner android:id="@+id/spinnerUni" style="@style/FilterSpinnerStyle" />
 
-                <TextView style="@style/FilterLabelStyle" android:text="Fakultet" />
+                <TextView style="@style/FilterLabelStyle" android:text="@string/faculty" />
                 <Spinner android:id="@+id/spinnerFaculty" style="@style/FilterSpinnerStyle" />
 
                 <LinearLayout
@@ -265,7 +265,7 @@
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:layout_marginEnd="8dp">
-                        <TextView style="@style/FilterLabelStyle" android:text="Program" />
+                        <TextView style="@style/FilterLabelStyle" android:text="@string/study_program" />
                         <Spinner android:id="@+id/spinnerLevel" style="@style/FilterSpinnerStyle" />
                     </LinearLayout>
 
@@ -275,12 +275,12 @@
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:layout_marginStart="8dp">
-                        <TextView style="@style/FilterLabelStyle" android:text="Godina" />
+                        <TextView style="@style/FilterLabelStyle" android:text="@string/godina" />
                         <Spinner android:id="@+id/spinnerYear" style="@style/FilterSpinnerStyle" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView style="@style/FilterLabelStyle" android:textColor="@color/purple_figma" android:text="Pol" />
+                <TextView style="@style/FilterLabelStyle" android:textColor="@color/purple_figma" android:text="@string/gender" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -295,7 +295,7 @@
                         android:layout_height="50dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="4dp"
-                        android:text="Muški"
+                        android:text="@string/male"
                         android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
@@ -309,7 +309,7 @@
                         android:layout_height="50dp"
                         android:layout_weight="1"
                         android:layout_marginHorizontal="4dp"
-                        android:text="Ženski"
+                        android:text="@string/female"
                         android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
@@ -323,7 +323,7 @@
                         android:layout_height="50dp"
                         android:layout_weight="1"
                         android:layout_marginStart="4dp"
-                        android:text="Drugo"
+                        android:text="@string/drugo"
                         android:textSize="12sp"
                         android:textAllCaps="false"
                         android:background="@drawable/bg_gender_button"
@@ -337,7 +337,7 @@
                     android:id="@+id/btnApplyFull"
                     android:layout_width="match_parent"
                     android:layout_height="55dp"
-                    android:text="Primeni"
+                    android:text="@string/primeni"
                     android:backgroundTint="@color/purple_figma"
                     android:textAllCaps="false"
                     android:textColor="@color/white"

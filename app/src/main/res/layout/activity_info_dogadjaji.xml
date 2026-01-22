@@ -67,7 +67,7 @@
                         android:background="@drawable/bg_purple_badge"
                         android:paddingHorizontal="12dp"
                         android:paddingVertical="4dp"
-                        android:text="Događaj"
+                        android:text="@string/dogadjaj"
                         android:textColor="@color/white"
                         android:textStyle="bold" />
 
@@ -108,7 +108,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Interesovanja"
+                        android:text="@string/interesovanja"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="#1F2937"
@@ -131,7 +131,7 @@
                 android:layout_height="64dp"
                 android:layout_marginTop="24dp"
                 android:letterSpacing="0"
-                android:text="Priključi se događaju"
+                android:text="@string/prikljuci_se_dogadjaju"
                 android:textAllCaps="false"
                 android:textColor="@android:color/white"
                 android:textSize="18sp"

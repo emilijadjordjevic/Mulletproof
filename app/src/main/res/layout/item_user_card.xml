@@ -100,7 +100,7 @@
             android:layout_marginTop="12dp"
             android:textSize="16sp"
             android:backgroundTint="#662288"
-            android:text="Prikaži profil"
+            android:text="@string/prikazi_profil"
             android:textAllCaps="false"
             android:textColor="@android:color/white"
             card_view:cornerRadius="14dp"

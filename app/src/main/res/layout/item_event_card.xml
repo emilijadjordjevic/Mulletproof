@@ -86,7 +86,7 @@
             android:layout_marginTop="16dp"
             android:textSize="16sp"
             android:backgroundTint="@color/purple_figma"
-            android:text="Prikaži događaj"
+            android:text="@string/prikazi_dogadjaj"
             android:textAllCaps="false"
             android:textColor="@android:color/white"
             card_view:cornerRadius="14dp" />
