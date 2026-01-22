@@ -211,6 +211,43 @@
     <string name="nema_zavrsenih">Nema završenih sastanaka</string>
 
 
+    <string name="korisnici">Korisnici</string>
+    <string name="dogadjaji">Događaji</string>
+    <string name="preskoci">PRESKOČI</string>
+    <string name="akademska_interesovanja">Akademska interesovanja</string>
+    <string name="izaberi_aktivnost">Izaberite aktivnosti koje Vas interesuju</string>
+    <string name="sledece">SLEDEĆE</string>
+
+    <string name="profil">Profil</string>
+    <string name="akademske_informacije">Akademske informacije</string>
+    <string name="godina">Godina</string>
+    <string name="smer">Smer</string>
+    <string name="interesovanja">Interesovanja</string>
+    <string name="statistika">Statistika</string>
+    <string name="oceni_korisnika">Oceni korisnika</string>
+    <string name="prijavi_kor">Prijavi</string>
+    <string name="blokiraj">Blokiraj</string>
+    <string name="prikljuci_se_dogadjaju">Priključi se događaju</string>
+
+
+    <string name="zahtev_za_pridruzivanje">Zahtevi za pridruživanje</string>
+    <string name="stil_ucenja">Stil učenja/druženja</string>
+    <string name="tipovi_aktivnosti">Tipovi aktivnosti</string>
+    <string name="prikazi_dogadjaj">Prikaži događaj</string>
+
+    <string name="prihvati">Prihvati</string>
+    <string name="odbij">Odbij</string>
+    <string name="odobri">Odobri</string>
+    <string name="prikazi_profil">Prikaži profil</string>
+
+    <string name="pretrazite_dogadjaje">Pretražite događaje...</string>
+    <string name="filteri">Filteri</string>
+    <string name="resetuj">Resetuj</string>
+    <string name="tip_aktivnosti">Tip aktivnosti</string>
+    <string name="drugo">Drugo</string>
+    <string name="primeni">Primeni</string>
+
+
 
 
 

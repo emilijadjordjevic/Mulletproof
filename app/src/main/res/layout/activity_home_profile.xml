@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
             android:drawablePadding="16dp"
-            android:text="Profil"
+            android:text="@string/profil"
             android:textStyle="bold"
             android:textColor="#540863"
             android:textSize="16sp"
@@ -159,7 +159,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
-                        android:text="Akademske informacije"
+                        android:text="@string/akademske_informacije"
                         android:textColor="#1F2937"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -168,7 +168,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Univerzitet"
+                        android:text="@string/university"
                         android:textColor="#6B7280"
                         android:textSize="13sp" />
 
@@ -186,7 +186,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Fakultet"
+                        android:text="@string/faculty"
                         android:textColor="#6B7280"
                         android:textSize="13sp" />
 
@@ -216,7 +216,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Godina"
+                                android:text="@string/godina"
                                 android:textColor="#6B7280"
                                 android:textSize="13sp" />
 
@@ -240,7 +240,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Smer"
+                                android:text="@string/smer"
                                 android:textColor="#6B7280"
                                 android:textSize="13sp" />
 
@@ -275,7 +275,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Interesovanja"
+                        android:text="@string/interesovanja"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="#1F2937"
@@ -311,7 +311,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Statistika"
+                        android:text="@string/statistika"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="#1F2937"
@@ -413,7 +413,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Oceni korisnika"
+                        android:text="@string/oceni_korisnika"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="#1F2937"
@@ -447,7 +447,7 @@
                         android:id="@+id/btnCreateMeeting"
                         android:layout_width="match_parent"
                         android:layout_height="60dp"
-                        android:text="Kreiraj sastanak"
+                        android:text="@string/kreiraj_sastanak"
                         android:textAllCaps="false"
                         android:textColor="@android:color/white"
                         app:icon="@drawable/ic_calendar"
@@ -471,7 +471,7 @@
                             android:layout_width="0dp"
                             android:layout_height="60dp"
                             android:layout_weight="1"
-                            android:text="Report"
+                            android:text="@string/prijavi_kor"
                             android:textAllCaps="false"
                             android:textColor="#FF6A00"
                             app:icon="@drawable/ic_report"
@@ -489,7 +489,7 @@
                             android:layout_height="60dp"
                             android:layout_weight="1"
                             android:layout_marginStart="12dp"
-                            android:text="Block"
+                            android:text="@string/blokiraj"
                             android:textAllCaps="false"
                             android:textColor="#FF3B30"
                             app:icon="@drawable/ic_block"

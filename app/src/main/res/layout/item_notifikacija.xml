@@ -117,7 +117,7 @@
                 style="@style/Widget.MaterialComponents.Button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Prihvati"
+                android:text="@string/prihvati"
                 android:backgroundTint="#5A0C69"
                 app:cornerRadius="12.dp"
                 app:icon="@drawable/ic_check_n" />
@@ -128,7 +128,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8.dp"
-                android:text="Odbij"
+                android:text="@string/odbij"
                 android:textColor="#5A0C69"
                 app:strokeColor="#5A0C69"
                 app:cornerRadius="12.dp"

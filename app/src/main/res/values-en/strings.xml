@@ -206,6 +206,34 @@
     <string name="informacije">Information</string>
     <string name="chat">Chat</string>
     <string name="detalji">Details</string>
+    <string name="nema_zavrsenih">No completed meetings</string>
+    <string name="korisnici">Users</string>
+    <string name="dogadjaji">Events</string>
+    <string name="preskoci">SKIP</string>
+    <string name="akademska_interesovanja">Academic interests</string>
+    <string name="izaberi_aktivnost">Choose the activities that interest you</string>
+    <string name="sledece">NEXT</string>
+
+    <string name="profil">Profile</string>
+    <string name="akademske_informacije">Academic information</string>
+    <string name="godina">Study year</string>
+    <string name="smer">Major</string>
+    <string name="interesovanja">Interests</string>
+    <string name="statistika">Statistics</string>
+    <string name="oceni_korisnika">Rate the user</string>
+    <string name="prijavi_kor">Report</string>
+    <string name="blokiraj">Block</string>
+    <string name="prikljuci_se_dogadjaju">Join the event</string>
+
+    <string name="zahtev_za_pridruzivanje">Join Requests</string>
+    <string name="stil_ucenja">Study/socializing style</string>
+    <string name="tipovi_aktivnosti">Activity types</string>
+    <string name="prikazi_dogadjaj">View event</string>
+
+    <string name="prihvati">Accept</string>
+    <string name="odbij">Reject</string>
+    <string name="odobri">Approve</string>
+    <string name="prikazi_profil">View profile</string>
 
     <string name="istorija_sastanaka">Meeting history</string>
 </resources>
