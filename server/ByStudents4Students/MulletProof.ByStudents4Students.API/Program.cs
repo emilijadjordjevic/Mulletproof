@@ -193,6 +193,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<FacultyUniversityProfile>();
     cfg.AddProfile<UserMappingProfile>();
     cfg.AddProfile<SearchMappingProfile>();
+    cfg.AddProfile<EventProfile>();
 });
 
 
