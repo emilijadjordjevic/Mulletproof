@@ -68,7 +68,7 @@
                         android:text="3. godina"
                         android:textColor="#662288"
                         android:layout_marginTop="4dp"
-                        android:textSize="14dp"/>
+                        android:textSize="14sp"/>
 
                     <TextView
                         android:id="@+id/userFaculty"
@@ -77,7 +77,7 @@
                         android:text="Prirodno-matematički fakultet"
                         android:textColor="#888888"
                         android:layout_marginTop="2dp"
-                        android:textSize="14dp"/>
+                        android:textSize="14sp"/>
 
                     <TextView
                         android:id="@+id/userCity"
@@ -86,7 +86,7 @@
                         android:text="Kragujevac"
                         android:textColor="#888888"
                         android:layout_marginTop="2dp"
-                        android:textSize="14dp"/>
+                        android:textSize="14sp"/>
                 </LinearLayout>
             </LinearLayout>
         <!-- Name -->

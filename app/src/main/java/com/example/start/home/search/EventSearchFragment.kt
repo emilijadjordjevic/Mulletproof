@@ -51,7 +51,6 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 1. Inicijalizacija View-ova
         val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)
         filterPanel = view.findViewById(R.id.filterPanel)
         viewDimmer = view.findViewById(R.id.viewDimmer)
@@ -67,40 +66,31 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
 
         setupResetButton()
 
-        // 2. RecyclerView Setup
         recyclerView = view.findViewById(R.id.eventsRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         eventAdapter = EventAdapter(mutableListOf()) { event ->
-            // Otvaranje detalja događaja (prilagodi po potrebi)
 //            (activity as? HomeActivity)?.openEventDetails(event) // todo
         }
         recyclerView.adapter = eventAdapter
 
-        // 3. ViewModel Setup (Deljeni sa SearchFragment-om)
         val repo = UserRepository(RetrofitInstance.api)
         viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
 
         setupObservers()
 
-        // Prvo učitavanje
         if (viewModel.searchEvents.value.isNullOrEmpty()) {
             viewModel.fetchEvents()
         }
 
-        // 4. Setup City Spinner (Isto kao kod User-a)
         setupCitySpinner()
 
-        // 5. Setup Date Pickers
         setupDatePickers()
 
-        // 6. Filter Panel UI Logika
         setupFilterPanelUI(cvFilterToggle, btnCloseFilter)
 
-        // 7. Search Text Watcher
         setupSearchTextWatcher(etSearch)
 
-        // 8. Listeners
         btnApplyFull.setOnClickListener {
             applyFilters(closePanel = true)
         }
@@ -108,8 +98,7 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
         swipeRefresh = view.findViewById(R.id.swipeRefresh)
         swipeRefresh.setColorSchemeResources(R.color.purple_figma)
         swipeRefresh.setOnRefreshListener {
-            viewModel.fetchEvents() // Osveži sve
-            // Reset filtere vizuelno ako želiš, ili zadrži
+            viewModel.fetchEvents()
             swipeRefresh.isRefreshing = false
         }
 
@@ -202,7 +191,6 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
             tvDateTo.text = "Izaberi datum"
             tvDateTo.setTextColor(resources.getColor(R.color.black, null))
 
-            // Opcionalno: odmah primeni reset
             // applyFilters(false)
         }
     }
@@ -249,7 +237,6 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
             .setDuration(300)
             .start()
 
-        // Rotacija strelice
         view?.findViewById<ImageView>(R.id.ivFilterArrow)?.animate()?.rotation(180f)?.setDuration(300)?.start()
     }
 
