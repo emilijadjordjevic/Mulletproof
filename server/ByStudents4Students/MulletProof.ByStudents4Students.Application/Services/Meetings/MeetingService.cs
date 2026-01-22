@@ -1,6 +1,7 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs.Chats.Requests;
+﻿using System.Globalization;
 using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
 using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
@@ -10,8 +11,8 @@ using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings.Enum;
-using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
@@ -23,7 +24,12 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly INotificationRepository _notifs;
         private readonly IRealtimeNotifier _realtime;
 
-        public MeetingService(IMeetingRepository meetings, IChatRepository chatService, IMeetingInvitationRepository invites, INotificationRepository notifs, IRealtimeNotifier realtime)
+        public MeetingService(
+            IMeetingRepository meetings,
+            IChatRepository chatService,
+            IMeetingInvitationRepository invites,
+            INotificationRepository notifs,
+            IRealtimeNotifier realtime)
         {
             _meetings = meetings;
             _chats = chatService;
@@ -31,6 +37,22 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             _notifs = notifs;
             _realtime = realtime;
         }
+
+        private static DateTimeOffset ParseStartsAtUtc(string startsAt)
+        {
+            if (string.IsNullOrWhiteSpace(startsAt))
+                throw new ArgumentException("StartsAt required.");
+
+            if (!DateTimeOffset.TryParse(
+                    startsAt,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind,
+                    out var dto))
+                throw new ArgumentException("StartsAt must be ISO 8601 (e.g. 2026-01-21T18:00:00+01:00).");
+
+            return dto.ToUniversalTime();
+        }
+
         public async Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(req.Title))
@@ -48,7 +70,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 Location = req.Location.Trim(),
                 Description = req.Description,
                 IsPublic = req.IsPublic,
-                ActivityTypeOptionId = req.ActivityTypeOptionId
+                ActivityTypeOptionId = req.ActivityTypeOptionId,
             };
 
             meeting.Participants.Add(new MeetingParticipant
@@ -147,23 +169,54 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             if (!isParticipant)
                 throw new UnauthorizedAccessException("No access to this meeting.");
 
-            var organizerName = meeting.Organizer == null ? "Organizator" : $"{meeting.Organizer.FirstName} {meeting.Organizer.LastName}".Trim();
+            var organizerName =
+                meeting.Organizer == null
+                    ? "Organizator"
+                    : $"{meeting.Organizer.FirstName} {meeting.Organizer.LastName}".Trim();
 
             if (string.IsNullOrWhiteSpace(organizerName))
                 organizerName = meeting.Organizer?.Email ?? "Organizator";
 
-            return new MeetingDetailsDto(
-                meeting.Id,
-                meeting.Title,
-                meeting.StartsAt,
-                meeting.Location,
-                meeting.Description,
-                meeting.IsPublic,
-                meeting.OrganizerId,
-                organizerName,
-                meeting.Chat.Id,
-                meeting.ActivityTypeOptionId
-            );
+            var pendingInvites = await _invites.GetPendingForMeetingAsync(meetingId, ct);
+
+            return new MeetingDetailsDto
+            {
+                Id = meeting.Id.ToString(),
+                OrganizerId = meeting.OrganizerId.ToString(),
+                OrganizerName = organizerName,
+
+                Title = meeting.Title,
+                StartsAt = meeting.StartsAt.ToString("O"),
+                Location = meeting.Location,
+                Description = meeting.Description,
+
+                IsPublic = meeting.IsPublic,
+                ActivityTypeOptionId = meeting.ActivityTypeOptionId,
+
+                ChatId = meeting.Chat?.Id.ToString() ?? "",
+
+                MaxParticipants = meeting.MaxParticipants,
+                CurrentParticipantsCount = meeting.Participants.Count,
+
+                IsOnline = meeting.IsOnline,
+                OnlineMeetingUrl = meeting.OnlineMeetingUrl,
+
+                Participants = meeting.Participants.Select(p => new MeetingParticipantDto
+                {
+                    UserId = p.UserId.ToString(),
+                    IsOrganizer = p.IsOrganizer
+
+                }).ToList(),
+
+                PendingInvitations = pendingInvites.Select(i => new PendingInvitationDto
+                {
+                    InvitationId = i.Id.ToString(),
+                    UserId = i.InvitedUserId.ToString(),
+                    FirstName = i.InvitedUser?.FirstName ?? "",
+                    LastName = i.InvitedUser?.LastName ?? "",
+                    CreatedAt = i.CreatedAt.ToString("O")
+                }).ToList()
+            };
         }
 
         public async Task<List<MeetingListItemDto>> GetMyMeetingsAsync(Guid userId, CancellationToken ct)
@@ -176,6 +229,36 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 m.StartsAt,
                 m.Location
             )).ToList();
+        }
+
+        public Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, CancellationToken ct)
+            => _meetings.GetMyPastMeetingsAsync(userId, DateTimeOffset.UtcNow, ct);
+
+        public async Task<List<PublicMeetingListItemDto>> GetPublicMeetingsAsync(Guid userId, CancellationToken ct = default)
+        {
+            var list = await _meetings.GetPublicMeetingsAsync(ct);
+            var now = DateTimeOffset.UtcNow;
+
+            return list
+                .Where(m => m.StartsAt > now)
+                .Where(m => !m.Participants.Any(p => p.UserId == userId))
+                .Select(m =>
+                {
+                    var count = m.Participants.Count;
+                    var hasFree = m.MaxParticipants == null || count < m.MaxParticipants.Value;
+
+                    return new PublicMeetingListItemDto(
+                        m.Id,
+                        m.Title,
+                        m.StartsAt,
+                        m.Location,
+                        m.MaxParticipants,
+                        count,
+                        hasFree
+                    );
+                })
+                .Where(x => x.HasFreeSpots)
+                .ToList();
         }
 
         public async Task UpdateAsync(Guid meetingId, Guid userId, UpdateMeetingRequest req, CancellationToken ct)
@@ -192,11 +275,16 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 throw new UnauthorizedAccessException("Only organizer can edit this meeting.");
 
             meeting.Title = req.Title.Trim();
-            meeting.StartsAt = req.StartsAt.ToUniversalTime();
+            meeting.StartsAt = ParseStartsAtUtc(req.StartsAt);
             meeting.Location = req.Location.Trim();
             meeting.Description = string.IsNullOrWhiteSpace(req.Description) ? null : req.Description.Trim();
             meeting.IsPublic = req.IsPublic;
             meeting.ActivityTypeOptionId = req.ActivityTypeOptionId;
+
+            meeting.MaxParticipants = req.MaxParticipants;
+
+            meeting.IsOnline = req.IsOnline;
+            meeting.OnlineMeetingUrl = string.IsNullOrWhiteSpace(req.OnlineMeetingUrl) ? null : req.OnlineMeetingUrl.Trim();
 
             if (meeting.Chat != null)
                 meeting.Chat.Title = meeting.Title;
@@ -245,37 +333,6 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 await _realtime.NotifyNotificationAsync(targetUserId, dto, ct);
         }
 
-        public Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, CancellationToken ct)
-            => _meetings.GetMyPastMeetingsAsync(userId, DateTimeOffset.UtcNow, ct);
-
-        public async Task<List<PublicMeetingListItemDto>> GetPublicMeetingsAsync(Guid userId, CancellationToken ct = default)
-        {
-            var list = await _meetings.GetPublicMeetingsAsync(ct);
-
-            var now = DateTimeOffset.UtcNow;
-
-            return list
-                .Where(m => m.StartsAt > now)
-                .Where(m => !m.Participants.Any(p => p.UserId == userId))
-                .Select(m =>
-                {
-                    var count = m.Participants.Count;
-                    var hasFree = m.MaxParticipants == null || count < m.MaxParticipants.Value;
-
-                    return new PublicMeetingListItemDto(
-                        m.Id,
-                        m.Title,
-                        m.StartsAt,
-                        m.Location,
-                        m.MaxParticipants,
-                        count,
-                        hasFree
-                    );
-                })
-                .Where(x => x.HasFreeSpots) // only not full
-                .ToList();
-        }
-
         public async Task DeleteAsync(Guid meetingId, Guid userId, CancellationToken ct)
         {
             var meeting = await _meetings.GetByIdAsync(meetingId, ct)
@@ -284,8 +341,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             if (meeting.OrganizerId != userId)
                 throw new UnauthorizedAccessException("Only organizer can delete this meeting.");
 
-            await _notifs.DeleteForMeetingAsync(meetingId, ct); // implementiramo dole
-
+            await _notifs.DeleteForMeetingAsync(meetingId, ct);
             await _invites.DeleteForMeetingAsync(meetingId, ct);
 
             if (meeting.Chat != null)
@@ -297,8 +353,9 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             await _invites.SaveChangesAsync(ct);
             await _notifs.SaveChangesAsync(ct);
             await _chats.SaveChangesAsync(ct);
-
         }
 
+        public Task<List<RecommendedUserDto>> GetRecommendedUsersAsync(Guid organizerId, int activityTypeOptionId, CancellationToken ct)
+            => throw new NotImplementedException();
     }
 }

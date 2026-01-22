@@ -9,5 +9,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Me
         Task<MeetingInvitation?> GetByMeetingAndUserAsync(Guid meetingId, Guid invitedUserId, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
         Task DeleteForMeetingAsync(Guid meetingId, CancellationToken ct);
+        Task<List<MeetingInvitation>> GetPendingForMeetingAsync(Guid meetingId, CancellationToken ct);
     }
 }

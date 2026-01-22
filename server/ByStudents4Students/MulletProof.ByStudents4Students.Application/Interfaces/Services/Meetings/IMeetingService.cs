@@ -1,4 +1,5 @@
 ﻿using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings
 {
@@ -12,5 +13,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetin
 
         Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, CancellationToken ct = default);
         Task DeleteAsync(Guid meetingId, Guid userId, CancellationToken ct);
+        Task<List<RecommendedUserDto>> GetRecommendedUsersAsync(Guid organizerId, int activityTypeOptionId, CancellationToken ct);
     }
 }
