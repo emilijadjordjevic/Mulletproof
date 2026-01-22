@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.example.start.shared.data_classes.dtos.GenderRequest
 import com.example.start.R
+import com.example.start.ValidationResponse
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.example.start.auth.preferences.TipoviActivity
@@ -118,31 +119,36 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
     }
 
     private fun validateAndUpload() {
-        // Pozivamo C# backend (port 5050) sa ključem "file" jer on to očekuje
         val imagePart = createImagePart(selectedImageUri!!, "file")
 
-        RetrofitInstance.api.validateImage(imagePart).enqueue(object : Callback<Unit> {
-            override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
+        RetrofitInstance.api.validateImage(imagePart).enqueue(object : Callback<ValidationResponse> {
+            override fun onResponse(call: Call<ValidationResponse>, response: Response<ValidationResponse>) {
                 if (response.isSuccessful) {
-                    registerBtn.text = "Slanje..."
-                    uploadImageThenSetGender()
-                } else {
-                    val errorBody = response.errorBody()?.string() ?: ""
-                    Log.e("VALIDATION_ERROR", "Status: ${response.code()}, Body: $errorBody")
+                    val validationResult = response.body()
 
-                    resetButton()
+                    if (validationResult != null && validationResult.isValid) {
+                        registerBtn.text = "Slanje..."
+                        uploadImageThenSetGender()
+                    } else {
+                        resetButton()
 
-                    // Proveravamo poruke koje tvoj Python fajl šalje (IMAGE_BLURRY, NO_FACE_DETECTED...)
-                    when {
-                        errorBody.contains("IMAGE_BLURRY") -> toast("Slika je mutna!")
-                        errorBody.contains("NO_FACE_DETECTED") -> toast("Lice nije detektovano!")
-                        errorBody.contains("MULTIPLE_FACES_DETECTED") -> toast("Pronađeno više lica!")
-                        else -> toast("Slika nije prošla proveru (Greška ${response.code()})")
+                        val reasons = validationResult?.rejectionReasons ?: emptyList()
+
+                        when {
+                            reasons.contains("IMAGE_BLURRY") -> toast("Slika je mutna!")
+                            reasons.contains("NO_FACE_DETECTED") -> toast("Lice nije detektovano!")
+                            reasons.contains("MULTIPLE_FACES_DETECTED") -> toast("Pronađeno više lica!")
+                            reasons.contains("FACE_TOO_SMALL") -> toast("Lice je predaleko!")
+                            else -> toast("Slika ne ispunjava uslove.")
+                        }
                     }
+                } else {
+                    resetButton()
+                    toast("Serverska greška pri validaciji")
                 }
             }
 
-            override fun onFailure(call: Call<Unit>, t: Throwable) {
+            override fun onFailure(call: Call<ValidationResponse>, t: Throwable) {
                 resetButton()
                 toast("Mrežna greška pri validaciji")
             }
@@ -150,7 +156,6 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
     }
 
     private fun uploadImageThenSetGender() {
-        // Za pravi upload koristimo ključ "image"
         val imagePart = createImagePart(selectedImageUri!!, "image")
 
         RetrofitInstance.api.uploadProfileImage(userId!!, imagePart)
@@ -201,16 +206,13 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             })
     }
 
-    // KLJUČNA ISPRAVKA: Dodat filename i ispravan medija tip
     private fun createImagePart(uri: Uri, partName: String): MultipartBody.Part {
         val contentResolver = requireContext().contentResolver
         val mimeType = contentResolver.getType(uri) ?: "image/jpeg"
         val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
 
-        // Koristimo toMediaTypeOrNull za bolju kompatibilnost
         val requestBody = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
 
-        // FastAPI/Python zahteva da Multipart deo ima ime fajla da bi ga prepoznao kao fajl
         val extension = mimeType.substringAfter("/", "jpg")
         val fileName = "profile_pic.$extension"
 
