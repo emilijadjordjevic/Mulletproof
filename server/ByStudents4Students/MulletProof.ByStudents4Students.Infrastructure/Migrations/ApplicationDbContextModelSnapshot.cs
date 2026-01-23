@@ -775,6 +775,38 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.ToTable("notifications", (string)null);
                 });
 
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.PasswordResetToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("password_reset_tokens", (string)null);
+                });
+
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1291,7 +1323,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                            CreatedAt = new DateTime(2026, 1, 16, 18, 45, 12, 732, DateTimeKind.Utc).AddTicks(9353),
+                            CreatedAt = new DateTime(2026, 1, 23, 9, 15, 58, 521, DateTimeKind.Utc).AddTicks(386),
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1305,7 +1337,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-                            CreatedAt = new DateTime(2026, 1, 16, 18, 45, 12, 732, DateTimeKind.Utc).AddTicks(9364),
+                            CreatedAt = new DateTime(2026, 1, 23, 9, 15, 58, 521, DateTimeKind.Utc).AddTicks(398),
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1319,7 +1351,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-                            CreatedAt = new DateTime(2026, 1, 16, 18, 45, 12, 732, DateTimeKind.Utc).AddTicks(9370),
+                            CreatedAt = new DateTime(2026, 1, 23, 9, 15, 58, 521, DateTimeKind.Utc).AddTicks(402),
                             Email = "20-2019@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1333,7 +1365,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
-                            CreatedAt = new DateTime(2026, 1, 16, 18, 45, 12, 732, DateTimeKind.Utc).AddTicks(9383),
+                            CreatedAt = new DateTime(2026, 1, 23, 9, 15, 58, 521, DateTimeKind.Utc).AddTicks(406),
                             Email = "12-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1347,7 +1379,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
-                            CreatedAt = new DateTime(2026, 1, 16, 18, 45, 12, 732, DateTimeKind.Utc).AddTicks(9386),
+                            CreatedAt = new DateTime(2026, 1, 23, 9, 15, 58, 521, DateTimeKind.Utc).AddTicks(409),
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1631,6 +1663,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("ReviewedUser");
 
                     b.Navigation("ReviewerUser");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.PasswordResetToken", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
