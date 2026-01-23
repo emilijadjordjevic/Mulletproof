@@ -7,12 +7,14 @@ import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.example.start.shared.storage.SessionManager
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 object AppRealtime {
+
+    private const val TAG = "AppRealtime"
 
     private var hub: ChatHubManager? = null
 
@@ -28,16 +30,26 @@ object AppRealtime {
     private val _notifs = MutableSharedFlow<NotificationDto>(extraBufferCapacity = 100)
     val notifs = _notifs.asSharedFlow()
 
-    fun start(context: Context) {
+    private fun norm(s: String?) = s?.trim()?.lowercase().orEmpty()
+
+    /**
+     * Start SignalR. If forceReconnect=true it will disconnect old hub (old user) and reconnect with new token.
+     */
+    fun start(context: Context, forceReconnect: Boolean = false) {
         if (hub != null) {
-            Log.d("AppRealtime", "SignalR already connected")
-            return
+            if (!forceReconnect) {
+                Log.d(TAG, "SignalR already connected (skip)")
+                return
+            }
+            Log.d(TAG, "SignalR already connected -> force reconnect")
+            stop()
         }
 
         val appCtx = context.applicationContext
         val session = SessionManager(appCtx)
 
         val hubUrl = RetrofitInstance.BASE_URL.trimEnd('/') + "/hubs/chat"
+        Log.d(TAG, "Connecting to hub: $hubUrl")
 
         hub = ChatHubManager(
             hubUrl = hubUrl,
@@ -46,19 +58,37 @@ object AppRealtime {
             try {
                 h.connect(
                     onMessage = { msg ->
-                        _messages.tryEmit(msg)
+                        val active = _activeChatId.value
+
+                        Log.d(
+                            TAG,
+                            "onMessage chatId=${msg.chatId} active=$active sender=${msg.senderUserId}"
+                        )
+
+                        val activeNorm = norm(active)
+                        val msgChatNorm = norm(msg.chatId)
+
+                        if (activeNorm.isNotEmpty() && msgChatNorm == activeNorm) {
+                            val ok = _messages.tryEmit(msg)
+                            if (!ok) Log.w(TAG, "messages buffer full; dropped msgId=${msg.id}")
+                        } else {
+                            Log.d(TAG, "Ignored message for other chat: ${msg.chatId}")
+                        }
                     },
                     onInvite = { invite ->
-                        _invites.tryEmit(invite)
+                        val ok = _invites.tryEmit(invite)
+                        if (!ok) Log.w(TAG, "invites buffer full; dropped invite")
                     },
-                    onNotification = { notif ->  // ADD THIS
-                        _notifs.tryEmit(notif)
-                        Log.d("AppRealtime", "Notification received via SignalR: ${notif.title}")
+                    onNotification = { notif ->
+                        val ok = _notifs.tryEmit(notif)
+                        if (!ok) Log.w(TAG, "notifs buffer full; dropped notifId=${notif.id}")
+                        Log.d(TAG, "Notification received via SignalR: ${notif.title}")
                     }
                 )
-                Log.d("AppRealtime", "SignalR connected successfully")
+
+                Log.d(TAG, "SignalR connected successfully")
             } catch (e: Exception) {
-                Log.e("AppRealtime", "SignalR connect failed", e)
+                Log.e(TAG, "SignalR connect failed", e)
                 hub = null
             }
         }
@@ -66,18 +96,26 @@ object AppRealtime {
 
     fun setActiveChat(chatId: String?) {
         _activeChatId.value = chatId
+        Log.d(TAG, "Active chat set to: $chatId")
     }
 
     fun emitNotif(n: NotificationDto) {
-        _notifs.tryEmit(n)
-        Log.d("AppRealtime", "Notification emitted: ${n.title}")
+        val ok = _notifs.tryEmit(n)
+        if (!ok) Log.w(TAG, "notifs buffer full; dropped notifId=${n.id}")
+        Log.d(TAG, "Notification emitted: ${n.title}")
     }
 
     fun getHub(): ChatHubManager? = hub
 
     fun stop() {
-        hub?.disconnect()
-        hub = null
-        Log.d("AppRealtime", "SignalR disconnected")
+        try {
+            hub?.disconnect()
+        } catch (e: Exception) {
+            Log.w(TAG, "SignalR disconnect error", e)
+        } finally {
+            hub = null
+            _activeChatId.value = null
+            Log.d(TAG, "SignalR disconnected")
+        }
     }
 }

@@ -99,9 +99,8 @@ class LoginActivity : AppCompatActivity() {
                                         }
                                     } catch (e: Exception) {
                                         Log.e("LOGIN", "FCM token error", e)
-                                        // Continue anyway - not critical
                                     }
-                                    AppRealtime.start(applicationContext)
+                                    AppRealtime.start(applicationContext, forceReconnect = true)
                                     startActivity(Intent(this@LoginActivity, HomeActivity::class.java))
                                     finish()
 
@@ -130,7 +129,6 @@ class LoginActivity : AppCompatActivity() {
                                 passwordLayout.error = "Greška pri prijavi:"
                             }
                         }
-//                        Toast.makeText(this@LoginActivity, "Login error: ${response.code()}", Toast.LENGTH_LONG).show()
                     }
                 }
 

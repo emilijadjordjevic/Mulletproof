@@ -66,11 +66,12 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val body = data["body"] ?: ""
         val meetingId = data["meetingId"]
         val meetingInviteId = data["meetingInviteId"]
+        val meetingJoinRequestId = data["meetingJoinRequestId"]
         val chatId = data["chatId"]
         val chatMessageId = data["chatMessageId"]
         val createdAt = data["createdAt"] ?: ""
         val isRead = data["isRead"]?.toBoolean() ?: false
-
+        Log.d("FCM_JOINREQ", "meetingJoinRequestId=${data["meetingJoinRequestId"]} keys=${data.keys}")
         val notifDto = NotificationDto(
             id = notifId,
             type = type,
@@ -81,13 +82,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             meetingId = meetingId,
             meetingInviteId = meetingInviteId,
             chatId = chatId,
-            chatMessageId = chatMessageId
+            chatMessageId = chatMessageId,
+            meetingJoinRequestId = meetingJoinRequestId
         )
 
-        // Emit to flow (if app is in foreground)
         AppRealtime.emitNotif(notifDto)
-
-        // Show system notification
         showNotification(title, body, data)
     }
 
@@ -123,7 +122,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             meetingId != null -> {
                 Intent(this, MeetingDetailsActivity::class.java).apply {
                     putExtra("MEETING_ID", meetingId)
-                    if (chatId != null && type == "ChatMessage") {
+                    if (type == "ChatMessage" && chatId != null) {
                         putExtra("OPEN_TAB", 1)
                     }
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

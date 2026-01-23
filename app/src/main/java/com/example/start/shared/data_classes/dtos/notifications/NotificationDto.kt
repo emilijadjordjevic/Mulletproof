@@ -1,5 +1,7 @@
 package com.example.start.shared.data_classes.dtos.notifications
 
+import com.google.gson.annotations.SerializedName
+
 data class NotificationDto(
     val id: String,
     val type: String,
@@ -10,5 +12,7 @@ data class NotificationDto(
     val meetingId: String?,
     val meetingInviteId: String?,
     val chatId: String?,
-    val chatMessageId: String?
+    val chatMessageId: String?,
+    @SerializedName("meetingJoinRequestId")
+    val meetingJoinRequestId: String?
 )
