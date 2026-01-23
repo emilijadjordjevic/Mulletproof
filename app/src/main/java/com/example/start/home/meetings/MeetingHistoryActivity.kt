@@ -21,7 +21,7 @@ class MeetingHistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_meeting_history)
 
-        val btnBack = findViewById<TextView>(R.id.btnBack)
+        val btnBack = findViewById<View>(R.id.btnBack)
         btnBack.setOnClickListener { finish() }
 
         loadPastMeetings()

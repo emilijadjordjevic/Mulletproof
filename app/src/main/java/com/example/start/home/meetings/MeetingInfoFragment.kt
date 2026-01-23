@@ -183,25 +183,23 @@ class MeetingInfoFragment : Fragment(R.layout.fragment_meeting_info) {
                 placeholder(R.drawable.user_icon)
             }
 
-            // 2. LOGIKA ZA ZVEZDICE (RatingBar)
-            rb.onRatingBarChangeListener = null // Resetuj listener pre promene vrednosti
+
+            rb.onRatingBarChangeListener = null
 
             val rating = item.ratingByCurrentUser ?: 0
             rb.rating = rating.toFloat()
 
             if (rating > 0) {
                 rb.setIsIndicator(true)
-                holder.itemView.alpha = 0.6f // Blago zatamnjen red jer je gotov
+                holder.itemView.alpha = 0.6f
             } else {
                 rb.setIsIndicator(false)
                 holder.itemView.alpha = 1.0f
 
                 rb.setOnRatingBarChangeListener { _, r, fromUser ->
                     if (fromUser && r > 0) {
-                        // Slanje ocene na backend
                         vm.rateUser(mId, item.id, r.toInt())
 
-                        // Odmah zaključi lokalno da ne može opet da klikne dok se ne osveži
                         rb.setIsIndicator(true)
                     }
                 }
