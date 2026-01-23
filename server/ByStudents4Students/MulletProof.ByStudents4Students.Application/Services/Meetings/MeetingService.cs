@@ -280,5 +280,11 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         {
             return await _meetings.CountForUserAsync(userId, ct);
         }
+
+        public async Task<List<MeetingParticipantDto>> GetMeetingParticipantsAsync(Guid meetingId, Guid currentUserId, CancellationToken ct)
+        {
+            // Ovde možeš dodati i proveru da li sastanak uopšte postoji ako je potrebno
+            return await _meetings.GetParticipantsAsync(meetingId, currentUserId, ct);
+        }
     }
 }

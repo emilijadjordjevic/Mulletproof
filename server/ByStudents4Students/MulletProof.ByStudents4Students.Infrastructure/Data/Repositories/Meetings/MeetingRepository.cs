@@ -93,5 +93,28 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                 .Where(m => m.Participants.Any(p => p.UserId == userId))
                 .CountAsync(ct);
         }
+
+        public async Task<List<MeetingParticipantDto>> GetParticipantsAsync(Guid meetingId, Guid currentUserId, CancellationToken ct)
+        {
+            return await _context.MeetingParticipants
+                .Where(p => p.MeetingId == meetingId && p.UserId != currentUserId)
+                .Join(_context.Users,
+                    participant => participant.UserId,
+                    user => user.Id,
+                    (participant, user) => new { participant, user })
+                // Spajamo sa recenzijama da vidimo da li je currentUserId ocenio ovog usera (user.Id)
+                .GroupJoin(_context.MeetingUserReviews.Where(r => r.MeetingId == meetingId && r.ReviewerUserId == currentUserId),
+                    combined => combined.user.Id,
+                    review => review.ReviewedUserId,
+                    (combined, reviews) => new MeetingParticipantDto
+                    {
+                        Id = combined.user.Id.ToString(),
+                        FullName = combined.user.FirstName + " " + combined.user.LastName,
+                        ProfileImageUrl = combined.user.ProfileImageUrl,
+                        // Uzimamo prvu ocenu ako postoji, inače null
+                        RatingByCurrentUser = reviews.Select(r => (int?)r.Rating).FirstOrDefault()
+                    })
+                .ToListAsync(ct);
+        }
     }
 }
