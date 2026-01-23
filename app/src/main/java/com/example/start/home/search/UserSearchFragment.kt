@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AlphaAnimation
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -483,19 +484,62 @@ class UserSearchFragment : Fragment(R.layout.fragment_search_user) {
     }
 
     private fun setupFilterPanelUI(toggle: CardView, close: ImageView) {
+//        toggle.setOnClickListener {
+//            viewDimmer.visibility = View.VISIBLE
+//            filterPanel.visibility = View.VISIBLE
+//        }
         toggle.setOnClickListener {
-            viewDimmer.visibility = View.VISIBLE
-            filterPanel.visibility = View.VISIBLE
+            if (filterPanel.isVisible) closeFilter() else openFilter()
         }
         val closeAction = View.OnClickListener { closeFilter() }
         close.setOnClickListener(closeAction)
         viewDimmer.setOnClickListener(closeAction)
     }
 
-    private fun closeFilter() {
-        filterPanel.visibility = View.GONE
-        viewDimmer.visibility = View.GONE
+    private fun openFilter() {
+        if (filterPanel.isVisible) return
+
+        filterPanel.visibility = View.VISIBLE
+        viewDimmer.visibility = View.VISIBLE
+
+        val animate = AlphaAnimation(0.0f, 1.0f)
+        animate.duration = 300
+        animate.fillAfter = true
+        viewDimmer.startAnimation(animate)
+
+        filterPanel.translationY = -filterPanel.height.toFloat()
+        filterPanel.animate()
+            .translationY(0f)
+            .setDuration(300)
+            .start()
+
+        view?.findViewById<ImageView>(R.id.ivFilterArrow)?.animate()?.rotation(180f)?.setDuration(300)?.start()
     }
+
+    private fun closeFilter() {
+        if (!filterPanel.isVisible) return
+
+        val animate = AlphaAnimation(1.0f, 0.0f)
+        animate.duration = 300
+        animate.fillAfter = false
+        viewDimmer.startAnimation(animate)
+        viewDimmer.visibility = View.GONE
+
+        filterPanel.animate()
+            .translationY(-filterPanel.height.toFloat())
+            .setDuration(300)
+            .withEndAction {
+                filterPanel.visibility = View.GONE
+            }
+            .start()
+
+        view?.findViewById<ImageView>(R.id.ivFilterArrow)?.animate()?.rotation(0f)?.setDuration(300)?.start()
+    }
+
+//    private fun closeFilter() {
+//        filterPanel.visibility = View.GONE
+//        viewDimmer.visibility = View.GONE
+//    }
 
     private fun setupSearchTextWatcher(etSearch: EditText) {
         etSearch.setText(viewModel.currentSearchText)

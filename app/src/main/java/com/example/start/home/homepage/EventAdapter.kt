@@ -64,13 +64,18 @@ class EventAdapter(
 
     private fun formatDate(dateString: String): String {
         return try {
-
             val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
 
-            val outputFormat = SimpleDateFormat("dd. MMM yyyy. • HH:mm", Locale.getDefault())
+            val localeLatin = Locale.forLanguageTag("sr-Latn-RS") // todo u zavisnosti od jezika?
+
+            val outputFormat = SimpleDateFormat("dd. MMM yyyy. • HH:mm", localeLatin)
 
             val date = inputFormat.parse(dateString)
-            if (date != null) outputFormat.format(date) else dateString
+            if (date != null) {
+                outputFormat.format(date)
+            } else {
+                dateString
+            }
         } catch (e: Exception) {
             dateString
         }

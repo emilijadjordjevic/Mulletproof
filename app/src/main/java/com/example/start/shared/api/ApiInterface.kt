@@ -387,4 +387,4 @@ interface ApiInterface {
     fun requestPasswordReset(@Body request: PasswordResetRequest): Call<Void>
 
 }
-data class EventResponse(val id: String)
+
