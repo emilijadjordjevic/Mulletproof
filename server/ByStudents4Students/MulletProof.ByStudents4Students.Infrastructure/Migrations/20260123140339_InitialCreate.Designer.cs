@@ -12,11 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123140339_InitialCreate.Designer.cs
+
     [Migration("20260123140339_InitialCreate")]
-========
-    [Migration("20260123001927_InitialCreate")]
->>>>>>>> origin/emili-backend-deploy:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123001927_InitialCreate.Designer.cs
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -1567,11 +1564,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123140339_InitialCreate.Designer.cs
+
                             CreatedAt = new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6302),
-========
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4957),
->>>>>>>> origin/emili-backend-deploy:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123001927_InitialCreate.Designer.cs
+
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1586,11 +1581,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123140339_InitialCreate.Designer.cs
+
                             CreatedAt = new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6309),
-========
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4981),
->>>>>>>> origin/emili-backend-deploy:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123001927_InitialCreate.Designer.cs
+
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1605,11 +1598,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123140339_InitialCreate.Designer.cs
+
                             CreatedAt = new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6313),
-========
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4989),
->>>>>>>> origin/emili-backend-deploy:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123001927_InitialCreate.Designer.cs
+
                             Email = "20-2019@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1624,11 +1615,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
-<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123140339_InitialCreate.Designer.cs
+
                             CreatedAt = new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6317),
-========
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4997),
->>>>>>>> origin/emili-backend-deploy:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123001927_InitialCreate.Designer.cs
+
                             Email = "12-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1643,11 +1632,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
-<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123140339_InitialCreate.Designer.cs
+
                             CreatedAt = new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6321),
-========
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(5003),
->>>>>>>> origin/emili-backend-deploy:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123001927_InitialCreate.Designer.cs
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),

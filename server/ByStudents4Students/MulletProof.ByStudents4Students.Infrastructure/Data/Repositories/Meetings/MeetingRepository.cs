@@ -116,6 +116,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                         RatingByCurrentUser = reviews.Select(r => (int?)r.Rating).FirstOrDefault()
                     })
                 .ToListAsync(ct);
+        }
         public Task DeleteAsync(Meeting meeting, CancellationToken ct)
         {
             _context.Meetings.Remove(meeting);
