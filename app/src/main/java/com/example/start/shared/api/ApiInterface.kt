@@ -397,5 +397,8 @@ interface ApiInterface {
         @Body request: ReviewRequest
     ): Response<Unit>
 
+    @GET("api/events/{id}")
+    fun getEventById(@Path("id") id: String): Call<EventDto>
+
 }
 

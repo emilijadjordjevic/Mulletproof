@@ -59,6 +59,7 @@
         <activity android:name=".home.settings.BlokiraniKorisnikActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".home.settings.PromenaLozinkeActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PromenaStatusaActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".EventDetailActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".home.settings.JezikActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".profile.UserProfileActivity" android:windowSoftInputMode="adjustResize" />
         <activity
