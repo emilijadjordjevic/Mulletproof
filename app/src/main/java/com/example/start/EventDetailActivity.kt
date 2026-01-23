@@ -123,7 +123,8 @@ class EventDetailActivity : AppCompatActivity() {
         timeTv.text = "Vreme: ${event.startTime}"
         locationTv.text = "Lokacija: ${event.location ?: "Nije navedena"}"
 
-        val BASE_URL = "http://192.168.1.50:5050"
+        val BASE_URL = "http://softeng.pmf.kg.ac.rs:10000"
+        //"http://192.168.1.50:5050"
 
         val finalImageUrl = when {
             event.imageUrl.isNullOrEmpty() -> null
