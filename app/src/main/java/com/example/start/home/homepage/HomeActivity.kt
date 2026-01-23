@@ -13,6 +13,7 @@ import com.example.start.home.search.SearchFragment
 import com.example.start.home.settings.PodesavanjaFragment
 import com.example.start.home.meetings.MeetingsFragment
 import com.example.start.home.search.SearchViewModel
+import com.example.start.home.settings.UserProfileViewModel
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
@@ -39,6 +40,10 @@ class HomeActivity : AppCompatActivity() {
 
             val searchViewModel = ViewModelProvider(this)[SearchViewModel::class.java]
             searchViewModel.fetchCurrentUser()
+
+            val userViewModel = ViewModelProvider(this)[UserProfileViewModel::class.java]
+            userViewModel.loadProfile(forceRefresh = true)
+
             Log.d("refreshh", "fetchovano opet")
         }
     }

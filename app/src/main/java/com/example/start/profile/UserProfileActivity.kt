@@ -33,6 +33,7 @@ import java.io.File
 
 class UserProfileActivity : AppCompatActivity() {
 
+    private var isImageUpload = false
     private lateinit var viewModel: UserViewModel
 
     private lateinit var ivProfile: ShapeableImageView
@@ -136,7 +137,10 @@ class UserProfileActivity : AppCompatActivity() {
                     setButtonIdle()
                     toast(res.data)
                     setResult(RESULT_OK)
-                    finish()
+
+                    if (!isImageUpload) {
+                        finish()
+                    }
                 }
                 is Resource.Error -> {
                     setButtonIdle()
@@ -211,6 +215,10 @@ class UserProfileActivity : AppCompatActivity() {
                 is Resource.Success -> {
                     setButtonIdle()
                     toast(res.data)
+                    setResult(RESULT_OK)
+                    if (!isImageUpload) {
+                        finish()
+                    }
                 }
                 is Resource.Error -> {
                     setButtonIdle()
@@ -252,6 +260,7 @@ class UserProfileActivity : AppCompatActivity() {
         }
 
         btnUpdate.setOnClickListener {
+            isImageUpload = false
             val (firstName, lastName) = splitName(etFullName.text?.toString())
 
             val gender = when (rgGender.checkedRadioButtonId) {
@@ -410,6 +419,8 @@ class UserProfileActivity : AppCompatActivity() {
         try {
             val file = uriToTempFile(uri)
             viewModel.uploadPicture(userId, file)
+            isImageUpload = true
+//            setResult(RESULT_OK)
         } catch (e: Exception) {
             toast("Error uploading image: ${e.message}")
         }

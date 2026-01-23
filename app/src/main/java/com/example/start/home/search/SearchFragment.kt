@@ -44,27 +44,7 @@ import com.google.android.material.button.MaterialButton
 
 class SearchFragment : Fragment(R.layout.fragment_search) {
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var userAdapter: UserAdapter
     private lateinit var viewModel: SearchViewModel
-
-    private lateinit var filterPanel: NestedScrollView
-    private lateinit var viewDimmer: View
-
-    private var pendingFacultySelectionId: String? = null
-    private var pendingProgramSelectionId: String? = null
-    private var pendingYearSelectionId: String? = null
-
-    private lateinit var spinnerCity: Spinner
-    private lateinit var spinnerActivity: Spinner
-    private lateinit var spinnerUni: Spinner
-    private lateinit var spinnerFaculty: Spinner
-    private lateinit var spinnerProgram: Spinner
-    private lateinit var spinnerYear: Spinner
-    private var selectedGender: Gender? = null
-    private lateinit var btnResetFilters: TextView
-    private lateinit var swipeRefresh: androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-
     private lateinit var btnUsers: MaterialButton
     private lateinit var btnEvents: MaterialButton
 
