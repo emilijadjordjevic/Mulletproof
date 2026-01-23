@@ -1,0 +1,142 @@
+package com.example.start
+
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import android.widget.ImageView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.bumptech.glide.Glide
+import com.example.start.R
+import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.EventDto
+import com.example.start.shared.data_classes.dtos.OptionsDto
+
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+
+class EventDetailActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_info_dogadjaji)
+
+        val eventId = intent.getStringExtra("EVENT_ID")
+        if (eventId != null) {
+            fetchEventDetails(eventId)
+        }
+    }
+
+    private fun fetchEventDetails(id: String) {
+        RetrofitInstance.api.getEventById(id).enqueue(object : Callback<EventDto> {
+            override fun onResponse(call: Call<EventDto>, response: Response<EventDto>) {
+                if (response.isSuccessful) {
+                    response.body()?.let { populateUI(it) }
+                }
+            }
+
+            override fun onFailure(call: Call<EventDto>, t: Throwable) {
+                Toast.makeText(this@EventDetailActivity, "Greška pri učitavanju", Toast.LENGTH_SHORT).show()
+            }
+        })
+    }
+    private fun getInterestNameById(id: Int): String {
+        return when (id) {
+            1 -> "Učenje"
+            2 -> "Projekti"
+            3 -> "Kafa"
+            4 -> "Bioskop"
+            5 -> "Sport"
+            6 -> "Muzika"
+            7 -> "Shopping"
+            8 -> "Restoran"
+            9 -> "Igrice"
+            10 -> "Matematika"
+            11 -> "Informatika"
+            12 -> "Programiranje"
+            13 -> "Ekonomija"
+            14 -> "Medicina"
+            15 -> "Hemija"
+            16 -> "Pravo"
+            17 -> "Umetnost"
+            18 -> "Geografija"
+            19 -> "Fizika"
+            20 -> "Jezici"
+            21 -> "Mala grupa"
+            22 -> "Veća grupa"
+            23 -> "Online"
+            24 -> "Uživo"
+            25 -> "1 na 1"
+            26 -> "Tim"
+            27 -> "Hibridno"
+            28 -> "Radionica"
+            else -> "Ostalo"
+        }
+    }
+    private fun addInterestsToFlexbox(options: List<OptionsDto>?) {
+        val flexbox = findViewById<com.google.android.flexbox.FlexboxLayout>(R.id.flexboxInterests)
+        val card = findViewById<View>(R.id.interestsCard)
+
+        flexbox.removeAllViews()
+
+        if (options.isNullOrEmpty()) {
+            card?.visibility = View.GONE
+            return
+        }
+
+        card?.visibility = View.VISIBLE
+
+        options.forEach { option ->
+            val textView = TextView(this)
+            textView.text = option.name
+            textView.setTextColor(android.graphics.Color.WHITE)
+            textView.setBackgroundResource(R.drawable.bg_purple_badge)
+            textView.setPadding(35, 15, 35, 15)
+            textView.typeface = android.graphics.Typeface.DEFAULT_BOLD
+
+            val params = com.google.android.flexbox.FlexboxLayout.LayoutParams(
+                com.google.android.flexbox.FlexboxLayout.LayoutParams.WRAP_CONTENT,
+                com.google.android.flexbox.FlexboxLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.setMargins(0, 0, 20, 20)
+            textView.layoutParams = params
+
+            flexbox.addView(textView)
+        }
+    }
+
+    private fun addDebugTag(flexbox: com.google.android.flexbox.FlexboxLayout, message: String) {
+        val tv = TextView(this)
+        tv.text = message
+        tv.setTextColor(android.graphics.Color.RED)
+        flexbox.addView(tv)
+    }
+
+    private fun populateUI(event: EventDto) {
+        val titleTv = findViewById<TextView>(R.id.tvEventTitle)
+        val timeTv = findViewById<TextView>(R.id.tvEventTime)
+        val locationTv = findViewById<TextView>(R.id.tvEventLocation)
+        val imageIv = findViewById<ImageView>(R.id.ivEventImage)
+
+        titleTv.text = event.title
+        timeTv.text = "Vreme: ${event.startTime}"
+        locationTv.text = "Lokacija: ${event.location ?: "Nije navedena"}"
+
+        val BASE_URL = "http://192.168.1.7:5050"
+
+        val finalImageUrl = when {
+            event.imageUrl.isNullOrEmpty() -> null
+            event.imageUrl.startsWith("http") -> event.imageUrl
+            else -> "$BASE_URL${if (event.imageUrl.startsWith("/")) "" else "/"}${event.imageUrl}"
+        }
+        addInterestsToFlexbox(event.options)
+
+        Glide.with(this)
+            .load(finalImageUrl)
+            .placeholder(R.drawable.event_placeholder)
+            .error(R.drawable.event_placeholder)
+            .centerCrop()
+            .into(imageIv)
+    }
+}

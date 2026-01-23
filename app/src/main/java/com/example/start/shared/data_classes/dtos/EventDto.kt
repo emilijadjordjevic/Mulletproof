@@ -1,6 +1,11 @@
 package com.example.start.shared.data_classes.dtos
 
 import com.google.gson.annotations.SerializedName
+data class OptionsDto(
+    @SerializedName("id") val id: Int,
+    @SerializedName("name") val name: String,
+    @SerializedName("imageUrl") val imageUrl: String?
+)
 
 data class EventDto(
     @SerializedName("id") val id: String,
@@ -16,5 +21,6 @@ data class EventDto(
     @SerializedName("studyProgramId") val studyProgramId: String?,
     @SerializedName("studyYearId") val studyYearId: String?,
     @SerializedName("attendeeCount") val attendeeCount: Int,
-    @SerializedName("imageUrl") val imageUrl: String? = null
+    @SerializedName("imageUrl") val imageUrl: String? = null,
+    @SerializedName("options") val options: List<OptionsDto>? = null
 )

@@ -386,5 +386,8 @@ interface ApiInterface {
     @POST("api/auth/password-reset/request")
     fun requestPasswordReset(@Body request: PasswordResetRequest): Call<Void>
 
+    @GET("api/events/{id}")
+    fun getEventById(@Path("id") id: String): Call<EventDto>
+
 }
 

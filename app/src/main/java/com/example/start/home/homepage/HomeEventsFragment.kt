@@ -1,5 +1,6 @@
 package com.example.start.home.homepage
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -8,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.example.start.EventDetailActivity
 import com.example.start.R
 
 class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
@@ -33,9 +35,9 @@ class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
 
 
         eventAdapter = EventAdapter(emptyList()) { event ->
-            // TODO: Prikaz dogadjaja
-
-            Toast.makeText(context, "Kliknuto na: ${event.title}", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), EventDetailActivity::class.java)
+            intent.putExtra("EVENT_ID", event.id)
+            startActivity(intent)
         }
         recyclerView.adapter = eventAdapter
 
