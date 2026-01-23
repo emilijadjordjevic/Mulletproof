@@ -32,6 +32,7 @@ import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.MeetingsCountResponse
 import com.example.start.shared.data_classes.dtos.ReportRequest
+import com.example.start.shared.data_classes.dtos.ReviewRequest
 import com.example.start.shared.data_classes.dtos.ReviewsResponse
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
@@ -42,6 +43,7 @@ import com.example.start.shared.data_classes.dtos.joinRequests.PendingJoinReques
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
+import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto
 import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
@@ -385,6 +387,15 @@ interface ApiInterface {
 
     @POST("api/auth/password-reset/request")
     fun requestPasswordReset(@Body request: PasswordResetRequest): Call<Void>
+
+    @GET("api/meetings/{id}/users")
+    suspend fun getMeetingParticipants(@Path("id") meetingId: String): Response<List<MeetingParticipantDto>>
+
+    @POST("api/meetings/{meetingId}/reviews")
+    suspend fun rateUser(
+        @Path("meetingId") meetingId: String,
+        @Body request: ReviewRequest
+    ): Response<Unit>
 
 }
 
