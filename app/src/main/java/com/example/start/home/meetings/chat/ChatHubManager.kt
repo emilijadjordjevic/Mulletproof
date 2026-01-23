@@ -2,11 +2,10 @@ package com.example.start.home.meetings.chat
 
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
+import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.microsoft.signalr.HubConnection
 import com.microsoft.signalr.HubConnectionBuilder
 import io.reactivex.rxjava3.core.Single
-import com.example.start.shared.api.AppRealtime
-import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 
 class ChatHubManager(
     private val hubUrl: String,
@@ -16,30 +15,26 @@ class ChatHubManager(
 
     fun connect(
         onMessage: (ChatMessageDto) -> Unit,
-        onInvite: (ChatInviteDto) -> Unit
+        onInvite: (ChatInviteDto) -> Unit,
+        onNotification: (NotificationDto) -> Unit  // ADD THIS PARAMETER
     ) {
         conn = HubConnectionBuilder.create(hubUrl)
             .withAccessTokenProvider(Single.defer { Single.just(tokenProvider()) })
             .build()
 
+        // Listen for chat messages
         conn?.on("ChatMessageReceived", { msg: ChatMessageDto ->
             onMessage(msg)
         }, ChatMessageDto::class.java)
 
+        // Listen for chat invites
         conn?.on("ChatInviteReceived", { invite: ChatInviteDto ->
             onInvite(invite)
         }, ChatInviteDto::class.java)
 
-        conn?.on("NotificationReceived", { n: NotificationDto ->
-
-            val active = AppRealtime.activeChatId.value
-            val sameChat = (n.chatId != null && n.chatId == active)
-
-            val isChatNotif = n.chatId != null
-            if (isChatNotif && sameChat) return@on
-
-            AppRealtime.emitNotif(n)
-
+        // Listen for notifications
+        conn?.on("NotificationReceived", { notif: NotificationDto ->
+            onNotification(notif)
         }, NotificationDto::class.java)
 
         conn?.start()
@@ -53,7 +48,11 @@ class ChatHubManager(
         conn?.send("LeaveChat", chatId)
     }
 
-    fun sendMessage(chatId: String, content: String, onSuccess: (ChatMessageDto) -> Unit, onError: (Throwable) -> Unit
+    fun sendMessage(
+        chatId: String,
+        content: String,
+        onSuccess: (ChatMessageDto) -> Unit,
+        onError: (Throwable) -> Unit
     ) {
         conn?.invoke(ChatMessageDto::class.java, "SendMessage", chatId, content)
             ?.subscribe(onSuccess, onError)

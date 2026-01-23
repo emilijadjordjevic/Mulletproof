@@ -2,6 +2,8 @@ package com.example.start
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
@@ -13,8 +15,7 @@ import com.example.start.home.meetings.MeetingDetailsActivity
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import kotlinx.coroutines.launch
-import android.view.View
-import android.widget.ImageView
+import com.example.start.home.meetings.PendingJoinRequestsActivity
 
 class NotifikacijeActivity : AppCompatActivity() {
 
@@ -26,20 +27,20 @@ class NotifikacijeActivity : AppCompatActivity() {
 
         val header = findViewById<View>(R.id.headerBlock)
         val btnBack = header.findViewById<ImageView>(R.id.btnBack)
-
-        btnBack.setOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
-        }
+        btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
         val rv = findViewById<RecyclerView>(R.id.rvNotifikacije)
         rv.layoutManager = LinearLayoutManager(this)
 
         adapter = NotifikacijeAdapter(
             onOpen = { n -> handleOpen(n) },
-            onAccept = { n -> handleAccept(n) },
-            onDecline = { n -> handleDecline(n) }
-        )
 
+            onInviteAccept = { n -> handleInviteAccept(n) },
+            onInviteDecline = { n -> handleInviteDecline(n) },
+
+            onJoinReqApprove = { n -> handleJoinReqApprove(n) },
+            onJoinReqDecline = { n -> handleJoinReqDecline(n) },
+        )
         rv.adapter = adapter
 
         loadInitial()
@@ -62,9 +63,12 @@ class NotifikacijeActivity : AppCompatActivity() {
                 val list = resp.body().orEmpty()
                 val ui = list.map { NotifMapper.fromDto(it) }
                 adapter.setAll(ui)
-
             } catch (e: Exception) {
-                Toast.makeText(this@NotifikacijeActivity, "Ne mogu da učitam notifikacije: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this@NotifikacijeActivity,
+                    "Ne mogu da učitam notifikacije: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
@@ -81,60 +85,117 @@ class NotifikacijeActivity : AppCompatActivity() {
     }
 
     private fun handleOpen(n: Notifikacija) {
-        // mark as read (best effort)
         lifecycleScope.launch {
             try {
                 RetrofitInstance.api.markNotificationRead(n.id)
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
             adapter.markRead(n.id)
         }
 
-        // open destination
         when {
+            n.rawType == "MeetingJoinRequest" && n.meetingId != null -> {
+                val i = Intent(this, PendingJoinRequestsActivity::class.java)
+                i.putExtra("MEETING_ID", n.meetingId)
+                startActivity(i)
+            }
+
             n.meetingId != null -> {
                 val i = Intent(this, MeetingDetailsActivity::class.java)
                 i.putExtra("MEETING_ID", n.meetingId)
 
-                // if it's a chat notification -> open chat tab inside details
-                if (n.chatId != null) {
-                    i.putExtra("OPEN_TAB", 1) // Chat tab
+                if (n.rawType == "ChatMessage" && n.chatId != null) {
+                    i.putExtra("OPEN_TAB", 1)
                 }
+
                 startActivity(i)
             }
 
             else -> {
-                // fallback
                 Toast.makeText(this, "Nema destinacije za ovu notifikaciju.", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun handleAccept(n: Notifikacija) {
+    private fun handleInviteAccept(n: Notifikacija) {
         val inviteId = n.meetingInviteId ?: return
         lifecycleScope.launch {
             try {
                 val resp = RetrofitInstance.api.acceptMeetingInvite(inviteId)
                 if (!resp.isSuccessful) {
-                    Toast.makeText(this@NotifikacijeActivity, "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@NotifikacijeActivity,
+                        "Greška: ${resp.code()}",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     return@launch
                 }
 
-                // mark notif read too
-                try { RetrofitInstance.api.markNotificationRead(n.id) } catch (_: Exception) {}
+                try {
+                    RetrofitInstance.api.markNotificationRead(n.id)
+                } catch (_: Exception) {
+                }
                 adapter.markRead(n.id)
 
                 Toast.makeText(this@NotifikacijeActivity, "Prihvaćeno ✅", Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 Toast.makeText(this@NotifikacijeActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun handleDecline(n: Notifikacija) {
+    private fun handleInviteDecline(n: Notifikacija) {
         val inviteId = n.meetingInviteId ?: return
         lifecycleScope.launch {
             try {
                 val resp = RetrofitInstance.api.declineMeetingInvite(inviteId)
+                if (!resp.isSuccessful) {
+                    Toast.makeText(
+                        this@NotifikacijeActivity,
+                        "Greška: ${resp.code()}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@launch
+                }
+
+                try {
+                    RetrofitInstance.api.markNotificationRead(n.id)
+                } catch (_: Exception) {
+                }
+                adapter.markRead(n.id)
+
+                Toast.makeText(this@NotifikacijeActivity, "Odbijeno ❌", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(this@NotifikacijeActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun handleJoinReqApprove(n: Notifikacija) {
+        val reqId = n.meetingJoinRequestId ?: return
+        lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.approveJoinRequest(reqId)
+                if (!resp.isSuccessful) {
+                    Toast.makeText(this@NotifikacijeActivity, "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+
+                try { RetrofitInstance.api.markNotificationRead(n.id) } catch (_: Exception) {}
+                adapter.markRead(n.id)
+
+                Toast.makeText(this@NotifikacijeActivity, "Odobreno ✅", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(this@NotifikacijeActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun handleJoinReqDecline(n: Notifikacija) {
+        val reqId = n.meetingJoinRequestId ?: return
+        lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.declineJoinRequest(reqId)
                 if (!resp.isSuccessful) {
                     Toast.makeText(this@NotifikacijeActivity, "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()
                     return@launch
@@ -144,7 +205,7 @@ class NotifikacijeActivity : AppCompatActivity() {
                 adapter.markRead(n.id)
 
                 Toast.makeText(this@NotifikacijeActivity, "Odbijeno ❌", Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 Toast.makeText(this@NotifikacijeActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
             }
         }

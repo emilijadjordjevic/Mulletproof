@@ -117,6 +117,46 @@
                 android:textColor="#333"
                 android:buttonTint="@color/purple_figma"/>
 
+            <CheckBox
+                android:id="@+id/cbOnline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Online sastanak"
+                android:textColor="#333"
+                android:buttonTint="@color/purple_figma"/>
+
+            <EditText
+                android:id="@+id/etOnlineUrl"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/edit_text_bg"
+                android:hint="https://meet.google.com/..."
+                android:paddingStart="12dp"
+                android:inputType="textUri"
+                android:textColor="#333"
+                android:visibility="gone"
+                style="@style/EditTextRounded"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Maksimalan broj učesnika"
+                android:textColor="#333"
+                style="@style/LabelStyle"/>
+
+            <EditText
+                android:id="@+id/etMaxParticipants"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="5dp"
+                android:hint="Npr. 10"
+                android:inputType="number"
+                android:textColor="#333"
+                style="@style/EditTextRounded"/>
+
             <Button
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"

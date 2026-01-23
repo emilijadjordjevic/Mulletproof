@@ -18,6 +18,7 @@ import com.example.start.R
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.profile.PreferencesViewActivity
 import com.example.start.profile.UserProfileActivity
+import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
@@ -156,6 +157,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
     }
 
     private fun performLogout() {
+        AppRealtime.stop()
         val sessionManager = SessionManager(requireContext())
         sessionManager.logout()
         val intent = Intent(requireContext(), com.example.start.auth.login.LoginActivity::class.java)

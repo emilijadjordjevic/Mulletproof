@@ -3,13 +3,16 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    id("kotlin-kapt")
     id("kotlin-parcelize")
+    id("com.google.gms.google-services")
 }
 android {
     namespace = "com.example.start"
-    compileSdk {
-        version = release(36)
-    }
+//    compileSdk {
+//        version = release(36)
+//    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.start"
@@ -49,7 +52,8 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation(libs.androidx.core.i18n)
     implementation(libs.androidx.swiperefreshlayout)
-    ksp("com.github.bumptech.glide:ksp:4.16.0")
+//    ksp("com.github.bumptech.glide:ksp:4.16.0")
+    kapt("com.github.bumptech.glide:compiler:4.16.0")
     implementation("com.caverock:androidsvg:1.4")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
@@ -71,6 +75,10 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
 
+    implementation(platform("com.google.firebase:firebase-bom:34.8.0"))
+    implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-analytics")
+
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     //za mapu
     implementation("org.osmdroid:osmdroid-android:6.1.18")
@@ -88,6 +96,7 @@ dependencies {
     implementation("io.coil-kt:coil:2.4.0")
 //    implementation("io.coil-kt:coil-svg:2.4.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+//    implementation("github.bumptech.glide:glide:4.16.0")
 
     implementation(libs.androidx.core)
     implementation(libs.androidx.navigation.fragment.ktx)

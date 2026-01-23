@@ -35,6 +35,10 @@ class MeetingDetailsActivity : AppCompatActivity() {
             finish(); return
         }
 
+        findViewById<ImageButton>(R.id.btnDelete).setOnClickListener {
+            confirmDelete()
+        }
+
         vm.fetchMeetingDetails(meetingId)
         tabInfo = findViewById(R.id.tabInfo)
         tabChat = findViewById(R.id.tabChat)
@@ -51,6 +55,34 @@ class MeetingDetailsActivity : AppCompatActivity() {
         tabEdit.setOnClickListener { selectTab(2) }
 
         loadDetails()
+    }
+
+    private fun confirmDelete() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Brisanje sastanka")
+            .setMessage("Da li ste sigurni da želite da obrišete ovaj sastanak? Ovo će obrisati i chat/pozive/notifikacije.")
+            .setPositiveButton("Obriši") { _, _ -> deleteMeeting() }
+            .setNegativeButton("Otkaži", null)
+            .show()
+    }
+
+    private fun deleteMeeting() {
+        lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.deleteMeeting(meetingId)
+                if (resp.isSuccessful) {
+                    Toast.makeText(this@MeetingDetailsActivity, "Sastanak obrisan ✅", Toast.LENGTH_SHORT).show()
+
+                    // signal fragmentu da treba refresh
+                    setResult(RESULT_OK)
+                    finish()
+                } else {
+                    Toast.makeText(this@MeetingDetailsActivity, "Ne može da obriše: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@MeetingDetailsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
 //    private fun loadDetails() {

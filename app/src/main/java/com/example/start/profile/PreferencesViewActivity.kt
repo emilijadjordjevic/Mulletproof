@@ -38,6 +38,7 @@ class PreferencesViewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityPreferencesViewBinding.inflate(layoutInflater)
         setContentView(binding.root)
+1
 
         binding.headerBlock.btnClose.setOnClickListener { finish() }
 

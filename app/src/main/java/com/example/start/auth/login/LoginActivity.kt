@@ -25,6 +25,8 @@ import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
 import com.example.start.ForgotPasswordActivity
 import kotlinx.coroutines.launch
+import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.tasks.await
 
 
 class LoginActivity : AppCompatActivity() {
@@ -84,7 +86,21 @@ class LoginActivity : AppCompatActivity() {
                                     session.saveUserId(myId)
                                     Log.d("LOGIN", "Saved userId=$myId")
 
-                                    AppRealtime.start(applicationContext)
+                                    try {
+                                        val fcmToken = FirebaseMessaging.getInstance().token.await()
+                                        Log.d("LOGIN", "FCM Token: $fcmToken")
+
+                                        val fcmResp = RetrofitInstance.api.registerFcmToken(mapOf("token" to fcmToken))
+                                        if (fcmResp.isSuccessful) {
+                                            session.saveFcmToken(fcmToken)
+                                            Log.d("LOGIN", "FCM token registered")
+                                        } else {
+                                            Log.w("LOGIN", "Failed to register FCM token: ${fcmResp.code()}")
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("LOGIN", "FCM token error", e)
+                                    }
+                                    AppRealtime.start(applicationContext, forceReconnect = true)
                                     startActivity(Intent(this@LoginActivity, HomeActivity::class.java))
                                     finish()
 
@@ -113,7 +129,6 @@ class LoginActivity : AppCompatActivity() {
                                 passwordLayout.error = "Greška pri prijavi:"
                             }
                         }
-//                        Toast.makeText(this@LoginActivity, "Login error: ${response.code()}", Toast.LENGTH_LONG).show()
                     }
                 }
 

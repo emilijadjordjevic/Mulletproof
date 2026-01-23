@@ -44,6 +44,7 @@ import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto
+import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto1
 import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
@@ -160,6 +161,13 @@ interface ApiInterface {
         @Part image: MultipartBody.Part
     ): Response<UploadPictureResponse>
 
+    @Multipart
+    @POST("api/users/me/upload-picture")
+    suspend fun uploadMyPicture(
+        @Part image: MultipartBody.Part
+    ): Response<UploadPictureResponse>
+
+
     @GET("api/category/{categoryId}/options")
     suspend fun getOptionsByCategory(
         @Path("categoryId") categoryId: Int
@@ -214,6 +222,17 @@ interface ApiInterface {
     @GET("api/meetings/my")
     suspend fun getMyMeetings(): Response<List<MeetingListItemDto>>
 
+    @DELETE("api/meetings/{id}")
+    suspend fun deleteMeeting(@Path("id") id: String): Response<Unit>
+
+    @POST("api/notifications/register-fcm-token")
+    suspend fun registerFcmToken(
+        @Body body: Map<String, String>
+    ): Response<Unit>
+
+    @DELETE("api/notifications/unregister-fcm-token")
+    suspend fun unregisterFcmToken(): Response<Unit>
+
     @GET("api/meetings/{id}")
     suspend fun getMeetingDetails(@Path("id") id: String): Response<MeetingDetailsDto>
 
@@ -225,6 +244,7 @@ interface ApiInterface {
 
     @POST("api/notifications/{id}/read")
     suspend fun markNotificationRead(@Path("id") id: String): Response<Unit>
+
 
     @POST("api/meetings/invites/{inviteId}/accept")
     suspend fun acceptMeetingInvite(@Path("inviteId") inviteId: String): Response<Unit>
@@ -253,20 +273,21 @@ interface ApiInterface {
     @GET("api/meetings/my/past")
     suspend fun getMyPastMeetings(): Response<List<MeetingListItemDto>>
 
+    @Headers("Content-Type: application/json")
     @POST("api/meetings/{meetingId}/join-requests")
     suspend fun requestJoin(
         @Path("meetingId") meetingId: String,
-        @Body message: String? = null
+        @Body message: String
     ): Response<String>
 
     @GET("api/meetings/{meetingId}/join-requests/pending")
     suspend fun getPendingJoinRequests(@Path("meetingId") meetingId: String): Response<List<PendingJoinRequestDto>>
 
     @POST("api/meetings/join-requests/{requestId}/approve")
-    suspend fun approveJoinRequest(@Path("requestId") requestId: String)
+    suspend fun approveJoinRequest(@Path("requestId") requestId: String): Response<Unit>
 
     @POST("api/meetings/join-requests/{requestId}/decline")
-    suspend fun declineJoinRequest(@Path("requestId") requestId: String)
+    suspend fun declineJoinRequest(@Path("requestId") requestId: String): Response<Unit>
 
     // brisanje usera
     @DELETE("api/users/{id}")
@@ -389,7 +410,7 @@ interface ApiInterface {
     fun requestPasswordReset(@Body request: PasswordResetRequest): Call<Void>
 
     @GET("api/meetings/{id}/users")
-    suspend fun getMeetingParticipants(@Path("id") meetingId: String): Response<List<MeetingParticipantDto>>
+    suspend fun getMeetingParticipants(@Path("id") meetingId: String): Response<List<MeetingParticipantDto1>>
 
     @POST("api/meetings/{meetingId}/reviews")
     suspend fun rateUser(

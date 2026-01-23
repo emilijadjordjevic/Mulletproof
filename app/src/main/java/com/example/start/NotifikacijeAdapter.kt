@@ -6,11 +6,16 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import android.util.Log
 
 class NotifikacijeAdapter(
     private val onOpen: (Notifikacija) -> Unit,
-    private val onAccept: (Notifikacija) -> Unit,
-    private val onDecline: (Notifikacija) -> Unit
+
+    private val onInviteAccept: (Notifikacija) -> Unit,
+    private val onInviteDecline: (Notifikacija) -> Unit,
+
+    private val onJoinReqApprove: (Notifikacija) -> Unit,
+    private val onJoinReqDecline: (Notifikacija) -> Unit,
 ) : RecyclerView.Adapter<NotifikacijeAdapter.NotifViewHolder>() {
 
     private val items = mutableListOf<Notifikacija>()
@@ -23,7 +28,6 @@ class NotifikacijeAdapter(
         val tvLokacija: TextView = view.findViewById(R.id.tvLocation)
         val layoutDugmad: View = view.findViewById(R.id.buttonLayout)
         val unreadDot: View = view.findViewById(R.id.unreadDot)
-
         val btnAccept: MaterialButton = view.findViewById(R.id.btnAccept)
         val btnDecline: MaterialButton = view.findViewById(R.id.btnDecline)
     }
@@ -49,12 +53,55 @@ class NotifikacijeAdapter(
 
         holder.unreadDot.visibility = if (notif.isUnread) View.VISIBLE else View.GONE
 
-        val isInvite = notif.tip == NotifType.SASTANAK
-        holder.layoutDugmad.visibility = if (isInvite && notif.isUnread) View.VISIBLE else View.GONE
+        fun hideButtons() {
+            holder.layoutDugmad.visibility = View.GONE
+            holder.btnAccept.setOnClickListener(null)
+            holder.btnDecline.setOnClickListener(null)
+        }
 
-        holder.btnAccept.setOnClickListener { onAccept(notif) }
-        holder.btnDecline.setOnClickListener { onDecline(notif) }
+        fun showButtons(
+            acceptText: String,
+            declineText: String,
+            onAcceptClick: () -> Unit,
+            onDeclineClick: () -> Unit
+        ) {
+            holder.layoutDugmad.visibility = View.VISIBLE
+            holder.btnAccept.text = acceptText
+            holder.btnDecline.text = declineText
+            holder.btnAccept.setOnClickListener { onAcceptClick() }
+            holder.btnDecline.setOnClickListener { onDeclineClick() }
+        }
+        Log.d(
+            "NOTIF_UI",
+            "id=${notif.id} rawType=${notif.rawType} action=${notif.action} unread=${notif.isUnread} joinReqId=${notif.meetingJoinRequestId} inviteId=${notif.meetingInviteId}"
+        )
+        if (!notif.isUnread) {
+            hideButtons()
+        } else {
+            when (notif.action) {
+                NotifAction.INVITE_ACCEPT_DECLINE -> {
+                    if (notif.meetingInviteId == null) hideButtons()
+                    else showButtons(
+                        acceptText = "Prihvati",
+                        declineText = "Odbij",
+                        onAcceptClick = { onInviteAccept(notif) },
+                        onDeclineClick = { onInviteDecline(notif) }
+                    )
+                }
 
+                NotifAction.JOINREQ_APPROVE_DECLINE -> {
+                    if (notif.meetingJoinRequestId == null) hideButtons()
+                    else showButtons(
+                        acceptText = "Odobri",
+                        declineText = "Odbij",
+                        onAcceptClick = { onJoinReqApprove(notif) },
+                        onDeclineClick = { onJoinReqDecline(notif) }
+                    )
+                }
+
+                NotifAction.NONE -> hideButtons()
+            }
+        }
         holder.itemView.setOnClickListener { onOpen(notif) }
     }
 
@@ -67,7 +114,6 @@ class NotifikacijeAdapter(
     }
 
     fun prepend(item: Notifikacija) {
-        // avoid duplicates
         if (items.any { it.id == item.id }) return
         items.add(0, item)
         notifyItemInserted(0)

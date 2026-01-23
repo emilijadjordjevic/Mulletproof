@@ -50,6 +50,12 @@ class UserRepository(private val api: ApiInterface) {
         return api.uploadPicture(userId, part)
     }
 
+    suspend fun uploadMyPicture(imageFile: File): Response<UploadPictureResponse> {
+        val requestFile = imageFile.asRequestBody("image/*".toMediaType())
+        val part = MultipartBody.Part.createFormData("image", imageFile.name, requestFile)
+        return api.uploadMyPicture(part)
+    }
+
     suspend fun getAllCategories(): List<CategoryDto> = api.getAllCategories()
 
     suspend fun getOptionsByCategory(categoryId: Int): List<OptionDto> =

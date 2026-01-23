@@ -3,6 +3,7 @@ package com.example.start.home.meetings
 import MeetingDetailsViewModel
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -18,16 +19,12 @@ import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.util.Calendar
-import android.content.Intent
-import com.google.android.material.button.MaterialButton
 
 class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
 
     private var meetingId: String? = null
-
-    private var pickedDateIso: String? = null   // "YYYY-MM-DD"
-    private var pickedTimeIso: String? = null   // "HH:mm"
-
+    private var pickedDateIso: String? = null
+    private var pickedTimeIso: String? = null
     private var currentActivityTypeOptionId: Int? = null
 
     private val vm: MeetingDetailsViewModel by activityViewModels()
@@ -44,13 +41,20 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
         val etLocation = view.findViewById<EditText>(R.id.etLocation)
         val etDescription = view.findViewById<EditText>(R.id.etDescription)
         val cbPublic = view.findViewById<CheckBox>(R.id.cbPublic)
+        val cbOnline = view.findViewById<CheckBox>(R.id.cbOnline)
+        val etOnlineUrl = view.findViewById<EditText>(R.id.etOnlineUrl)
+        val etMaxParticipants = view.findViewById<EditText>(R.id.etMaxParticipants)
         val btnSave = view.findViewById<Button>(R.id.btnSave)
-//        val btnPending = view.findViewById<MaterialButton>(R.id.btnPendingRequests)
         val btnPending = view.findViewById<Button>(R.id.btnPendingRequests)
 
-        setupDateTimePickers(etDate, etTime)
+        // Toggle URL field visibility
+        cbOnline.setOnCheckedChangeListener { _, isChecked ->
+            etOnlineUrl.visibility = if (isChecked) View.VISIBLE else View.GONE
+            if (!isChecked) etOnlineUrl.setText("")
+        }
 
-        loadMeetingDetails(etTitle, etDate, etTime, etLocation, etDescription, cbPublic)
+        setupDateTimePickers(etDate, etTime)
+        loadMeetingDetails(etTitle, etDate, etTime, etLocation, etDescription, cbPublic, cbOnline, etOnlineUrl, etMaxParticipants)
 
         btnSave.setOnClickListener {
             val id = meetingId ?: run {
@@ -62,9 +66,18 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
             val location = etLocation.text.toString().trim()
             val description = etDescription.text.toString().trim().ifBlank { null }
             val isPublic = cbPublic.isChecked
+            val isOnline = cbOnline.isChecked
+            val onlineUrl = etOnlineUrl.text.toString().trim().ifBlank { null }
+            val maxParticipantsStr = etMaxParticipants.text.toString().trim()
+            val maxParticipants = if (maxParticipantsStr.isNotBlank()) maxParticipantsStr.toIntOrNull() else null
 
             if (title.isBlank()) { etTitle.error = "Naslov je obavezan"; return@setOnClickListener }
             if (location.isBlank()) { etLocation.error = "Lokacija je obavezna"; return@setOnClickListener }
+
+            if (isOnline && onlineUrl.isNullOrBlank()) {
+                etOnlineUrl.error = "URL je obavezan za online sastanak"
+                return@setOnClickListener
+            }
 
             val dateIso = pickedDateIso ?: run {
                 etDate.error = "Izaberi datum"
@@ -89,7 +102,10 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
                 location = location,
                 description = description,
                 isPublic = isPublic,
-                activityTypeOptionId = optionId
+                activityTypeOptionId = optionId,
+                maxParticipants = maxParticipants,
+                isOnline = isOnline,
+                onlineMeetingUrl = onlineUrl
             )
 
             saveChangesToBackend(id, req)
@@ -115,7 +131,10 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
         etTime: EditText,
         etLocation: EditText,
         etDescription: EditText,
-        cbPublic: CheckBox
+        cbPublic: CheckBox,
+        cbOnline: CheckBox,
+        etOnlineUrl: EditText,
+        etMaxParticipants: EditText
     ) {
         val id = meetingId ?: return
 
@@ -133,6 +152,10 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
                 etLocation.setText(m.location)
                 etDescription.setText(m.description ?: "")
                 cbPublic.isChecked = m.isPublic
+                cbOnline.isChecked = m.isOnline
+                etOnlineUrl.setText(m.onlineMeetingUrl ?: "")
+                etOnlineUrl.visibility = if (m.isOnline) View.VISIBLE else View.GONE
+                etMaxParticipants.setText(m.maxParticipants?.toString() ?: "")
                 currentActivityTypeOptionId = m.activityTypeOptionId
 
                 val odt = OffsetDateTime.parse(m.startsAt)
@@ -157,9 +180,7 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
                 val resp = RetrofitInstance.api.updateMeeting(meetingId, req)
                 if (resp.isSuccessful) {
                     Toast.makeText(requireContext(), "Uspešno sačuvano!", Toast.LENGTH_SHORT).show()
-
                     vm.markDirty()
-
                     parentFragmentManager.popBackStack()
                 } else {
                     Toast.makeText(requireContext(), "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()

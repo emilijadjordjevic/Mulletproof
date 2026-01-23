@@ -16,11 +16,15 @@ import com.example.start.auth.login.LoginActivity
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.storage.SessionManager
 import com.example.start.shared.utils.LocaleManager
-
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        requestNotifPermissionIfNeeded()
 
         val sessionManager = SessionManager(this)
         val token = sessionManager.getToken()
@@ -68,6 +72,14 @@ class MainActivity : AppCompatActivity() {
         val logoCard: CardView = findViewById(R.id.logoCard)
         val pulseAnim = AnimationUtils.loadAnimation(this, R.anim.puls)
         logoCard.startAnimation(pulseAnim)
+    }
+
+    private fun requestNotifPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+            }
+        }
     }
 
     private fun updateLanguageUI() {

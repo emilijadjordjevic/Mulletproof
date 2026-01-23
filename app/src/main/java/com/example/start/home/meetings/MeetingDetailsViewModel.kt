@@ -6,12 +6,13 @@ import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.ReviewRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto // Dodaj ovaj DTO
+import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto1
 import kotlinx.coroutines.launch
 
 class MeetingDetailsViewModel : ViewModel() {
 
     val meeting = MutableLiveData<MeetingDetailsDto?>()
-    val participants = MutableLiveData<List<MeetingParticipantDto>>() // Lista učesnika
+    val participants = MutableLiveData<List<MeetingParticipantDto1>>() // Lista učesnika
     val rateResult = MutableLiveData<Resource<String>>() // Rezultat ocenjivanja
 
     val isLoading = MutableLiveData(false)
