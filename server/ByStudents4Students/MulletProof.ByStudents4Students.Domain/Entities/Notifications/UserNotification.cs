@@ -8,6 +8,8 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Notifications
 
         public Guid UserId { get; set; }
 
+        public Guid? MeetingJoinRequestId { get; set; }
+
         public NotificationType Type { get; set; }
 
         public string Title { get; set; } = string.Empty;

@@ -159,9 +159,6 @@ builder.Services.AddSingleton<IConnectionRegistry, ConnectionRegistry>();
 
 //builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IUserContext, UserContext>();
-
 builder.Services.Configure<FormOptions>(o =>
 {
     o.MultipartBodyLengthLimit = 200 * 1024 * 1024;
@@ -213,20 +210,20 @@ using (var scope = app.Services.CreateScope())
     FirebaseInitializer.Initialize(configuration, logger);
 }
 
-//if (app.Environment.IsDevelopment())
-//{
-//    app.UseDeveloperExceptionPage();
-//    app.UseSwagger();
-//    app.UseSwaggerUI();
-//}
-//else
-//{
-//    app.UseExceptionHandler("/error");
-//}
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+else
+{
+    app.UseExceptionHandler("/error");
+}
 
 //app.UseHttpsRedirection();
-app.UseSwagger();
-app.UseSwaggerUI();
+//app.UseSwagger();
+//app.UseSwaggerUI();
 app.UseStaticFiles();
 app.UseDefaultFiles();
 app.MapHub<ChatHub>("/hubs/chat");

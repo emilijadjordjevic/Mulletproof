@@ -23,6 +23,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
             return _context.Meetings
                     .Include(m => m.Organizer)
                     .Include(m => m.Participants)
+                    .ThenInclude(p => p.User)
                     .Include(m => m.Chat)
                     .FirstOrDefaultAsync(m => m.Id == id, ct);
         }

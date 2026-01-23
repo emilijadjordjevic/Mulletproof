@@ -71,6 +71,9 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 Description = req.Description,
                 IsPublic = req.IsPublic,
                 ActivityTypeOptionId = req.ActivityTypeOptionId,
+                MaxParticipants = req.MaxParticipants,
+                IsOnline = req.IsOnline,
+                OnlineMeetingUrl = string.IsNullOrWhiteSpace(req.OnlineMeetingUrl) ? null : req.OnlineMeetingUrl.Trim()
             };
 
             meeting.Participants.Add(new MeetingParticipant
@@ -204,8 +207,9 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 Participants = meeting.Participants.Select(p => new MeetingParticipantDto
                 {
                     UserId = p.UserId.ToString(),
-                    IsOrganizer = p.IsOrganizer
-
+                    IsOrganizer = p.IsOrganizer,
+                    FirstName = p.User?.FirstName ?? "",
+                    LastName = p.User?.LastName ?? ""
                 }).ToList(),
 
                 PendingInvitations = pendingInvites.Select(i => new PendingInvitationDto

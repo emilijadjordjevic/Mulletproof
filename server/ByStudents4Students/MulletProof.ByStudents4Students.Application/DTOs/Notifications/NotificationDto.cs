@@ -12,6 +12,7 @@ namespace MulletProof.ByStudents4Students.Application.DTOs.Notifications
         Guid? MeetingId,
         Guid? MeetingInviteId,
         Guid? ChatId,
-        Guid? ChatMessageId
+        Guid? ChatMessageId,
+        Guid? MeetingJoinRequestId = null
     );
 }

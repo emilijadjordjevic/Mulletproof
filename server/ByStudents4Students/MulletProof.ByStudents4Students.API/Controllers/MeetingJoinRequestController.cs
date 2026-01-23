@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
+using System.Security.Claims;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {
@@ -15,7 +16,11 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         [HttpPost("{meetingId:guid}/join-requests")]
         public async Task<ActionResult<Guid>> RequestJoin(Guid meetingId, [FromBody] string? message, CancellationToken ct)
         {
-            var id = await _svc.RequestJoinAsync(meetingId, message, ct);
+            //var nameId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            //var sub = User.FindFirstValue("sub");
+            //return BadRequest($"NameId={nameId ?? "null"} sub={sub ?? "null"}");
+
+            var id = await _svc.RequestJoinAsync(meetingId, message, CancellationToken.None);
             return Ok(id);
         }
 

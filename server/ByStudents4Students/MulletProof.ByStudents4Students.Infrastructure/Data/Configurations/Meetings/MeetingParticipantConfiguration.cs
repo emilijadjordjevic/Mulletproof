@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
+using System.Reflection.Emit;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Meetings
 {
@@ -25,6 +26,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
             builder.Property(x => x.JoinedAt)
                   .IsRequired()
                   .HasDefaultValueSql("now()");
+
+            builder.HasOne(x => x.User)
+                .WithMany() 
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(x => x.UserId);
         }

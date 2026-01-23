@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
@@ -24,6 +25,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IMeetingParticipantRepository _participants;
         private readonly INotificationRepository _notifs;
         private readonly IRealtimeNotifier _realtime;
+        private readonly ILogger<MeetingJoinRequestService> _log;
+
 
         public MeetingJoinRequestService(
             IUserContext user,
@@ -31,7 +34,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             IMeetingJoinRequestRepository requests,
             IMeetingParticipantRepository participants,
             INotificationRepository notifs,
-            IRealtimeNotifier realtime)
+            IRealtimeNotifier realtime,
+            ILogger<MeetingJoinRequestService> log)
         {
             _user = user;
             _meetings = meetings;
@@ -39,66 +43,110 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             _participants = participants;
             _notifs = notifs;
             _realtime = realtime;
+            _log = log;
         }
 
         public async Task<Guid> RequestJoinAsync(Guid meetingId, string? message, CancellationToken ct)
         {
-            var meeting = await _meetings.GetByIdAsync(meetingId, ct)
-                ?? throw new KeyNotFoundException("Meeting not found.");
+            _log.LogInformation("RequestJoinAsync start meetingId={MeetingId} ctCancelled={Cancelled}",
+                meetingId, ct.IsCancellationRequested);
 
-            if (!meeting.IsPublic) throw new InvalidOperationException("Not a public meeting.");
-            if (meeting.StartsAt <= DateTimeOffset.UtcNow) throw new InvalidOperationException("Meeting already started/finished.");
-
-            var p = await _participants.GetAsync(meetingId, _user.UserId, ct);
-            if (p != null) throw new InvalidOperationException("Already joined.");
-
-            var count = meeting.Participants.Count;
-            if (meeting.MaxParticipants.HasValue && count >= meeting.MaxParticipants.Value)
-                throw new InvalidOperationException("Meeting is full.");
-
-            var pending = await _requests.GetPendingAsync(meetingId, _user.UserId, ct);
-            if (pending != null) throw new InvalidOperationException("Request already pending.");
-
-            var req = new MeetingJoinRequest
+            try
             {
-                Id = Guid.NewGuid(),
-                MeetingId = meetingId,
-                RequesterUserId = _user.UserId,
-                OrganizerUserId = meeting.OrganizerId,
-                CreatedAt = DateTimeOffset.UtcNow,
-                Message = message,
-                Status = MeetingJoinRequestStatus.Pending
-            };
+                _log.LogInformation("Step 1: Load meeting {MeetingId}", meetingId);
+                var meeting = await _meetings.GetByIdAsync(meetingId, ct)
+                    ?? throw new KeyNotFoundException("Meeting not found.");
 
-            await _requests.AddAsync(req, ct);
-            await _requests.SaveChangesAsync(ct);
+                _log.LogInformation("Step 2: Validate meeting public={Public} startsAt={StartsAt} now={Now} organizer={Org}",
+                    meeting.IsPublic, meeting.StartsAt, DateTimeOffset.UtcNow, meeting.OrganizerId);
 
-            var requesterName = _user.FullName ?? "Korisnik";
-            var notif = new UserNotification
+                if (!meeting.IsPublic) throw new InvalidOperationException("Not a public meeting.");
+                if (meeting.StartsAt <= DateTimeOffset.UtcNow) throw new InvalidOperationException("Meeting already started/finished.");
+
+                _log.LogInformation("Step 3: Read userId from context");
+                var userId = _user.UserId;
+                _log.LogInformation("UserId={UserId}", userId);
+
+                _log.LogInformation("Step 4: Check participant exists meetingId={MeetingId} userId={UserId}", meetingId, userId);
+                var p = await _participants.GetAsync(meetingId, userId, CancellationToken.None);
+                _log.LogInformation("Participant exists? {Exists}", p != null);
+                if (p != null) throw new InvalidOperationException("Already joined.");
+
+                _log.LogInformation("Step 5: Count/capacity count={Count} max={Max}",
+                    meeting.Participants.Count, meeting.MaxParticipants);
+
+                var count = meeting.Participants.Count;
+                if (meeting.MaxParticipants.HasValue && count >= meeting.MaxParticipants.Value)
+                    throw new InvalidOperationException("Meeting is full.");
+
+                _log.LogInformation("Step 6: Check pending join request meetingId={MeetingId} userId={UserId}", meetingId, userId);
+                var pending = await _requests.GetPendingAsync(meetingId, userId, CancellationToken.None);
+                _log.LogInformation("Pending exists? {Exists}", pending != null);
+                if (pending != null) throw new InvalidOperationException("Request already pending.");
+
+                _log.LogInformation("Step 7: Create join request row");
+                var req = new MeetingJoinRequest
+                {
+                    Id = Guid.NewGuid(),
+                    MeetingId = meetingId,
+                    RequesterUserId = userId,
+                    OrganizerUserId = meeting.OrganizerId,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    Message = message,
+                    Status = MeetingJoinRequestStatus.Pending
+                };
+
+                _log.LogInformation("Step 8: Save join request reqId={ReqId}", req.Id);
+                await _requests.AddAsync(req, ct);
+                await _requests.SaveChangesAsync(ct);
+
+                _log.LogInformation("Step 9: Create organizer notification");
+                var requesterName = _user.FullName ?? "Korisnik";
+                var notif = new UserNotification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = meeting.OrganizerId,
+                    Type = NotificationType.MeetingJoinRequest,
+                    Title = "Zahtev za javni sastanak",
+                    Body = $"{requesterName} želi da se pridruži: {meeting.Title}",
+                    IsRead = false,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    MeetingId = meetingId,
+                    MeetingJoinRequestId = req.Id
+                };
+
+                _log.LogInformation("Step 10: Save notification notifId={NotifId} organizerId={OrganizerId}",
+                    notif.Id, meeting.OrganizerId);
+
+                await _notifs.AddAsync(notif, ct);
+                await _notifs.SaveChangesAsync(ct);
+
+                _log.LogInformation("Step 11: Realtime notify organizerId={OrganizerId} notifId={NotifId} joinReqId={JoinReqId}",
+                    meeting.OrganizerId, notif.Id, notif.MeetingJoinRequestId);
+
+                await _realtime.NotifyNotificationAsync(
+                    meeting.OrganizerId,
+                    new NotificationDto(
+                        notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                        notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId,
+                        notif.MeetingJoinRequestId
+                    ),
+                    ct
+                );
+
+                _log.LogInformation("RequestJoinAsync success reqId={ReqId}", req.Id);
+                return req.Id;
+            }
+            catch (OperationCanceledException oce) when (ct.IsCancellationRequested)
             {
-                Id = Guid.NewGuid(),
-                UserId = meeting.OrganizerId,
-                Type = NotificationType.MeetingJoinRequest,
-                Title = "Zahtev za javni sastanak",
-                Body = $"{requesterName} želi da se pridruži: {meeting.Title}",
-                IsRead = false,
-                CreatedAt = DateTimeOffset.UtcNow,
-                MeetingId = meetingId
-            };
-
-            await _notifs.AddAsync(notif, ct);
-            await _notifs.SaveChangesAsync(ct);
-
-            await _realtime.NotifyNotificationAsync(
-                meeting.OrganizerId,
-                new NotificationDto(
-                    notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
-                    notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
-                ),
-                ct
-            );
-
-            return req.Id;
+                _log.LogWarning(oce, "RequestJoinAsync CANCELLED meetingId={MeetingId}", meetingId);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _log.LogError(ex, "RequestJoinAsync FAILED meetingId={MeetingId}", meetingId);
+                throw;
+            }
         }
 
         public async Task ApproveAsync(Guid requestId, CancellationToken ct)
@@ -147,7 +195,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 req.RequesterUserId,
                 new NotificationDto(
                     notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
-                    notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
+                    notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId,
+                    notif.MeetingJoinRequestId
                 ),
                 ct
             );
@@ -183,9 +232,14 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             await _notifs.SaveChangesAsync(ct);
 
             await _realtime.NotifyNotificationAsync(
-                req.RequesterUserId,
-                new NotificationDto(notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
-                    notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId),  ct);
+            req.RequesterUserId,
+            new NotificationDto(
+                notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId,
+                notif.MeetingJoinRequestId
+            ),
+            ct
+        );
         }
 
         public async Task<List<(Guid RequestId, Guid RequesterUserId, string? Message, DateTimeOffset CreatedAt)>> GetPendingAsync(Guid meetingId, CancellationToken ct)
