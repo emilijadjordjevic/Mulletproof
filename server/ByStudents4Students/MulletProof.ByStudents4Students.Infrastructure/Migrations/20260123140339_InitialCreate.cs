@@ -50,6 +50,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    MeetingJoinRequestId = table.Column<Guid>(type: "uuid", nullable: true),
                     Type = table.Column<int>(type: "integer", nullable: false),
                     Title = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
                     Body = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
@@ -178,7 +179,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     StudyProgramId = table.Column<Guid>(type: "uuid", nullable: true),
                     StudyYearId = table.Column<Guid>(type: "uuid", nullable: true),
                     Status = table.Column<int>(type: "integer", nullable: false),
-                    StatusUpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    StatusUpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    Latitude = table.Column<double>(type: "double precision", nullable: true),
+                    Longitude = table.Column<double>(type: "double precision", nullable: true),
+                    LocationAccuracyMeters = table.Column<double>(type: "double precision", nullable: true),
+                    LocationSource = table.Column<int>(type: "integer", nullable: true),
+                    LocationUpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    IsLocationVisible = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false)
                 },
                 constraints: table =>
                 {
@@ -269,7 +276,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     Description = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
                     IsPublic = table.Column<bool>(type: "boolean", nullable: false),
                     ActivityTypeOptionId = table.Column<int>(type: "integer", nullable: false),
-                    MaxParticipants = table.Column<int>(type: "integer", nullable: true)
+                    MaxParticipants = table.Column<int>(type: "integer", nullable: true),
+                    IsOnline = table.Column<bool>(type: "boolean", nullable: false),
+                    OnlineMeetingUrl = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -488,6 +497,18 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         principalTable: "meetings",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_meeting_invitations_users_InvitedByUserId",
+                        column: x => x.InvitedByUserId,
+                        principalTable: "users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_meeting_invitations_users_InvitedUserId",
+                        column: x => x.InvitedUserId,
+                        principalTable: "users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -768,9 +789,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             migrationBuilder.InsertData(
                 table: "users",
-                columns: new[] { "Id", "City", "CreatedAt", "Email", "EmailConfirmed", "FacultyId", "FirstName", "Gender", "LastName", "PasswordHash", "ProfileImageUrl", "Status", "StatusUpdatedAt", "StudyProgramId", "StudyYearId", "UniversityId", "Username" },
+                columns: new[] { "Id", "City", "CreatedAt", "Email", "EmailConfirmed", "FacultyId", "FirstName", "Gender", "LastName", "Latitude", "LocationAccuracyMeters", "LocationSource", "LocationUpdatedAt", "Longitude", "PasswordHash", "ProfileImageUrl", "Status", "StatusUpdatedAt", "StudyProgramId", "StudyYearId", "UniversityId", "Username" },
                 values: new object[,]
                 {
+<<<<<<<< HEAD:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123140339_InitialCreate.cs
                     { new Guid("010c759a-de85-4902-981b-08612804e01c"), "Kragujevac", new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6389), "jelena.markovic@pmf.kg.ac.rs", true, new Guid("22222222-2222-2222-2222-222222222222"), "Jelena", "Female", "Marković", null, null, 0, null, new Guid("88888888-1111-2222-3333-444444444444"), new Guid("22222222-2222-2222-2222-222222222222"), null, "jelenam" },
                     { new Guid("1ec8965d-fbc3-4fc0-9a5b-51534861efd9"), "Kragujevac", new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6362), "milica.stojanovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Milica", "Female", "Stojanović", null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "milicas" },
                     { new Guid("34e2492b-1008-4192-acd3-dcd371a6e292"), "Beograd", new DateTime(2026, 1, 23, 14, 3, 39, 548, DateTimeKind.Utc).AddTicks(6377), "marko.jovanovic@kg.ac.rs", true, new Guid("a2a2a2a2-2222-2222-2222-a2a2a2a2a2a2"), "Marko", "Male", "Jovanović", null, null, 0, null, new Guid("88888888-1111-2222-3333-444444444444"), new Guid("22222222-2222-2222-2222-222222222222"), null, "markoj" },
@@ -815,6 +837,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     { new Guid("11111111-0000-0000-0000-000000000007"), 28, "Semester project planning", true, "Online - Teams", 10, new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), new DateTimeOffset(new DateTime(2026, 1, 21, 18, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)), "Project Planning Meeting" },
                     { new Guid("11111111-0000-0000-0000-000000000008"), 1, "Mathematical analysis", true, "PMF Novi Sad - Room 210", 20, new Guid("94a307ed-2779-473b-981e-a69f612200cc"), new DateTimeOffset(new DateTime(2026, 1, 22, 17, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)), "Study Group: Analysis" },
                     { new Guid("11111111-0000-0000-0000-000000000009"), 9, "Colloquium preparation", true, "Library", 15, new Guid("010c759a-de85-4902-981b-08612804e01c"), new DateTimeOffset(new DateTime(2026, 1, 23, 16, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)), "Colloquium Prep" }
+========
+                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(5003), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, null, null, null, null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
+                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4957), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, null, null, null, null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
+                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4981), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, null, null, null, null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
+                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4989), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, null, null, null, null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
+                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4997), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, null, null, null, null, null, 0, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" }
+>>>>>>>> origin/emili-backend-deploy:server/ByStudents4Students/MulletProof.ByStudents4Students.Infrastructure/Migrations/20260123001927_InitialCreate.cs
                 });
 
             migrationBuilder.CreateIndex(
@@ -909,6 +938,16 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 name: "IX_faculties_UniversityId",
                 table: "faculties",
                 column: "UniversityId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meeting_invitations_InvitedByUserId",
+                table: "meeting_invitations",
+                column: "InvitedByUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_meeting_invitations_InvitedUserId",
+                table: "meeting_invitations",
+                column: "InvitedUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_meeting_invitations_MeetingId_InvitedUserId",

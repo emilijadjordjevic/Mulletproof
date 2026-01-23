@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
@@ -9,9 +10,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
     public class MeetingParticipantRepository : IMeetingParticipantRepository
     {
         private readonly ApplicationDbContext _context;
-        public MeetingParticipantRepository(ApplicationDbContext db)
+        private readonly ILogger<MeetingParticipantRepository> _log;
+
+        public MeetingParticipantRepository(ApplicationDbContext db, ILogger<MeetingParticipantRepository> log)
         {
             _context = db;
+            _log = log;
         }
 
         public Task AddAsync(MeetingParticipant participant, CancellationToken ct)
@@ -27,9 +31,28 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                        .ToListAsync(ct);
         }
 
-        public Task<MeetingParticipant?> GetAsync(Guid meetingId, Guid userId, CancellationToken ct)
+        public async Task<MeetingParticipant?> GetAsync(Guid meetingId, Guid userId, CancellationToken ct = default)
         {
-            return _context.MeetingParticipants.FirstOrDefaultAsync(x => x.MeetingId == meetingId && x.UserId == userId, ct);
+            try
+            {
+                _log.LogInformation("DB GetAsync MeetingParticipant meetingId={MeetingId} userId={UserId} ctCancelled={Cancelled}",
+                    meetingId, userId, ct.IsCancellationRequested);
+
+                return await _context.MeetingParticipants
+                    .FirstOrDefaultAsync(x => x.MeetingId == meetingId && x.UserId == userId, ct);
+            }
+            catch (OperationCanceledException oce) when (ct.IsCancellationRequested)
+            {
+                _log.LogWarning(oce, "DB GetAsync MeetingParticipant CANCELLED meetingId={MeetingId} userId={UserId}",
+                    meetingId, userId);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _log.LogError(ex, "DB GetAsync MeetingParticipant FAILED meetingId={MeetingId} userId={UserId}",
+                    meetingId, userId);
+                throw;
+            }
         }
 
         public Task SaveChangesAsync(CancellationToken ct)

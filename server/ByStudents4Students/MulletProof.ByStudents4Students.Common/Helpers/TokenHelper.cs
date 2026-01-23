@@ -19,7 +19,6 @@ namespace MulletProof.ByStudents4Students.Common.Helpers
                 {
                     new Claim(ClaimTypes.Name, user.FirstName + " " + user.LastName),
                     new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Name, user.FirstName + " " +  user.LastName),
                     new Claim(ClaimTypes.Email, user.Email)
                 }),
                 Expires = DateTime.UtcNow.AddHours(ConfigProvider.JwtExpire),

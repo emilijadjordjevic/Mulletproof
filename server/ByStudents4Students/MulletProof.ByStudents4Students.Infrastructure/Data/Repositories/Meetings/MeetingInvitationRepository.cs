@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Meetings;
+using MulletProof.ByStudents4Students.Domain.Entities.Meetings.Enum;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 using System;
 
@@ -31,6 +32,25 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
         public Task SaveChangesAsync(CancellationToken ct)
         {
             return _context.SaveChangesAsync(ct);
+        }
+
+        public async Task DeleteForMeetingAsync(Guid meetingId, CancellationToken ct)
+        {
+            var invites = await _context.MeetingInvitations
+                .Where(i => i.MeetingId == meetingId)
+                .ToListAsync(ct);
+
+            _context.MeetingInvitations.RemoveRange(invites);
+        }
+
+        public Task<List<MeetingInvitation>> GetPendingForMeetingAsync(Guid meetingId, CancellationToken ct)
+        {
+            return _context.MeetingInvitations
+                .AsNoTracking()
+                .Include(i => i.InvitedUser)
+                .Where(i => i.MeetingId == meetingId && i.Status == MeetingInviteStatus.Pending)
+                .OrderByDescending(i => i.CreatedAt)
+                .ToListAsync(ct);
         }
     }
 }

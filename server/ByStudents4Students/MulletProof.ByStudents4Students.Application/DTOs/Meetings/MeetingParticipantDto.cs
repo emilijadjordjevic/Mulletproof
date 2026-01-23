@@ -8,9 +8,9 @@ namespace MulletProof.ByStudents4Students.Application.DTOs.Meetings
 {
     public class MeetingParticipantDto
     {
-        public string Id { get; set; } = string.Empty;
-        public string FullName { get; set; } = string.Empty;
-        public string? ProfileImageUrl { get; set; }
-        public int? RatingByCurrentUser { get; set; } 
+        public string UserId { get; set; } = null!;
+        public string FirstName { get; set; } = null!;
+        public string LastName { get; set; } = null!;
+        public bool IsOrganizer { get; set; }
     }
 }

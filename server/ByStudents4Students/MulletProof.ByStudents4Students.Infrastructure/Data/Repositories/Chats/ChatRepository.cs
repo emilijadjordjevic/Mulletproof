@@ -40,5 +40,18 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
         {
             return _db.SaveChangesAsync(ct);
         }
+
+        public async Task DeleteByMeetingIdAsync(Guid meetingId, CancellationToken ct)
+        {
+            var chat = await _db.Chats
+                .Include(c => c.Messages) 
+                .FirstOrDefaultAsync(c => c.MeetingId == meetingId, ct);
+
+            if (chat == null) return;
+
+
+            _db.Chats.Remove(chat);
+        }
+
     }
 }

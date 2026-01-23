@@ -2,10 +2,13 @@
 {
     public record UpdateMeetingRequest(
         string Title,
-        DateTimeOffset StartsAt,
+        string StartsAt,
         string Location,
         string? Description,
         bool IsPublic,
-        int ActivityTypeOptionId
+        int ActivityTypeOptionId,
+        int? MaxParticipants,
+        bool IsOnline,
+        string? OnlineMeetingUrl
     );
 }

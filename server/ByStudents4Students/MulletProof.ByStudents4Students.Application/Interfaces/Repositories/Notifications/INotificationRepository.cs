@@ -9,5 +9,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.No
         Task<List<UserNotification>> GetForUserAsync(Guid userId, int page, int batchSize, CancellationToken ct);
         Task<int> GetUnreadCountAsync(Guid userId, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
+        Task DeleteForMeetingAsync(Guid meetingId, CancellationToken ct);
     }
 }

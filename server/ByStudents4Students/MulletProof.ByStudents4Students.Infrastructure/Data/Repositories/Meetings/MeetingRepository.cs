@@ -23,6 +23,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
             return _context.Meetings
                     .Include(m => m.Organizer)
                     .Include(m => m.Participants)
+                    .ThenInclude(p => p.User)
                     .Include(m => m.Chat)
                     .FirstOrDefaultAsync(m => m.Id == id, ct);
         }
@@ -94,7 +95,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                 .CountAsync(ct);
         }
 
-        public async Task<List<MeetingParticipantDto>> GetParticipantsAsync(Guid meetingId, Guid currentUserId, CancellationToken ct)
+        public async Task<List<MeetingParticipantDto1>> GetParticipantsAsync(Guid meetingId, Guid currentUserId, CancellationToken ct)
         {
             return await _context.MeetingParticipants
                 .Where(p => p.MeetingId == meetingId && p.UserId != currentUserId)
@@ -106,7 +107,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                 .GroupJoin(_context.MeetingUserReviews.Where(r => r.MeetingId == meetingId && r.ReviewerUserId == currentUserId),
                     combined => combined.user.Id,
                     review => review.ReviewedUserId,
-                    (combined, reviews) => new MeetingParticipantDto
+                    (combined, reviews) => new MeetingParticipantDto1
                     {
                         Id = combined.user.Id.ToString(),
                         FullName = combined.user.FirstName + " " + combined.user.LastName,
@@ -115,6 +116,22 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                         RatingByCurrentUser = reviews.Select(r => (int?)r.Rating).FirstOrDefault()
                     })
                 .ToListAsync(ct);
+        public Task DeleteAsync(Meeting meeting, CancellationToken ct)
+        {
+            _context.Meetings.Remove(meeting);
+            return Task.CompletedTask;
+        }
+
+        public async Task<List<Meeting>> GetRecentMeetingsForUserAsync(Guid userId, int count, CancellationToken ct)
+        {
+            return await _context.Meetings
+               .AsNoTracking()
+               .Where(m => m.Participants.Any(p => p.UserId == userId))
+               .OrderByDescending(m => m.StartsAt)
+               .Take(count)
+               .Include(m => m.Participants)
+               .Include(m => m.ActivityOption)
+               .ToListAsync(ct);
         }
     }
 }

@@ -23,6 +23,9 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Meetings
         public Chats.Chat Chat { get; set; } = null!;
         public int? MaxParticipants { get; set; }
 
+        public bool IsOnline { get; set; }
+        public string? OnlineMeetingUrl { get; set; }
+
         public ICollection<MeetingParticipant> Participants { get; set; } = new List<MeetingParticipant>();
     }
 }

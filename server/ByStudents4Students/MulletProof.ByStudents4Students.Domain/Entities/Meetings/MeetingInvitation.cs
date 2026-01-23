@@ -1,4 +1,5 @@
 ﻿using MulletProof.ByStudents4Students.Domain.Entities.Meetings.Enum;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Domain.Entities.Meetings
 {
@@ -9,7 +10,10 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Meetings
         public Meeting Meeting { get; set; } = null!;
 
         public Guid InvitedUserId { get; set; }
+        public User InvitedUser { get; set; } = null!;
+
         public Guid InvitedByUserId { get; set; }
+        public User InvitedByUser { get; set; } = null!;
 
         public MeetingInviteStatus Status { get; set; } = MeetingInviteStatus.Pending;
 

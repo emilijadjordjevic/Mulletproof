@@ -65,5 +65,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var participants = await _service.GetMeetingParticipantsAsync(id, userId, ct);
             return Ok(participants);
         }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _service.DeleteAsync(id, userId, ct);
+            return NoContent();
+        }
     }
 }
