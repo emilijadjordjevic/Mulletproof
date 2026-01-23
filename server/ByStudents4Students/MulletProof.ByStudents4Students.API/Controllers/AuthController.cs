@@ -88,5 +88,19 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var response = await _authService.LoginAsync(dto);
             return Ok(response);
         }
+
+        [HttpPost("password-reset/request")]
+        public async Task<IActionResult> RequestPasswordReset([FromBody] PasswordResetRequestDto dto)
+        {
+            await _authService.RequestPasswordResetAsync(dto.Email);
+            return Ok(new { message = "If the email exists, password reset instructions were sent." });
+        }
+
+        [HttpPost("password-reset/confirm")]
+        public async Task<IActionResult> ConfirmPasswordReset([FromBody] PasswordResetConfirmDto dto)
+        {
+            await _authService.ResetPasswordAsync(dto);
+            return Ok(new { message = "Password reset successful." });
+        }
     }
 }

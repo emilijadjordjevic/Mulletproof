@@ -4,6 +4,9 @@ from fastapi.responses import JSONResponse
 from blur import calculate_blur_score
 from face_detection import detect_faces
 
+from face_visibility import analyze_face_visibility
+from rejection_reasons import RejectionReason
+
 from rejection_reasons import RejectionReason
 from rules import BLUR_THRESHOLD, MIN_FACE_AREA_RATIO
 
@@ -42,6 +45,20 @@ async def validate_profile_image(file: UploadFile = File(...)):
 
         if face_area < MIN_FACE_AREA_RATIO:
             rejection_reasons.append(RejectionReason.FACE_TOO_SMALL)
+
+    visibility = analyze_face_visibility(image_bytes)
+
+    if not visibility["faceVisible"]:
+        rejection_reasons.append(RejectionReason.FACE_OCCLUDED)
+
+    if visibility["maskDetected"]:
+        rejection_reasons.append(RejectionReason.FACE_OCCLUDED)
+
+    if visibility["sunglasses"]:
+        rejection_reasons.append(RejectionReason.SUNGLASSES_DETECTED)
+
+    if visibility["filterDetected"]:
+        rejection_reasons.append(RejectionReason.FACE_FILTER_DETECTED)
 
     is_valid = len(rejection_reasons) == 0
 
