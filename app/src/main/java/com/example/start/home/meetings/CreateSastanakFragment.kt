@@ -119,6 +119,23 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             val invitedIds = selectedUsers.keys.toList()
             val dateIso = pickedDateIso ?: return@setOnClickListener
             val timeIso = pickedTimeIso ?: return@setOnClickListener
+            val dateParts = dateIso.split("-")
+            val timeParts = timeIso.split(":")
+
+            val checkCalendar = Calendar.getInstance()
+            checkCalendar.set(
+                dateParts[0].toInt(),
+                dateParts[1].toInt() - 1,
+                dateParts[2].toInt(),
+                timeParts[0].toInt(),
+                timeParts[1].toInt(),
+                0
+            )
+
+            if (checkCalendar.before(Calendar.getInstance())) {
+                Toast.makeText(requireContext(), "Vreme sastanka ne može biti u prošlosti!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val startsAtUtc = "${dateIso}T${timeIso}:00Z"
 
             val req = CreateMeetingRequest(
@@ -253,6 +270,8 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             pickedDateIso = "%04d-%02d-%02d".format(y, m + 1, d)
             etDatum.setText("%02d.%02d.%04d.".format(d, m + 1, y))
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
+        datePicker.datePicker.minDate = System.currentTimeMillis()
+
         datePicker.show()
     }
 

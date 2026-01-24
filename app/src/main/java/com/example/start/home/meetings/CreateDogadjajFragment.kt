@@ -74,7 +74,10 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                 val calendar = Calendar.getInstance()
                 calendar.set(dateParts[0].toInt(), dateParts[1].toInt() - 1, dateParts[2].toInt(),
                     timeParts[0].toInt(), timeParts[1].toInt(), 0)
-
+                if (calendar.before(Calendar.getInstance())) {
+                    Toast.makeText(requireContext(), "Vreme ne može biti u prošlosti!", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
                 sdf.timeZone = TimeZone.getTimeZone("UTC")
                 val startTimeIso = sdf.format(calendar.time)
@@ -186,10 +189,14 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
     private fun setupDateTimePickers(etDatum: EditText, etVreme: EditText) {
         etDatum.setOnClickListener {
             val c = Calendar.getInstance()
-            DatePickerDialog(requireContext(), { _, y, m, d ->
+            val datePicker = DatePickerDialog(requireContext(), { _, y, m, d ->
                 pickedDateIso = "%04d-%02d-%02d".format(y, m + 1, d)
                 etDatum.setText("%02d.%02d.%04d.".format(d, m + 1, y))
-            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
+
+            // Onemogućava izbor svih datuma pre današnjeg
+            datePicker.datePicker.minDate = System.currentTimeMillis()
+            datePicker.show()
         }
 
         etVreme.setOnClickListener {
