@@ -21,7 +21,10 @@ class EventDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_info_dogadjaji)
-
+        val header = findViewById<View>(R.id.headerBlock)
+        header.findViewById<View>(R.id.btnBack).setOnClickListener {
+            finish()
+        }
         val eventId = intent.getStringExtra("EVENT_ID")
         if (eventId != null) {
             fetchEventDetails(eventId)

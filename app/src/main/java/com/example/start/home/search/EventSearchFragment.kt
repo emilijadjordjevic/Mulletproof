@@ -70,7 +70,12 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         eventAdapter = EventAdapter(mutableListOf()) { event ->
-//            (activity as? HomeActivity)?.openEventDetails(event) // todo
+
+            val intent = android.content.Intent(requireContext(), com.example.start.EventDetailActivity::class.java)
+
+            intent.putExtra("EVENT_ID", event.id)
+
+            startActivity(intent)
         }
         recyclerView.adapter = eventAdapter
 

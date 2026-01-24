@@ -30,6 +30,9 @@ import com.example.start.profile.viewmodels.UserViewModel
 import com.example.start.profile.viewmodels.UserViewModelFactory
 import com.google.android.material.imageview.ShapeableImageView
 import java.io.File
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
@@ -229,7 +232,62 @@ class UserProfileActivity : AppCompatActivity() {
             }
         }
     }
+    private fun validateAndUpload(userId: String, uri: Uri) {
+        val contentResolver = contentResolver
+        val mimeType = contentResolver.getType(uri) ?: "image/jpeg"
+        val inputStream = contentResolver.openInputStream(uri)
+        val bytes = inputStream?.use { it.readBytes() } ?: return
 
+        val requestBody = okhttp3.RequestBody.create(
+            mimeType.toMediaTypeOrNull(),
+            bytes
+        )
+
+        val imagePart = okhttp3.MultipartBody.Part.createFormData("file", "profile.jpg", requestBody)
+
+        setButtonLoading("Validacija...")
+
+        RetrofitInstance.api.validateImage(imagePart).enqueue(object : retrofit2.Callback<com.example.start.ValidationResponse> {
+            override fun onResponse(
+                call: retrofit2.Call<com.example.start.ValidationResponse>,
+                response: retrofit2.Response<com.example.start.ValidationResponse>
+            ) {
+                if (response.isSuccessful) {
+                    val validationResult = response.body()
+                    if (validationResult != null && validationResult.isValid) {
+                        try {
+                            val file = uriToTempFile(uri)
+                            viewModel.uploadPicture(userId, file)
+                            isImageUpload = true
+                            setButtonIdle()
+                        } catch (e: Exception) {
+                            setButtonIdle()
+                            toast("Greška pri pripremi fajla: ${e.message}")
+                        }
+                    } else {
+                        setButtonIdle()
+                        val reasons = validationResult?.rejectionReasons ?: emptyList()
+                        when {
+                            reasons.contains("IMAGE_BLURRY") -> toast("Slika je mutna!")
+                            reasons.contains("NO_FACE_DETECTED") -> toast("Lice nije detektovano!")
+                            reasons.contains("MULTIPLE_FACES_DETECTED") -> toast("Pronađeno više lica!")
+                            reasons.contains("FACE_TOO_SMALL") -> toast("Lice je predaleko!")
+                            else -> toast("Slika ne ispunjava uslove.")
+                        }
+                        viewModel.getMe()
+                    }
+                } else {
+                    setButtonIdle()
+                    toast("Serverska greška pri validaciji")
+                }
+            }
+
+            override fun onFailure(call: retrofit2.Call<com.example.start.ValidationResponse>, t: Throwable) {
+                setButtonIdle()
+                toast("Mrežna greška pri validaciji")
+            }
+        })
+    }
     private fun setupCityDropdown() {
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, serbianCities)
         actvCity.setAdapter(adapter)
@@ -418,14 +476,7 @@ class UserProfileActivity : AppCompatActivity() {
     }
 
     private fun uploadImage(userId: String, uri: Uri) {
-        try {
-            val file = uriToTempFile(uri)
-            viewModel.uploadPicture(userId, file)
-            isImageUpload = true
-//            setResult(RESULT_OK)
-        } catch (e: Exception) {
-            toast("Error uploading image: ${e.message}")
-        }
+        validateAndUpload(userId, uri)
     }
 
     private fun uriToTempFile(uri: Uri): File {
