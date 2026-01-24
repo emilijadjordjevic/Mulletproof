@@ -43,8 +43,24 @@
 
         <activity android:name=".MapeActivity" android:windowSoftInputMode="adjustResize"/>
 
-        <activity android:name=".ForgotPasswordActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ForgotPasswordActivity"
+            android:windowSoftInputMode="adjustResize"
+            />
 
+        <activity android:name=".ResetPasswordActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="reset-password"
+                    android:scheme="mulletproof" />
+            </intent-filter>
+        </activity>
 
         <activity android:name=".home.meetings.KreirajActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".NotifikacijeActivity" android:windowSoftInputMode="adjustResize"/>

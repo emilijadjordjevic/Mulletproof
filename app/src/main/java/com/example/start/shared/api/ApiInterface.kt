@@ -2,6 +2,7 @@ package com.example.start.shared.api
 
 import com.example.start.CreateEventRequest
 import com.example.start.PasswordResetRequest
+import com.example.start.ResetPasswordRequest
 import com.example.start.StatusResponse
 import com.example.start.UpdateStatusRequest
 import com.example.start.ValidationResponse
@@ -408,6 +409,11 @@ interface ApiInterface {
 
     @POST("api/auth/password-reset/request")
     fun requestPasswordReset(@Body request: PasswordResetRequest): Call<Void>
+    @POST("/api/auth/password-reset/confirm")
+    fun confirmPasswordReset(
+        @Body request: ResetPasswordRequest
+    ): Call<Void>
+
 
     @GET("api/meetings/{id}/users")
     suspend fun getMeetingParticipants(@Path("id") meetingId: String): Response<List<MeetingParticipantDto1>>

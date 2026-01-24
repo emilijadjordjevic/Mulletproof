@@ -123,7 +123,7 @@ class EventDetailActivity : AppCompatActivity() {
         val imageIv = findViewById<ImageView>(R.id.ivEventImage)
 
         titleTv.text = event.title
-        timeTv.text = "Vreme: ${event.startTime}"
+        timeTv.text = "Vreme: ${formatDateTime(event.startTime)}"
         locationTv.text = "Lokacija: ${event.location ?: "Nije navedena"}"
 
         val BASE_URL = "http://softeng.pmf.kg.ac.rs:10000"
@@ -142,5 +142,15 @@ class EventDetailActivity : AppCompatActivity() {
             .error(R.drawable.event_placeholder)
             .centerCrop()
             .into(imageIv)
+    }
+    private fun formatDateTime(rawDate: String?): String {
+        if (rawDate.isNullOrBlank()) return "Nema datuma"
+        return try {
+            val odt = java.time.OffsetDateTime.parse(rawDate)
+            val formatter = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy • HH:mm")
+            odt.toLocalDateTime().format(formatter)
+        } catch (e: Exception) {
+            rawDate
+        }
     }
 }

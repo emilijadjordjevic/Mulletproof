@@ -22,7 +22,6 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_forgot_password)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.emailVerificationFragment)) { v, insets ->

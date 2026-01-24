@@ -38,12 +38,7 @@ class PublicMeetingsAdapter(
         holder.title.text = item.title
         holder.location.text = item.location
 
-        holder.time.text = try {
-            val odt = OffsetDateTime.parse(item.startsAt)
-            odt.toLocalDateTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy • HH:mm"))
-        } catch (_: Exception) {
-            item.startsAt
-        }
+        holder.time.text = formatMeetingDate(item.startsAt)
 
         holder.capacity.text =
             if (item.maxParticipants == null) "${item.participantsCount}/∞"
@@ -55,6 +50,17 @@ class PublicMeetingsAdapter(
         holder.btnJoin.setOnClickListener { onJoinClick(item) }
 
         holder.itemView.setOnClickListener { onOpenDetails(item) }
+    }
+
+    private fun formatMeetingDate(rawDate: String?): String {
+        if (rawDate.isNullOrBlank()) return "Nema datuma"
+        return try {
+            val odt = OffsetDateTime.parse(rawDate)
+            val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy • HH:mm")
+            odt.toLocalDateTime().format(formatter)
+        } catch (e: Exception) {
+            rawDate.take(16)
+        }
     }
 
     override fun getItemCount(): Int = items.size
