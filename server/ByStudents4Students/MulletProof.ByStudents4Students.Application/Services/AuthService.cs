@@ -129,6 +129,22 @@ public class AuthService : IAuthService
 
         await _userRepo.UpdateAsync(user);
     }
+    public async Task<bool> IsPasswordResetTokenValidAsync(string rawToken)
+    {
+        var hash = ResetTokenHelper.HashToken(rawToken);
+
+        var record = await _passwordResetRepo.GetByTokenHashAsync(hash);
+        if (record == null)
+            return false;
+
+        if (record.IsUsed)
+            return false;
+
+        if (record.ExpiresAt < DateTime.UtcNow)
+            return false;
+
+        return true;
+    }
 
     public async Task<string> UploadProfilePictureAsync(string email, IFormFile image)
     {

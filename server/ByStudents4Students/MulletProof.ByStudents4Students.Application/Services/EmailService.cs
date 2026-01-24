@@ -25,8 +25,8 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             email = email.Trim().ToLowerInvariant();
 
-            var baseUrl = ConfigProvider.FrontendUrl.TrimEnd('/');
-            var resetLink = $"{baseUrl}?resetToken={token}";
+            var baseUrl = ConfigProvider.FrontendBaseUrl.TrimEnd('/');
+            var resetLink = $"{baseUrl}/api/auth/password-reset?token={token}";
 
             var subject = "Reset your MulletProof password";
             var logoUrl = "https://raw.githubusercontent.com/emilijadjordjevic/mulletproof-assets/main/logo-true.png";
