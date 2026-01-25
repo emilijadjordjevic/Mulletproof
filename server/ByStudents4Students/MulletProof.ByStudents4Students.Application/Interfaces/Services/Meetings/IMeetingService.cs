@@ -1,4 +1,5 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
+﻿using Microsoft.AspNetCore.Http;
+using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings
@@ -18,5 +19,8 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetin
         Task<List<MeetingListItemDto>> GetMyMeetingsPastAsync(Guid userId, CancellationToken ct);
         Task<MeetingDetailsDto> GetMeetingDetailsAsync(Guid meetingId, CancellationToken ct);
         Task<List<RecommendedUserDto>> GetRecommendedUsersAsync(Guid organizerId, int activityTypeOptionId, CancellationToken ct);
+
+        Task UploadImageAsync(Guid meetingId, Guid userId, IFormFile image, CancellationToken ct);
+        Task AddInvitesAsync(Guid meetingId, Guid organizerId, AddMeetingInvitesRequest req, CancellationToken ct);
     }
 }

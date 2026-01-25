@@ -32,6 +32,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Cha
             builder.HasIndex(m => new { m.ChatId, m.CreatedAt });
             builder.HasIndex(m => m.SenderUserId);
             builder.HasIndex(m => m.DeletedAt);
+
+            builder.HasOne(x => x.SenderUser)
+                .WithMany()
+                .HasForeignKey(x => x.SenderUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

@@ -21,8 +21,17 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
         private readonly IMeetingParticipantRepository _participants;
         private readonly IRealtimeNotifier _realtimeNotifier;
         private readonly INotificationRepository _notifs;
+        private readonly IMeetingRepository _meetings;
 
-        public ChatService(IUserContext user, IChatRepository chats, IMeetingParticipantRepository meetingParticipant, IChatMessageRepository messages, IRealtimeNotifier notifier, IUserRepository userRepo, INotificationRepository notifs)
+        public ChatService(
+            IUserContext user,
+            IChatRepository chats,
+            IMeetingParticipantRepository meetingParticipant,
+            IChatMessageRepository messages,
+            IRealtimeNotifier notifier,
+            IUserRepository userRepo,
+            INotificationRepository notifs,
+            IMeetingRepository meetings)
         {
             _user = user;
             _chats = chats;
@@ -31,9 +40,10 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             _realtimeNotifier = notifier;
             _userRepo = userRepo;
             _notifs = notifs;
+            _meetings = meetings;
         }
 
-        public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct)
+        public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct = default)
         {
             var existing = await _chats.GetByMeetingIdAsync(meetingId, ct);
             if (existing != null) return existing.Id;
@@ -52,62 +62,13 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             return chat.Id;
         }
 
-        //public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct)
-        //{
-        //    var chat = new Chat
-        //    {
-        //        Id = Guid.NewGuid(),
-        //        Type = ChatType.Group,
-        //        Title = title,
-        //        CreatedAt = DateTimeOffset.UtcNow,
-        //        MeetingId = meetingId
-        //    };
-
-        //    await _chats.AddAsync(chat);
-
-        //    await _memberships.AddAsync(new ChatMember
-        //    {
-        //        ChatId = chat.Id,
-        //        UserId = _user.UserId,
-        //        Role = ChatMemberRole.Owner,
-        //        JoinedAt = DateTimeOffset.UtcNow
-        //    });
-
-        //    await _chats.SaveChangesAsync(ct);
-
-        //    return chat.Id;
-        //}
-
-        //public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct)
-        //{
-        //    await RequireMeetingParticipantAsync(chatId, ct);
-
-        //    var list = await _messages.GetMessagesAsync(chatId, page, batchSize, ct);
-
-        //    var senderIds = list.Select(x => x.SenderUserId).Distinct().ToList();
-
-        //    var names = await _userRepo.GetFullNamesByIdsAsync(senderIds, ct);
-
-        //    return list.Select(m => new ChatMessageDto
-        //    {
-        //        Id = m.Id,
-        //        ChatId = m.ChatId,
-        //        SenderUserId = m.SenderUserId,
-        //        SenderName = names.TryGetValue(m.SenderUserId, out var n) ? n : "User",
-        //        Content = m.Content,
-        //        CreatedAt = m.CreatedAt
-        //    }).ToList();
-        //}
-
-        public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct)
+        public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct = default)
         {
             await RequireMeetingParticipantAsync(chatId, ct);
 
             var list = await _messages.GetMessagesAsync(chatId, page, batchSize, ct);
-
             var senderIds = list.Select(x => x.SenderUserId).Distinct().ToList();
 
-            // returns: { userId => (fullName, profileImageUrl) }
             var userMap = await _userRepo.GetUserCardByIdsAsync(senderIds, ct);
 
             return list.Select(m =>
@@ -127,8 +88,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             }).ToList();
         }
 
-
-        public async Task MarkChatReadAsync(MarkChatReadRequest req, CancellationToken ct)
+        public async Task MarkChatReadAsync(MarkChatReadRequest req, CancellationToken ct = default)
         {
             var chat = await _chats.GetByIdAsync(req.ChatId, ct)
                 ?? throw new KeyNotFoundException("Chat not found.");
@@ -141,7 +101,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             await _participants.SaveChangesAsync(ct);
         }
 
-        public async Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req, CancellationToken ct)
+        public async Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req, CancellationToken ct = default)
         {
             if (req.ChatId == Guid.Empty) throw new ArgumentException("ChatId is required.");
             if (string.IsNullOrWhiteSpace(req.Content)) throw new ArgumentException("Content is required.");
@@ -162,7 +122,6 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             var members = await _participants.GetActiveParticipantIdsAsync(chat.MeetingId, ct);
             var recipients = members.Where(id => id != _user.UserId).Distinct().ToList();
-            //var recipients = members.Distinct().ToList();
 
             var myName = await _userRepo.GetFullNameByIdAsync(_user.UserId, ct);
             myName ??= _user.FullName ?? "User";
@@ -187,7 +146,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
                 {
                     Id = Guid.NewGuid(),
                     UserId = userId,
-                    Type = NotificationType.ChatMessage,     
+                    Type = NotificationType.ChatMessage,
                     Title = "Nova poruka",
                     Body = $"{dto.SenderName}: {preview}",
                     IsRead = false,
@@ -212,6 +171,48 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             return dto;
         }
 
+        public async Task<List<ChatMemberInfoDto>> GetMembersAsync(Guid chatId, Guid requesterUserId, CancellationToken ct = default)
+        {
+            var chat = await _chats.GetByIdAsync(chatId, ct)
+                ?? throw new KeyNotFoundException("Chat not found.");
+
+            // must be a participant
+            var me = await _participants.GetAsync(chat.MeetingId, requesterUserId, ct);
+            if (me == null)
+                throw new UnauthorizedAccessException("Not a participant of this meeting.");
+
+            // repo method expects meetingId in your codebase
+            return await _chats.GetChatMembersAsync(chat.MeetingId, ct);
+        }
+
+        public async Task DeleteMessageAsync(Guid chatId, Guid messageId, Guid requesterUserId, CancellationToken ct = default)
+        {
+            // Ensures message belongs to chat
+            var msg = await _chats.GetMessageAsync(chatId, messageId, ct)
+                ?? throw new KeyNotFoundException("Message not found.");
+
+            if (msg.SenderUserId != requesterUserId)
+                throw new UnauthorizedAccessException("Only sender can delete.");
+
+            if (msg.DeletedAt != null)
+                return;
+
+            msg.DeletedAt = DateTimeOffset.UtcNow;
+            await _chats.SaveChangesAsync(ct);
+
+            var chat = await _chats.GetByIdAsync(chatId, ct)
+                ?? throw new KeyNotFoundException("Chat not found.");
+
+            var meeting = await _meetings.GetByIdAsync(chat.MeetingId, ct);
+            if (meeting == null) return;
+
+            var targets = meeting.Participants.Select(p => p.UserId).Distinct().ToList();
+            var dto = new ChatMessageDeletedDto(chatId, messageId, msg.DeletedAt.Value);
+
+            foreach (var u in targets)
+                await _realtimeNotifier.NotifyChatMessageDeletedAsync(u, dto, ct);
+        }
+
         private async Task<Chat> RequireMeetingParticipantAsync(Guid chatId, CancellationToken ct)
         {
             var chat = await _chats.GetByIdAsync(chatId, ct)
@@ -222,50 +223,6 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
                 throw new InvalidOperationException("Not a participant of this meeting.");
 
             return chat;
-        }
-
-        public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, CancellationToken ct)
-        {
-            var list = await _chats.GetMessagesAsync(chatId, ct);
-
-            return list.Select(m => new ChatMessageDto
-            {
-                Id = m.Id,
-                ChatId = m.ChatId,
-                SenderUserId = m.SenderUserId,
-                SenderName = m.SenderUser == null ? "" : (m.SenderUser.FirstName + " " + m.SenderUser.LastName).Trim(),
-                ProfileImageUrl = m.SenderUser?.ProfileImageUrl,
-                Content = m.Content,
-                CreatedAt = m.CreatedAt
-            }).ToList();
-        }
-
-        public async Task DeleteMessageAsync(Guid chatId, Guid messageId, CancellationToken ct)
-        {
-            var msg = await _chats.GetMessageAsync(chatId, messageId, ct)
-                ?? throw new InvalidOperationException("Message not found.");
-
-            var currentUserId = _user.UserId;
-
-            if (msg.SenderUserId != currentUserId)
-                throw new UnauthorizedAccessException("Cannot delete others' messages.");
-
-            if (msg.DeletedAt != null)
-                return;
-
-            msg.DeletedAt = DateTimeOffset.UtcNow;
-            await _chats.SaveChangesAsync(ct);
-
-            var ev = new ChatMessageDeletedDto(chatId, messageId, msg.DeletedAt.Value);
-            await _realtimeNotifier.NotifyChatMessageDeletedAsync(chatId, ev, ct);
-        }
-
-        public Task<List<ChatMemberInfoDto>> GetMembersAsync(Guid meetingId, CancellationToken ct)
-            => _chats.GetChatMembersAsync(meetingId, ct);
-
-        public Task DeleteMessageAsync(Guid meetingId, Guid messageId, Guid currentUserId, CancellationToken ct)
-        {
-            throw new NotImplementedException();
         }
     }
 }

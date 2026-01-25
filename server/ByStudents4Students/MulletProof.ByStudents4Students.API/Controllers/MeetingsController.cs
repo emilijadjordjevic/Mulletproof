@@ -72,5 +72,21 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             await _service.DeleteAsync(id, userId, ct);
             return NoContent();
         }
+
+        [HttpPut("{id:guid}/image")]
+        public async Task<IActionResult> UploadImage(Guid id, IFormFile image, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _service.UploadImageAsync(id, userId, image, ct);
+            return NoContent();
+        }
+
+        [HttpPost("{id:guid}/invites")]
+        public async Task<IActionResult> AddInvites(Guid id, [FromBody] AddMeetingInvitesRequest req, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _service.AddInvitesAsync(id, userId, req, ct);
+            return NoContent();
+        }
     }
 }

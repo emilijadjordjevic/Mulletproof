@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260123001927_InitialCreate")]
+    [Migration("20260125113327_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -557,6 +557,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<bool>("IsOnline")
                         .HasColumnType("boolean");
 
@@ -614,6 +618,9 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Property<Guid>("MeetingId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("MeetingId1")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Message")
                         .HasColumnType("text");
 
@@ -628,6 +635,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasIndex("InvitedByUserId");
 
                     b.HasIndex("InvitedUserId");
+
+                    b.HasIndex("MeetingId1");
 
                     b.HasIndex("MeetingId", "InvitedUserId")
                         .IsUnique();
@@ -1358,7 +1367,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4957),
+                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5198),
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1373,7 +1382,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4981),
+                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5225),
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1388,7 +1397,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4989),
+                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5237),
                             Email = "20-2019@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1403,7 +1412,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(4997),
+                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5242),
                             Email = "12-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1418,7 +1427,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
-                            CreatedAt = new DateTime(2026, 1, 23, 0, 19, 26, 305, DateTimeKind.Utc).AddTicks(5003),
+                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5246),
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1556,7 +1565,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "SenderUser")
+                        .WithMany()
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Chat");
+
+                    b.Navigation("SenderUser");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.EmailVerificationToken", b =>
@@ -1658,6 +1675,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         .HasForeignKey("MeetingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Meetings.Meeting", null)
+                        .WithMany("Invites")
+                        .HasForeignKey("MeetingId1");
 
                     b.Navigation("InvitedByUser");
 
@@ -1874,6 +1895,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                 {
                     b.Navigation("Chat")
                         .IsRequired();
+
+                    b.Navigation("Invites");
 
                     b.Navigation("Participants");
                 });

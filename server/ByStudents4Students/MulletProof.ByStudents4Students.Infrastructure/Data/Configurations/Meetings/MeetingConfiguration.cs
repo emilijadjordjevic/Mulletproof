@@ -40,6 +40,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
                 .WithOne(c => c.Meeting)
                 .HasForeignKey<Chat>(c => c.MeetingId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            b.HasMany(x => x.Invites)
+                .WithOne(i => i.Meeting)
+                .HasForeignKey(i => i.MeetingId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            b.Property(x => x.ImageUrl).HasMaxLength(500).IsRequired(false);
         }
     }
 }

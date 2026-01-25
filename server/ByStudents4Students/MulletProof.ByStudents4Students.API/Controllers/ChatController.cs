@@ -56,19 +56,34 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         //    return Ok(list);
         //}
 
-        [HttpDelete("messages/{messageId:guid}")]
-        public async Task<IActionResult> DeleteMessage(Guid meetingId, Guid messageId, CancellationToken ct)
+        //[HttpDelete("messages/{messageId:guid}")]
+        //public async Task<IActionResult> DeleteMessage(Guid meetingId, Guid messageId, CancellationToken ct)
+        //{
+        //    var userId = User.GetUserId();
+        //    await _chatService.DeleteMessageAsync(meetingId, messageId, userId, ct);
+        //    return NoContent();
+        //}
+
+        //[HttpGet("members")]
+        //public async Task<ActionResult> GetMembers(Guid meetingId, CancellationToken ct)
+        //{
+        //    var members = await _chatService.GetMembersAsync(meetingId, ct);
+        //    return Ok(members);
+        //}
+
+        [HttpGet("{chatId:guid}/members")]
+        public async Task<ActionResult<List<ChatMemberInfoDto>>> GetMembers(Guid chatId, CancellationToken ct)
         {
             var userId = User.GetUserId();
-            await _chatService.DeleteMessageAsync(meetingId, messageId, userId, ct);
-            return NoContent();
+            return Ok(await _chatService.GetMembersAsync(chatId, userId, ct));
         }
 
-        [HttpGet("members")]
-        public async Task<ActionResult> GetMembers(Guid meetingId, CancellationToken ct)
+        [HttpDelete("{chatId:guid}/messages/{messageId:guid}")]
+        public async Task<IActionResult> DeleteMessage(Guid chatId, Guid messageId, CancellationToken ct)
         {
-            var members = await _chatService.GetMembersAsync(meetingId, ct);
-            return Ok(members);
+            var userId = User.GetUserId();
+            await _chatService.DeleteMessageAsync(chatId, messageId, userId, ct);
+            return NoContent();
         }
     }
 }

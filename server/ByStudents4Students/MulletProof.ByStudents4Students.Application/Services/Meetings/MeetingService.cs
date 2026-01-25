@@ -1,10 +1,12 @@
 ﻿using System.Globalization;
+using Microsoft.AspNetCore.Http;
 using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
 using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetings;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
@@ -23,19 +25,36 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IMeetingInvitationRepository _invites;
         private readonly INotificationRepository _notifs;
         private readonly IRealtimeNotifier _realtime;
+        private readonly IImageService _imageService;
 
         public MeetingService(
             IMeetingRepository meetings,
             IChatRepository chatService,
             IMeetingInvitationRepository invites,
             INotificationRepository notifs,
-            IRealtimeNotifier realtime)
+            IRealtimeNotifier realtime,
+            IImageService imageSevice)
         {
             _meetings = meetings;
             _chats = chatService;
             _invites = invites;
             _notifs = notifs;
             _realtime = realtime;
+            _imageService = imageSevice;
+        }
+
+        public async Task UploadImageAsync(Guid meetingId, Guid userId, IFormFile image, CancellationToken ct)
+        {
+            var meeting = await _meetings.GetByIdAsync(meetingId, ct)
+                ?? throw new KeyNotFoundException("Meeting not found.");
+
+            if (meeting.OrganizerId != userId)
+                throw new UnauthorizedAccessException("Only organizer can upload image.");
+
+            var url = await _imageService.UploadImageAsync(image);
+            meeting.ImageUrl = url;
+
+            await _meetings.SaveChangesAsync(ct);
         }
 
         private static DateTimeOffset ParseStartsAtUtc(string startsAt)
@@ -334,6 +353,60 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 
             foreach (var (targetUserId, dto) in realtimeToSend)
                 await _realtime.NotifyNotificationAsync(targetUserId, dto, ct);
+        }
+
+        public async Task AddInvitesAsync(Guid meetingId, Guid organizerId, AddMeetingInvitesRequest req, CancellationToken ct)
+        {
+            if (req.InvitedUserIds == null || req.InvitedUserIds.Count == 0) return;
+
+            var meeting = await _meetings.GetByIdAsync(meetingId, ct)
+                ?? throw new KeyNotFoundException("Meeting not found.");
+
+            if (meeting.OrganizerId != organizerId)
+                throw new UnauthorizedAccessException("Only organizer can invite users.");
+
+            foreach (var invited in req.InvitedUserIds.Distinct())
+            {
+                if (invited == Guid.Empty || invited == organizerId) continue;
+
+                var existing = await _invites.GetByMeetingAndUserAsync(meetingId, invited, ct);
+                if (existing != null && existing.Status == MeetingInviteStatus.Pending)
+                    continue;
+
+                var invite = existing ?? new MeetingInvitation
+                {
+                    Id = Guid.NewGuid(),
+                    MeetingId = meetingId,
+                    InvitedUserId = invited,
+                    InvitedByUserId = organizerId,
+                    CreatedAt = DateTimeOffset.UtcNow
+                };
+
+                invite.InvitedByUserId = organizerId;
+                invite.Status = MeetingInviteStatus.Pending;
+                invite.RespondedAt = null;
+
+                if (existing == null)
+                    await _invites.AddAsync(invite, ct);
+
+                var notif = new UserNotification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = invited,
+                    Type = NotificationType.MeetingInvite,
+                    Title = "Zahtev za sastanak",
+                    Body = $"Pozvani ste na sastanak: {meeting.Title}",
+                    IsRead = false,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    MeetingId = meetingId,
+                    MeetingInviteId = invite.Id
+                };
+
+                await _notifs.AddAsync(notif, ct);
+            }
+
+            await _invites.SaveChangesAsync(ct);
+            await _notifs.SaveChangesAsync(ct);
         }
 
         public async Task DeleteAsync(Guid meetingId, Guid userId, CancellationToken ct)
