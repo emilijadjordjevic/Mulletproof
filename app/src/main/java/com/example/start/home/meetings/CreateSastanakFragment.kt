@@ -217,6 +217,15 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         val chip = Chip(requireContext()).apply {
             text = displayName
             isCloseIconVisible = true
+            chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.parseColor("#540863")
+            )
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.outfit)
+            setTextColor(android.graphics.Color.WHITE)
+
+            closeIconTint = android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.WHITE
+            )
             setOnCloseIconClickListener {
                 selectedUsers.remove(user.id)
                 chipGroup.removeView(this)

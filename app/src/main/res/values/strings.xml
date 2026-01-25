@@ -170,7 +170,6 @@
     <string name="preference">Korisničke preference</string>
     <string name="tamna_tema">Tamna tema</string>
     <string name="podesavanja_profila">Podešavanja profila</string>
-    <string name="opcije">Opcije</string>
     <string name="podesavanja">Podešavanja</string>
     <string name="obrisi">Obriši</string>
 
@@ -247,6 +246,11 @@
     <string name="drugo">Drugo</string>
     <string name="primeni">Primeni</string>
 
+    <string name="opcije">Opcije</string>
+    <string name="kategorija">Kategorija</string>
+    <string name="izaberi_opcije">Izaberi opcije</string>
+    <string name="slika">Slika</string>
+    <string name="kliknite_da_dodate">Kliknite da dodate sliku</string>
 
 
 

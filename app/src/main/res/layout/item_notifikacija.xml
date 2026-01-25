@@ -11,7 +11,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16.dp">
+        android:padding="16.dp"
+        android:background="@color/white">
 
         <FrameLayout
             android:id="@+id/iconContainer"
@@ -27,7 +28,7 @@
                 android:layout_height="24.dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_kalendar"
-                app:tint="@color/white" />
+                app:tint="@color/purple_figma" />
         </FrameLayout>
 
         <TextView
@@ -118,9 +119,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/prihvati"
+                android:textColor="@color/white"
                 android:backgroundTint="#5A0C69"
                 app:cornerRadius="12.dp"
-                app:icon="@drawable/ic_check_n" />
+                app:icon="@drawable/ic_check_n"
+                app:iconTint="@color/white"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDecline"
