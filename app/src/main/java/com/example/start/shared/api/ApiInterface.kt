@@ -26,6 +26,7 @@ import com.example.start.shared.data_classes.dtos.BlokiraniKorisnikResponse
 import com.example.start.shared.data_classes.dtos.ChangePasswordDto
 import com.example.start.shared.data_classes.dtos.CategoryDto
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
+import com.example.start.shared.data_classes.dtos.ChatMemberInfoDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.EventDto
 import com.example.start.shared.data_classes.dtos.InviteToChatRequest
@@ -216,6 +217,13 @@ interface ApiInterface {
     //        @Path("userId") userId: String
     //    ): Response<List<Meeting>>
     // ili
+
+    @GET("api/meetings/my/upcoming")
+    suspend fun getMyUpcomingMeetings(): Response<List<MeetingListItemDto>>
+
+    @GET("api/meetings/my/past")
+    suspend fun getMyPastMeetings(): Response<List<MeetingListItemDto>>
+
     @GET("api/meetings/my")
     suspend fun getMyMeetings(): Response<List<MeetingListItemDto>>
 
@@ -252,23 +260,36 @@ interface ApiInterface {
     suspend fun createMeeting(@Body req: CreateMeetingRequest): Response<String> // vraća Guid kao string
 
     // edit sastanka
+//    @PUT("api/meetings/{id}")
+//    suspend fun updateMeeting(
+//        @Path("id") id: String,
+//        @Body body: UpdateMeetingRequest
+//    ): Response<Unit>
+
     @PUT("api/meetings/{id}")
     suspend fun updateMeeting(
         @Path("id") id: String,
         @Body body: UpdateMeetingRequest
     ): Response<Unit>
 
-    @PUT("api/meetings/{id}")
-    suspend fun updateMeeting(
+//    @PUT("api/meetings/{id}")
+//    suspend fun updateMeeting(
+//        @Path("id") meetingId: String,
+//        @Body meetingData: Meeting
+//    ): Response<MessageResponse>
+
+    @Multipart
+    @PUT("api/meetings/{id}/image")
+    suspend fun uploadMeetingImage(
         @Path("id") meetingId: String,
-        @Body meetingData: Meeting
-    ): Response<MessageResponse>
+        @Part image: MultipartBody.Part
+    ): Response<Unit>
 
     @GET("api/meetings/public")
     suspend fun getPublicMeetings(): Response<List<PublicMeetingListItemDto>>
 
-    @GET("api/meetings/my/past")
-    suspend fun getMyPastMeetings(): Response<List<MeetingListItemDto>>
+//    @GET("api/meetings/my/past")
+//    suspend fun getMyPastMeetings(): Response<List<MeetingListItemDto>>
 
     @Headers("Content-Type: application/json")
     @POST("api/meetings/{meetingId}/join-requests")
@@ -322,6 +343,15 @@ interface ApiInterface {
         @Path("chatId") chatId: String,
         @Body body: InviteToChatRequest
     ): ChatInviteDto
+
+    @GET("api/chats/{chatId}/members")
+    suspend fun getChatMembers(@Path("chatId") chatId: String): Response<List<ChatMemberInfoDto>>
+
+    @DELETE("api/chats/{chatId}/messages/{messageId}")
+    suspend fun deleteMessage(
+        @Path("chatId") chatId: String,
+        @Path("messageId") messageId: String
+    ): Response<Unit>
 
     @GET("api/users/search/universities")
     suspend fun getUniversities(): Response<List<SearchOption>>

@@ -1,6 +1,7 @@
 package com.example.start.home.meetings.chat
 
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
+import com.example.start.shared.data_classes.dtos.ChatMessageDeletedDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.microsoft.signalr.HubConnection
@@ -16,8 +17,10 @@ class ChatHubManager(
     fun connect(
         onMessage: (ChatMessageDto) -> Unit,
         onInvite: (ChatInviteDto) -> Unit,
-        onNotification: (NotificationDto) -> Unit  // ADD THIS PARAMETER
-    ) {
+        onNotification: (NotificationDto) -> Unit,
+        onDeleted: (ChatMessageDeletedDto) -> Unit
+    )
+    {
         conn = HubConnectionBuilder.create(hubUrl)
             .withAccessTokenProvider(Single.defer { Single.just(tokenProvider()) })
             .build()
@@ -37,6 +40,9 @@ class ChatHubManager(
             onNotification(notif)
         }, NotificationDto::class.java)
 
+        conn?.on("ChatMessageDeleted", { ev: ChatMessageDeletedDto ->
+            onDeleted(ev)
+        }, ChatMessageDeletedDto::class.java)
         conn?.start()
     }
 

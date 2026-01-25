@@ -9,7 +9,8 @@ import com.example.start.R
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
 
 class ChatAdapter(
-    private val myUserId: String
+    private val myUserId: String,
+    private val onMyMessageLongPress: (ChatMessageDto) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val items = mutableListOf<ChatMessageDto>()
@@ -38,6 +39,13 @@ class ChatAdapter(
         return if (s == me) VIEW_ME else VIEW_OTHER
     }
 
+    fun removeMessage(messageId: String) {
+        val idx = items.indexOfFirst { it.id == messageId }
+        if (idx == -1) return
+        ids.remove(messageId)
+        items.removeAt(idx)
+        notifyItemRemoved(idx)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -53,7 +61,13 @@ class ChatAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val m = items[position]
         when (holder) {
-            is MeVH -> holder.bind(m)
+            is MeVH -> {
+                holder.bind(m)
+                holder.itemView.setOnLongClickListener {
+                    onMyMessageLongPress(m)
+                    true
+                }
+            }
             is OtherVH -> holder.bind(m)
         }
     }

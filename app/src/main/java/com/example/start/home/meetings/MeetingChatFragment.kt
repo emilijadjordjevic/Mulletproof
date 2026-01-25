@@ -59,7 +59,9 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         etMessage = view.findViewById(R.id.etMessage)
         btnSend = view.findViewById(R.id.btnSend)
 
-        adapter = ChatAdapter(me)
+        adapter = ChatAdapter(me) { msg ->
+            showDeleteDialog(msg)
+        }
         recycler.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
         recycler.adapter = adapter
 
@@ -76,6 +78,44 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 }
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
+                launch {
+                    AppRealtime.messages.collect { msg ->
+                        if (msg.chatId == id) {
+                            adapter.addMessage(msg)
+                            scrollBottom()
+                        }
+                    }
+                }
+
+                launch {
+                    AppRealtime.deletedMessages.collect { ev ->
+                        if (ev.chatId == id) {
+                            adapter.removeMessage(ev.messageId)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showDeleteDialog(msg: com.example.start.shared.data_classes.dtos.ChatMessageDto) {
+        val chat = chatId ?: return
+
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Obriši poruku?")
+            .setMessage(msg.content)
+            .setPositiveButton("Obriši") { _, _ ->
+                deleteMessage(chat, msg.id)
+
+                // Optional: optimistic UI (remove immediately)
+                adapter.removeMessage(msg.id)
+            }
+            .setNegativeButton("Otkaži", null)
+            .show()
     }
 
     override fun onStart() {
@@ -139,6 +179,19 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 } catch (e: Exception) {
                     Toast.makeText(requireContext(), "Slanje nije uspelo.", Toast.LENGTH_SHORT).show()
                 }
+            }
+        }
+    }
+
+    private fun deleteMessage(chatId: String, messageId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.deleteMessage(chatId, messageId)
+                if (!resp.isSuccessful) {
+                    Toast.makeText(requireContext(), "Delete failed: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Delete failed", Toast.LENGTH_SHORT).show()
             }
         }
     }

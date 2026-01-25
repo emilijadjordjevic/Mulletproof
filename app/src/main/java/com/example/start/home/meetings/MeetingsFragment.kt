@@ -159,7 +159,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
     private fun loadMyMeetings() {
         lifecycleScope.launch {
             try {
-                val response = RetrofitInstance.api.getMyMeetings()
+                val response = RetrofitInstance.api.getMyUpcomingMeetings() // ✅ upcoming only
                 if (response.isSuccessful) {
                     val list = response.body().orEmpty()
                     myMeetingsList.clear()
@@ -168,12 +168,10 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
                     toggleEmptyState(list.isEmpty())
                 } else {
                     val err = safeErrorBody(response.errorBody()?.string())
-                    Log.e("MeetingsFragment", "getMyMeetings failed code=${response.code()} err=$err")
                     toast("Greška: ${response.code()}${if (err != null) "\n$err" else ""}", long = true)
                     toggleEmptyState(true)
                 }
             } catch (e: Exception) {
-                Log.e("MeetingsFragment", "My meetings exception", e)
                 toast("Mrežna greška: ${prettyError(e)}", long = true)
                 toggleEmptyState(true)
             }
