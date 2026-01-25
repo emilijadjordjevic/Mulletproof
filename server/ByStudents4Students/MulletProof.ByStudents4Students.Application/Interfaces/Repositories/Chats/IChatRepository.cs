@@ -12,8 +12,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Ch
         Task DeleteByMeetingIdAsync(Guid meetingId, CancellationToken ct);
         Task<List<ChatMessage>> GetMessagesAsync(Guid meetingId, CancellationToken ct);
         Task<ChatMessage?> GetMessageAsync(Guid meetingId, Guid messageId, CancellationToken ct);
-
-        Task<List<ChatMemberInfoDto>> GetChatMembersAsync(Guid meetingId, CancellationToken ct);
+        Task<List<ChatMemberInfoDto>> GetChatMembersAsync(Guid meetingId, Guid chatId, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct = default);
     }
 }

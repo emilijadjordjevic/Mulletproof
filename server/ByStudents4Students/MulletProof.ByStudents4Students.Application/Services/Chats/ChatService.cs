@@ -7,6 +7,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetin
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
+using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
 
@@ -22,6 +23,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
         private readonly IRealtimeNotifier _realtimeNotifier;
         private readonly INotificationRepository _notifs;
         private readonly IMeetingRepository _meetings;
+        private readonly IChatMemberRepository _chatMembers;
 
         public ChatService(
             IUserContext user,
@@ -31,7 +33,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             IRealtimeNotifier notifier,
             IUserRepository userRepo,
             INotificationRepository notifs,
-            IMeetingRepository meetings)
+            IMeetingRepository meetings,
+            IChatMemberRepository chatMembers)
         {
             _user = user;
             _chats = chats;
@@ -41,6 +44,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             _userRepo = userRepo;
             _notifs = notifs;
             _meetings = meetings;
+            _chatMembers = chatMembers;
         }
 
         public async Task<Guid> CreateMeetingChatAsync(Guid meetingId, string? title, CancellationToken ct = default)
@@ -71,6 +75,12 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             var userMap = await _userRepo.GetUserCardByIdsAsync(senderIds, ct);
 
+            await MarkChatReadAsync(new MarkChatReadRequest
+            {
+                ChatId = chatId,
+                ReadAt = DateTimeOffset.UtcNow
+            }, ct);
+
             return list.Select(m =>
             {
                 userMap.TryGetValue(m.SenderUserId, out var u);
@@ -97,9 +107,31 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             if (me == null)
                 throw new InvalidOperationException("Not a participant of this meeting.");
 
-            me.LastReadAt = req.ReadAt;
-            await _participants.SaveChangesAsync(ct);
+            var readAt = req.ReadAt == default ? DateTimeOffset.UtcNow : req.ReadAt;
+
+            var cm = await _chatMembers.GetAsync(req.ChatId, _user.UserId, ct);
+
+            if (cm == null)
+            {
+                cm = new ChatMember
+                {
+                    ChatId = req.ChatId,
+                    UserId = _user.UserId,
+                    Role = ChatMemberRole.Member,
+                    JoinedAt = DateTimeOffset.UtcNow,
+                    LastReadAt = readAt,
+                    LeftAt = null
+                };
+
+                await _chatMembers.AddAsync(cm, ct);
+                await _chatMembers.SaveChangesAsync(ct);
+                return;
+            }
+
+            cm.LastReadAt = readAt;
+            await _chatMembers.UpdateAsync(cm, ct);
         }
+
 
         public async Task<ChatMessageDto> SendMessageAsync(SendMessageRequest req, CancellationToken ct = default)
         {
@@ -122,6 +154,10 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             var members = await _participants.GetActiveParticipantIdsAsync(chat.MeetingId, ct);
             var recipients = members.Where(id => id != _user.UserId).Distinct().ToList();
+
+            await EnsureChatMemberExists(req.ChatId, _user.UserId, ct);
+            foreach (var rid in recipients)
+                await EnsureChatMemberExists(req.ChatId, rid, ct);
 
             var myName = await _userRepo.GetFullNameByIdAsync(_user.UserId, ct);
             myName ??= _user.FullName ?? "User";
@@ -171,23 +207,64 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             return dto;
         }
 
+        //public async Task<List<ChatMemberInfoDto>> GetMembersAsync(Guid chatId, Guid requesterUserId, CancellationToken ct = default)
+        //{
+        //    var chat = await _chats.GetByIdAsync(chatId, ct)
+        //        ?? throw new KeyNotFoundException("Chat not found.");
+
+        //    var me = await _participants.GetAsync(chat.MeetingId, requesterUserId, ct);
+        //    if (me == null)
+        //        throw new UnauthorizedAccessException("Not a participant of this meeting.");
+
+        //    var participantIds = await _participants.GetActiveParticipantIdsAsync(chat.MeetingId, ct);
+
+        //    var cms = await _chatMembers.GetMembersAsync(chatId, ct);
+        //    var cmMap = cms.ToDictionary(x => x.UserId, x => x);
+
+        //    var users = await _userRepo.GetByIdsAsync(participantIds, ct); // you must have this or add it
+        //    var userMap = users.ToDictionary(x => x.Id, x => x);
+
+        //    var result = new List<ChatMemberInfoDto>(participantIds.Count);
+
+        //    foreach (var uid in participantIds)
+        //    {
+        //        userMap.TryGetValue(uid, out var u);
+        //        cmMap.TryGetValue(uid, out var cm);
+
+        //        var fullName = u == null ? "User" : $"{u.FirstName} {u.LastName}".Trim();
+        //        if (string.IsNullOrWhiteSpace(fullName)) fullName = u?.Email ?? "User";
+
+        //        result.Add(new ChatMemberInfoDto(
+        //            UserId: uid,
+        //            FullName: fullName,
+        //            ProfileImageUrl: u?.ProfileImageUrl,
+        //            Status: (int)(u?.Status ?? 0),
+        //            StatusUpdatedAt: u?.StatusUpdatedAt == null ? null : new DateTimeOffset(u.StatusUpdatedAt.Value),
+        //            Latitude: u?.Latitude,
+        //            Longitude: u?.Longitude,
+        //            IsLocationVisible: u?.IsLocationVisible ?? false,
+        //            LocationUpdatedAt: u?.LocationUpdatedAt,
+        //            LastReadAt: cm?.LastReadAt
+        //        ));
+        //    }
+
+        //    return result;
+        //}
+
         public async Task<List<ChatMemberInfoDto>> GetMembersAsync(Guid chatId, Guid requesterUserId, CancellationToken ct = default)
         {
             var chat = await _chats.GetByIdAsync(chatId, ct)
                 ?? throw new KeyNotFoundException("Chat not found.");
 
-            // must be a participant
             var me = await _participants.GetAsync(chat.MeetingId, requesterUserId, ct);
             if (me == null)
                 throw new UnauthorizedAccessException("Not a participant of this meeting.");
 
-            // repo method expects meetingId in your codebase
-            return await _chats.GetChatMembersAsync(chat.MeetingId, ct);
+            return await _chats.GetChatMembersAsync(chat.MeetingId, chatId, ct);
         }
 
         public async Task DeleteMessageAsync(Guid chatId, Guid messageId, Guid requesterUserId, CancellationToken ct = default)
         {
-            // Ensures message belongs to chat
             var msg = await _chats.GetMessageAsync(chatId, messageId, ct)
                 ?? throw new KeyNotFoundException("Message not found.");
 
@@ -223,6 +300,24 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
                 throw new InvalidOperationException("Not a participant of this meeting.");
 
             return chat;
+        }
+
+        private async Task EnsureChatMemberExists(Guid chatId, Guid userId, CancellationToken ct)
+        {
+            var cm = await _chatMembers.GetAsync(chatId, userId, ct);
+            if (cm != null) return;
+
+            await _chatMembers.AddAsync(new ChatMember
+            {
+                ChatId = chatId,
+                UserId = userId,
+                Role = ChatMemberRole.Member,
+                JoinedAt = DateTimeOffset.UtcNow,
+                LeftAt = null,
+                LastReadAt = DateTimeOffset.UtcNow
+            }, ct);
+
+            await _chatMembers.SaveChangesAsync(ct);
         }
     }
 }

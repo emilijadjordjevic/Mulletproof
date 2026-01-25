@@ -9,6 +9,8 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifi
 using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
+using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
@@ -20,8 +22,10 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IMeetingParticipantRepository _participants;
         private readonly INotificationRepository _notifs;
         private readonly IRealtimeNotifier _realtime;
+        private readonly IChatMemberRepository _chatMembers;
+        private readonly IChatRepository _chats;
 
-        public MeetingInviteService(IUserContext user, IMeetingRepository meetings, IMeetingInvitationRepository invites, IMeetingParticipantRepository participants, INotificationRepository notifs, IRealtimeNotifier realtime)
+        public MeetingInviteService(IUserContext user, IMeetingRepository meetings, IMeetingInvitationRepository invites, IMeetingParticipantRepository participants, INotificationRepository notifs, IRealtimeNotifier realtime, IChatMemberRepository chatMembers, IChatRepository chats)
         {
             _user = user;
             _meetings = meetings;
@@ -29,6 +33,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             _participants = participants;
             _notifs = notifs;
             _realtime = realtime;
+            _chatMembers = chatMembers;
+            _chats = chats;
         }
         public async Task<MeetingInviteDto> InviteAsync(Guid meetingId, InviteToMeetingRequest req, CancellationToken ct)
         {
@@ -143,7 +149,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             await _invites.SaveChangesAsync(ct);
             await _participants.SaveChangesAsync(ct);
 
-             if (meeting.OrganizerId != _user.UserId)
+            if (meeting.OrganizerId != _user.UserId)
             {
                 var name = _user.FullName ?? "Korisnik";
 
@@ -171,6 +177,34 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                     ),
                     ct
                 );
+
+                var chat = await _chats.GetByMeetingIdAsync(invite.MeetingId, ct);
+                if (chat != null)
+                {
+                    var existing = await _chatMembers.GetAsync(chat.Id, _user.UserId, ct);
+                    if (existing == null)
+                    {
+                        await _chatMembers.AddAsync(new ChatMember
+                        {
+                            ChatId = chat.Id,
+                            UserId = _user.UserId,
+                            Role = ChatMemberRole.Member,
+                            JoinedAt = DateTimeOffset.UtcNow,
+                            LeftAt = null,
+                            LastReadAt = DateTimeOffset.UtcNow
+                        }, ct);
+
+                        await _chatMembers.SaveChangesAsync(ct);
+                    }
+                    else
+                    {
+                        existing.LeftAt = null;
+                        existing.JoinedAt = DateTimeOffset.UtcNow;
+                        existing.LastReadAt = DateTimeOffset.UtcNow;
+
+                        await _chatMembers.SaveChangesAsync(ct); // no Update()
+                    }
+                }
             }
         }
 

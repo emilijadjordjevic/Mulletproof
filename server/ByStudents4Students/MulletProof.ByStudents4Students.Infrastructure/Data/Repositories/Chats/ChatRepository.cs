@@ -15,7 +15,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
         public async Task AddAsync(Chat chat, CancellationToken ct)
         {
             await _db.Chats.AddAsync(chat, ct).AsTask();
-            //await _db.SaveChangesAsync();
         }
 
         public async Task<Chat?> FindDirectChatAsync(Guid userA, Guid userB, CancellationToken ct)
@@ -29,12 +28,18 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
 
         public async Task<Chat?> GetByIdAsync(Guid chatId, CancellationToken ct)
         {
-            return await _db.Chats.FirstOrDefaultAsync(x => x.Id == chatId, ct);
+            return await _db.Chats
+                .Include(c => c.Meeting)
+                    .ThenInclude(m => m.Participants)
+                .FirstOrDefaultAsync(c => c.Id == chatId, ct);
         }
 
         public Task<Chat?> GetByMeetingIdAsync(Guid meetingId, CancellationToken ct = default)
         {
-            return _db.Chats.FirstOrDefaultAsync(x => x.MeetingId == meetingId, ct);
+            return _db.Chats
+                .Include(c => c.Meeting)
+                    .ThenInclude(m => m.Participants)
+                .FirstOrDefaultAsync(c => c.MeetingId == meetingId, ct);
         }
 
         public Task SaveChangesAsync(CancellationToken ct = default)
@@ -69,23 +74,60 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
                 .FirstOrDefaultAsync(m => m.ChatId == chatId && m.Id == messageId, ct);
         }
 
-        public async Task<List<ChatMemberInfoDto>> GetChatMembersAsync(Guid meetingId, CancellationToken ct)
+        //public async Task<List<ChatMemberInfoDto>> GetChatMembersAsync(Guid meetingId, Guid chatId, CancellationToken ct)
+        //{
+        //    return await _db.Meetings
+        //        .Where(m => m.Id == meetingId)
+        //        .SelectMany(m => m.Participants.Select(p => p.UserId))
+        //        .Distinct()
+        //        .Join(_db.Users,
+        //            userId => userId,
+        //            u => u.Id,
+        //            (userId, u) => u
+        //        )
+        //        .GroupJoin(_db.ChatMembers.Where(cm => cm.ChatId == chatId),
+        //            u => u.Id,
+        //            cm => cm.UserId,
+        //            (u, cms) => new { u, cm = cms.FirstOrDefault() }
+        //        )
+        //        .Select(x => new ChatMemberInfoDto(
+        //            x.u.Id,
+        //            (x.u.FirstName + " " + x.u.LastName).Trim(),
+        //            x.u.ProfileImageUrl,
+        //            (int)x.u.Status,
+        //            x.u.StatusUpdatedAt,
+        //            x.u.Latitude,
+        //            x.u.Longitude,
+        //            x.u.IsLocationVisible,
+        //            x.u.LocationUpdatedAt,
+        //            x.cm!.LastReadAt
+        //        ))
+        //        .ToListAsync(ct);
+        //}
+
+        public async Task<List<ChatMemberInfoDto>> GetChatMembersAsync(Guid meetingId, Guid chatId, CancellationToken ct)
         {
-            return await _db.Meetings
-                .Where(m => m.Id == meetingId)
-                .SelectMany(m => m.Participants.Select(p => p.User))
-                .Select(u => new ChatMemberInfoDto(
+            var query =
+                from p in _db.MeetingParticipants
+                where p.MeetingId == meetingId
+                join u in _db.Users on p.UserId equals u.Id
+                join cm in _db.ChatMembers.Where(x => x.ChatId == chatId)
+                    on u.Id equals cm.UserId into cmJoin
+                from cm in cmJoin.DefaultIfEmpty()
+                select new ChatMemberInfoDto(
                     u.Id,
-                    u.FirstName + " " + u.LastName,
+                    (u.FirstName + " " + u.LastName).Trim(),
                     u.ProfileImageUrl,
                     (int)u.Status,
                     u.StatusUpdatedAt,
                     u.Latitude,
                     u.Longitude,
                     u.IsLocationVisible,
-                    u.LocationUpdatedAt
-                ))
-                .ToListAsync(ct);
+                    u.LocationUpdatedAt,
+                    cm == null ? (DateTimeOffset?)null : cm.LastReadAt
+                );
+
+            return await query.Distinct().ToListAsync(ct);
         }
     }
 }

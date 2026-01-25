@@ -15,6 +15,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
+using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
@@ -26,6 +27,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IMeetingParticipantRepository _participants;
         private readonly INotificationRepository _notifs;
         private readonly IRealtimeNotifier _realtime;
+        private readonly IChatMemberRepository _chatMembers;
         private readonly ILogger<MeetingJoinRequestService> _log;
 
 
@@ -36,6 +38,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             IMeetingParticipantRepository participants,
             INotificationRepository notifs,
             IRealtimeNotifier realtime,
+            IChatMemberRepository chatMembers,
             ILogger<MeetingJoinRequestService> log)
         {
             _user = user;
@@ -45,6 +48,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             _notifs = notifs;
             _realtime = realtime;
             _log = log;
+            _chatMembers = chatMembers;
         }
 
         public async Task<Guid> RequestJoinAsync(Guid meetingId, string? message, CancellationToken ct)
@@ -172,6 +176,25 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 IsOrganizer = false,
                 JoinedAt = DateTimeOffset.UtcNow
             }, ct);
+
+            if (meeting.Chat != null)
+            {
+                var existing = await _chatMembers.GetAsync(meeting.Chat.Id, req.RequesterUserId, ct);
+                if (existing == null)
+                {
+                    await _chatMembers.AddAsync(new MulletProof.ByStudents4Students.Domain.Entities.Chats.ChatMember
+                    {
+                        ChatId = meeting.Chat.Id,
+                        UserId = req.RequesterUserId,
+                        Role = MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum.ChatMemberRole.Member,
+                        JoinedAt = DateTimeOffset.UtcNow,
+                        LeftAt = null,
+                        LastReadAt = DateTimeOffset.UtcNow
+                    }, ct);
+
+                    await _chatMembers.SaveChangesAsync(ct);
+                }
+            }
 
             await _requests.SaveChangesAsync(ct);
             await _participants.SaveChangesAsync(ct);

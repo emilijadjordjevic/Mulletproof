@@ -7,14 +7,15 @@ using System.Threading.Tasks;
 namespace MulletProof.ByStudents4Students.Application.DTOs.Chats.Response
 {
     public record ChatMemberInfoDto(
-        Guid UserId,
-        string FullName,
-        string? ProfileImageUrl,
-        int Status,
-        DateTimeOffset? StatusUpdatedAt,
-        double? Latitude,
-        double? Longitude,
-        bool IsLocationVisible,
-        DateTimeOffset? LocationUpdatedAt
-    );
+       Guid UserId,
+       string FullName,
+       string? ProfileImageUrl,
+       int Status,
+       DateTimeOffset? StatusUpdatedAt,
+       double? Latitude,
+       double? Longitude,
+       bool IsLocationVisible,
+       DateTimeOffset? LocationUpdatedAt,
+       DateTimeOffset? LastReadAt
+   );
 }

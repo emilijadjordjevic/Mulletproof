@@ -55,6 +55,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
             }
         }
 
+        public async Task<List<Guid>> GetMeetingParticipantIdsAsync(Guid meetingId, CancellationToken ct)
+        {
+            return await _context.MeetingParticipants
+                .Where(p => p.MeetingId == meetingId)
+                .Select(p => p.UserId)
+                .Distinct()
+                .ToListAsync(ct);
+        }
+
         public Task SaveChangesAsync(CancellationToken ct)
         {
             return _context.SaveChangesAsync(ct);

@@ -436,5 +436,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 ))
                 .FirstOrDefaultAsync(ct);
         }
+
+        public async Task<List<User>> GetByIdsAsync(List<Guid> ids, CancellationToken ct)
+        {
+            return await _context.Users
+                .Where(u => ids.Contains(u.Id))
+                .ToListAsync(ct);
+        }
     }
 }

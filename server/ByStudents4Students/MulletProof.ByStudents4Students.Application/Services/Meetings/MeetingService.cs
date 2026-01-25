@@ -26,6 +26,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly INotificationRepository _notifs;
         private readonly IRealtimeNotifier _realtime;
         private readonly IImageService _imageService;
+        private readonly IChatMemberRepository _chatMembers;
 
         public MeetingService(
             IMeetingRepository meetings,
@@ -33,7 +34,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             IMeetingInvitationRepository invites,
             INotificationRepository notifs,
             IRealtimeNotifier realtime,
-            IImageService imageSevice)
+            IImageService imageSevice,
+            IChatMemberRepository chatMemberRepository)
         {
             _meetings = meetings;
             _chats = chatService;
@@ -41,6 +43,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             _notifs = notifs;
             _realtime = realtime;
             _imageService = imageSevice;
+            _chatMembers = chatMemberRepository;
         }
 
         public async Task UploadImageAsync(Guid meetingId, Guid userId, IFormFile image, CancellationToken ct)
@@ -120,6 +123,18 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             await _meetings.SaveChangesAsync(ct);
             await _chats.SaveChangesAsync(ct);
 
+            await _chatMembers.AddAsync(new ChatMember
+            {
+                ChatId = chat.Id,
+                UserId = userId,
+                Role = ChatMemberRole.Admin,
+                JoinedAt = DateTimeOffset.UtcNow,
+                LeftAt = null,
+                LastReadAt = DateTimeOffset.UtcNow
+            }, ct);
+
+            await _chatMembers.SaveChangesAsync(ct);
+
             var realtimeToSend = new List<(Guid userId, NotificationDto dto)>();
 
             if (req.InvitedUserIds is { Count: > 0 })
@@ -171,6 +186,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                         )
                     ));
                 }
+
+                await _chatMembers.SaveChangesAsync(ct);
 
                 await _invites.SaveChangesAsync(ct);
                 await _notifs.SaveChangesAsync(ct);
