@@ -52,6 +52,7 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation(libs.androidx.core.i18n)
     implementation(libs.androidx.swiperefreshlayout)
+    implementation("com.google.android.gms:play-services-location:21.0.1")
 //    ksp("com.github.bumptech.glide:ksp:4.16.0")
     kapt("com.github.bumptech.glide:compiler:4.16.0")
     implementation("com.caverock:androidsvg:1.4")

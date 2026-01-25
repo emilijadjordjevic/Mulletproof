@@ -1,6 +1,7 @@
 package com.example.start.shared.api
 
 import com.example.start.CreateEventRequest
+import com.example.start.NearbyUser
 import com.example.start.PasswordResetRequest
 import com.example.start.ResetPasswordRequest
 import com.example.start.StatusResponse
@@ -423,6 +424,12 @@ interface ApiInterface {
         @Path("meetingId") meetingId: String,
         @Body request: ReviewRequest
     ): Response<Unit>
+
+    @GET("/api/users/nearby")
+    suspend fun getNearbyUsers(
+        @Query("radiusMeters") radius: Int,
+        @Query("limit") limit: Int
+    ): Response<List<NearbyUser>>
 
     @GET("api/events/{id}")
     fun getEventById(@Path("id") id: String): Call<EventDto>
