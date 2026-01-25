@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Requests;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
+using MulletProof.ByStudents4Students.Common.Helpers;
+using System.Security.Claims;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {
@@ -45,6 +47,28 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             req.ChatId = chatId;
             await _chatService.MarkChatReadAsync(req, ct);
             return NoContent();
+        }
+
+        //[HttpGet("messages")]
+        //public async Task<ActionResult> GetMessages(Guid meetingId, CancellationToken ct)
+        //{
+        //    var list = await _chatService.GetMessagesAsync(meetingId, ct);
+        //    return Ok(list);
+        //}
+
+        [HttpDelete("messages/{messageId:guid}")]
+        public async Task<IActionResult> DeleteMessage(Guid meetingId, Guid messageId, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _chatService.DeleteMessageAsync(meetingId, messageId, userId, ct);
+            return NoContent();
+        }
+
+        [HttpGet("members")]
+        public async Task<ActionResult> GetMembers(Guid meetingId, CancellationToken ct)
+        {
+            var members = await _chatService.GetMembersAsync(meetingId, ct);
+            return Ok(members);
         }
     }
 }

@@ -226,13 +226,12 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         public async Task<List<MeetingListItemDto>> GetMyMeetingsAsync(Guid userId, CancellationToken ct)
         {
             var meetings = await _meetings.GetMyMeetingsAsync(userId, ct);
-
-            return meetings.Select(m => new MeetingListItemDto(
-                m.Id,
-                m.Title,
-                m.StartsAt,
-                m.Location
-            )).ToList();
+            var now = DateTimeOffset.UtcNow;
+            return meetings
+                .Where(m => m.StartsAt > now) 
+                .OrderBy(m => m.StartsAt)
+                .Select(m => new MeetingListItemDto(m.Id, m.Title, m.StartsAt, m.Location))
+                .ToList();
         }
 
         public Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, CancellationToken ct)
@@ -361,5 +360,70 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 
         public Task<List<RecommendedUserDto>> GetRecommendedUsersAsync(Guid organizerId, int activityTypeOptionId, CancellationToken ct)
             => throw new NotImplementedException();
+
+        public async Task<List<MeetingListItemDto>> GetMyMeetingsUpcomingAsync(Guid userId, CancellationToken ct)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var list = await _meetings.GetMyMeetingsUpcomingAsync(userId, now, ct);
+
+            return list.Select(m => new MeetingListItemDto(
+                m.Id, m.Title, m.StartsAt, m.Location, m.ImageUrl
+            )).ToList();
+        }
+
+        public async Task<List<MeetingListItemDto>> GetMyMeetingsPastAsync(Guid userId, CancellationToken ct)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var list = await _meetings.GetMyMeetingsPastAsync(userId, now, ct);
+
+            return list.Select(m => new MeetingListItemDto(
+                m.Id, m.Title, m.StartsAt, m.Location, m.ImageUrl
+            )).ToList();
+        }
+
+        public async Task<MeetingDetailsDto> GetMeetingDetailsAsync(Guid meetingId, CancellationToken ct)
+        {
+            var m = await _meetings.GetByIdWithInvitesAsync(meetingId, ct)
+                ?? throw new InvalidOperationException("Meeting not found.");
+
+            var pendingInvites = m.Invites
+                .Where(i => i.Status == MeetingInviteStatus.Pending)
+                .Select(i => new PendingInvitationDto
+                {
+                    InvitationId = i.Id.ToString(),
+                    UserId = i.InvitedUserId.ToString(),
+                    FirstName = i.InvitedUser.FirstName,
+                    LastName = i.InvitedUser.LastName,
+                    CreatedAt = i.CreatedAt.ToString("O")
+                })
+                .ToList();
+
+            var organizerName = (m.Organizer == null)
+                ? "Organizator"
+                : $"{m.Organizer.FirstName} {m.Organizer.LastName}".Trim();
+
+            if (string.IsNullOrWhiteSpace(organizerName))
+                organizerName = m.Organizer?.Email ?? "Organizator";
+
+            return new MeetingDetailsDto
+            {
+                Id = m.Id.ToString(),
+                OrganizerId = m.OrganizerId.ToString(),
+                OrganizerName = organizerName,
+                Title = m.Title,
+                StartsAt = m.StartsAt.ToString("O"),
+                Location = m.Location,
+                Description = m.Description,
+                IsPublic = m.IsPublic,
+                ActivityTypeOptionId = m.ActivityTypeOptionId,
+                ChatId = m.Chat?.Id.ToString() ?? "",
+                MaxParticipants = m.MaxParticipants,
+                CurrentParticipantsCount = m.Participants?.Count ?? 0,
+                IsOnline = m.IsOnline,
+                OnlineMeetingUrl = m.OnlineMeetingUrl,
+                ImageUrl = m.ImageUrl ?? "",
+                PendingInvitations = pendingInvites
+            };
+        }
     }
 }

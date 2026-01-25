@@ -27,6 +27,7 @@
         public int? MaxParticipants { get; set; }
         public int CurrentParticipantsCount { get; set; }
         public bool IsOnline { get; set; }
+        public string ImageUrl { get; set; } = "";
         public string? OnlineMeetingUrl { get; set; }
         public List<MeetingParticipantDto> Participants { get; set; } = new();
         public List<PendingInvitationDto> PendingInvitations { get; set; } = new();

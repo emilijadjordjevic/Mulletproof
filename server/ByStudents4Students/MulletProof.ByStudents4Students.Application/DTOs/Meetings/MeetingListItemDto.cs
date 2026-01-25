@@ -4,6 +4,7 @@
         Guid Id,
         string Title,
         DateTimeOffset StartsAt,
-        string Location
+        string Location,
+        string? ImageUrl = null
     );
 }

@@ -14,6 +14,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 {
@@ -242,13 +243,27 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         );
         }
 
-        public async Task<List<(Guid RequestId, Guid RequesterUserId, string? Message, DateTimeOffset CreatedAt)>> GetPendingAsync(Guid meetingId, CancellationToken ct)
+        //public async Task<List<(Guid RequestId, Guid RequesterUserId, string? Message, DateTimeOffset CreatedAt)>> GetPendingAsync(Guid meetingId, CancellationToken ct)
+        //{
+        //var meeting = await _meetings.GetByIdAsync(meetingId, ct) ?? throw new KeyNotFoundException("Meeting not found.");
+        //    if (meeting.OrganizerId != _user.UserId) throw new UnauthorizedAccessException("Only organizer.");
+
+        //var list = await _requests.GetPendingForMeetingAsync(meetingId, ct);
+        //    return list.Select(x => (x.Id, x.RequesterUserId, x.Message, x.CreatedAt)).ToList();
+        //}
+
+        public async Task<List<PendingJoinRequestDto>> GetPendingAsync(Guid meetingId, CancellationToken ct)
         {
             var meeting = await _meetings.GetByIdAsync(meetingId, ct) ?? throw new KeyNotFoundException("Meeting not found.");
             if (meeting.OrganizerId != _user.UserId) throw new UnauthorizedAccessException("Only organizer.");
 
             var list = await _requests.GetPendingForMeetingAsync(meetingId, ct);
-            return list.Select(x => (x.Id, x.RequesterUserId, x.Message, x.CreatedAt)).ToList();
+            return list.Select(x => new PendingJoinRequestDto(
+                x.Id,
+                x.RequesterUserId,
+                x.Message,
+                x.CreatedAt
+            )).ToList();
         }
     }
 }

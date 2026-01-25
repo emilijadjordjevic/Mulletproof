@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MulletProof.ByStudents4Students.Application.DTOs.Meetings;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +12,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Meetin
         Task<Guid> RequestJoinAsync(Guid meetingId, string? message, CancellationToken ct);
         Task ApproveAsync(Guid requestId, CancellationToken ct);
         Task DeclineAsync(Guid requestId, CancellationToken ct);
-        Task<List<(Guid RequestId, Guid RequesterUserId, string? Message, DateTimeOffset CreatedAt)>> GetPendingAsync(Guid meetingId, CancellationToken ct);
+        Task<List<PendingJoinRequestDto>> GetPendingAsync(Guid meetingId, CancellationToken ct);
     }
 }

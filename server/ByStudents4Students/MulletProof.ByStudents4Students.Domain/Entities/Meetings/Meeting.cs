@@ -25,7 +25,9 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Meetings
 
         public bool IsOnline { get; set; }
         public string? OnlineMeetingUrl { get; set; }
+        public string? ImageUrl { get; set; }
 
         public ICollection<MeetingParticipant> Participants { get; set; } = new List<MeetingParticipant>();
+        public ICollection<MeetingInvitation> Invites { get; set; } = new List<MeetingInvitation>();
     }
 }

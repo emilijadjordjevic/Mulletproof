@@ -1,17 +1,14 @@
 ﻿using MulletProof.ByStudents4Students.Application.DTOs.Chats.Requests;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
+using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
-using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
-using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
-using MulletProof.ByStudents4Students.Domain.Entities.Chats;
-using AutoMapper.Execution;
-using System.Text.Json;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Meetings;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
-using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
-using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
+using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
+using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Chats
 {
@@ -81,6 +78,27 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
         //    return chat.Id;
         //}
 
+        //public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct)
+        //{
+        //    await RequireMeetingParticipantAsync(chatId, ct);
+
+        //    var list = await _messages.GetMessagesAsync(chatId, page, batchSize, ct);
+
+        //    var senderIds = list.Select(x => x.SenderUserId).Distinct().ToList();
+
+        //    var names = await _userRepo.GetFullNamesByIdsAsync(senderIds, ct);
+
+        //    return list.Select(m => new ChatMessageDto
+        //    {
+        //        Id = m.Id,
+        //        ChatId = m.ChatId,
+        //        SenderUserId = m.SenderUserId,
+        //        SenderName = names.TryGetValue(m.SenderUserId, out var n) ? n : "User",
+        //        Content = m.Content,
+        //        CreatedAt = m.CreatedAt
+        //    }).ToList();
+        //}
+
         public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, int page, int batchSize, CancellationToken ct)
         {
             await RequireMeetingParticipantAsync(chatId, ct);
@@ -89,18 +107,26 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             var senderIds = list.Select(x => x.SenderUserId).Distinct().ToList();
 
-            var names = await _userRepo.GetFullNamesByIdsAsync(senderIds, ct);
+            // returns: { userId => (fullName, profileImageUrl) }
+            var userMap = await _userRepo.GetUserCardByIdsAsync(senderIds, ct);
 
-            return list.Select(m => new ChatMessageDto
+            return list.Select(m =>
             {
-                Id = m.Id,
-                ChatId = m.ChatId,
-                SenderUserId = m.SenderUserId,
-                SenderName = names.TryGetValue(m.SenderUserId, out var n) ? n : "User",
-                Content = m.Content,
-                CreatedAt = m.CreatedAt
+                userMap.TryGetValue(m.SenderUserId, out var u);
+
+                return new ChatMessageDto
+                {
+                    Id = m.Id,
+                    ChatId = m.ChatId,
+                    SenderUserId = m.SenderUserId,
+                    SenderName = u.FullName ?? "User",
+                    ProfileImageUrl = u.ProfileImageUrl,
+                    Content = m.Content,
+                    CreatedAt = m.CreatedAt
+                };
             }).ToList();
         }
+
 
         public async Task MarkChatReadAsync(MarkChatReadRequest req, CancellationToken ct)
         {
@@ -196,6 +222,50 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
                 throw new InvalidOperationException("Not a participant of this meeting.");
 
             return chat;
+        }
+
+        public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid chatId, CancellationToken ct)
+        {
+            var list = await _chats.GetMessagesAsync(chatId, ct);
+
+            return list.Select(m => new ChatMessageDto
+            {
+                Id = m.Id,
+                ChatId = m.ChatId,
+                SenderUserId = m.SenderUserId,
+                SenderName = m.SenderUser == null ? "" : (m.SenderUser.FirstName + " " + m.SenderUser.LastName).Trim(),
+                ProfileImageUrl = m.SenderUser?.ProfileImageUrl,
+                Content = m.Content,
+                CreatedAt = m.CreatedAt
+            }).ToList();
+        }
+
+        public async Task DeleteMessageAsync(Guid chatId, Guid messageId, CancellationToken ct)
+        {
+            var msg = await _chats.GetMessageAsync(chatId, messageId, ct)
+                ?? throw new InvalidOperationException("Message not found.");
+
+            var currentUserId = _user.UserId;
+
+            if (msg.SenderUserId != currentUserId)
+                throw new UnauthorizedAccessException("Cannot delete others' messages.");
+
+            if (msg.DeletedAt != null)
+                return;
+
+            msg.DeletedAt = DateTimeOffset.UtcNow;
+            await _chats.SaveChangesAsync(ct);
+
+            var ev = new ChatMessageDeletedDto(chatId, messageId, msg.DeletedAt.Value);
+            await _realtimeNotifier.NotifyChatMessageDeletedAsync(chatId, ev, ct);
+        }
+
+        public Task<List<ChatMemberInfoDto>> GetMembersAsync(Guid meetingId, CancellationToken ct)
+            => _chats.GetChatMembersAsync(meetingId, ct);
+
+        public Task DeleteMessageAsync(Guid meetingId, Guid messageId, Guid currentUserId, CancellationToken ct)
+        {
+            throw new NotImplementedException();
         }
     }
 }

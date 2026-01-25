@@ -107,5 +107,10 @@ namespace MullerProof.ByStudents4Students.Hubs.Service
                 _logger.LogError(ex, "Failed to send push notification to user {UserId}", userId);
             }
         }
+
+        public async Task NotifyChatMessageDeletedAsync(Guid chatId, ChatMessageDeletedDto dto, CancellationToken ct = default)
+        {
+            await _hub.Clients.Group(GroupName(chatId)).ChatMessageDeleted(dto);
+        }
     }
 }

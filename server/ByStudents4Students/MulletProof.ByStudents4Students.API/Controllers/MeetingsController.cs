@@ -21,6 +21,27 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return Ok(await _service.GetMyMeetingsAsync(userId, ct));
         }
 
+        [HttpGet("my/upcoming")]
+        public async Task<ActionResult<List<MeetingListItemDto>>> GetMyUpcoming(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            return Ok(await _service.GetMyMeetingsUpcomingAsync(userId, ct));
+        }
+
+        [HttpGet("my/past")]
+        public async Task<ActionResult<List<MeetingListItemDto>>> GetMyPast(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            return Ok(await _service.GetMyMeetingsPastAsync(userId, ct));
+        }
+
+        [HttpGet("public")]
+        public async Task<ActionResult<List<PublicMeetingListItemDto>>> GetPublic(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            return Ok(await _service.GetPublicMeetingsAsync(userId, ct));
+        }
+
         [HttpGet("{id:guid}")]
         public async Task<ActionResult<MeetingDetailsDto>> GetDetails(Guid id, CancellationToken ct)
         {
@@ -42,20 +63,6 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var userId = User.GetUserId();
             await _service.UpdateAsync(id, userId, req, ct);
             return NoContent();
-        }
-
-        [HttpGet("my/past")]
-        public async Task<ActionResult<List<MeetingListItemDto>>> GetMyPast(CancellationToken ct)
-        {
-            var userId = User.GetUserId();
-            return Ok(await _service.GetMyPastMeetingsAsync(userId, ct));
-        }
-
-        [HttpGet("public")]
-        public async Task<ActionResult<List<PublicMeetingListItemDto>>> GetPublic(CancellationToken ct)
-        {
-            var userId = User.GetUserId();
-            return Ok(await _service.GetPublicMeetingsAsync(userId, ct));
         }
 
         [HttpDelete("{id:guid}")]

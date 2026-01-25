@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats;
 using MulletProof.ByStudents4Students.Domain.Entities.Chats.Enum;
@@ -53,5 +54,38 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
             _db.Chats.Remove(chat);
         }
 
+        public async Task<List<ChatMessage>> GetMessagesAsync(Guid chatId, CancellationToken ct)
+        {
+            return await _db.ChatMessages
+                .Include(m => m.SenderUser)
+                .Where(m => m.ChatId == chatId && m.DeletedAt == null)
+                .OrderBy(m => m.CreatedAt)
+                .ToListAsync(ct);
+        }
+
+        public async Task<ChatMessage?> GetMessageAsync(Guid chatId, Guid messageId, CancellationToken ct)
+        {
+            return await _db.ChatMessages
+                .FirstOrDefaultAsync(m => m.ChatId == chatId && m.Id == messageId, ct);
+        }
+
+        public async Task<List<ChatMemberInfoDto>> GetChatMembersAsync(Guid meetingId, CancellationToken ct)
+        {
+            return await _db.Meetings
+                .Where(m => m.Id == meetingId)
+                .SelectMany(m => m.Participants.Select(p => p.User))
+                .Select(u => new ChatMemberInfoDto(
+                    u.Id,
+                    u.FirstName + " " + u.LastName,
+                    u.ProfileImageUrl,
+                    (int)u.Status,
+                    u.StatusUpdatedAt,
+                    u.Latitude,
+                    u.Longitude,
+                    u.IsLocationVisible,
+                    u.LocationUpdatedAt
+                ))
+                .ToListAsync(ct);
+        }
     }
 }

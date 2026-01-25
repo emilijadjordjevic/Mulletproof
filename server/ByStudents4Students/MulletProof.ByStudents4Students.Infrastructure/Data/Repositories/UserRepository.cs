@@ -8,6 +8,7 @@ using MulletProof.ByStudents4Students.Domain.Entities.Users;
 // using MulletProof.ByStudents4Students.Domain.Entities.User;
 using MulletProof.ByStudents4Students.Domain.Entities.Users.Enum;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
+using static MulletProof.ByStudents4Students.Application.Interfaces.Repositories.IUserRepository;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 {
@@ -34,6 +35,25 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
 
                 throw;
             }
+        }
+
+        public async Task<Dictionary<Guid, UserCardDto>> GetUserCardByIdsAsync(IEnumerable<Guid> userIds, CancellationToken ct)
+        {
+            var ids = userIds.Distinct().ToList();
+
+            return await _context.Users
+                .Where(u => ids.Contains(u.Id))
+                .Select(u => new
+                {
+                    u.Id,
+                    FullName = (u.FirstName + " " + u.LastName).Trim(),
+                    u.ProfileImageUrl
+                })
+                .ToDictionaryAsync(
+                    x => x.Id,
+                    x => new UserCardDto(x.FullName, x.ProfileImageUrl),
+                    ct
+                );
         }
 
         public async Task<IEnumerable<User>> GetAllExceptAsync(Guid excludedUserId)

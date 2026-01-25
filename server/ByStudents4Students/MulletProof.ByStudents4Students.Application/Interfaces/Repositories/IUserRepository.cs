@@ -34,6 +34,10 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
         Task UpdateLocationAsync(Guid userId, double lat, double lon, double? accuracyMeters, UserLocationSource source, bool isVisible, CancellationToken ct);
         Task ClearLocationAsync(Guid userId, CancellationToken ct);
 
+        public record UserCardDto(string? FullName, string? ProfileImageUrl);
+
+        Task<Dictionary<Guid, UserCardDto>> GetUserCardByIdsAsync(IEnumerable<Guid> userIds, CancellationToken ct);
+
         Task<List<(User user, double distanceMeters)>> GetNearbyAsync(
             Guid currentUserId,
             double lat,

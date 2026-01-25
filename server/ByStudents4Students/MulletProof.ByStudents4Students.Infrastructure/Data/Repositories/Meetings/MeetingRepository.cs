@@ -60,23 +60,28 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                     .ToListAsync(ct);
         }
 
-        public async Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(Guid userId, DateTimeOffset nowUtc, CancellationToken ct = default)
-        {
-            return await _context.Meetings
-                .AsNoTracking()
-                .Where(m =>
-                    m.StartsAt < nowUtc &&
-                    (m.OrganizerId == userId || m.Participants.Any(p => p.UserId == userId))
-                )
-                .OrderByDescending(m => m.StartsAt)
-                .Select(m => new MeetingListItemDto(
-                    m.Id,
-                    m.Title,
-                    m.StartsAt,
-                    m.Location
-                ))
-                .ToListAsync(ct);
-        }
+        public async Task<List<MeetingListItemDto>> GetMyPastMeetingsAsync(
+        Guid userId,
+        DateTimeOffset nowUtc,
+        CancellationToken ct = default)
+            {
+                return await _context.Meetings
+                    .AsNoTracking()
+                    .Where(m =>
+                        m.StartsAt < nowUtc &&
+                        (m.OrganizerId == userId || m.Participants.Any(p => p.UserId == userId))
+                    )
+                    .OrderByDescending(m => m.StartsAt)
+                    .Select(m => new MeetingListItemDto(
+                        m.Id,
+                        m.Title,
+                        m.StartsAt,
+                        m.Location,
+                        m.ImageUrl
+                    ))
+                    .ToListAsync(ct);
+            }
+
 
         public async Task<List<Meeting>> GetPublicMeetingsAsync(CancellationToken ct)
         {
@@ -104,6 +109,32 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                .Include(m => m.Participants)
                .Include(m => m.ActivityOption)
                .ToListAsync(ct);
+        }
+
+        public async Task<List<Meeting>> GetMyMeetingsUpcomingAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
+        {
+            return await _context.Meetings
+                .Where(m => m.Participants.Any(p => p.UserId == userId))
+                .Where(m => m.StartsAt > now)
+                .OrderBy(m => m.StartsAt)
+                .ToListAsync(ct);
+        }
+
+        public async Task<List<Meeting>> GetMyMeetingsPastAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
+        {
+            return await _context.Meetings
+                .Where(m => m.Participants.Any(p => p.UserId == userId))
+                .Where(m => m.StartsAt <= now)
+                .OrderByDescending(m => m.StartsAt)
+                .ToListAsync(ct);
+        }
+
+        public async Task<Meeting?> GetByIdWithInvitesAsync(Guid meetingId, CancellationToken ct)
+        {
+            return await _context.Meetings
+                .Include(m => m.Invites)
+                .ThenInclude(i => i.InvitedUser)
+                .FirstOrDefaultAsync(m => m.Id == meetingId, ct);
         }
     }
 }
