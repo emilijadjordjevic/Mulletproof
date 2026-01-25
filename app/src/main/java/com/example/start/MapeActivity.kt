@@ -93,14 +93,12 @@ class MapeActivity : AppCompatActivity() {
         val task: Task<LocationSettingsResponse> = client.checkLocationSettings(builder.build())
 
         task.addOnSuccessListener {
-            // GPS je uključen, tražimo koordinate
             getCurrentLocation()
         }
 
         task.addOnFailureListener { exception ->
             if (exception is ResolvableApiException) {
                 try {
-                    // OVO POKREĆE PROZORČIĆ
                     exception.startResolutionForResult(this, 200)
                 } catch (sendEx: Exception) {
                     Log.e("tagmape", "Greška pri otvaranju dijaloga: ${sendEx.message}")
@@ -140,25 +138,57 @@ class MapeActivity : AppCompatActivity() {
     }
 
     private fun updateMapToPosition(location: Location) {
-        Log.d("tagmape", "Uspesno ucitana lokacija: ${location.latitude}, ${location.longitude}")
+        Log.d("tagmape", "1. updateMapToPosition pozvan")
         val myPoint = GeoPoint(location.latitude, location.longitude)
-
         setupMap(myPoint)
 
-        fetchUsersFromApi(10000, 20)
-    }
-
-    private fun fetchUsersFromApi(radius: Int, limit: Int) {
         lifecycleScope.launch {
             try {
-                val response = RetrofitInstance.api.getNearbyUsers(radius, limit)
-                if (response.isSuccessful) {
-                    val users = response.body() ?: emptyList()
-                    updateMapWithUsers(users)
+                Log.d("tagmape", "2. Saljem lokaciju na /me/location...")
+
+                val requestBody = LocationRequest(
+                    lat = location.latitude,
+                    lon = location.longitude,
+                    accuracyMeters = location.accuracy.toDouble(),
+                    source = "Gps",
+                    isVisible = true
+                )
+
+                val updateResponse = RetrofitInstance.api.updateMyLocation(requestBody)
+
+                Log.d("tagmape", "3. Odgovor od /me/location: Code ${updateResponse.code()}")
+
+                if (updateResponse.isSuccessful) {
+                    fetchUsersFromApiDirectly(3000, 20)
+                } else {
+                    Log.e("tagmape", "Greška ${updateResponse.code()}: ${updateResponse.errorBody()?.string()}")
                 }
             } catch (e: Exception) {
-                Log.e("MAP_API", "Greška: ${e.message}")
+                Log.e("tagmape", "Greška u komunikaciji: ${e.message}")
             }
+        }
+    }
+
+    private suspend fun fetchUsersFromApiDirectly(radius: Int, limit: Int) {
+        Log.d("tagmape", "4. fetchUsers krece...")
+        try {
+            val response = RetrofitInstance.api.getNearbyUsers(radius, limit)
+            Log.d("tagmape", "5. Nearby users odgovor: ${response.code()}")
+
+            if (response.isSuccessful) {
+                val users = response.body() ?: emptyList()
+                Log.d("tagmape", "6. Broj korisnika: ${users.size}")
+
+                findViewById<TextView>(R.id.tvUserCount).text = "${users.size} korisnika u blizini"
+                findViewById<TextView>(R.id.tvInfoTitle).text = "Korisnici u radijusu od ${radius / 1000} km"
+
+                if (users.isNotEmpty()) {
+                    updateMapWithUsers(users)
+                    updateUserCard(users[0])
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("tagmape", "Greška u fetchUsers: ${e.message}")
         }
     }
     private fun setupMap(center: GeoPoint) {
@@ -174,7 +204,7 @@ class MapeActivity : AppCompatActivity() {
     }
 
     private fun updateMapWithUsers(users: List<NearbyUser>) {
-        map.overlays.clear() // Očisti stare markere
+        map.overlays.clear()
 
         users.forEach { user ->
             val userPoint = GeoPoint(user.lat, user.lon)
@@ -182,7 +212,6 @@ class MapeActivity : AppCompatActivity() {
             marker.position = userPoint
             marker.title = "${user.firstName} ${user.lastName}"
 
-            // Postavljanje custom ikonice sa slikom
             loadMarkerIconWithGlide(marker, user.profileImageUrl)
 
             marker.setOnMarkerClickListener { _, _ ->
@@ -191,16 +220,15 @@ class MapeActivity : AppCompatActivity() {
             }
             map.overlays.add(marker)
         }
-        map.invalidate() // Osveži prikaz mape
+        map.invalidate()
     }
 
     private fun loadMarkerIconWithGlide(marker: Marker, url: String?) {
-        // Koristimo Glide da učitamo sliku i pretvorimo je u krug za mapu
         Glide.with(this)
             .asBitmap()
             .load(url ?: R.drawable.user_image)
             .circleCrop()
-            .override(100, 100) // Veličina markera na mapi
+            .override(100, 100)
             .into(object : CustomTarget<Bitmap>() {
                 override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
                     marker.icon = BitmapDrawable(resources, resource)
@@ -211,11 +239,22 @@ class MapeActivity : AppCompatActivity() {
     }
 
     private fun updateUserCard(user: NearbyUser) {
-        findViewById<TextView>(R.id.tvUserName).text = "${user.firstName} ${user.lastName}"
-        findViewById<TextView>(R.id.tvDistance).text = String.format("%.1f km", user.distanceMeters / 1000.0)
-
+        val tvName = findViewById<TextView>(R.id.tvUserName)
+        val tvDistance = findViewById<TextView>(R.id.tvDistance)
         val profileImg = findViewById<ImageView>(R.id.profileImg)
-        Glide.with(this).load(user.profileImageUrl).circleCrop().into(profileImg)
+        val tvFaculty = findViewById<TextView>(R.id.tvFaculty)
 
+        tvName.text = "${user.firstName} ${user.lastName}"
+
+        val distKm = user.distanceMeters / 1000.0
+        tvDistance.text = String.format("%.1f km", distKm)
+
+        tvFaculty.text = "Korisnik u blizini"
+
+        Glide.with(this)
+            .load(user.profileImageUrl)
+            .placeholder(R.drawable.user_image)
+            .circleCrop()
+            .into(profileImg)
     }
 }

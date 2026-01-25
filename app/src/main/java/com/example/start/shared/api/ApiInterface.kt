@@ -1,6 +1,7 @@
 package com.example.start.shared.api
 
 import com.example.start.CreateEventRequest
+import com.example.start.LocationRequest
 import com.example.start.NearbyUser
 import com.example.start.PasswordResetRequest
 import com.example.start.ResetPasswordRequest
@@ -430,6 +431,11 @@ interface ApiInterface {
         @Query("radiusMeters") radius: Int,
         @Query("limit") limit: Int
     ): Response<List<NearbyUser>>
+
+    @PUT("/api/users/me/location")
+    suspend fun updateMyLocation(
+        @Body locationData: LocationRequest
+    ): Response<Unit>
 
     @GET("api/events/{id}")
     fun getEventById(@Path("id") id: String): Call<EventDto>
