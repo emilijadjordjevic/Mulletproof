@@ -353,6 +353,11 @@ interface ApiInterface {
         @Path("messageId") messageId: String
     ): Response<Unit>
 
+    @GET("api/users/{id}")
+    suspend fun getUserByIdProfile(@Path("id") id: String): Response<UserProfileDto1>
+
+    @GET("api/users/{id}")
+    suspend fun getUserByIdDto1(@Path("id") id: String): Response<UserProfileDto1>
     @GET("api/users/search/universities")
     suspend fun getUniversities(): Response<List<SearchOption>>
 
