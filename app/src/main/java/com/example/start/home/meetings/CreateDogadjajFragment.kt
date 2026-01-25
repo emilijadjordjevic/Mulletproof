@@ -5,6 +5,7 @@ import android.app.TimePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
 import android.util.Log
 import android.view.View
 import android.widget.*
@@ -16,6 +17,7 @@ import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -23,12 +25,16 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.text.SimpleDateFormat
 import java.util.*
+import android.text.TextWatcher
+import kotlinx.coroutines.delay
 
 class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
 
     private var pickedDateIso: String? = null
     private var pickedTimeIso: String? = null
     private var selectedImageUri: Uri? = null
+
+    private var locationJob: Job? = null
 
     private val selectedOptionIds = mutableSetOf<Int>()
 
@@ -57,6 +63,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
 
         setupMultiSelectOptions(view)
         setupDateTimePickers(etDatum, etVreme)
+        setupLocationAutocomplete(view)
 
         cardAddImage.setOnClickListener { pickImageLauncher.launch("image/*") }
 
@@ -234,5 +241,36 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                 etVreme.setText(pickedTimeIso)
             }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
         }
+    }
+    private fun setupLocationAutocomplete(view: View) {
+        val etLokacija = view.findViewById<AutoCompleteTextView>(R.id.etLokacija)
+
+        etLokacija.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                val query = s.toString().trim()
+                if (query.length < 3) return
+
+                locationJob?.cancel()
+                locationJob = viewLifecycleOwner.lifecycleScope.launch {
+                    delay(500)
+                    try {
+                        val geocoder = android.location.Geocoder(requireContext(), Locale("sr"))
+                        val addresses = geocoder.getFromLocationName(query, 5)
+
+                        val suggestions = addresses?.map { addr ->
+                            "${addr.getAddressLine(0)}"
+                        } ?: emptyList()
+
+                        val adapter = ArrayAdapter(requireContext(), R.layout.item_dropdown, suggestions)
+                        etLokacija.setAdapter(adapter)
+                        etLokacija.showDropDown()
+                    } catch (e: Exception) {
+                        Log.e("GEOCODE", "Greška: ${e.message}")
+                    }
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
     }
 }
