@@ -19,6 +19,7 @@ import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.gson.Gson
 
 class HomeActivity : AppCompatActivity() {
 
@@ -47,9 +48,33 @@ class HomeActivity : AppCompatActivity() {
             Log.d("refreshh", "fetchovano opet")
         }
     }
+//    fun openUserProfile(user: UserProfileDto1) {
+//        val intent = Intent(this, HomeProfileActivity::class.java)
+//        intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
+//        profileLauncher.launch(intent)
+//    }
+//    fun openUserProfile(user: UserProfileDto1) {
+//        val intent = Intent(this, HomeProfileActivity::class.java)
+//        val bundle = Bundle()
+//
+//        // 1. Postavi ClassLoader na Bundle
+//        bundle.classLoader = UserProfileDto1::class.java.classLoader
+//        bundle.putParcelable(HomeProfileActivity.EXTRA_USER, user)
+//
+//        // 2. Ubaci bundle u intent
+//        intent.putExtras(bundle)
+//
+//        // 3. Koristi profileLauncher (da bi ti radio refresh kad se vratiš)
+//        profileLauncher.launch(intent)
+//    }
+
     fun openUserProfile(user: UserProfileDto1) {
         val intent = Intent(this, HomeProfileActivity::class.java)
-        intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
+
+        // Pretvaramo objekat u običan String (JSON)
+        val userJson = Gson().toJson(user)
+        intent.putExtra("USER_JSON", userJson)
+
         profileLauncher.launch(intent)
     }
 
