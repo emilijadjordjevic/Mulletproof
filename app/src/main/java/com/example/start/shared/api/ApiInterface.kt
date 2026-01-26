@@ -373,6 +373,9 @@ interface ApiInterface {
     @GET("api/users/search/activities")
     suspend fun getActivities(): Response<List<SearchOption>>
 
+    @GET("api/users/me/recommendations")
+    suspend fun getMyRecommendations(): Response<List<UserProfileDto>>
+
     @DELETE("api/relationships/{userId}/block/{targetUserId}")
     suspend fun unblockUser(
         @Path("userId") userId: String,

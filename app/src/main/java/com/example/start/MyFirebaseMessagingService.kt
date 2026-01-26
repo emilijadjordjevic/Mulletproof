@@ -25,13 +25,16 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     companion object {
         private const val TAG = "FCM_Service"
-        private const val CHANNEL_ID = "meeting_notifications"
-        private const val CHANNEL_NAME = "Obaveštenja"
+        private const val CHANNEL_MEETING_ID = "meeting_notifications"
+        private const val CHANNEL_CHAT_ID = "chat_notifications"
+
+        private const val CHANNEL_MEETING_NAME = "Obaveštenja"
+        private const val CHANNEL_CHAT_NAME = "Poruke"
     }
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannel()
+        createNotificationChannels()
     }
 
     override fun onNewToken(token: String) {
@@ -43,18 +46,16 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
 
-        Log.d(TAG, "Message received from: ${message.from}")
-        Log.d(TAG, "Message data: ${message.data}")
-
         if (message.data.isNotEmpty()) {
             handleDataPayload(message.data)
+            return
         }
 
         message.notification?.let {
             showNotification(
                 title = it.title ?: "Nova notifikacija",
                 body = it.body ?: "",
-                data = message.data
+                data = emptyMap()
             )
         }
     }
@@ -96,6 +97,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     private fun showNotification(title: String, body: String, data: Map<String, String>) {
+        val type = data["type"] ?: ""
+        val channelId = if (type == "ChatMessage") CHANNEL_CHAT_ID else CHANNEL_MEETING_ID
+
         val intent = createIntentForNotification(data)
 
         val pendingIntent = PendingIntent.getActivity(
@@ -105,7 +109,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
+        val notificationBuilder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.mipmap.logo_start)
             .setContentTitle(title)
             .setContentText(body)
@@ -114,8 +118,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .setContentIntent(pendingIntent)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
 
-        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.notify(System.currentTimeMillis().toInt(), notificationBuilder.build())
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(System.currentTimeMillis().toInt(), notificationBuilder.build())
     }
 
     private fun createIntentForNotification(data: Map<String, String>): Intent {
@@ -141,20 +145,31 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         }
     }
 
-    private fun createNotificationChannel() {
+    private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
+            val meetingChannel = NotificationChannel(
+                CHANNEL_MEETING_ID,
+                CHANNEL_MEETING_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifikacije za sastanke i poruke"
+                description = "Notifikacije za sastanke"
                 enableLights(true)
                 enableVibration(true)
             }
 
-            val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+            val chatChannel = NotificationChannel(
+                CHANNEL_CHAT_ID,
+                CHANNEL_CHAT_NAME,
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Notifikacije za poruke"
+                enableLights(true)
+                enableVibration(true)
+            }
+
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            nm.createNotificationChannel(meetingChannel)
+            nm.createNotificationChannel(chatChannel)
         }
     }
 
