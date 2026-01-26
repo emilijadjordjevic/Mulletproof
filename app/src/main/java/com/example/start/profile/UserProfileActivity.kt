@@ -414,14 +414,20 @@ class UserProfileActivity : AppCompatActivity() {
             memoryCachePolicy(coil.request.CachePolicy.ENABLED)
         }
 
-        val fullName = "${user.firstName ?: ""} ${user.lastName ?: ""}".trim()
-        etFullName.setText(if (fullName.isNotEmpty()) fullName else "Not set")
+        val firstName = user.firstName.orEmpty()
+        val lastName = user.lastName.orEmpty()
+        val fullName = "$firstName $lastName".trim()
+        etFullName.setText(fullName.ifBlank { "Not set" })
 
-        when (user.gender) {
-            Gender.Male -> rbMale.isChecked = true
-            Gender.Female -> rbFemale.isChecked = true
-            Gender.Other -> rbOther.isChecked = true
-            null -> rgGender.clearCheck()
+        val gender = user.gender
+        if (gender == null) {
+            rgGender.clearCheck()
+        } else {
+            when (gender) {
+                Gender.Male -> rbMale.isChecked = true
+                Gender.Female -> rbFemale.isChecked = true
+                Gender.Other -> rbOther.isChecked = true
+            }
         }
 
         etUniversity.setText(user.universityName ?: "Not set")
