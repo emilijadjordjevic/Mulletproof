@@ -10,5 +10,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
     public interface IUserRecommendationService
     {
         Task<IEnumerable<RecommendedUserDto>> RecommendUsersAsync(Guid userId, int limit = 10);
+        Task<IEnumerable<UserProfileDto>> RecommendUserProfilesAsync(Guid userId, int limit = 10);
     }
 }
