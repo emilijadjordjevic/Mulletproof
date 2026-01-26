@@ -28,9 +28,9 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         [HttpGet("verify-email")]
         public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
         {
-            await _authService.VerifyEmailAsync(req);
+            var user = await _authService.VerifyEmailAsync(req);
 
-            var appLink = $"mulletproof://verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
+            var appLink = $"mulletproof://verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}&userId={user.Id}";
 
             var htmlContent = $@"
         <!DOCTYPE html>

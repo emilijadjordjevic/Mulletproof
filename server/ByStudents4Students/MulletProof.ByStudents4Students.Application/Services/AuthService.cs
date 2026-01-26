@@ -61,33 +61,48 @@ public class AuthService : IAuthService
         await _emailService.SendVerificationEmailAsync(email);
     }
 
-    public async Task VerifyEmailAsync(VerificationDto dto)
+    public async Task<User> VerifyEmailAsync(VerificationDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
+
+        // 1. Proveri token
         var isValid = await _emailService.VerifyEmailAsync(dto.Token);
 
-        if (!isValid)
-            throw new UnauthorizedException("Invalid or expired verification link.");
+        // 2. Čak i ako token nije validan, proveri da li korisnik već postoji i da li je već potvrđen
+        // Ovo rešava problem ako korisnik klikne dva puta na isti link
+        var user = await _userRepo.GetByEmailAsync(email);
 
+        if (!isValid && (user == null || !user.EmailConfirmed))
+        {
+            throw new UnauthorizedException("Invalid or expired verification link.");
+        }
+
+        // 3. Fakultet i univerzitet
         var uniFaculty = await _facultyService.GetUniversityAndFaculty(email);
         if (uniFaculty == null)
             throw new BadRequestException("Faculty/university not found for this email domain.");
 
-        var user = await _userRepo.GetByEmailAsync(email);
         if (user == null)
         {
-            user = new User { Email = email, EmailConfirmed = true, CreatedAt = DateTime.UtcNow, FacultyId = uniFaculty.FacultyId, UniversityId = uniFaculty.UniversityId };
+            user = new User
+            {
+                Email = email,
+                EmailConfirmed = true,
+                CreatedAt = DateTime.UtcNow,
+                FacultyId = uniFaculty.FacultyId,
+                UniversityId = uniFaculty.UniversityId
+            };
             await _userRepo.AddAsync(user);
-            return;
+        }
+        else
+        {
+            user.EmailConfirmed = true;
+            user.FacultyId ??= uniFaculty.FacultyId;
+            user.UniversityId ??= uniFaculty.UniversityId;
+            await _userRepo.UpdateAsync(user);
         }
 
-        if (!user.EmailConfirmed)
-            user.EmailConfirmed = true;
-
-        if (user.FacultyId == null) user.FacultyId = uniFaculty.FacultyId;
-        if (user.UniversityId == null) user.UniversityId = uniFaculty.UniversityId;
-
-        await _userRepo.UpdateAsync(user);
+        return user;
     }
 
     public async Task<LoginResponse> SetPasswordAsync(LoginDto dto)
