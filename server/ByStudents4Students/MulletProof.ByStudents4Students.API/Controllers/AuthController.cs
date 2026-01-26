@@ -28,9 +28,9 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         [HttpGet("verify-email")]
         public async Task<IActionResult> VerifyEmail([FromQuery] VerificationDto req)
         {
-            await _authService.VerifyEmailAsync(req);
+            var user = await _authService.VerifyEmailAsync(req);
 
-            var appLink = $"mulletproof://verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}";
+            var appLink = $"mulletproof://verify-email?token={req.Token}&email={Uri.EscapeDataString(req.Email)}&userId={user.Id}";
 
             var htmlContent = $@"
         <!DOCTYPE html>
@@ -87,6 +87,72 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         {
             var response = await _authService.LoginAsync(dto);
             return Ok(response);
+        }
+
+        [HttpPost("password-reset/request")]
+        public async Task<IActionResult> RequestPasswordReset([FromBody] PasswordResetRequestDto dto)
+        {
+            await _authService.RequestPasswordResetAsync(dto.Email);
+            return Ok(new { message = "If the email exists, password reset instructions were sent." });
+        }
+
+        [HttpPost("password-reset/confirm")]
+        public async Task<IActionResult> ConfirmPasswordReset([FromBody] PasswordResetConfirmDto dto)
+        {
+            await _authService.ResetPasswordAsync(dto);
+            return Ok(new { message = "Password reset successful." });
+        }
+
+        [HttpGet("password-reset")]
+        public async Task<IActionResult> PasswordResetRedirect([FromQuery] string token)
+        {
+            // 1. Proveri da li token uopšte postoji / nije istekao (opciono ali preporučeno)
+            var isValid = await _authService.IsPasswordResetTokenValidAsync(token);
+
+            if (!isValid)
+            {
+                return Content(@"
+<html><body style='font-family:sans-serif;text-align:center;padding:40px;'>
+<h3>Link je istekao ili nije validan</h3>
+<p>Vrati se u aplikaciju i zatraži novi reset lozinke.</p>
+</body></html>", "text/html");
+            }
+
+            // 2. Deep link ka aplikaciji
+            var appLink = $"mulletproof://reset-password?token={token}";
+
+            var html = $@"
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Reset lozinke</title>
+</head>
+<body style='font-family:sans-serif;text-align:center;padding:40px;'>
+<h3>Otvaramo aplikaciju...</h3>
+<p>Ako se aplikacija ne otvori automatski, klikni dugme ispod.</p>
+ 
+    <a href='{appLink}' style='
+        background:#ff5252;
+        color:white;
+        padding:14px 28px;
+        text-decoration:none;
+        border-radius:6px;
+        font-weight:bold;
+        display:inline-block;
+        margin-top:20px;
+    '>Otvori aplikaciju</a>
+ 
+    <script>
+        setTimeout(function() {{
+            window.location.href = '{appLink}';
+        }}, 500);
+</script>
+</body>
+</html>";
+
+            return Content(html, "text/html");
         }
     }
 }

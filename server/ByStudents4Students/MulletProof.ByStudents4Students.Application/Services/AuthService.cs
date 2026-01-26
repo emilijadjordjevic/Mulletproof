@@ -6,8 +6,8 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Common.Exceptions;
 using MulletProof.ByStudents4Students.Common.Helpers;
+using MulletProof.ByStudents4Students.Domain.Entities;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
-using System.IdentityModel.Tokens.Jwt;
 
 public class AuthService : IAuthService
 {
@@ -16,6 +16,7 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly IImageService _imageService;
     private readonly IFacultyUniversityService _facultyService;
+    private readonly IPasswordResetTokenRepository _passwordResetRepo;
     IMapper _mapper;
 
     public AuthService(
@@ -24,6 +25,7 @@ public class AuthService : IAuthService
         IEmailService emailService,
         IImageService imageService,
         IFacultyUniversityService facultyService,
+        IPasswordResetTokenRepository passwordResetRepo,
         IMapper mapper)
     {
         _userRepo = userRepo;
@@ -31,6 +33,7 @@ public class AuthService : IAuthService
         _emailService = emailService;
         _imageService = imageService;
         _facultyService = facultyService;
+        _passwordResetRepo = passwordResetRepo;
         _mapper = mapper;
     }
 
@@ -58,33 +61,48 @@ public class AuthService : IAuthService
         await _emailService.SendVerificationEmailAsync(email);
     }
 
-    public async Task VerifyEmailAsync(VerificationDto dto)
+    public async Task<User> VerifyEmailAsync(VerificationDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
+
+        // 1. Proveri token
         var isValid = await _emailService.VerifyEmailAsync(dto.Token);
 
-        if (!isValid)
-            throw new UnauthorizedException("Invalid or expired verification link.");
+        // 2. Čak i ako token nije validan, proveri da li korisnik već postoji i da li je već potvrđen
+        // Ovo rešava problem ako korisnik klikne dva puta na isti link
+        var user = await _userRepo.GetByEmailAsync(email);
 
+        if (!isValid && (user == null || !user.EmailConfirmed))
+        {
+            throw new UnauthorizedException("Invalid or expired verification link.");
+        }
+
+        // 3. Fakultet i univerzitet
         var uniFaculty = await _facultyService.GetUniversityAndFaculty(email);
         if (uniFaculty == null)
             throw new BadRequestException("Faculty/university not found for this email domain.");
 
-        var user = await _userRepo.GetByEmailAsync(email);
         if (user == null)
         {
-            user = new User { Email = email, EmailConfirmed = true, CreatedAt = DateTime.UtcNow, FacultyId = uniFaculty.FacultyId, UniversityId = uniFaculty.UniversityId };
+            user = new User
+            {
+                Email = email,
+                EmailConfirmed = true,
+                CreatedAt = DateTime.UtcNow,
+                FacultyId = uniFaculty.FacultyId,
+                UniversityId = uniFaculty.UniversityId
+            };
             await _userRepo.AddAsync(user);
-            return;
+        }
+        else
+        {
+            user.EmailConfirmed = true;
+            user.FacultyId ??= uniFaculty.FacultyId;
+            user.UniversityId ??= uniFaculty.UniversityId;
+            await _userRepo.UpdateAsync(user);
         }
 
-        if (!user.EmailConfirmed)
-            user.EmailConfirmed = true;
-
-        if (user.FacultyId == null) user.FacultyId = uniFaculty.FacultyId;
-        if (user.UniversityId == null) user.UniversityId = uniFaculty.UniversityId;
-
-        await _userRepo.UpdateAsync(user);
+        return user;
     }
 
     public async Task<LoginResponse> SetPasswordAsync(LoginDto dto)
@@ -125,6 +143,22 @@ public class AuthService : IAuthService
         user.StudyYearId = dto.StudyYearId;
 
         await _userRepo.UpdateAsync(user);
+    }
+    public async Task<bool> IsPasswordResetTokenValidAsync(string rawToken)
+    {
+        var hash = ResetTokenHelper.HashToken(rawToken);
+
+        var record = await _passwordResetRepo.GetByTokenHashAsync(hash);
+        if (record == null)
+            return false;
+
+        if (record.IsUsed)
+            return false;
+
+        if (record.ExpiresAt < DateTime.UtcNow)
+            return false;
+
+        return true;
     }
 
     public async Task<string> UploadProfilePictureAsync(string email, IFormFile image)
@@ -170,5 +204,49 @@ public class AuthService : IAuthService
         var response = await _facultyService.GetUniversityAndFaculty(domain);
 
         return response;
+    }
+
+    public async Task RequestPasswordResetAsync(string email)
+    {
+        email = email.Trim().ToLowerInvariant();
+
+        var user = await _userRepo.GetByEmailAsync(email);
+        if (user == null)
+            return;
+
+        await _passwordResetRepo.InvalidateAllForUserAsync(user.Id);
+
+        var rawToken = ResetTokenHelper.GenerateRawToken();
+        var tokenHash = ResetTokenHelper.HashToken(rawToken);
+
+        var resetToken = new PasswordResetToken
+        {
+            UserId = user.Id,
+            TokenHash = tokenHash,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(30)
+        };
+
+        await _passwordResetRepo.AddAsync(resetToken);
+
+        await _emailService.SendPasswordResetEmailAsync(user.Email, rawToken);
+    }
+
+    public async Task ResetPasswordAsync(PasswordResetConfirmDto dto)
+    {
+        var tokenHash = ResetTokenHelper.HashToken(dto.Token);
+
+        var record = await _passwordResetRepo.GetByTokenHashAsync(tokenHash)
+            ?? throw new UnauthorizedException("Invalid or expired token.");
+
+        if (record.IsUsed || record.ExpiresAt < DateTime.UtcNow)
+            throw new UnauthorizedException("Invalid or expired token.");
+
+        var user = record.User;
+
+        user.PasswordHash = PasswordHelper.HashPassword(dto.NewPassword);
+        await _userRepo.UpdateAsync(user);
+
+        record.IsUsed = true;
+        await _passwordResetRepo.UpdateAsync(record);
     }
 }

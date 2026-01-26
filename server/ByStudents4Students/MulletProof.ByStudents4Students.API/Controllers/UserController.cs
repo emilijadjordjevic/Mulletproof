@@ -30,13 +30,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _userReportService = userReportService;
             _location = location;
         }
-        
+
         [Authorize]
         [HttpGet("me")]
         public async Task<ActionResult<UserProfileDto>> GetMe()
         {
             var userId = User.GetUserId();
-             var dto = await _userService.GetUserProfileAsync(userId);
+            var dto = await _userService.GetUserProfileAsync(userId);
             return Ok(dto);
         }
 
@@ -246,7 +246,7 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         }
 
         [Authorize]
-        [HttpPost("users/{userId}/report")]
+        [HttpPost("{userId}/report")]
         public async Task<IActionResult> ReportUser(Guid userId, [FromBody] ReportUserRequestDto request)
         {
             var reporterId = User.GetUserId();
@@ -258,6 +258,13 @@ namespace MulletProof.ByStudents4Students.API.Controllers
                 request.Description);
 
             return Ok();
+        }
+
+        [HttpGet("{userId:guid}/meetings")]
+        public async Task<IActionResult> GetUserMeetingCount(Guid userId, CancellationToken ct)
+        {
+            var count = await _userService.GetMeetingCountAsync(userId, ct);
+            return Ok(new { count });
         }
 
         [Authorize]

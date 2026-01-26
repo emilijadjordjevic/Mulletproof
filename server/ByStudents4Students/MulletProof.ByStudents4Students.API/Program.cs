@@ -111,6 +111,7 @@ builder.Services.AddScoped<IMeetingParticipantRepository, MeetingParticipantRepo
 builder.Services.AddScoped<IGeoProvider, NominatimGeoProvider>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IMeetingJoinRequestRepository, MeetingJoinRequestRepository>();
+builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 builder.Services.AddScoped<IFcmPushNotificationsService, FcmPushNotificationService>();
 builder.Services.AddScoped<IUserLocationService, UserLocationService>();
 
@@ -122,6 +123,7 @@ builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 builder.Services.AddScoped<IUserActivityRepository, UserActivityRepository>();
 builder.Services.AddScoped<IUserReportRepository, UserReportRepository>();
 builder.Services.AddScoped<IFcmTokenRepository, FcmTokenRepository>();
+builder.Services.AddScoped<IMeetingUserReviewRepository, MeetingUserReviewRepository>();
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
@@ -148,6 +150,8 @@ builder.Services.AddScoped<IUniversityRepository, UniversityRepository>();
 builder.Services.AddScoped<IUserActivityService, UserActivityService>();
 builder.Services.AddScoped<IUserReportService, UserReportService>();
 builder.Services.AddScoped<IProfileImageService, ProfileImageService>();
+builder.Services.AddScoped<IMeetingUserReviewService, MeetingUserReviewService>();
+
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<IMeetingJoinRequestService, MeetingJoinRequestService>();
@@ -183,6 +187,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<FacultyUniversityProfile>();
     cfg.AddProfile<UserMappingProfile>();
     cfg.AddProfile<SearchMappingProfile>();
+    cfg.AddProfile<EventProfile>();
 });
 
 
@@ -210,20 +215,20 @@ using (var scope = app.Services.CreateScope())
     FirebaseInitializer.Initialize(configuration, logger);
 }
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-else
-{
-    app.UseExceptionHandler("/error");
-}
+//if (app.Environment.IsDevelopment())
+//{
+//    app.UseDeveloperExceptionPage();
+//    app.UseSwagger();
+//    app.UseSwaggerUI();
+//}
+//else
+//{
+    //app.UseExceptionHandler("/error");
+//}
 
-//app.UseHttpsRedirection();
-//app.UseSwagger();
-//app.UseSwaggerUI();
+app.UseHttpsRedirection();
+app.UseSwagger();
+app.UseSwaggerUI();
 app.UseStaticFiles();
 app.UseDefaultFiles();
 app.MapHub<ChatHub>("/hubs/chat");

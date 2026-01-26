@@ -7,5 +7,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task SendVerificationEmailAsync(User user);
         Task SendVerificationEmailAsync(string email);
         Task<bool> VerifyEmailAsync(string token);
+        Task SendPasswordResetEmailAsync(string email, string token);
     }
 }

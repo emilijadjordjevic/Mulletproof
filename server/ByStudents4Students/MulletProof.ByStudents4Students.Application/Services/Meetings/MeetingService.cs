@@ -448,6 +448,16 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             await _chats.SaveChangesAsync(ct);
         }
 
+        public async Task<int> GetMeetingCountForUserAsync(Guid userId, CancellationToken ct)
+        {
+            return await _meetings.CountForUserAsync(userId, ct);
+        }
+
+        public async Task<List<MeetingParticipantDto1>> GetMeetingParticipantsAsync(Guid meetingId, Guid currentUserId, CancellationToken ct)
+        {
+            // Ovde možeš dodati i proveru da li sastanak uopšte postoji ako je potrebno
+            return await _meetings.GetParticipantsAsync(meetingId, currentUserId, ct);
+        }
         public Task<List<RecommendedUserDto>> GetRecommendedUsersAsync(Guid organizerId, int activityTypeOptionId, CancellationToken ct)
             => throw new NotImplementedException();
 

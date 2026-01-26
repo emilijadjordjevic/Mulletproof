@@ -65,6 +65,28 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             return NoContent();
         }
 
+        [HttpGet("my/past")]
+        public async Task<ActionResult<List<MeetingListItemDto>>> GetMyPast(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            return Ok(await _service.GetMyPastMeetingsAsync(userId, ct));
+        }
+
+        [HttpGet("public")]
+        public async Task<ActionResult<List<PublicMeetingListItemDto>>> GetPublic(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            return Ok(await _service.GetPublicMeetingsAsync(userId, ct));
+        }
+
+        [HttpGet("{id:guid}/users")]
+        public async Task<ActionResult<List<MeetingParticipantDto>>> GetParticipants(Guid id, CancellationToken ct)
+        {
+            Guid userId = User.GetUserId(); // Vraća Guid, nema više greške
+            var participants = await _service.GetMeetingParticipantsAsync(id, userId, ct);
+            return Ok(participants);
+        }
+
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
         {

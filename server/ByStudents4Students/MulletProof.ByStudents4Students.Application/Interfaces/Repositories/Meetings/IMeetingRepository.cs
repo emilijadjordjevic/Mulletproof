@@ -23,5 +23,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Me
         Task<Meeting?> GetByIdWithInvitesAsync(Guid meetingId, CancellationToken ct = default);
 
         Task<bool> IsParticipantAsync(Guid meetingId, Guid userId, CancellationToken ct);
+        Task<int> CountForUserAsync(Guid userId, CancellationToken ct);
+        Task<List<MeetingParticipantDto1>> GetParticipantsAsync(Guid meetingId, Guid currentUserId, CancellationToken ct);
     }
 }
