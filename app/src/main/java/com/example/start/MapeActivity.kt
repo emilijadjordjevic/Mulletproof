@@ -17,6 +17,7 @@ import com.google.android.gms.location.CurrentLocationRequest
 import android.os.Bundle
 import android.util.Log
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -120,6 +121,7 @@ class MapeActivity : AppCompatActivity() {
     }
     @SuppressLint("MissingPermission")
     private fun getCurrentLocation() {
+        findViewById<ProgressBar>(R.id.loader).visibility = android.view.View.VISIBLE
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {
                 updateMapToPosition(location)
@@ -171,6 +173,12 @@ class MapeActivity : AppCompatActivity() {
 
     private suspend fun fetchUsersFromApiDirectly(radius: Int, limit: Int) {
         Log.d("tagmape", "4. fetchUsers krece...")
+
+        val loader = findViewById<ProgressBar>(R.id.loader)
+        val bottomContainer = findViewById<androidx.constraintlayout.widget.ConstraintLayout>(R.id.bottomContainer)
+        val tvUserCount = findViewById<TextView>(R.id.tvUserCount)
+        val tvInfoTitle = findViewById<TextView>(R.id.tvInfoTitle)
+
         try {
             val response = RetrofitInstance.api.getNearbyUsers(radius, limit)
             Log.d("tagmape", "5. Nearby users odgovor: ${response.code()}")
@@ -179,15 +187,23 @@ class MapeActivity : AppCompatActivity() {
                 val users = response.body() ?: emptyList()
                 Log.d("tagmape", "6. Broj korisnika: ${users.size}")
 
-                findViewById<TextView>(R.id.tvUserCount).text = "${users.size} korisnika u blizini"
-                findViewById<TextView>(R.id.tvInfoTitle).text = "Korisnici u radijusu od ${radius / 1000} km"
+                loader.visibility = android.view.View.GONE
 
                 if (users.isNotEmpty()) {
+                    bottomContainer.visibility = android.view.View.VISIBLE
+
+                    tvUserCount.text = "${users.size} korisnika u blizini"
+                    tvInfoTitle.text = "Korisnici u radijusu od ${radius / 1000} km"
+
                     updateMapWithUsers(users)
                     updateUserCard(users[0])
+                } else {
+                    bottomContainer.visibility = android.view.View.GONE
                 }
             }
         } catch (e: Exception) {
+            loader.visibility = android.view.View.GONE
+            bottomContainer.visibility = android.view.View.GONE
             Log.e("tagmape", "Greška u fetchUsers: ${e.message}")
         }
     }
