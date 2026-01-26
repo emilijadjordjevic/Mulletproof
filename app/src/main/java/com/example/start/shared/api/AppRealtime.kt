@@ -36,10 +36,17 @@ object AppRealtime {
 
     private fun norm(s: String?) = s?.trim()?.lowercase().orEmpty()
 
-    /**
-     * Start SignalR. If forceReconnect=true it will disconnect old hub (old user) and reconnect with new token.
-     */
     fun start(context: Context, forceReconnect: Boolean = false) {
+        val appCtx = context.applicationContext
+        val session = SessionManager(appCtx)
+        val token = session.getToken().orEmpty()
+
+        if (token.isBlank()) {
+            Log.w(TAG, "SignalR start skipped: token is blank")
+            stop()
+            return
+        }
+
         if (hub != null) {
             if (!forceReconnect) {
                 Log.d(TAG, "SignalR already connected (skip)")
@@ -48,9 +55,6 @@ object AppRealtime {
             Log.d(TAG, "SignalR already connected -> force reconnect")
             stop()
         }
-
-        val appCtx = context.applicationContext
-        val session = SessionManager(appCtx)
 
         val hubUrl = RetrofitInstance.BASE_URL.trimEnd('/') + "/hubs/chat"
         Log.d(TAG, "Connecting to hub: $hubUrl")
@@ -63,11 +67,6 @@ object AppRealtime {
                 h.connect(
                     onMessage = { msg ->
                         val active = _activeChatId.value
-
-                        Log.d(
-                            TAG,
-                            "onMessage chatId=${msg.chatId} active=$active sender=${msg.senderUserId}"
-                        )
 
                         val activeNorm = norm(active)
                         val msgChatNorm = norm(msg.chatId)
@@ -110,15 +109,14 @@ object AppRealtime {
         }
     }
 
-    fun setActiveChat(chatId: String?) {
-        _activeChatId.value = chatId
-        Log.d(TAG, "Active chat set to: $chatId")
-    }
-
     fun emitNotif(n: NotificationDto) {
         val ok = _notifs.tryEmit(n)
         if (!ok) Log.w(TAG, "notifs buffer full; dropped notifId=${n.id}")
-        Log.d(TAG, "Notification emitted: ${n.title}")
+    }
+
+    fun setActiveChat(chatId: String?) {
+        _activeChatId.value = chatId
+        Log.d(TAG, "Active chat set to: $chatId")
     }
 
     fun getHub(): ChatHubManager? = hub

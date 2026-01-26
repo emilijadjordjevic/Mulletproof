@@ -25,6 +25,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.OffsetDateTime
+import androidx.core.net.toUri
 
 class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
@@ -75,7 +76,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         adapter = ChatAdapter(
             myUserId = me,
             avatarUrlProvider = { uid ->
-                cachedMembers.firstOrNull { it.userId.equals(uid, true) }?.profileImageUrl
+                absoluteUrl(cachedMembers.firstOrNull { it.userId.equals(uid, true) }?.profileImageUrl)
             },
             onUserClick = { uid -> openUserProfile(uid) },
             onMyMessageLongPress = { msg -> showDeleteDialog(msg) }
@@ -112,7 +113,6 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     private fun openUserProfile(userId: String) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // ✅ use DTO that HomeProfileActivity expects
                 val resp = RetrofitInstance.api.getUserByIdProfile(userId)
                 if (!resp.isSuccessful) return@launch
                 val user = resp.body() ?: return@launch
@@ -148,9 +148,9 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
             return
         }
 
-        val uri = android.net.Uri.parse(
-            "geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${android.net.Uri.encode(m.fullName)})"
-        )
+        val uri = "geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${
+            android.net.Uri.encode(m.fullName)
+        })".toUri()
         val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
         try {
             startActivity(intent)
@@ -171,7 +171,6 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 tvChatSubtitle.text = buildSubtitle(list, meId)
 
             } catch (_: Exception) {
-                // ignore
             }
         }
     }
@@ -287,6 +286,15 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 Toast.makeText(requireContext(), "Delete failed", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun absoluteUrl(path: String?): String? {
+        if (path.isNullOrBlank()) return null
+        if (path.startsWith("http://") || path.startsWith("https://")) return path
+
+        val base = RetrofitInstance.BASE_URL.trimEnd('/')
+        val p = if (path.startsWith("/")) path else "/$path"
+        return base + p
     }
 
     private fun scrollBottom() {

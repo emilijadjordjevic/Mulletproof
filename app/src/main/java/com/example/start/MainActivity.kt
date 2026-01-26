@@ -19,6 +19,7 @@ import com.example.start.shared.utils.LocaleManager
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import com.example.start.R
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +36,12 @@ class MainActivity : AppCompatActivity() {
         }
         LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_main)
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001)
+        }
 
         updateLanguageUI()
 

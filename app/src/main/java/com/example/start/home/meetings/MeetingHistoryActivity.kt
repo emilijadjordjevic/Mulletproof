@@ -21,7 +21,6 @@ class MeetingHistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_meeting_history)
 
-        // btnBack is an ImageView in header_istorija_sastanaka.xml
         val header = findViewById<View>(R.id.headerBlock)
         val btnBack = header.findViewById<ImageView>(R.id.btnBack)
         btnBack.setOnClickListener { finish() }

@@ -22,26 +22,25 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var viewModel: HomeViewModel
-
-
-    // Keep fragments as properties
     private val homeFragment = HomeFragment()
     private val searchFragment = SearchFragment()
     private val settingsFragment = PodesavanjaFragment()
     private val meetingsFragment = MeetingsFragment()
 
+    private var fragmentsAdded = false
+
     val profileLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
-
             viewModel.fetchCurrentUser()
 
             val searchViewModel = ViewModelProvider(this)[SearchViewModel::class.java]
             searchViewModel.fetchCurrentUser()
-            Log.d("refreshh", "fetchovano opet")
+            Log.d("HomeActivity", "Profile updated -> refreshed models")
         }
     }
+
     fun openUserProfile(user: UserProfileDto1) {
         val intent = Intent(this, HomeProfileActivity::class.java)
         intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
@@ -50,25 +49,15 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val session = SessionManager(applicationContext)
-        if (!session.getToken().isNullOrBlank()) {
-            AppRealtime.start(applicationContext)
-        }
         setContentView(R.layout.activity_home)
 
-        // Initialize ViewModel (activity-scoped)
         val repo = UserRepository(RetrofitInstance.api)
-        viewModel = ViewModelProvider(
-            this,
-            HomeViewModelFactory(repo)
-        )[HomeViewModel::class.java]
+        viewModel = ViewModelProvider(this, HomeViewModelFactory(repo))[HomeViewModel::class.java]
 
-        // Fetch user (and filtered users) if not already loaded
         if (viewModel.currentUser.value == null) {
             viewModel.fetchCurrentUser()
         }
 
-        // Observe errors
         viewModel.error.observe(this) { error ->
             error?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         }
@@ -76,19 +65,30 @@ class HomeActivity : AppCompatActivity() {
         setupBottomNavigation()
     }
 
+    override fun onStart() {
+        super.onStart()
+
+        val session = SessionManager(applicationContext)
+        if (!session.getToken().isNullOrBlank()) {
+            AppRealtime.start(applicationContext, forceReconnect = false)
+        }
+    }
+
     private fun setupBottomNavigation() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
 
-        // Add all fragments once and hide them initially
-        supportFragmentManager.beginTransaction()
-            .add(R.id.fragmentContainer, homeFragment, "HOME")
-            .add(R.id.fragmentContainer, searchFragment, "SEARCH")
-            .add(R.id.fragmentContainer, settingsFragment, "SETTINGS")
-            .add(R.id.fragmentContainer, meetingsFragment, "MEETINGS")
-            .hide(searchFragment)
-            .hide(settingsFragment)
-            .hide(meetingsFragment)
-            .commit()
+        if (!fragmentsAdded) {
+            supportFragmentManager.beginTransaction()
+                .add(R.id.fragmentContainer, homeFragment, "HOME")
+                .add(R.id.fragmentContainer, searchFragment, "SEARCH")
+                .add(R.id.fragmentContainer, settingsFragment, "SETTINGS")
+                .add(R.id.fragmentContainer, meetingsFragment, "MEETINGS")
+                .hide(searchFragment)
+                .hide(settingsFragment)
+                .hide(meetingsFragment)
+                .commit()
+            fragmentsAdded = true
+        }
 
         bottomNav.setOnItemSelectedListener {
             when (it.itemId) {
@@ -100,20 +100,12 @@ class HomeActivity : AppCompatActivity() {
             true
         }
 
-        // Show home fragment by default
         bottomNav.selectedItemId = R.id.navigation_home
     }
 
-//    private fun showFragment(fragment: androidx.fragment.app.Fragment) {
-//        val transaction = supportFragmentManager.beginTransaction()
-//        supportFragmentManager.fragments.forEach { transaction.hide(it) }
-//        transaction.show(fragment)
-//        transaction.commit()
-//    }
-
     private fun showFragment(fragment: androidx.fragment.app.Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+        val tx = supportFragmentManager.beginTransaction()
+        supportFragmentManager.fragments.forEach { tx.hide(it) }
+        tx.show(fragment).commit()
     }
 }

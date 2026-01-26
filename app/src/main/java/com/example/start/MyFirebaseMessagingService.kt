@@ -61,17 +61,21 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     private fun handleDataPayload(data: Map<String, String>) {
         val notifId = data["notificationId"] ?: return
+
         val type = data["type"] ?: "Unknown"
         val title = data["title"] ?: "Nova notifikacija"
         val body = data["body"] ?: ""
+        val createdAt = data["createdAt"] ?: ""
+        val isRead = data["isRead"]?.toBoolean() ?: false
+
         val meetingId = data["meetingId"]
         val meetingInviteId = data["meetingInviteId"]
         val meetingJoinRequestId = data["meetingJoinRequestId"]
         val chatId = data["chatId"]
         val chatMessageId = data["chatMessageId"]
-        val createdAt = data["createdAt"] ?: ""
-        val isRead = data["isRead"]?.toBoolean() ?: false
-        Log.d("FCM_JOINREQ", "meetingJoinRequestId=${data["meetingJoinRequestId"]} keys=${data.keys}")
+
+        Log.d("FCM_JOINREQ", "meetingJoinRequestId=$meetingJoinRequestId keys=${data.keys}")
+
         val notifDto = NotificationDto(
             id = notifId,
             type = type,
@@ -87,6 +91,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
 
         AppRealtime.emitNotif(notifDto)
+
         showNotification(title, body, data)
     }
 
