@@ -1,5 +1,6 @@
 package com.example.start.auth.register
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.Fragment // Crucial import for requireContext()
@@ -20,6 +21,7 @@ import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
 import com.example.start.shared.data_classes.dtos.UniversityFacultyDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
+import com.example.start.shared.services.RegistrationGuardService
 import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -59,6 +61,8 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         LocaleManager.applySavedLocale(requireContext())
+
+        val session = SessionManager(requireContext())
 
         nameInput =  view.findViewById(R.id.nameInput)
         universityInput =  view.findViewById(R.id.universityDropdown)
@@ -110,15 +114,37 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         // ako je pritisnuto back dugme
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-
                 android.app.AlertDialog.Builder(requireContext())
                     .setTitle("Napuštanje registracije")
-                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš nalog će biti obrisan.")
                     .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish() // Iskljucuje aplikaciju
+                        val currentUserId = session.getUserId()
+
+                        Log.d("REG_DEBUG", "Back na PersonalInfo. ID: $currentUserId")
+
+                        if (!currentUserId.isNullOrEmpty()) {
+                            RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
+                                override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                                    Log.d("REG_DEBUG", "Brisanje uspešno: ${response.isSuccessful}")
+                                    finishCleanup()
+                                }
+                                override fun onFailure(call: Call<Void>, t: Throwable) {
+                                    Log.e("REG_DEBUG", "Greška pri brisanju: ${t.message}")
+                                    finishCleanup()
+                                }
+                            })
+                        } else {
+                            requireActivity().finish()
+                        }
                     }
                     .setNegativeButton("Ne", null)
                     .show()
+            }
+
+            private fun finishCleanup() {
+                session.logout()
+                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
+                requireActivity().finish()
             }
         })
     }

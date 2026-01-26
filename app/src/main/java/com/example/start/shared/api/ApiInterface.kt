@@ -445,5 +445,8 @@ interface ApiInterface {
         @Path("id") eventId: String,
         @Query("userId") userId: String
     ): Call<Unit>
+
+    @DELETE("api/users/{id}")
+    fun deleteUserById(@Path("id") userId: String): Call<Void>
 }
 

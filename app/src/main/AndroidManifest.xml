@@ -118,6 +118,11 @@
             android:windowSoftInputMode="adjustResize"
             android:screenOrientation="portrait" />
 
+        <service
+            android:name=".shared.services.RegistrationGuardService"
+            android:stopWithTask="false"
+            android:enabled="true"/>
+
     </application>
 
 </manifest>
