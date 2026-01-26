@@ -234,7 +234,6 @@ app.UseDefaultFiles();
 app.MapHub<ChatHub>("/hubs/chat");
 app.UseRouting();
 
-
 //app.UseMiddleware<MulletProof.ByStudents4Students.API.Middleware.ErrorHandlingMiddleware>();
 
 app.UseAuthentication();
