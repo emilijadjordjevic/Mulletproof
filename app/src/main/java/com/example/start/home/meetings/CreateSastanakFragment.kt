@@ -86,6 +86,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
         setupCategoryOptionDropdowns(view)
         setupParticipantsSearch(view)
+        setupRecommendedUsers(view)
         setupDateTimePickers(etDatum, etVreme)
         setupLocationAutocomplete(view)
 
@@ -167,6 +168,48 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                 } catch (e: Exception) {
                     Toast.makeText(requireContext(), "Mrežna greška: ${e.message}", Toast.LENGTH_LONG).show()
                 }
+            }
+        }
+    }
+
+    private fun setupRecommendedUsers(view: View) {
+        val rv = view.findViewById<RecyclerView>(R.id.rvRecommendedUsers)
+        val title = view.findViewById<TextView>(R.id.tvRecommendedTitle)
+        val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupParticipants)
+
+        rv.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        rv.setHasFixedSize(true)
+
+        val adapter = RecommendedUserAdapter()
+        rv.adapter = adapter
+
+        adapter.onAdd = { user ->
+            addParticipantChip(user, chipGroup)
+
+            if (adapter.isEmpty()) {
+                title.visibility = View.GONE
+                rv.visibility = View.GONE
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.getMyRecommendations()
+                if (resp.isSuccessful) {
+                    val list = resp.body().orEmpty()
+                        .filter { it.id !in selectedUsers.keys }
+
+                    val has = list.isNotEmpty()
+                    title.visibility = if (has) View.VISIBLE else View.GONE
+                    rv.visibility = if (has) View.VISIBLE else View.GONE
+                    if (has) adapter.submit(list)
+                } else {
+                    title.visibility = View.GONE
+                    rv.visibility = View.GONE
+                }
+            } catch (_: Exception) {
+                title.visibility = View.GONE
+                rv.visibility = View.GONE
             }
         }
     }

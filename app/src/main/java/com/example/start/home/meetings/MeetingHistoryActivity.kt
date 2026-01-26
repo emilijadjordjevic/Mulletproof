@@ -4,7 +4,7 @@ import MeetingHistoryAdapter
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -21,7 +21,8 @@ class MeetingHistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_meeting_history)
 
-        val btnBack = findViewById<View>(R.id.btnBack)
+        val header = findViewById<View>(R.id.headerBlock)
+        val btnBack = header.findViewById<ImageView>(R.id.btnBack)
         btnBack.setOnClickListener { finish() }
 
         loadPastMeetings()
@@ -30,14 +31,15 @@ class MeetingHistoryActivity : AppCompatActivity() {
     private fun loadPastMeetings() {
         lifecycleScope.launch {
             try {
-                // We call the 'Past' endpoint from your API
                 val response = RetrofitInstance.api.getMyPastMeetings()
-
                 if (response.isSuccessful) {
-                    val list = response.body().orEmpty()
-                    setupRecyclerView(list)
+                    setupRecyclerView(response.body().orEmpty())
                 } else {
-                    Toast.makeText(this@MeetingHistoryActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@MeetingHistoryActivity,
+                        "Greška: ${response.code()}",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     setupRecyclerView(emptyList())
                 }
             } catch (e: Exception) {
@@ -54,18 +56,19 @@ class MeetingHistoryActivity : AppCompatActivity() {
         if (meetings.isEmpty()) {
             recyclerView.visibility = View.GONE
             emptyState.visibility = View.VISIBLE
-        } else {
-            recyclerView.visibility = View.VISIBLE
-            emptyState.visibility = View.GONE
+            return
+        }
 
-            recyclerView.layoutManager = LinearLayoutManager(this)
-            recyclerView.adapter = MeetingHistoryAdapter(meetings) { meeting ->
-                // CLICK ACTION: Opens Details
-                val intent = Intent(this, MeetingDetailsActivity::class.java).apply {
+        recyclerView.visibility = View.VISIBLE
+        emptyState.visibility = View.GONE
+
+        recyclerView.layoutManager = LinearLayoutManager(this)
+        recyclerView.adapter = MeetingHistoryAdapter(meetings) { meeting ->
+            startActivity(
+                Intent(this, MeetingDetailsActivity::class.java).apply {
                     putExtra("MEETING_ID", meeting.id)
                 }
-                startActivity(intent)
-            }
+            )
         }
     }
 }

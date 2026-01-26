@@ -46,7 +46,6 @@ class MeetingDetailsActivity : AppCompatActivity() {
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 
-//        selectTab(0)
         val openTab = intent.getIntExtra("OPEN_TAB", 0)
         selectTab(openTab)
 
@@ -73,7 +72,6 @@ class MeetingDetailsActivity : AppCompatActivity() {
                 if (resp.isSuccessful) {
                     Toast.makeText(this@MeetingDetailsActivity, "Sastanak obrisan ✅", Toast.LENGTH_SHORT).show()
 
-                    // signal fragmentu da treba refresh
                     setResult(RESULT_OK)
                     finish()
                 } else {
@@ -115,10 +113,8 @@ class MeetingDetailsActivity : AppCompatActivity() {
                 if (resp.isSuccessful) {
                     details = resp.body()
 
-                    // Provera: Ako korisnik NIJE organizator, sakrij Edit tab
                     if (details?.organizerId != currentUserId) {
                         tabEdit.visibility = android.view.View.GONE
-                        // sakrij i dugme za brisanje u toolbar-u
                         findViewById<ImageButton>(R.id.btnDelete).visibility = android.view.View.GONE
                     } else {
                         tabEdit.visibility = android.view.View.VISIBLE
@@ -173,7 +169,6 @@ class MeetingDetailsActivity : AppCompatActivity() {
         val sessionManager = com.example.start.shared.storage.SessionManager(this)
         val currentUserId = sessionManager.getUserId()
 
-        // Ako neko pokuša da otvori Edit (index 2), a nije organizator (i podaci su učitani)
         if (index == 2 && details != null && details?.organizerId != currentUserId) {
             Toast.makeText(this, "Samo organizator može da menja sastanak", Toast.LENGTH_SHORT).show()
             return

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -13,11 +14,18 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
 import com.example.start.home.meetings.chat.ChatAdapter
+import com.example.start.home.meetings.chat.ChatMembersAdapter
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.ChatMemberInfoDto
+import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.storage.SessionManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.OffsetDateTime
+import androidx.core.net.toUri
 
 class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
@@ -27,10 +35,11 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     private lateinit var adapter: ChatAdapter
     private lateinit var session: SessionManager
 
-    private var chatId: String? = null
+    private lateinit var tvChatSubtitle: TextView
+    private lateinit var btnChatInfo: View
 
-    private val myUserId: String
-        get() = session.getUserId().orEmpty()
+    private var cachedMembers: List<ChatMemberInfoDto> = emptyList()
+    private var chatId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,23 +68,151 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         etMessage = view.findViewById(R.id.etMessage)
         btnSend = view.findViewById(R.id.btnSend)
 
-        adapter = ChatAdapter(me)
+        tvChatSubtitle = view.findViewById(R.id.tvChatSubtitle)
+        btnChatInfo = view.findViewById(R.id.btnChatInfo)
+
+        btnChatInfo.setOnClickListener { openMembersSheet() }
+
+        adapter = ChatAdapter(
+            myUserId = me,
+            avatarUrlProvider = { uid ->
+                absoluteUrl(cachedMembers.firstOrNull { it.userId.equals(uid, true) }?.profileImageUrl)
+            },
+            onUserClick = { uid -> openUserProfile(uid) },
+            onMyMessageLongPress = { msg -> showDeleteDialog(msg) }
+        )
+
         recycler.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
         recycler.adapter = adapter
 
+        loadChatInfo(id, me)
         loadHistory(id)
         setupSend(id)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                AppRealtime.messages.collect { msg ->
-                    if (msg.chatId == id) {
-                        adapter.addMessage(msg)
-                        scrollBottom()
+
+                launch {
+                    AppRealtime.messages.collect { msg ->
+                        if (msg.chatId == id) {
+                            adapter.addMessage(msg)
+                            scrollBottom()
+                        }
+                    }
+                }
+
+                launch {
+                    AppRealtime.deletedMessages.collect { ev ->
+                        if (ev.chatId == id) adapter.removeMessage(ev.messageId)
                     }
                 }
             }
         }
+    }
+
+    private fun openUserProfile(userId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.getUserByIdProfile(userId)
+                if (!resp.isSuccessful) return@launch
+                val user = resp.body() ?: return@launch
+
+                val intent = android.content.Intent(
+                    requireContext(),
+                    com.example.start.home.homepage.HomeProfileActivity::class.java
+                )
+                intent.putExtra(com.example.start.home.homepage.HomeProfileActivity.EXTRA_USER, user)
+                startActivity(intent)
+
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), "Ne mogu otvoriti profil", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun openMembersSheet() {
+        val dialog = BottomSheetDialog(requireContext())
+        val v = layoutInflater.inflate(R.layout.bottomsheet_chat_members, null, false)
+
+        val rv = v.findViewById<RecyclerView>(R.id.rvMembers)
+        rv.layoutManager = LinearLayoutManager(requireContext())
+        rv.adapter = ChatMembersAdapter(cachedMembers) { member -> openMap(member) }
+
+        dialog.setContentView(v)
+        dialog.show()
+    }
+
+    private fun openMap(m: ChatMemberInfoDto) {
+        if (!(m.isLocationVisible && m.latitude != null && m.longitude != null)) {
+            Toast.makeText(requireContext(), "Lokacija nije dostupna.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val uri = "geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${
+            android.net.Uri.encode(m.fullName)
+        })".toUri()
+        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(requireContext(), "Ne mogu otvoriti mapu", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun loadChatInfo(chatId: String, meId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.getChatMembers(chatId) // Response<List<ChatMemberInfoDto>>
+                if (!resp.isSuccessful) return@launch
+
+                val list = resp.body().orEmpty()
+                cachedMembers = list
+
+                tvChatSubtitle.text = buildSubtitle(list, meId)
+
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun buildSubtitle(list: List<ChatMemberInfoDto>, meId: String): String {
+        val others = list.filter { !it.userId.equals(meId, ignoreCase = true) }
+        val names = others.take(2).joinToString(", ") { it.fullName }
+        val more = (others.size - 2).coerceAtLeast(0)
+        val namePart = if (others.isEmpty()) "Ti" else if (more > 0) "$names +$more" else names
+
+        val last = others
+            .mapNotNull { it.statusUpdatedAt ?: it.locationUpdatedAt }
+            .mapNotNull { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
+            .maxOrNull()
+
+        val lastPart = last?.let { " • aktivan pre ${relativeTime(it)}" } ?: ""
+        return "Učesnici: $namePart$lastPart"
+    }
+
+    private fun relativeTime(t: OffsetDateTime): String {
+        val d = Duration.between(t, OffsetDateTime.now())
+        val mins = d.toMinutes()
+        return when {
+            mins < 1 -> "sad"
+            mins < 60 -> "${mins}m"
+            mins < 60 * 24 -> "${mins / 60}h"
+            else -> "${mins / (60 * 24)}d"
+        }
+    }
+
+    private fun showDeleteDialog(msg: ChatMessageDto) {
+        val chat = chatId ?: return
+
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Obriši poruku?")
+            .setMessage(msg.content)
+            .setPositiveButton("Obriši") { _, _ ->
+                deleteMessage(chat, msg.id)
+                adapter.removeMessage(msg.id)
+            }
+            .setNegativeButton("Otkaži", null)
+            .show()
     }
 
     override fun onStart() {
@@ -96,11 +233,9 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val msgs = RetrofitInstance.api.getMessages(id)
-                android.util.Log.d("CHAT", "history loaded size=${msgs.size}")
                 adapter.setMessages(msgs)
                 scrollBottom()
-            } catch (e: Exception) {
-                android.util.Log.e("CHAT", "history failed", e)
+            } catch (_: Exception) {
                 Toast.makeText(requireContext(), "Ne mogu da učitam poruke.", Toast.LENGTH_SHORT).show()
             }
         }
@@ -136,11 +271,30 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                     adapter.addMessage(sent)
                     etMessage.text.clear()
                     scrollBottom()
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     Toast.makeText(requireContext(), "Slanje nije uspelo.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
+    }
+
+    private fun deleteMessage(chatId: String, messageId: String) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                RetrofitInstance.api.deleteMessage(chatId, messageId)
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), "Delete failed", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun absoluteUrl(path: String?): String? {
+        if (path.isNullOrBlank()) return null
+        if (path.startsWith("http://") || path.startsWith("https://")) return path
+
+        val base = RetrofitInstance.BASE_URL.trimEnd('/')
+        val p = if (path.startsWith("/")) path else "/$path"
+        return base + p
     }
 
     private fun scrollBottom() {
@@ -149,7 +303,6 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
     companion object {
         private const val ARG_CHAT_ID = "CHAT_ID"
-
         fun newInstance(chatId: String) = MeetingChatFragment().apply {
             arguments = Bundle().apply { putString(ARG_CHAT_ID, chatId) }
         }
