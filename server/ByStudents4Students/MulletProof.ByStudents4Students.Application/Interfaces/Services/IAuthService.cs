@@ -15,6 +15,9 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task<string> UploadProfilePictureAsync(string email, IFormFile image);
         Task CompleteProfileAsync(CompleteProfileDto dto, Guid userId);
         public Task<UniversityFacultyDto> GetUniversityAndFaculty(string email);
+
+        public Task<bool> IsPasswordResetTokenValidAsync(string rawToken);
+
         Task RequestPasswordResetAsync(string email);
         Task ResetPasswordAsync(PasswordResetConfirmDto dto);
     }
