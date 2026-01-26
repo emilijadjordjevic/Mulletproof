@@ -498,6 +498,69 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.ToTable("events", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-0000-0000-0000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = new Guid("cf7475d9-6dd2-4903-837a-5238233b933d"),
+                            Description = "Zajedničko učenje za ispit iz OOP-a",
+                            EndTime = new DateTime(2026, 2, 1, 20, 0, 0, 0, DateTimeKind.Utc),
+                            IsCanceled = false,
+                            Location = "PMF Kragujevac - učionica 101",
+                            StartTime = new DateTime(2026, 2, 1, 18, 0, 0, 0, DateTimeKind.Utc),
+                            Title = "Java Study Group"
+                        },
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-0000-0000-0000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = new Guid("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"),
+                            Description = "Pripreme za kolokvijum iz matematike",
+                            EndTime = new DateTime(2026, 2, 3, 19, 0, 0, 0, DateTimeKind.Utc),
+                            IsCanceled = false,
+                            Location = "PMF Kragujevac - amfiteatar A",
+                            StartTime = new DateTime(2026, 2, 3, 17, 0, 0, 0, DateTimeKind.Utc),
+                            Title = "Matematika 1 – pripreme"
+                        },
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-0000-0000-0000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = new Guid("ae7eb9dc-a173-4389-8370-0c90c9c06053"),
+                            Description = "24h studentski hackathon",
+                            EndTime = new DateTime(2026, 2, 11, 10, 0, 0, 0, DateTimeKind.Utc),
+                            ImageUrl = "https://example.com/hackathon.png",
+                            IsCanceled = false,
+                            Location = "Studentski centar Kragujevac",
+                            StartTime = new DateTime(2026, 2, 10, 10, 0, 0, 0, DateTimeKind.Utc),
+                            Title = "Hackathon Weekend"
+                        },
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-0000-0000-0000-000000000004"),
+                            CreatedAt = new DateTime(2026, 1, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = new Guid("1ec8965d-fbc3-4fc0-9a5b-51534861efd9"),
+                            Description = "Radionica o PostgreSQL i SQL osnovama",
+                            EndTime = new DateTime(2026, 2, 5, 18, 0, 0, 0, DateTimeKind.Utc),
+                            IsCanceled = false,
+                            Location = "Online (Zoom)",
+                            StartTime = new DateTime(2026, 2, 5, 16, 0, 0, 0, DateTimeKind.Utc),
+                            Title = "SQL Workshop"
+                        },
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-0000-0000-0000-000000000005"),
+                            CreatedAt = new DateTime(2026, 1, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedByUserId = new Guid("ffa2c273-9452-473c-9f42-18ae796d1ff8"),
+                            Description = "Druženje i diskusija o Unity game dev-u",
+                            EndTime = new DateTime(2026, 2, 15, 21, 0, 0, 0, DateTimeKind.Utc),
+                            IsCanceled = false,
+                            Location = "IT Hub Kragujevac",
+                            StartTime = new DateTime(2026, 2, 15, 19, 0, 0, 0, DateTimeKind.Utc),
+                            Title = "Game Dev Meetup"
+                        });
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Event.EventOption", b =>
@@ -595,6 +658,125 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasIndex("StartsAt");
 
                     b.ToTable("meetings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000001"),
+                            ActivityTypeOptionId = 5,
+                            Description = "Algebra exercises",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "PMF Kragujevac - Room 101",
+                            MaxParticipants = 20,
+                            OrganizerId = new Guid("cf7475d9-6dd2-4903-837a-5238233b933d"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 15, 18, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Math Study Group"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000002"),
+                            ActivityTypeOptionId = 12,
+                            Description = "C# algorithms",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "PMF Kragujevac - Lab 2",
+                            MaxParticipants = 25,
+                            OrganizerId = new Guid("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 16, 17, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Programming Practice"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000003"),
+                            ActivityTypeOptionId = 7,
+                            Description = "Physics problems",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "Online - Discord",
+                            MaxParticipants = 30,
+                            OrganizerId = new Guid("ae7eb9dc-a173-4389-8370-0c90c9c06053"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 17, 16, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Physics Homework Meetup"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000004"),
+                            ActivityTypeOptionId = 20,
+                            Description = "Exam prep",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "Library Kragujevac",
+                            MaxParticipants = 50,
+                            OrganizerId = new Guid("1ec8965d-fbc3-4fc0-9a5b-51534861efd9"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 18, 12, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Exam Preparation Session"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000005"),
+                            ActivityTypeOptionId = 3,
+                            Description = "DS & Algo",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "ETF Belgrade - Room 12",
+                            MaxParticipants = 40,
+                            OrganizerId = new Guid("81916c08-a954-4742-9b7b-71022716fcde"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 19, 19, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Algorithms Workshop"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000006"),
+                            ActivityTypeOptionId = 15,
+                            Description = "SQL & DB modeling",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "FTN Novi Sad - Room 3",
+                            MaxParticipants = 35,
+                            OrganizerId = new Guid("ffa2c273-9452-473c-9f42-18ae796d1ff8"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 20, 20, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Database Study Night"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000007"),
+                            ActivityTypeOptionId = 28,
+                            Description = "Semester project planning",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "Online - Teams",
+                            MaxParticipants = 10,
+                            OrganizerId = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 21, 18, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Project Planning Meeting"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000008"),
+                            ActivityTypeOptionId = 1,
+                            Description = "Mathematical analysis",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "PMF Novi Sad - Room 210",
+                            MaxParticipants = 20,
+                            OrganizerId = new Guid("94a307ed-2779-473b-981e-a69f612200cc"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 22, 17, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Study Group: Analysis"
+                        },
+                        new
+                        {
+                            Id = new Guid("11111111-0000-0000-0000-000000000009"),
+                            ActivityTypeOptionId = 9,
+                            Description = "Colloquium preparation",
+                            IsOnline = false,
+                            IsPublic = true,
+                            Location = "Library",
+                            MaxParticipants = 15,
+                            OrganizerId = new Guid("010c759a-de85-4902-981b-08612804e01c"),
+                            StartsAt = new DateTimeOffset(new DateTime(2026, 1, 23, 16, 30, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 1, 0, 0, 0)),
+                            Title = "Colloquium Prep"
+                        });
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Meetings.MeetingInvitation", b =>
@@ -826,6 +1008,38 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasIndex("UserId", "IsRead", "CreatedAt");
 
                     b.ToTable("notifications", (string)null);
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.PasswordResetToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("password_reset_tokens", (string)null);
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
@@ -1364,14 +1578,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5198),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2146),
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
                             FirstName = "Ana",
                             IsLocationVisible = false,
                             LastName = "Anić",
-                            Status = 0,
+                            PasswordHash = "",
+                            Status = 1,
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
                             Username = "ana21"
@@ -1379,14 +1594,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5225),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2162),
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
                             FirstName = "Boris",
                             IsLocationVisible = false,
                             LastName = "Borić",
-                            Status = 0,
+                            PasswordHash = "",
+                            Status = 1,
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111112"),
                             Username = "boris20"
@@ -1394,14 +1610,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5237),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2185),
                             Email = "20-2019@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
                             FirstName = "Ceca",
                             IsLocationVisible = false,
                             LastName = "Cvetković",
-                            Status = 0,
+                            PasswordHash = "",
+                            Status = 1,
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111113"),
                             Username = "ceca19"
@@ -1409,14 +1626,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
-                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5242),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2193),
                             Email = "12-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
                             FirstName = "Dusan",
                             IsLocationVisible = false,
                             LastName = "Djordjević",
-                            Status = 0,
+                            PasswordHash = "",
+                            Status = 1,
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
                             Username = "dusan22"
@@ -1424,17 +1642,194 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
-                            CreatedAt = new DateTime(2026, 1, 25, 11, 33, 27, 287, DateTimeKind.Utc).AddTicks(5246),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2202),
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
                             FirstName = "Emilija",
                             IsLocationVisible = false,
                             LastName = "Djordjevic",
-                            Status = 0,
+                            PasswordHash = "",
+                            Status = 1,
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111114"),
                             Username = "emily"
+                        },
+                        new
+                        {
+                            Id = new Guid("cf7475d9-6dd2-4903-837a-5238233b933d"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2210),
+                            Email = "marko.petrovic@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Marko",
+                            IsLocationVisible = false,
+                            LastName = "Petrović",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Username = "markop"
+                        },
+                        new
+                        {
+                            Id = new Guid("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2217),
+                            Email = "ana.ilic@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Ana",
+                            IsLocationVisible = false,
+                            LastName = "Ilić",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111112"),
+                            Username = "anai"
+                        },
+                        new
+                        {
+                            Id = new Guid("ae7eb9dc-a173-4389-8370-0c90c9c06053"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2226),
+                            Email = "nikola.jovanovic@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Nikola",
+                            IsLocationVisible = false,
+                            LastName = "Jovanović",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111113"),
+                            Username = "nikolaj"
+                        },
+                        new
+                        {
+                            Id = new Guid("1ec8965d-fbc3-4fc0-9a5b-51534861efd9"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2234),
+                            Email = "milica.stojanovic@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Milica",
+                            IsLocationVisible = false,
+                            LastName = "Stojanović",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111114"),
+                            Username = "milicas"
+                        },
+                        new
+                        {
+                            Id = new Guid("81916c08-a954-4742-9b7b-71022716fcde"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2241),
+                            Email = "alex.kovacevic@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Alex",
+                            IsLocationVisible = false,
+                            LastName = "Kovačević",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Username = "alexk"
+                        },
+                        new
+                        {
+                            Id = new Guid("ffa2c273-9452-473c-9f42-18ae796d1ff8"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2254),
+                            Email = "stefan.radovic@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Stefan",
+                            IsLocationVisible = false,
+                            LastName = "Radović",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111112"),
+                            Username = "stefanr"
+                        },
+                        new
+                        {
+                            Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e292"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2263),
+                            Email = "marko.jovanovic@kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Marko",
+                            IsLocationVisible = false,
+                            LastName = "Jovanović",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Username = "markoj"
+                        },
+                        new
+                        {
+                            Id = new Guid("94a307ed-2779-473b-981e-a69f612200cc"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2270),
+                            Email = "ana.petrovic@pmf.uns.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Ana",
+                            IsLocationVisible = false,
+                            LastName = "Petrović",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111112"),
+                            Username = "anap"
+                        },
+                        new
+                        {
+                            Id = new Guid("010c759a-de85-4902-981b-08612804e01c"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2277),
+                            Email = "jelena.markovic@pmf.kg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Jelena",
+                            IsLocationVisible = false,
+                            LastName = "Marković",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111113"),
+                            Username = "jelenam"
+                        },
+                        new
+                        {
+                            Id = new Guid("4a649fb1-a4e8-440a-a5a4-9e87392778fc"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2294),
+                            Email = "nikola.stojanovic@etf.bg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Nikola",
+                            IsLocationVisible = false,
+                            LastName = "Stojanović",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111114"),
+                            Username = "nikolas"
+                        },
+                        new
+                        {
+                            Id = new Guid("a32dcf6b-617c-45c5-b566-48c0c2b805cd"),
+                            CreatedAt = new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2300),
+                            Email = "ivana.lukic@ftn.bg.ac.rs",
+                            EmailConfirmed = true,
+                            FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            FirstName = "Ivana",
+                            IsLocationVisible = false,
+                            LastName = "Lukić",
+                            PasswordHash = "",
+                            Status = 1,
+                            StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
+                            StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Username = "ivanalu"
                         });
                 });
 
@@ -1565,7 +1960,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "SenderUser")
                         .WithMany()
                         .HasForeignKey("SenderUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Chat");
@@ -1739,6 +2134,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("ReviewedUser");
 
                     b.Navigation("ReviewerUser");
+                });
+
+            modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.PasswordResetToken", b =>
+                {
+                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Universities.Faculty", b =>
