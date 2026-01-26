@@ -197,6 +197,7 @@ class HomeProfileActivity : AppCompatActivity() {
                     finish()
                 } else {
                     Log.e("REPORT_ERROR", "Kod: ${response.code()}")
+                    Log.e("REPORT_ERROR", "Kod: ${response.body()}")
                     Toast.makeText(this@HomeProfileActivity, getString(R.string.report_error), Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {

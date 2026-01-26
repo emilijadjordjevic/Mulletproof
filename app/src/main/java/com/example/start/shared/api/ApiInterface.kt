@@ -386,7 +386,7 @@ interface ApiInterface {
         @Path("userId") userId: String
     ): Response<List<OptionDto>>
 
-    @POST("api/users/users/{userId}/report")
+    @POST("api/users/{userId}/report")
     suspend fun reportUser(
         @Path("userId") userId: String,
         @Body request: ReportRequest
