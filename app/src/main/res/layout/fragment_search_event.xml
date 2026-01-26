@@ -87,7 +87,8 @@
             android:clipToPadding="false"
             android:paddingHorizontal="24dp"
             android:paddingTop="16dp"
-            android:paddingBottom="16dp" />
+            android:paddingBottom="16dp"
+            />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 

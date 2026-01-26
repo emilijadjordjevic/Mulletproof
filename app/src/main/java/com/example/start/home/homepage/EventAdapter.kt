@@ -21,14 +21,14 @@ class EventAdapter(
     inner class EventViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val image: ImageView = itemView.findViewById(R.id.eventImage)
         val title: TextView = itemView.findViewById(R.id.tvEventTitle)
-        val date: TextView = itemView.findViewById(R.id.tvEventDate)
-        val location: TextView = itemView.findViewById(R.id.tvEventLocation)
+//        val date: TextView = itemView.findViewById(R.id.tvEventDate)
+//        val location: TextView = itemView.findViewById(R.id.tvEventLocation)
         val button: MaterialButton = itemView.findViewById(R.id.btnShowEvent)
 
         fun bind(event: EventDto) {
             title.text = event.title
-            date.text = formatDate(event.startTime)
-            location.text = event.location
+//            date.text = formatDate(event.startTime)
+//            location.text = event.location
 
             // Učitavanje slike
             val imageUrl = event.imageUrl?.let {
