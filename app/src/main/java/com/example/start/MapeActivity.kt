@@ -205,17 +205,23 @@ class MapeActivity : AppCompatActivity() {
 
     private fun updateMapWithUsers(users: List<NearbyUser>) {
         map.overlays.clear()
+        val customInfoWindow = CustomInfoWindow(map)
 
         users.forEach { user ->
             val userPoint = GeoPoint(user.lat, user.lon)
-            val marker = Marker(map)
+            val marker = org.osmdroid.views.overlay.Marker(map)
             marker.position = userPoint
 
-            marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             marker.title = "${user.firstName} ${user.lastName}"
+
+            marker.infoWindow = customInfoWindow
+
+            marker.setInfoWindowAnchor(0.5f, 0.0f)
+
             loadMarkerIconWithGlide(marker, user.profileImageUrl)
 
-            marker.setOnMarkerClickListener { _, _ ->
+            marker.setOnMarkerClickListener { m, _ ->
+                m.showInfoWindow()
                 updateUserCard(user)
                 true
             }
@@ -225,8 +231,6 @@ class MapeActivity : AppCompatActivity() {
     }
 
     private fun loadMarkerIconWithGlide(marker: Marker, url: String?) {
-        // Ovde spajamo tvoj BASE_URL i putanju koju dobiješ iz baze
-        // Primer: "http://192.168.1.10:8080" + "/images/user.jpg"
         val fullUrl = if (!url.isNullOrEmpty()) {
             "${RetrofitInstance.BASE_URL}$url"
         } else {
@@ -237,13 +241,13 @@ class MapeActivity : AppCompatActivity() {
 
         Glide.with(this)
             .asBitmap()
-            .load(fullUrl ?: R.drawable.user_image) // Ako je fullUrl null, ide placeholder
+            .load(fullUrl ?: R.drawable.user_image)
             .circleCrop()
             .override(120, 120)
             .into(object : CustomTarget<Bitmap>() {
                 override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+
                     marker.icon = BitmapDrawable(resources, resource)
-                    // Osiguraj da marker nema podrazumevanu ikonicu pre ovoga
                     marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     map.invalidate()
                 }
@@ -261,16 +265,14 @@ class MapeActivity : AppCompatActivity() {
         val tvDistance = findViewById<TextView>(R.id.tvDistance)
         val profileImg = findViewById<ImageView>(R.id.profileImg)
         val tvFaculty = findViewById<TextView>(R.id.tvFaculty)
-        val tvCity = findViewById<TextView>(R.id.tvCity) // Ako si dodala ID za grad
+        val tvCity = findViewById<TextView>(R.id.tvCity)
 
-        // Postavljanje teksta
         tvName.text = "${user.firstName} ${user.lastName}"
-        tvFaculty.text = "Fakultet inženjerskih nauka" // Ili user.faculty ako postoji
+        tvFaculty.text = "Fakultet inženjerskih nauka"
 
         val distKm = user.distanceMeters / 1000.0
         tvDistance.text = String.format("%.1f km", distKm)
 
-        // SPAJANJE URL-a za Glide (identično kao za markere)
         val fullUrl = if (!user.profileImageUrl.isNullOrEmpty()) {
             "${RetrofitInstance.BASE_URL}${user.profileImageUrl}"
         } else {
@@ -279,12 +281,11 @@ class MapeActivity : AppCompatActivity() {
 
         Log.d("tagmape", "Učitavam sliku u karticu: $fullUrl")
 
-        // Učitavanje profilne slike u ShapeableImageView
         Glide.with(this)
             .load(fullUrl)
-            .placeholder(R.drawable.user_image) // Slika koja stoji dok se učitava
-            .error(R.drawable.user_image)       // Slika ako učitavanje ne uspe
-            .circleCrop()                       // Da bi slika bila okrugla
+            .placeholder(R.drawable.user_image)
+            .error(R.drawable.user_image)
+            .circleCrop()
             .into(profileImg)
     }
 }
