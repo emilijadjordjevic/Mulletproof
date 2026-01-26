@@ -13,6 +13,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.OptionDto
+import coil.load
+import coil.decode.SvgDecoder
 
 class AktivnostiAdapter(
     private var items: List<OptionDto>
@@ -34,16 +36,17 @@ class AktivnostiAdapter(
 
     override fun onBindViewHolder(holder: ActivityViewHolder, position: Int) {
         val item = items[position]
-
         holder.title.text = item.name
-        holder.icon.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
 
-        val fullImageUrl = "http://192.168.1.12:5050/" + item.imageUrl
+        val fullImageUrl = "http://softeng.pmf.kg.ac.rs:10000/" + item.imageUrl
 
-        Glide.with(holder.itemView)
-            .load(fullImageUrl)
-            .into(holder.icon)
+        holder.icon.load(fullImageUrl) {
+            crossfade(true)
+            placeholder(R.drawable.user_image)
+            error(R.drawable.user_image)
 
+            decoderFactory { result, options, _ -> SvgDecoder(result.source, options) }
+        }
 
         val selected = selectedIds.contains(item.id)
         val color = if (selected) "#F6EEFF" else "#FFFFFF"
@@ -64,30 +67,6 @@ class AktivnostiAdapter(
             notifyItemChanged(position)
         }
     }
-
-//    override fun onBindViewHolder(holder: ActivityViewHolder, position: Int) {
-//        val item = items[position]
-//        holder.icon.setImageResource(item.icon)
-//        holder.title.text = item.title
-//        holder.itemView.isSelected = selectedItems.contains(position)
-//
-//        holder.itemView.setOnClickListener {
-//            if (selectedItems.contains(position)) {
-//                selectedItems.remove(position)
-//            } else {
-//                selectedItems.add(position)
-//            }
-//
-//            holder.itemView.startAnimation(
-//                AnimationUtils.loadAnimation(holder.itemView.context, R.anim.select_animacija)
-//            )
-//
-//            holder.itemView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
-//
-//            notifyItemChanged(position)
-//        }
-//
-//    }
 
 
 
