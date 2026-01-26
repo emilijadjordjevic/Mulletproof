@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.Locale
 
 class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
@@ -35,6 +36,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
     private var pickedDateIso: String? = null
     private var pickedTimeIso: String? = null
+    private var locationJob: Job? = null
 
     private var searchJob: Job? = null
 
@@ -85,6 +87,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         setupCategoryOptionDropdowns(view)
         setupParticipantsSearch(view)
         setupDateTimePickers(etDatum, etVreme)
+        setupLocationAutocomplete(view)
 
         btnKreiraj.setOnClickListener {
             val title = etNaslov.text.toString().trim()
@@ -282,6 +285,37 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         datePicker.datePicker.minDate = System.currentTimeMillis()
 
         datePicker.show()
+    }
+    private fun setupLocationAutocomplete(view: View) {
+        val etLokacija = view.findViewById<AutoCompleteTextView>(R.id.etLokacija)
+
+        etLokacija.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                val query = s.toString().trim()
+                if (query.length < 3) return
+
+                locationJob?.cancel()
+                locationJob = viewLifecycleOwner.lifecycleScope.launch {
+                    delay(500)
+                    try {
+                        val geocoder = android.location.Geocoder(requireContext(), Locale("sr"))
+                        val addresses = geocoder.getFromLocationName(query, 5)
+
+                        val suggestions = addresses?.map { addr ->
+                            "${addr.getAddressLine(0)}"
+                        } ?: emptyList()
+
+                        val adapter = ArrayAdapter(requireContext(), R.layout.item_dropdown, suggestions)
+                        etLokacija.setAdapter(adapter)
+                        etLokacija.showDropDown()
+                    } catch (e: Exception) {
+                        Log.e("GEOCODE", "Greška: ${e.message}")
+                    }
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
     }
 
     private fun openTimePicker(etVreme: EditText) {
