@@ -30,6 +30,15 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
+    private val detailLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            // 2. Ako je vratio RESULT_OK, osveži listu
+            viewModel.fetchEvents()
+            Toast.makeText(context, "Lista osvežena", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var eventAdapter: EventAdapter
@@ -78,7 +87,8 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
 
             intent.putExtra("EVENT_ID", event.id)
 
-            startActivity(intent)
+//            startActivity(intent)
+            detailLauncher.launch(intent)
         }
         recyclerView.adapter = eventAdapter
 

@@ -440,5 +440,10 @@ interface ApiInterface {
     @GET("api/events/{id}")
     fun getEventById(@Path("id") id: String): Call<EventDto>
 
+    @POST("api/events/{id}/attend")
+    fun joinEvent(
+        @Path("id") eventId: String,
+        @Query("userId") userId: String
+    ): Call<Unit>
 }
 

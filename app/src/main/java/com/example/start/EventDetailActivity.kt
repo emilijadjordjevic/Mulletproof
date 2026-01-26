@@ -35,7 +35,10 @@ class EventDetailActivity : AppCompatActivity() {
         RetrofitInstance.api.getEventById(id).enqueue(object : Callback<EventDto> {
             override fun onResponse(call: Call<EventDto>, response: Response<EventDto>) {
                 if (response.isSuccessful) {
-                    response.body()?.let { populateUI(it) }
+                    response.body()?.let {
+                        populateUI(it)
+                        setupJoinButton(id)
+                    }
                 }
             }
 
@@ -126,8 +129,9 @@ class EventDetailActivity : AppCompatActivity() {
         timeTv.text = "Vreme: ${formatDateTime(event.startTime)}"
         locationTv.text = "Lokacija: ${event.location ?: "Nije navedena"}"
 
-        val BASE_URL = "http://softeng.pmf.kg.ac.rs:10000"
-        //"http://192.168.1.50:5050"
+//        val BASE_URL = "http://softeng.pmf.kg.ac.rs:10000"
+        val BASE_URL = "http://192.168.1.50:5050"
+
 
         val finalImageUrl = when {
             event.imageUrl.isNullOrEmpty() -> null
@@ -151,6 +155,44 @@ class EventDetailActivity : AppCompatActivity() {
             odt.toLocalDateTime().format(formatter)
         } catch (e: Exception) {
             rawDate
+        }
+    }
+
+    private fun setupJoinButton(eventId: String) {
+        val btnJoinEvent = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnJoinEvent)
+        val sessionManager = com.example.start.shared.storage.SessionManager(this)
+        val currentUserId = sessionManager.getUserId()
+
+        btnJoinEvent.setOnClickListener {
+            if (currentUserId == null) {
+                Toast.makeText(this, "Morate biti prijavljeni", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Vizuelni feedback - onemogući dugme dok se šalje
+            btnJoinEvent.isEnabled = false
+            btnJoinEvent.text = "Slanje..."
+
+            RetrofitInstance.api.joinEvent(eventId, currentUserId).enqueue(object : Callback<Unit> {
+                override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
+                    if (response.isSuccessful) {
+                        Toast.makeText(this@EventDetailActivity, "Uspešno ste se prijavili!", Toast.LENGTH_SHORT).show()
+
+                        setResult(RESULT_OK)
+                        finish()
+                    } else {
+                        btnJoinEvent.isEnabled = true
+                        btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
+                        Toast.makeText(this@EventDetailActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<Unit>, t: Throwable) {
+                    btnJoinEvent.isEnabled = true
+                    btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
+                    Toast.makeText(this@EventDetailActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                }
+            })
         }
     }
 }
