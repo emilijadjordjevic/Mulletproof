@@ -34,6 +34,7 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import androidx.lifecycle.lifecycleScope
+import com.example.start.shared.data_classes.dtos.ValidationResponse
 import kotlinx.coroutines.launch
 
 class UserProfileActivity : AppCompatActivity() {
@@ -247,10 +248,10 @@ class UserProfileActivity : AppCompatActivity() {
 
         setButtonLoading("Validacija...")
 
-        RetrofitInstance.api.validateImage(imagePart).enqueue(object : retrofit2.Callback<com.example.start.ValidationResponse> {
+        RetrofitInstance.api.validateImage(imagePart).enqueue(object : retrofit2.Callback<ValidationResponse> {
             override fun onResponse(
-                call: retrofit2.Call<com.example.start.ValidationResponse>,
-                response: retrofit2.Response<com.example.start.ValidationResponse>
+                call: retrofit2.Call<ValidationResponse>,
+                response: retrofit2.Response<ValidationResponse>
             ) {
                 if (response.isSuccessful) {
                     val validationResult = response.body()
@@ -282,7 +283,7 @@ class UserProfileActivity : AppCompatActivity() {
                 }
             }
 
-            override fun onFailure(call: retrofit2.Call<com.example.start.ValidationResponse>, t: Throwable) {
+            override fun onFailure(call: retrofit2.Call<ValidationResponse>, t: Throwable) {
                 setButtonIdle()
                 toast("Mrežna greška pri validaciji")
             }

@@ -1,13 +1,13 @@
 package com.example.start.shared.api
 
-import com.example.start.CreateEventRequest
-import com.example.start.LocationRequest
-import com.example.start.NearbyUser
+import com.example.start.shared.data_classes.dtos.CreateEventRequest
+import com.example.start.shared.data_classes.dtos.LocationRequest
+import com.example.start.shared.data_classes.dtos.NearbyUser
 import com.example.start.PasswordResetRequest
-import com.example.start.ResetPasswordRequest
+import com.example.start.shared.data_classes.dtos.ResetPasswordRequest
 import com.example.start.StatusResponse
 import com.example.start.UpdateStatusRequest
-import com.example.start.ValidationResponse
+import com.example.start.shared.data_classes.dtos.ValidationResponse
 import com.example.start.shared.data_classes.responses.ApiResponse
 import com.example.start.shared.data_classes.dtos.CompleteProfileDto
 import com.example.start.shared.data_classes.dtos.EmailRequest

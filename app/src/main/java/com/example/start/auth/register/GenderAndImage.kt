@@ -14,7 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.example.start.shared.data_classes.dtos.GenderRequest
 import com.example.start.R
-import com.example.start.ValidationResponse
+import com.example.start.shared.data_classes.dtos.ValidationResponse
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.example.start.auth.preferences.TipoviActivity

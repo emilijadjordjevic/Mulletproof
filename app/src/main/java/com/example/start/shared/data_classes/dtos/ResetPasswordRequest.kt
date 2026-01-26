@@ -1,4 +1,4 @@
-package com.example.start
+package com.example.start.shared.data_classes.dtos
 
 data class ResetPasswordRequest(
     val token: String,

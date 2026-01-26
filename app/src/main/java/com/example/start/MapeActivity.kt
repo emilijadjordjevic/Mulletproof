@@ -33,6 +33,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.NearbyUser
 
 // Osmdroid mape
 import org.osmdroid.config.Configuration
@@ -148,7 +149,7 @@ class MapeActivity : AppCompatActivity() {
             try {
                 Log.d("tagmape", "2. Saljem lokaciju na /me/location...")
 
-                val requestBody = LocationRequest(
+                val requestBody = com.example.start.shared.data_classes.dtos.LocationRequest(
                     lat = location.latitude,
                     lon = location.longitude,
                     accuracyMeters = location.accuracy.toDouble(),
