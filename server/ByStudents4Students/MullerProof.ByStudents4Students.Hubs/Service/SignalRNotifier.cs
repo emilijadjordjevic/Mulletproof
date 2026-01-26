@@ -86,27 +86,24 @@ namespace MullerProof.ByStudents4Students.Hubs.Service
             {
                 foreach (var conn in connections)
                 {
-                    try
-                    {
-                        await _hub.Clients.Client(conn).NotificationReceived(notif);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Failed to send notification via SignalR to connection {ConnectionId}", conn);
-                    }
+                    try { await _hub.Clients.Client(conn).NotificationReceived(notif); }
+                    catch (Exception ex) { _logger.LogWarning(ex, "Failed SignalR notif to {ConnectionId}", conn); }
                 }
+
+                return;
             }
 
             try
             {
                 await _fcmService.SendNotificationAsync(userId, notif, ct);
-                _logger.LogDebug("Push notification sent to user {UserId} (Online: {IsOnline})", userId, isUserOnline);
+                _logger.LogDebug("Push sent to user {UserId}", userId);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to send push notification to user {UserId}", userId);
+                _logger.LogError(ex, "Failed push to user {UserId}", userId);
             }
         }
+
 
         public async Task NotifyChatMessageDeletedAsync(Guid chatId, ChatMessageDeletedDto dto, CancellationToken ct = default)
         {

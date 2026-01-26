@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
 
 namespace MulletProof.ByStudents4Students.Application.Services.Notifications
 {
@@ -31,6 +32,10 @@ namespace MulletProof.ByStudents4Students.Application.Services.Notifications
                     return;
                 }
 
+                var channelId = notification.Type == NotificationType.ChatMessage
+                    ? "chat_notifications"
+                    : "meeting_notifications";
+
                 var data = BuildNotificationData(notification);
                 var message = new MulticastMessage
                 {
@@ -46,7 +51,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Notifications
                         Priority = Priority.High,
                         Notification = new AndroidNotification
                         {
-                            ChannelId = "meeting_notifications",
+                            ChannelId = channelId,
                             Priority = NotificationPriority.HIGH,
                             DefaultSound = true,
                             DefaultVibrateTimings = true

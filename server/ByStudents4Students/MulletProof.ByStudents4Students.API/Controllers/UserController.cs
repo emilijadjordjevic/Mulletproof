@@ -172,7 +172,17 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var result = await _userRecommendationService.RecommendUsersAsync(userId);
             return Ok(result);
         }
-        
+
+        [Authorize]
+        [HttpGet("me/recommendations")]
+        public async Task<IActionResult> GetMyRecommendations(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            var result = await _userRecommendationService.RecommendUsersAsync(userId);
+            return Ok(result);
+        }
+
+
         [Authorize]
         [HttpGet("me/options")]
         public async Task<IActionResult> GetMyOptions()
