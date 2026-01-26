@@ -8,5 +8,4 @@
 *.crt
 *.cer
 *.pfx
-firebase-adminsdk.json
 /server/cv-service/venv/
