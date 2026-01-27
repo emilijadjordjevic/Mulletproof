@@ -443,5 +443,30 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Where(u => ids.Contains(u.Id))
                 .ToListAsync(ct);
         }
+
+        public async Task SetPresenceOnlineAsync(Guid userId, CancellationToken ct)
+        {
+            var affected = await _context.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.PresenceStatus, UserPresenceStatus.Online)
+                    .SetProperty(u => u.PresenceUpdatedAt, DateTimeOffset.UtcNow)
+                , ct);
+
+            if (affected == 0) throw new NotFoundException("User not found");
+        }
+
+        public async Task SetPresenceOfflineAsync(Guid userId, DateTimeOffset lastSeenAt, CancellationToken ct)
+        {
+            var affected = await _context.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.PresenceStatus, UserPresenceStatus.Offline)
+                    .SetProperty(u => u.PresenceUpdatedAt, DateTimeOffset.UtcNow)
+                    .SetProperty(u => u.LastSeenAt, lastSeenAt)
+                , ct);
+
+            if (affected == 0) throw new NotFoundException("User not found");
+        }
     }
 }

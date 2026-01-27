@@ -119,12 +119,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Chats
                     (u.FirstName + " " + u.LastName).Trim(),
                     u.ProfileImageUrl,
                     (int)u.Status,
-                    u.StatusUpdatedAt,
+                    u.StatusUpdatedAt == null ? null : new DateTimeOffset(u.StatusUpdatedAt.Value),
                     u.Latitude,
                     u.Longitude,
                     u.IsLocationVisible,
                     u.LocationUpdatedAt,
-                    cm == null ? (DateTimeOffset?)null : cm.LastReadAt
+                    cm == null ? (DateTimeOffset?)null : cm.LastReadAt,
+                    (int)u.PresenceStatus,
+                    u.PresenceUpdatedAt,
+                    u.LastSeenAt
                 );
 
             return await query.Distinct().ToListAsync(ct);

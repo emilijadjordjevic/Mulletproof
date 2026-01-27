@@ -28,5 +28,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
         Task<UserStatusDto> GetStatusAsync(Guid userId);
         Task ChangeStatusAsync(Guid userId, UserStatus userStatus);
         Task<int> GetMeetingCountAsync(Guid userId, CancellationToken ct);
+        Task SetPresenceAsync(Guid userId, bool isOnline, CancellationToken ct);
     }
 }

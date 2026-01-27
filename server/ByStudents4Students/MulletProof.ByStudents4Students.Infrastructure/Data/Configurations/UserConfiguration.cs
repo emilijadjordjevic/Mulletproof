@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
+using MulletProof.ByStudents4Students.Domain.Entities.Users.Enum;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
 {
@@ -87,6 +88,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 .WithOne(uo => uo.User)
                 .HasForeignKey(uo => uo.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Property(u => u.PresenceStatus)
+                .HasConversion<int>()
+                .IsRequired()
+                .HasDefaultValue((int)UserPresenceStatus.Offline);
+
+            builder.Property(u => u.LastSeenAt)
+                .IsRequired(false);
+
+            builder.Property(u => u.PresenceUpdatedAt)
+                .IsRequired(false);
 
             var pmfKgFacultyId = Guid.Parse("11111111-1111-1111-1111-111111111111");
             var infProgId = Guid.Parse("7280D630-EA3B-487A-8FCC-F119FB9B5E89");

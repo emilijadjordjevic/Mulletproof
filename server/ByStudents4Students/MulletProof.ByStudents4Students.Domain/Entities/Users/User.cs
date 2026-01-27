@@ -44,5 +44,8 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Users
         public DateTimeOffset? LocationUpdatedAt { get; set; }
 
         public bool IsLocationVisible { get; set; } = false;
+        public UserPresenceStatus PresenceStatus { get; set; } = UserPresenceStatus.Offline;
+        public DateTimeOffset? LastSeenAt { get; set; }
+        public DateTimeOffset? PresenceUpdatedAt { get; set; }
     }
 }
