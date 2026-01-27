@@ -72,21 +72,21 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
         fetchCurrentUser()
     }
 
-    fun fetchEvents() {
-        viewModelScope.launch {
-            try {
-                val response = repo.getAllEvents()
-                if (response.isSuccessful) {
-                    _events.value = response.body() ?: emptyList()
-                } else {
-                    _error.value = "Greška pri učitavanju događaja: ${response.code()}"
-                    Log.e("dogadjaji", response.toString())
-                }
-            } catch (e: Exception) {
-                _error.value = "Mrežna greška: ${e.message}"
-            }
-        }
-    }
+//    fun fetchEvents() {
+//        viewModelScope.launch {
+//            try {
+//                val response = repo.getAllEvents()
+//                if (response.isSuccessful) {
+//                    _events.value = response.body() ?: emptyList()
+//                } else {
+//                    _error.value = "Greška pri učitavanju događaja: ${response.code()}"
+//                    Log.e("dogadjaji", response.toString())
+//                }
+//            } catch (e: Exception) {
+//                _error.value = "Mrežna greška: ${e.message}"
+//            }
+//        }
+//    }
 
     fun fetchMyEvents() {
         viewModelScope.launch {

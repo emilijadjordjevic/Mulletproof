@@ -2,6 +2,7 @@ package com.example.start.home.search
 
 import android.annotation.SuppressLint
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -20,9 +21,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.start.EventDetailActivity
 import com.example.start.R
 import com.example.start.home.homepage.EventAdapter
 import com.example.start.home.homepage.HomeActivity
+import com.example.start.home.homepage.HomeViewModel
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.EventDto
@@ -34,7 +37,7 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK) {
-            // 2. Ako je vratio RESULT_OK, osveži listu
+            homeViewModel.fetchMyEvents()
             viewModel.fetchEvents()
             Toast.makeText(context, "Lista osvežena", Toast.LENGTH_SHORT).show()
         }
@@ -43,6 +46,7 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var eventAdapter: EventAdapter
     private lateinit var viewModel: SearchViewModel
+    private lateinit var homeViewModel: HomeViewModel
 
     private lateinit var filterPanel: NestedScrollView
     private lateinit var viewDimmer: View
@@ -82,20 +86,17 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         eventAdapter = EventAdapter(mutableListOf()) { event ->
-
-            val intent = android.content.Intent(requireContext(), com.example.start.EventDetailActivity::class.java)
-
+            val intent = Intent(requireContext(), EventDetailActivity::class.java)
             intent.putExtra("EVENT_ID", event.id)
-
-//            startActivity(intent)
             detailLauncher.launch(intent)
         }
         recyclerView.adapter = eventAdapter
 
         val repo = UserRepository(RetrofitInstance.api)
         viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
+        homeViewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]
 
-        setupObservers()
+            setupObservers()
 
         if (viewModel.searchEvents.value.isNullOrEmpty()) {
             viewModel.fetchEvents()
