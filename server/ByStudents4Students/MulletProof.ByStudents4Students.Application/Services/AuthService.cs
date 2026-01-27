@@ -141,6 +141,8 @@ public class AuthService : IAuthService
         user.City = dto.City.Trim();
         user.StudyProgramId = dto.StudyProgramId; // added
         user.StudyYearId = dto.StudyYearId;
+        user.Status = UserStatus.AvailableForStudying;
+        user.StatusUpdatedAt = DateTime.UtcNow;
 
         await _userRepo.UpdateAsync(user);
     }
