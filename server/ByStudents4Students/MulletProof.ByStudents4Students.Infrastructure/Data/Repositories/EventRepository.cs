@@ -27,6 +27,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Include(e => e.EventOptions)
                    .ThenInclude(eo => eo.Option)
                 .Include(e => e.UserEvents)
+                    .ThenInclude(ue => ue.User)
                 .FirstOrDefaultAsync(e => e.Id == id);
         }
 
@@ -70,7 +71,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Where(e => e.StartTime >= now) 
                 .Where(e => !_context.UserEvents.Any(ue => ue.EventId == e.Id && ue.UserId == userId)) 
                 .Include(e => e.EventOptions)
-                    .ThenInclude(eo => eo.Option);
+                    .ThenInclude(eo => eo.Option)
+                .Include(e => e.UserEvents);
 
             // Filter po datumima
             if (filter.FromDate.HasValue)
@@ -115,6 +117,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Where(e => e.StartTime >= DateTime.UtcNow)
                 .Where(e => e.UserEvents.Any(ue => ue.UserId == userId))
                 .Include(e => e.EventOptions).ThenInclude(eo => eo.Option)
+                .Include(e => e.UserEvents)
                 .ToListAsync();
         }
     }
