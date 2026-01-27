@@ -147,8 +147,8 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
 //        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
         val imageUrl = user.profileImageUrl?.let {
-            "http://softeng.pmf.kg.ac.rs:10000$it"
-//            "http://192.168.1.50:5050$it" // zare
+//            "http://softeng.pmf.kg.ac.rs:10000$it"
+            "http://192.168.1.50:5050$it" // zare
 //            "http://192.168.1.7:5050$it" // ana
         }
         Glide.with(requireContext())

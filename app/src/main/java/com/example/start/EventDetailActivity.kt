@@ -1,5 +1,6 @@
 package com.example.start
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -119,6 +120,7 @@ class EventDetailActivity : AppCompatActivity() {
         flexbox.addView(tv)
     }
 
+    @SuppressLint("SetTextI18n")
     private fun populateUI(event: EventDto) {
         val titleTv = findViewById<TextView>(R.id.tvEventTitle)
         val timeTv = findViewById<TextView>(R.id.tvEventTime)

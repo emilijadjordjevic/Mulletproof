@@ -46,8 +46,8 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
             user.profileImageUrl?.let { imagePath ->
                 val fullUrl = if (imagePath.startsWith("http")) imagePath
-//                else "http://192.168.1.50:5050/$imagePath"
-                   else "http://softeng.pmf.kg.ac.rs:10000/$imagePath"
+                else "http://192.168.1.50:5050/$imagePath"
+//                   else "http://softeng.pmf.kg.ac.rs:10000/$imagePath"
 
                 Glide.with(requireContext())
                     .load(fullUrl)

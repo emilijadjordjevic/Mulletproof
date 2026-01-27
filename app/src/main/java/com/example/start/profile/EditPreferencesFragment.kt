@@ -67,8 +67,9 @@ class EditPreferencesFragment : Fragment() {
 
 
                     val imageUrl = me?.profileImageUrl?.let {
-                        //"http://192.168.1.7:5050$it" //ana IP adresa
-                        "http://softeng.pmf.kg.ac.rs:10000$it"
+//                        "http://192.168.1.7:5050$it" // ana
+                        "http://192.168.1.50:5050$it" // zare
+//                        "http://softeng.pmf.kg.ac.rs:10000$it"
                     }
                     Glide.with(this@EditPreferencesFragment)
                         .load(imageUrl)
