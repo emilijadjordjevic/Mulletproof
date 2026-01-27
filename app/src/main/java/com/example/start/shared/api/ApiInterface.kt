@@ -436,6 +436,9 @@ interface ApiInterface {
     @GET("/api/events")
     suspend fun getAllEvents(): Response<List<EventDto>>
 
+    @GET("/api/events/my")
+    suspend fun getMyEvents(): Response<List<EventDto>>
+
     @GET("api/users/{userId}/reviews")
     suspend fun getUserReviews(@Path("userId") userId: String): Response<ReviewsResponse>
 
@@ -480,8 +483,7 @@ interface ApiInterface {
 
     @POST("api/events/{id}/attend")
     fun joinEvent(
-        @Path("id") eventId: String,
-        @Query("userId") userId: String
+        @Path("id") eventId: String
     ): Call<Unit>
 
     @DELETE("api/users/{id}")

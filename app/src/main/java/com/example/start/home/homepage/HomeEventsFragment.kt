@@ -27,7 +27,7 @@ class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
 
 
         swipeRefresh.setOnRefreshListener {
-            viewModel.fetchEvents()
+            viewModel.fetchMyEvents()
         }
 
         val recyclerView = view.findViewById<RecyclerView>(R.id.eventsRecyclerView)

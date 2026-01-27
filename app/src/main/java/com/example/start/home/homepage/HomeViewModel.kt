@@ -16,7 +16,7 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
 
         fetchCurrentUser()
 
-        fetchEvents()
+        fetchMyEvents()
     }
     private val _currentUser = MutableLiveData<UserProfileDto1?>()
     val currentUser: LiveData<UserProfileDto1?> = _currentUser
@@ -81,6 +81,22 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
                 } else {
                     _error.value = "Greška pri učitavanju događaja: ${response.code()}"
                     Log.e("dogadjaji", response.toString())
+                }
+            } catch (e: Exception) {
+                _error.value = "Mrežna greška: ${e.message}"
+            }
+        }
+    }
+
+    fun fetchMyEvents() {
+        viewModelScope.launch {
+            try {
+                val response = repo.getMyEvents() // Pozivamo novu metodu
+                if (response.isSuccessful) {
+                    _events.value = response.body() ?: emptyList()
+                } else {
+                    _error.value = "Greška pri učitavanju mojih događaja: ${response.code()}"
+                    Log.e("moji_dogadjaji", response.toString())
                 }
             } catch (e: Exception) {
                 _error.value = "Mrežna greška: ${e.message}"

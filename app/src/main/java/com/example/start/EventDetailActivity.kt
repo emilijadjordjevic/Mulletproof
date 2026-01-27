@@ -175,7 +175,7 @@ class EventDetailActivity : AppCompatActivity() {
             btnJoinEvent.isEnabled = false
             btnJoinEvent.text = "Slanje..."
 
-            RetrofitInstance.api.joinEvent(eventId, currentUserId).enqueue(object : Callback<Unit> {
+            RetrofitInstance.api.joinEvent(eventId).enqueue(object : Callback<Unit> {
                 override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
                     if (response.isSuccessful) {
                         Toast.makeText(this@EventDetailActivity, "Uspešno ste se prijavili!", Toast.LENGTH_SHORT).show()
