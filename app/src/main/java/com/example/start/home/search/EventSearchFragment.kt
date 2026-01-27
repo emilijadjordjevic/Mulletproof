@@ -88,6 +88,7 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
         eventAdapter = EventAdapter(mutableListOf()) { event ->
             val intent = Intent(requireContext(), EventDetailActivity::class.java)
             intent.putExtra("EVENT_ID", event.id)
+            intent.putExtra("IS_JOINED", false)
             detailLauncher.launch(intent)
         }
         recyclerView.adapter = eventAdapter
@@ -96,7 +97,7 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
         viewModel = ViewModelProvider(requireActivity(), SearchViewModelFactory(repo))[SearchViewModel::class.java]
         homeViewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]
 
-            setupObservers()
+        setupObservers()
 
         if (viewModel.searchEvents.value.isNullOrEmpty()) {
             viewModel.fetchEvents()

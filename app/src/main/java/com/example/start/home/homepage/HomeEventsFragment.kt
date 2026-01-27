@@ -51,6 +51,7 @@ class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
         eventAdapter = EventAdapter(emptyList()) { event ->
             val intent = Intent(requireContext(), EventDetailActivity::class.java)
             intent.putExtra("EVENT_ID", event.id)
+            intent.putExtra("IS_JOINED", true)
             detailLauncher.launch(intent)
         }
         recyclerView.adapter = eventAdapter

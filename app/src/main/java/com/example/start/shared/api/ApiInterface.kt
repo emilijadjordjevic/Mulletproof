@@ -486,6 +486,11 @@ interface ApiInterface {
         @Path("id") eventId: String
     ): Call<Unit>
 
+    @DELETE("api/events/{id}/leave")
+    fun leaveEvent(
+        @Path("id") eventId: String
+    ): Call<Unit>
+
     @DELETE("api/users/{id}")
     fun deleteUserById(@Path("id") userId: String): Call<Void>
 }

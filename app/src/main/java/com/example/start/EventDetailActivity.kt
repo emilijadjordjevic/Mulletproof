@@ -19,13 +19,19 @@ import retrofit2.Response
 
 class EventDetailActivity : AppCompatActivity() {
 
+    private var isJoined: Boolean = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_info_dogadjaji)
+
         val header = findViewById<View>(R.id.headerBlock)
         header.findViewById<View>(R.id.btnBack).setOnClickListener {
             finish()
         }
+
+        isJoined = intent.getBooleanExtra("IS_JOINED", false)
+
         val eventId = intent.getStringExtra("EVENT_ID")
         if (eventId != null) {
             fetchEventDetails(eventId)
@@ -38,7 +44,7 @@ class EventDetailActivity : AppCompatActivity() {
                 if (response.isSuccessful) {
                     response.body()?.let {
                         populateUI(it)
-                        setupJoinButton(id)
+                        setupActionButton(id)
                     }
                 }
             }
@@ -160,38 +166,84 @@ class EventDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupJoinButton(eventId: String) {
-        val btnJoinEvent = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnJoinEvent)
-        val sessionManager = com.example.start.shared.storage.SessionManager(this)
-        val currentUserId = sessionManager.getUserId()
+//    private fun setupJoinButton(eventId: String) {
+//        val btnJoinEvent = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnJoinEvent)
+//        val sessionManager = com.example.start.shared.storage.SessionManager(this)
+//        val currentUserId = sessionManager.getUserId()
+//
+//        btnJoinEvent.setOnClickListener {
+//            if (currentUserId == null) {
+//                Toast.makeText(this, "Morate biti prijavljeni", Toast.LENGTH_SHORT).show()
+//                return@setOnClickListener
+//            }
+//
+//            // Vizuelni feedback - onemogući dugme dok se šalje
+//            btnJoinEvent.isEnabled = false
+//            btnJoinEvent.text = "Slanje..."
+//
+//            RetrofitInstance.api.joinEvent(eventId).enqueue(object : Callback<Unit> {
+//                override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
+//                    if (response.isSuccessful) {
+//                        Toast.makeText(this@EventDetailActivity, "Uspešno ste se prijavili!", Toast.LENGTH_SHORT).show()
+//
+//                        setResult(RESULT_OK)
+//                        finish()
+//                    } else {
+//                        btnJoinEvent.isEnabled = true
+//                        btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
+//                        Toast.makeText(this@EventDetailActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+//                    }
+//                }
+//
+//                override fun onFailure(call: Call<Unit>, t: Throwable) {
+//                    btnJoinEvent.isEnabled = true
+//                    btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
+//                    Toast.makeText(this@EventDetailActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+//                }
+//            })
+//        }
+//    }
 
-        btnJoinEvent.setOnClickListener {
-            if (currentUserId == null) {
-                Toast.makeText(this, "Morate biti prijavljeni", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+    private fun setupActionButton(eventId: String) {
+        val btnAction = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnJoinEvent)
+
+        // Podešavanje izgleda na osnovu isJoined
+        if (isJoined) {
+            btnAction.text = "Napusti događaj"
+            btnAction.setBackgroundColor(android.graphics.Color.parseColor("#EF4444")) // Crvena
+            btnAction.setIconResource(R.drawable.ic_close)
+        } else {
+            btnAction.text = getString(R.string.prikljuci_se_dogadjaju)
+            btnAction.setBackgroundColor(getColor(R.color.purple_figma))
+            btnAction.setIconResource(R.drawable.ic_calendar)
+        }
+
+        btnAction.setOnClickListener {
+            btnAction.isEnabled = false
+
+            // Odlučujemo koju rutu zovemo
+            val call = if (isJoined) {
+                RetrofitInstance.api.leaveEvent(eventId)
+            } else {
+                RetrofitInstance.api.joinEvent(eventId)
             }
 
-            // Vizuelni feedback - onemogući dugme dok se šalje
-            btnJoinEvent.isEnabled = false
-            btnJoinEvent.text = "Slanje..."
-
-            RetrofitInstance.api.joinEvent(eventId).enqueue(object : Callback<Unit> {
+            call.enqueue(object : Callback<Unit> {
                 override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
                     if (response.isSuccessful) {
-                        Toast.makeText(this@EventDetailActivity, "Uspešno ste se prijavili!", Toast.LENGTH_SHORT).show()
+                        val message = if (isJoined) "Napustili ste događaj" else "Prijavljeni ste!"
+                        Toast.makeText(this@EventDetailActivity, message, Toast.LENGTH_SHORT).show()
 
+                        // Javljamo launcherima da urade REFRESH na oba fragmenta
                         setResult(RESULT_OK)
                         finish()
                     } else {
-                        btnJoinEvent.isEnabled = true
-                        btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
+                        btnAction.isEnabled = true
                         Toast.makeText(this@EventDetailActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
                     }
                 }
-
                 override fun onFailure(call: Call<Unit>, t: Throwable) {
-                    btnJoinEvent.isEnabled = true
-                    btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
+                    btnAction.isEnabled = true
                     Toast.makeText(this@EventDetailActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
                 }
             })
