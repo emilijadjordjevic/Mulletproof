@@ -59,7 +59,12 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         val userIdFromArgs = arguments?.getString("userId")
 
         // Ako su stigli, upisujemo ih u sesiju (za svaki slučaj ako Activity nije stigao)
-        if (!userIdFromArgs.isNullOrEmpty()) session.saveUserId(userIdFromArgs)
+        if (!userIdFromArgs.isNullOrEmpty()) {
+            session.saveUserId(userIdFromArgs)
+//            scheduleCleanup(userIdFromArgs)
+//            (activity as? Register)?.scheduleRegistrationCleanup(userIdFromArgs)
+//            Log.d("REG_DEBUG1", "Worker zakazan preko Activity-ja za ID: $userIdFromArgs")
+        }
         if (!emailFromArgs.isNullOrEmpty()) session.saveEmail(emailFromArgs)
 
         // Prikaz mejla
@@ -102,8 +107,13 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
             }
 
             private fun finishCleanup() {
+
+//                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
+                val userId = session.getUserId()
+                if (userId != null) {
+                    androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
+                }
                 session.logout()
-                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
                 requireActivity().finish()
             }
         })
@@ -189,6 +199,24 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
                 }
             })
     }
+
+    private fun scheduleCleanup(userId: String) {
+        val data = androidx.work.workDataOf("USER_ID" to userId)
+
+        val cleanupRequest = androidx.work.OneTimeWorkRequestBuilder<com.example.start.shared.services.CleanupWorker>()
+            .setInitialDelay(15, java.util.concurrent.TimeUnit.MINUTES)
+            .addTag("reg_cleanup_$userId")
+            .setInputData(data)
+            .build()
+
+        androidx.work.WorkManager.getInstance(requireContext()).enqueueUniqueWork(
+            "registration_cleanup",
+            androidx.work.ExistingWorkPolicy.KEEP, // Zadrži postojeći ako već teče tajmer
+            cleanupRequest
+        )
+        Log.d("REG_DEBUG", "WorkManager zakazan za korisnika: $userId")
+    }
+
 
     private class SimpleTextWatcher(val onTextChange: () -> Unit) : android.text.TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}

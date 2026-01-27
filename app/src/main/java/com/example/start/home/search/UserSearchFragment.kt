@@ -1,5 +1,6 @@
 package com.example.start.home.search
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -26,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
 import com.example.start.home.homepage.HomeActivity
+import com.example.start.home.homepage.HomeProfileActivity
 import com.example.start.home.homepage.UserAdapter
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
@@ -36,6 +38,15 @@ import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.storage.SessionManager
 
 class UserSearchFragment : Fragment(R.layout.fragment_search_user) {
+
+    private val profileLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+
+            applyFilters(closePanel = false)
+        }
+    }
     private lateinit var recyclerView: RecyclerView
     private lateinit var userAdapter: UserAdapter
     private lateinit var viewModel: SearchViewModel
@@ -89,8 +100,14 @@ class UserSearchFragment : Fragment(R.layout.fragment_search_user) {
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         userAdapter = UserAdapter(mutableListOf()) { user ->
-            // Pozivamo metodu iz HomeActivity
-            (activity as? HomeActivity)?.openUserProfile(user)
+//            // Pozivamo metodu iz HomeActivity
+//            (activity as? HomeActivity)?.openUserProfile(user)
+            val intent = Intent(requireContext(), HomeProfileActivity::class.java)
+
+            val userJson = com.google.gson.Gson().toJson(user)
+            intent.putExtra("USER_JSON", userJson)
+
+            profileLauncher.launch(intent)
         }
         recyclerView.adapter = userAdapter
 

@@ -7,16 +7,22 @@ import android.view.animation.AnimationUtils
 import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.example.start.R
+import com.example.start.shared.services.CleanupWorker
 import com.example.start.shared.services.RegistrationGuardService
 import com.example.start.shared.storage.SessionManager
 import com.example.start.shared.utils.LocaleManager
+import java.util.concurrent.TimeUnit
 
 class Register : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        startService(Intent(this, RegistrationGuardService::class.java))
+//        startService(Intent(this, RegistrationGuardService::class.java))
 
         LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_register)
@@ -32,8 +38,10 @@ class Register : AppCompatActivity() {
 
                 Log.d("REG_DEBUG", "Activity primio Deep Link i sačuvao: userId=$userId")
 
+                scheduleRegistrationCleanup(userId)
+                Log.d("REG_DEBUG1", "Worker zakazan preko Activity-ja za ID: $userId")
                 // 2. Tek sad pokrećemo servis, jer imamo koga da brišemo
-                startService(Intent(this, RegistrationGuardService::class.java))
+//                startService(Intent(this, RegistrationGuardService::class.java))
             }
         }
 
@@ -52,5 +60,21 @@ class Register : AppCompatActivity() {
         intent?.data?.let {
             navController.handleDeepLink(intent)
         }
+    }
+
+    fun scheduleRegistrationCleanup(userId: String) {
+        val data = workDataOf("USER_ID" to userId)
+
+        val cleanupRequest = OneTimeWorkRequestBuilder<CleanupWorker>()
+            .setInitialDelay(1, TimeUnit.MINUTES) // Dajemo mu 10 min da završi reg
+            .addTag("reg_cleanup_$userId")
+            .setInputData(data)
+            .build()
+
+        WorkManager.getInstance(applicationContext).enqueueUniqueWork(
+            "registration_cleanup",
+            ExistingWorkPolicy.REPLACE, // Svaki put kad pozovemo, restartujemo tajmer
+            cleanupRequest
+        )
     }
 }

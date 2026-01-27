@@ -117,8 +117,14 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             }
 
             private fun finishCleanup() {
+
+//              requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
+                val userId = session.getUserId()
+
+                if (userId != null) {
+                    androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
+                }
                 session.logout()
-                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
                 requireActivity().finish()
             }
         })
@@ -217,8 +223,10 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             .enqueue(object : Callback<VerifyResponse> {
                 override fun onResponse(call: Call<VerifyResponse>, response: Response<VerifyResponse>) {
                     if (response.isSuccessful) {
-                        requireActivity().stopService(Intent(requireActivity(),
-                            RegistrationGuardService::class.java))
+//                        requireActivity().stopService(Intent(requireActivity(),
+//                            RegistrationGuardService::class.java))
+                        androidx.work.WorkManager.getInstance(requireContext())
+                            .cancelUniqueWork("registration_cleanup")
 
                         startActivity(Intent(requireActivity(), TipoviActivity::class.java))
                         requireActivity().finish()

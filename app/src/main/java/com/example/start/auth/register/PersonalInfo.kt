@@ -142,8 +142,14 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
             }
 
             private fun finishCleanup() {
+
+//                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
+                val userId = session.getUserId()
+
+                if (userId != null) {
+                    androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
+                }
                 session.logout()
-                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
                 requireActivity().finish()
             }
         })

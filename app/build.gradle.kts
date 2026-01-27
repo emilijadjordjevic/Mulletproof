@@ -64,6 +64,9 @@ dependencies {
     implementation("com.microsoft.signalr:signalr:10.0.1")
     implementation("io.reactivex.rxjava2:rxjava:2.2.21")
 
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
+
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
