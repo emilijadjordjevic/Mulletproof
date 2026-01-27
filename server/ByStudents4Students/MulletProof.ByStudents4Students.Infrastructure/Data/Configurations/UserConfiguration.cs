@@ -88,6 +88,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 .HasForeignKey(uo => uo.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasMany(u => u.UserEvents)
+           .WithOne(ue => ue.User)
+           .HasForeignKey(ue => ue.UserId);
+
+
             var ubId = Guid.Parse("867C90C5-9187-44CE-809A-C50CE854B3B7");
             var unsId = Guid.Parse("99F90973-C929-4F35-9D2D-F2CF3913BBA4");
             var uniId = Guid.Parse("79B22FC5-3D0C-481C-A176-5DD3C260AEC5");

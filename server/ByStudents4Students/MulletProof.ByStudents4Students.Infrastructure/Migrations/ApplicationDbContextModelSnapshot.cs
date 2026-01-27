@@ -519,6 +519,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             CreatedByUserId = new Guid("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"),
                             Description = "Pripreme za kolokvijum iz matematike",
                             EndTime = new DateTime(2026, 2, 3, 19, 0, 0, 0, DateTimeKind.Utc),
+                            ImageUrl = "/uploads/28518acd-7791-4804-afc3-60f0e1e1d96d.jpeg",
                             IsCanceled = false,
                             Location = "PMF Kragujevac - amfiteatar A",
                             StartTime = new DateTime(2026, 2, 3, 17, 0, 0, 0, DateTimeKind.Utc),
@@ -586,9 +587,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("EventId1")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime>("JoinedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -598,8 +596,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.HasKey("UserId", "EventId");
 
                     b.HasIndex("EventId");
-
-                    b.HasIndex("EventId1");
 
                     b.ToTable("user_events", (string)null);
                 });
@@ -1579,7 +1575,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3811),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7264),
                             Email = "24-2021@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1589,7 +1585,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Anić",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3811),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7265),
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
@@ -1599,7 +1595,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3816),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7270),
                             Email = "23-2020@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1609,7 +1605,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Borić",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3816),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7270),
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111112"),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
@@ -1619,7 +1615,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("cf7475d9-6dd2-4903-837a-5238233b933d"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3820),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7273),
                             Email = "marko.petrovic@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1629,7 +1625,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Petrović",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3821),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7274),
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111111"),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
@@ -1639,7 +1635,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3824),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7282),
                             Email = "ana.ilic@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1649,7 +1645,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Ilić",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3825),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7283),
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111112"),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
@@ -1659,7 +1655,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("ae7eb9dc-a173-4389-8370-0c90c9c06053"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3829),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7286),
                             Email = "70-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1669,7 +1665,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Manojlovic",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3830),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7286),
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111114"),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
@@ -1679,7 +1675,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("1ec8965d-fbc3-4fc0-9a5b-51534861efd9"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3834),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7289),
                             Email = "31-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1689,7 +1685,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Vukajlovic",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3834),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7289),
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111114"),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
@@ -1699,7 +1695,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3838),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7296),
                             Email = "49-2022@pmf.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("11111111-1111-1111-1111-111111111111"),
@@ -1709,7 +1705,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Djordjevic",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3838),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7296),
                             StudyProgramId = new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"),
                             StudyYearId = new Guid("11111111-1111-1111-1111-111111111114"),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
@@ -1719,7 +1715,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"),
                             City = "Beograd",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3850),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7299),
                             Email = "dusan.dj@etf.bg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("aaaaaaa1-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
@@ -1729,7 +1725,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Djordjević",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3851),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7300),
                             UniversityId = new Guid("867c90c5-9187-44ce-809a-c50ce854b3b7"),
                             Username = "dusan22"
                         },
@@ -1737,7 +1733,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("4a649fb1-a4e8-440a-a5a4-9e87392778fc"),
                             City = "Beograd",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3862),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7306),
                             Email = "nikola.stojanovic@matf.bg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("a3a3a3a3-3333-3333-3333-a3a3a3a3a3a3"),
@@ -1747,7 +1743,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Stojanović",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3862),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7307),
                             UniversityId = new Guid("867c90c5-9187-44ce-809a-c50ce854b3b7"),
                             Username = "nikolas"
                         },
@@ -1755,7 +1751,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("ffa2c273-9452-473c-9f42-18ae796d1ff8"),
                             City = "Beograd",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3865),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7309),
                             Email = "stefan.radovic@kpu.edu.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("ddddddd4-dddd-dddd-dddd-dddddddddddd"),
@@ -1765,7 +1761,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Radović",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3866),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7310),
                             UniversityId = new Guid("35d854e8-2a71-4db4-9ce4-2ad5c6ab2e16"),
                             Username = "stefanr"
                         },
@@ -1773,7 +1769,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("94a307ed-2779-473b-981e-a69f612200cc"),
                             City = "Novi Sad",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3869),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7313),
                             Email = "ana.petrovic@pmf.uns.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("bbbbbbb2-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
@@ -1783,7 +1779,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Petrović",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3869),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7314),
                             UniversityId = new Guid("99f90973-c929-4f35-9d2d-f2cf3913bba4"),
                             Username = "anap"
                         },
@@ -1791,7 +1787,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("a32dcf6b-617c-45c5-b566-48c0c2b805cd"),
                             City = "Novi Sad",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3873),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7317),
                             Email = "ivana.lukic@pmf.uns.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("bbbbbbb2-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
@@ -1801,7 +1797,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Lukić",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3873),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7317),
                             UniversityId = new Guid("99f90973-c929-4f35-9d2d-f2cf3913bba4"),
                             Username = "ivanalu"
                         },
@@ -1809,7 +1805,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
                             City = "Niš",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3877),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7321),
                             Email = "ceca.cvetkovic@elfak.ni.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("ccccccc3-cccc-cccc-cccc-cccccccccccc"),
@@ -1819,7 +1815,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Cvetković",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3877),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7321),
                             UniversityId = new Guid("79b22fc5-3d0c-481c-a176-5dd3c260aec5"),
                             Username = "ceca19"
                         },
@@ -1827,7 +1823,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("81916c08-a954-4742-9b7b-71022716fcde"),
                             City = "Čačak",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3881),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7324),
                             Email = "alex.kovacevic@ftn.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("55555555-5555-5555-5555-555555555555"),
@@ -1837,7 +1833,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Kovačević",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3881),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7324),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
                             Username = "alexk"
                         },
@@ -1845,7 +1841,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("34e2492b-1008-4192-acd3-dcd371a6e292"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3884),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7327),
                             Email = "marko.jovanovic@mfkg.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("44444444-4444-4444-4444-444444444444"),
@@ -1855,7 +1851,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Jovanović",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3885),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7327),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
                             Username = "markoj"
                         },
@@ -1863,7 +1859,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         {
                             Id = new Guid("010c759a-de85-4902-981b-08612804e01c"),
                             City = "Kragujevac",
-                            CreatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3891),
+                            CreatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7330),
                             Email = "jelena.markovic@jura.kg.ac.rs",
                             EmailConfirmed = true,
                             FacultyId = new Guid("22222222-2222-2222-2222-222222222222"),
@@ -1873,7 +1869,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                             LastName = "Marković",
                             PasswordHash = "ovde-stavi-svoj-hash",
                             Status = 1,
-                            StatusUpdatedAt = new DateTime(2026, 1, 27, 11, 1, 8, 858, DateTimeKind.Utc).AddTicks(3891),
+                            StatusUpdatedAt = new DateTime(2026, 1, 27, 14, 23, 56, 481, DateTimeKind.Utc).AddTicks(7330),
                             UniversityId = new Guid("97795f66-dc41-4622-8c01-050cf3590fa9"),
                             Username = "jelenam"
                         });
@@ -2055,17 +2051,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
             modelBuilder.Entity("MulletProof.ByStudents4Students.Domain.Entities.Event.UserEvent", b =>
                 {
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Event.Event", "Event")
-                        .WithMany()
+                        .WithMany("UserEvents")
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Event.Event", null)
-                        .WithMany("UserEvents")
-                        .HasForeignKey("EventId1");
-
                     b.HasOne("MulletProof.ByStudents4Students.Domain.Entities.Users.User", "User")
-                        .WithMany()
+                        .WithMany("UserEvents")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2370,6 +2362,8 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     b.Navigation("RelationshipsInitiated");
 
                     b.Navigation("RelationshipsReceived");
+
+                    b.Navigation("UserEvents");
 
                     b.Navigation("UserOptions");
                 });

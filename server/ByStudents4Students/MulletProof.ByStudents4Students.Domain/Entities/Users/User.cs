@@ -1,3 +1,4 @@
+using MulletProof.ByStudents4Students.Domain.Entities.Event;
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 using MulletProof.ByStudents4Students.Domain.Entities.Users.Enum;
 
@@ -44,5 +45,6 @@ namespace MulletProof.ByStudents4Students.Domain.Entities.Users
         public DateTimeOffset? LocationUpdatedAt { get; set; }
 
         public bool IsLocationVisible { get; set; } = false;
+        public ICollection<UserEvent> UserEvents { get; set; } = new List<UserEvent>();
     }
 }
