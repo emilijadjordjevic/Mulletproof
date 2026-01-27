@@ -24,6 +24,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
 import com.example.start.ForgotPasswordActivity
+import com.example.start.auth.preferences.TipoviActivity
 import kotlinx.coroutines.launch
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.tasks.await
@@ -105,6 +106,7 @@ class LoginActivity : AppCompatActivity() {
                             AppRealtime.start(applicationContext, forceReconnect = true)
 
                             startActivity(Intent(this@LoginActivity, HomeActivity::class.java))
+//                            startActivity(Intent(this@LoginActivity, TipoviActivity::class.java))
                             finish()
                         } catch (e: Exception) {
                             Log.e("LOGIN", "Login flow exception", e)

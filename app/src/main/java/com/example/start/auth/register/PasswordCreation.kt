@@ -44,7 +44,11 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         super.onViewCreated(view, savedInstanceState)
         LocaleManager.applySavedLocale(requireContext())
 
-        // UI inicijalizacija
+        val logo = view.findViewById<ImageView>(R.id.logoImage)
+        val pulseLogo = AnimationUtils.loadAnimation(requireContext(), R.anim.puls)
+        logo.startAnimation(pulseLogo)
+
+
         emailInput = view.findViewById(R.id.emailInput)
         btn = view.findViewById(R.id.continueRegister)
         passwordInput = view.findViewById(R.id.passwordInput)
@@ -54,7 +58,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
         val session = SessionManager(requireContext())
 
-        // Uzimanje podataka iz argumenta (Deep Link prosleđen od navigacije)
+
         val emailFromArgs = arguments?.getString("email")
         val userIdFromArgs = arguments?.getString("userId")
 
@@ -62,12 +66,12 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         if (!userIdFromArgs.isNullOrEmpty()) {
             session.saveUserId(userIdFromArgs)
 //            scheduleCleanup(userIdFromArgs)
-//            (activity as? Register)?.scheduleRegistrationCleanup(userIdFromArgs)
-//            Log.d("REG_DEBUG1", "Worker zakazan preko Activity-ja za ID: $userIdFromArgs")
+            (activity as? Register)?.scheduleRegistrationCleanup(userIdFromArgs)
+            Log.d("REG_DEBUG1", "Worker zakazan preko Activity-ja za ID: $userIdFromArgs")
         }
         if (!emailFromArgs.isNullOrEmpty()) session.saveEmail(emailFromArgs)
 
-        // Prikaz mejla
+
         val finalEmail = emailFromArgs ?: session.getEmail()
         if (!finalEmail.isNullOrEmpty()) {
             emailInput.setText(finalEmail)
@@ -76,7 +80,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
         btn.setOnClickListener { validateAndSubmit() }
 
-        // LOGIKA ZA BACK DUGME
+
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 android.app.AlertDialog.Builder(requireContext())
@@ -91,11 +95,11 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
                             RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
                                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                                     Log.d("REG_DEBUG", "Delete success: ${response.isSuccessful}")
-                                    finishCleanup()
+//                                    finishCleanup()
                                 }
                                 override fun onFailure(call: Call<Void>, t: Throwable) {
                                     Log.e("REG_DEBUG", "Delete failed: ${t.message}")
-                                    finishCleanup()
+//                                    finishCleanup()
                                 }
                             })
                         } else {

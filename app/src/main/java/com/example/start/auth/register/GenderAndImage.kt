@@ -22,6 +22,7 @@ import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.UploadImageResponse
 import com.example.start.shared.data_classes.responses.VerifyResponse
 import com.example.start.shared.services.RegistrationGuardService
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -54,7 +55,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        com.example.start.shared.utils.LocaleManager.applySavedLocale(requireContext())
+        LocaleManager.applySavedLocale(requireContext())
 
         val session = SessionManager(requireContext())
         userId = session.getUserId()

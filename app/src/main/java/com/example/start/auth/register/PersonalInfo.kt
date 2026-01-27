@@ -76,9 +76,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
         btn = view.findViewById(R.id.continueRegister)
 
-        // when user stops typing, first and last name get updated in db
-
-
         receivedEmail = arguments?.getString("email")
 
 
@@ -111,7 +108,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
             sendProfileIfValid()
         }
 
-        // ako je pritisnuto back dugme
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 android.app.AlertDialog.Builder(requireContext())
@@ -126,11 +122,11 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
                                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                                     Log.d("REG_DEBUG", "Brisanje uspešno: ${response.isSuccessful}")
-                                    finishCleanup()
+//                                    finishCleanup()
                                 }
                                 override fun onFailure(call: Call<Void>, t: Throwable) {
                                     Log.e("REG_DEBUG", "Greška pri brisanju: ${t.message}")
-                                    finishCleanup()
+//                                    finishCleanup()
                                 }
                             })
                         } else {
@@ -202,7 +198,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                 city = selectedCity,
                 studyProgramId = selectedStudyProgramId!!,
                 studyYearId = selectedStudyYearId!!
-                // todo add study program, and add study program to backend
             )
 
             RetrofitInstance.api.completeProfile(request)
@@ -216,11 +211,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             Log.d("zare", response.body().toString())
 
                             val userId = response.body()?.message
-//                            Toast.makeText(
-//                                requireContext(),
-//                                "Profile updated",
-//                                Toast.LENGTH_SHORT
-//                            ).show()
+
                             if (userId != null) {
                                 SessionManager(requireContext()).saveUserId(userId)
                             }

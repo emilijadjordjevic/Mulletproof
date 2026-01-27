@@ -42,10 +42,12 @@ class TipoviActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val selectedIds = adapter.getSelectedIds()
-            Log.d("SELECTED_IDS", selectedIds.toString())
+            val intent = Intent(this, AkademskaInteresovanjaActivity::class.java)
 
-            startActivity(Intent(this, AkademskaInteresovanjaActivity::class.java))
+            Log.d("Options_vm", ArrayList(adapter.getSelectedIds()).toString())
+
+            intent.putIntegerArrayListExtra("all_ids", ArrayList(adapter.getSelectedIds()))
+            startActivity(intent)
         }
 
         preskoci.setOnClickListener {
