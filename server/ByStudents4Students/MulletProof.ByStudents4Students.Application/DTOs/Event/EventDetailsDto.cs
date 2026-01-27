@@ -1,4 +1,5 @@
-﻿using MulletProof.ByStudents4Students.Application.DTOs.Other;
+﻿using MulletProof.ByStudents4Students.Application.DTOs.Auth;
+using MulletProof.ByStudents4Students.Application.DTOs.Other;
 
 namespace MulletProof.ByStudents4Students.Application.DTOs.Event
 {
@@ -21,6 +22,7 @@ namespace MulletProof.ByStudents4Students.Application.DTOs.Event
         public List<OptionDto> Options { get; set; } = new();
 
         public int AttendeeCount { get; set; }
+        public List<AtendeeDto> Attendees { get; set; } = new();
     }
 
 }
