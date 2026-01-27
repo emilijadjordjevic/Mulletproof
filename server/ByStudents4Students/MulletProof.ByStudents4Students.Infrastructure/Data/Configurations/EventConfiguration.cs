@@ -75,7 +75,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                     StartTime = Utc("2026-02-03 17:00:00"),
                     EndTime = Utc("2026-02-03 19:00:00"),
                     Location = "PMF Kragujevac - amfiteatar A",
-                    ImageUrl = null,
+                    ImageUrl = "/uploads/28518acd-7791-4804-afc3-60f0e1e1d96d.jpeg",
                     CreatedByUserId = Guid.Parse("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"),
                     CreatedAt = Utc("2026-01-20 12:00:00"),
                     IsCanceled = false

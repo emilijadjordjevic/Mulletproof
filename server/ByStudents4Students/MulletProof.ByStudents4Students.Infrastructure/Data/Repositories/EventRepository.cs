@@ -30,12 +30,17 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .FirstOrDefaultAsync(e => e.Id == id);
         }
 
-        public async Task<List<Event>> GetFilteredAsync(EventFilterDto filter)
+        public async Task<List<Event>> GetFilteredAsync(EventFilterDto filter, Guid userId)
         {
+
+            var now = DateTime.UtcNow;
+
             IQueryable<Event> query = _context.Events
                 .Include(e => e.EventOptions)
                     .ThenInclude(eo => eo.Option)
-                .Include(e => e.UserEvents);
+                .Include(e => e.UserEvents)
+                .Where(e => e.StartTime >= now)
+                .Where(e => !e.UserEvents.Any(ue => ue.UserId == userId));
 
             if (filter.FromDate.HasValue)
                 query = query.Where(e => e.StartTime >= filter.FromDate);
@@ -58,6 +63,20 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
         {
             _context.Events.Update(@event);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Event>> GetMyEventsAsync(Guid userId)
+        {
+            var now = DateTime.UtcNow;
+
+            return await _context.Events
+                .Include(e => e.EventOptions).ThenInclude(eo => eo.Option)
+                .Include(e => e.UserEvents)
+                .Where(e =>
+                    e.StartTime >= now &&
+                    e.UserEvents.Any(ue => ue.UserId == userId))
+                .OrderBy(e => e.StartTime)
+                .ToListAsync();
         }
     }
 }
