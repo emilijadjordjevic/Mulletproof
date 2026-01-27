@@ -72,12 +72,33 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+//    private fun fetchUsersExceptMe(userId: String) {
+//        viewModelScope.launch {
+//            try {
+//                val response = repo.getUsersExceptMe(userId)
+//                if (response.isSuccessful) {
+//                    _otherUsers.value = response.body() ?: emptyList()
+//                } else {
+//                    _error.value = "Error fetching users: ${response.code()}"
+//                }
+//            } catch (e: Exception) {
+//                _error.value = e.message
+//            }
+//        }
+//    }
     private fun fetchUsersExceptMe(userId: String) {
         viewModelScope.launch {
             try {
                 val response = repo.getUsersExceptMe(userId)
                 if (response.isSuccessful) {
-                    _otherUsers.value = response.body() ?: emptyList()
+                    val allUsers = response.body() ?: emptyList()
+
+                    // FILTRIRANJE: Izbacujemo one sa null imenom ili prezimenom
+                    val validUsers = allUsers.filter {
+                        !it.firstName.isNullOrBlank() && !it.lastName.isNullOrBlank()
+                    }
+
+                    _otherUsers.value = validUsers
                 } else {
                     _error.value = "Error fetching users: ${response.code()}"
                 }

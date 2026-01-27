@@ -54,7 +54,7 @@
             android:textStyle="bold"
             android:textAllCaps="false"
             app:cornerRadius="12dp"
-            app:icon="@drawable/ic_event"
+            app:icon="@drawable/ic_calendar"
             app:iconGravity="textStart"
             app:iconPadding="8dp"
             android:textColor="@color/purple_figma"

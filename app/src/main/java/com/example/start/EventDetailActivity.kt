@@ -2,9 +2,11 @@ package com.example.start
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.TextView
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
@@ -43,6 +45,7 @@ class EventDetailActivity : AppCompatActivity() {
             override fun onResponse(call: Call<EventDto>, response: Response<EventDto>) {
                 if (response.isSuccessful) {
                     response.body()?.let {
+                        Log.d("eventss", response.body().toString())
                         populateUI(it)
                         setupActionButton(id)
                     }
@@ -154,6 +157,8 @@ class EventDetailActivity : AppCompatActivity() {
             .error(R.drawable.event_placeholder)
             .centerCrop()
             .into(imageIv)
+
+        setupAttendeesUI(event)
     }
     private fun formatDateTime(rawDate: String?): String {
         if (rawDate.isNullOrBlank()) return "Nema datuma"
@@ -247,6 +252,38 @@ class EventDetailActivity : AppCompatActivity() {
                     Toast.makeText(this@EventDetailActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
                 }
             })
+        }
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun setupAttendeesUI(event: EventDto) {
+        val attendeeCountTv = findViewById<TextView>(R.id.tvAttendeeCount)
+        val attendeesListLl = findViewById<LinearLayout>(R.id.llAttendeesList)
+        val card = findViewById<View>(R.id.attendeesCard)
+
+        attendeesListLl.removeAllViews()
+
+        // Postavi broj učesnika
+        attendeeCountTv.text = "Učesnici (${event.attendeeCount})"
+
+        if (event.attendees.isNullOrEmpty()) {
+            // Ako nema nikoga, možemo sakriti listu ili ostaviti samo naslov
+            val tvEmpty = TextView(this)
+            tvEmpty.text = "Još uvek nema prijavljenih."
+            tvEmpty.setTextColor(android.graphics.Color.GRAY)
+            attendeesListLl.addView(tvEmpty)
+            return
+        }
+
+        // Prolazimo kroz listu i dodajemo Textview za svakog korisnika
+        event.attendees.forEach { attendee ->
+            val tvUser = TextView(this)
+            tvUser.text = "• ${attendee.firstName} ${attendee.lastName}"
+            tvUser.textSize = 16f
+                    tvUser.setPadding(0, 8, 0, 8)
+            tvUser.setTextColor(android.graphics.Color.parseColor("#4B5563"))
+
+            attendeesListLl.addView(tvUser)
         }
     }
 }

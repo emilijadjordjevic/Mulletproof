@@ -53,14 +53,6 @@ class UserAdapter(
 
 
         holder.button.setOnClickListener {
-            // TODO: Open profile
-//            val context = it.context
-//            val intent = Intent(context, HomeProfileActivity::class.java)
-//
-//            // ✅ pass whole object
-//            intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
-//
-//            context.startActivity(intent)
             onUserClick(user)
         }
     }

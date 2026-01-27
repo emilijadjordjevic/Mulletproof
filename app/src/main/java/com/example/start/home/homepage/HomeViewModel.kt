@@ -48,14 +48,35 @@ class HomeViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+//    private fun fetchFilteredUsers(user: UserProfileDto1) {
+//        viewModelScope.launch {
+//            try {
+//
+//                val response = repo.getFilteredUsers(user.id!!, user.city, user.universityId)
+//                Log.d("greska", response.body().toString())
+//                if (response.isSuccessful) {
+//                    _filteredUsers.value = response.body() ?: emptyList()
+//                } else {
+//                    _error.value = "Error fetching users: ${response.code()}"
+//                }
+//            } catch (e: Exception) {
+//                _error.value = e.message
+//            }
+//        }
+//    }
     private fun fetchFilteredUsers(user: UserProfileDto1) {
         viewModelScope.launch {
             try {
-
                 val response = repo.getFilteredUsers(user.id!!, user.city, user.universityId)
-                Log.d("greska", response.body().toString())
                 if (response.isSuccessful) {
-                    _filteredUsers.value = response.body() ?: emptyList()
+                    val allUsers = response.body() ?: emptyList()
+
+                    // FILTRIRANJE: Zadržavamo samo usere koji imaju i ime i prezime
+                    val validUsers = allUsers.filter {
+                        !it.firstName.isNullOrBlank() && !it.lastName.isNullOrBlank()
+                    }
+
+                    _filteredUsers.value = validUsers
                 } else {
                     _error.value = "Error fetching users: ${response.code()}"
                 }
