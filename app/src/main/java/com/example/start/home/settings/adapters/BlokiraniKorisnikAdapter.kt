@@ -48,7 +48,8 @@ class BlokiraniKorisnikAdapter(
             if (imagePath.startsWith("http")) {
                 imagePath
             } else {
-                "http://192.168.1.7:5050/$imagePath"
+                "http://192.168.1.50:5050/$imagePath"
+//                "http://192.168.1.7:5050/$imagePath"
                 //"http://softeng.pmf.kg.ac.rs:10000$imagePath"
             }
         }
