@@ -18,6 +18,7 @@ import com.example.start.shared.data_classes.dtos.OptionsDto
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import androidx.core.graphics.toColorInt
 
 class EventDetailActivity : AppCompatActivity() {
 
@@ -158,6 +159,8 @@ class EventDetailActivity : AppCompatActivity() {
             .centerCrop()
             .into(imageIv)
 
+        setupOrganizerUI(event)
+
         setupAttendeesUI(event)
     }
     private fun formatDateTime(rawDate: String?): String {
@@ -263,11 +266,9 @@ class EventDetailActivity : AppCompatActivity() {
 
         attendeesListLl.removeAllViews()
 
-        // Postavi broj učesnika
         attendeeCountTv.text = "Učesnici (${event.attendeeCount})"
 
         if (event.attendees.isNullOrEmpty()) {
-            // Ako nema nikoga, možemo sakriti listu ili ostaviti samo naslov
             val tvEmpty = TextView(this)
             tvEmpty.text = "Još uvek nema prijavljenih."
             tvEmpty.setTextColor(android.graphics.Color.GRAY)
@@ -275,15 +276,30 @@ class EventDetailActivity : AppCompatActivity() {
             return
         }
 
-        // Prolazimo kroz listu i dodajemo Textview za svakog korisnika
         event.attendees.forEach { attendee ->
             val tvUser = TextView(this)
             tvUser.text = "• ${attendee.firstName} ${attendee.lastName}"
             tvUser.textSize = 16f
-                    tvUser.setPadding(0, 8, 0, 8)
-            tvUser.setTextColor(android.graphics.Color.parseColor("#4B5563"))
+
+            tvUser.setPadding(0, 8, 0, 8)
+            tvUser.setTextColor("#4B5563".toColorInt())
 
             attendeesListLl.addView(tvUser)
+        }
+    }
+
+    private fun setupOrganizerUI(event: EventDto) {
+        val organizerNameTv = findViewById<TextView>(R.id.tvOrganizerName)
+        val organizerEmailTv = findViewById<TextView>(R.id.tvOrganizerEmail)
+        val card = findViewById<View>(R.id.organizerCard)
+
+        val organizer = event.organizer
+        if (organizer != null) {
+            card.visibility = View.VISIBLE
+            organizerNameTv.text = "${organizer.firstName} ${organizer.lastName}"
+            organizerEmailTv.text = organizer.email
+        } else {
+            card.visibility = View.GONE
         }
     }
 }

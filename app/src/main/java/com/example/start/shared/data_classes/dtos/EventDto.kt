@@ -30,5 +30,6 @@ data class EventDto(
     @SerializedName("attendeeCount") val attendeeCount: Int,
     @SerializedName("imageUrl") val imageUrl: String? = null,
     @SerializedName("options") val options: List<OptionsDto>? = null,
-    @SerializedName("attendees") val attendees: List<AtendeeDto>? = null
+    @SerializedName("attendees") val attendees: List<AtendeeDto>? = null,
+    @SerializedName("organizer") val organizer: AtendeeDto? = null
 )
