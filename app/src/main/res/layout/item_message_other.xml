@@ -27,7 +27,8 @@
             android:layout_marginEnd="60dp"
             app:cardCornerRadius="16dp"
             app:cardElevation="2dp"
-            app:cardUseCompatPadding="true">
+            app:cardUseCompatPadding="true"
+            app:cardBackgroundColor="@color/white">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -39,7 +40,7 @@
                     android:id="@+id/tvSender"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#6A1B9A"
+                    android:textColor="@color/purple_figma"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -47,8 +48,9 @@
                     android:id="@+id/tvMessage"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@android:color/black"
-                    android:textSize="15sp" />
+                    android:textColor="@color/black"
+                    android:textSize="15sp"
+                    />
 
                 <TextView
                     android:id="@+id/tvTime"

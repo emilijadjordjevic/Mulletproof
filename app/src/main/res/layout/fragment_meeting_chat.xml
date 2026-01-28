@@ -43,8 +43,7 @@
             android:layout_height="40dp"
             android:background="@android:color/transparent"
             android:contentDescription="Info"
-            android:src="@drawable/ic_person" />
-        <!-- replace ic_person with your icon -->
+            android:src="@drawable/ic_info" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -69,6 +68,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/poruka"
+            android:textColorHint="#666"
+            android:textColor="@color/black"
             android:background="@drawable/bg_input_field"
             android:padding="12dp" />
 
