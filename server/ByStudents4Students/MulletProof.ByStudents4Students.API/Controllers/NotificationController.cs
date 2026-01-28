@@ -5,6 +5,7 @@ using MulletProof.ByStudents4Students.Application.Interfaces.Repositories;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Notifications;
 using MulletProof.ByStudents4Students.Common.Helpers;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {
@@ -22,6 +23,38 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             _service = service;
             _fcmTokenRepo = fcmTokenRepo;
             _user = user;
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _service.DeleteAsync(userId, id, ct);
+            return NoContent();
+        }
+
+        [HttpDelete("batch")]
+        public async Task<IActionResult> DeleteBatch([FromBody] DeleteNotificationsRequest req, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _service.DeleteBatchAsync(userId, req?.Ids ?? new List<Guid>(), ct);
+            return NoContent();
+        }
+
+        [HttpDelete("read")]
+        public async Task<IActionResult> DeleteAllRead(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            var deleted = await _service.DeleteAllReadAsync(userId, ct);
+            return Ok(new { deleted });
+        }
+
+        [HttpDelete("all")]
+        public async Task<IActionResult> DeleteAll(CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            var deleted = await _service.DeleteAllAsync(userId, ct);
+            return Ok(new { deleted });
         }
 
         [HttpGet("my")]

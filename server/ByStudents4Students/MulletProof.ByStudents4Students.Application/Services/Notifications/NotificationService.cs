@@ -59,5 +59,44 @@ namespace MulletProof.ByStudents4Students.Application.Services.Notifications
         {
             return _repo.GetUnreadCountAsync(userId, ct);
         }
+
+        public async Task DeleteAsync(Guid userId, Guid notificationId, CancellationToken ct)
+        {
+            var n = await _repo.GetByIdAsync(notificationId, ct)
+                ?? throw new KeyNotFoundException("Notification not found.");
+
+            if (n.UserId != userId)
+                throw new UnauthorizedAccessException("Not your notification.");
+
+            await _repo.DeleteAsync(n, ct);
+            await _repo.SaveChangesAsync(ct);
+        }
+
+        public async Task DeleteBatchAsync(Guid userId, List<Guid> ids, CancellationToken ct)
+        {
+            ids = ids?
+                .Where(x => x != Guid.Empty)
+                .Distinct()
+                .ToList() ?? new List<Guid>();
+
+            if (ids.Count == 0) return;
+
+            await _repo.DeleteBatchForUserAsync(userId, ids, ct);
+            await _repo.SaveChangesAsync(ct);
+        }
+
+        public async Task<int> DeleteAllReadAsync(Guid userId, CancellationToken ct)
+        {
+            var deleted = await _repo.DeleteAllReadForUserAsync(userId, ct);
+            await _repo.SaveChangesAsync(ct);
+            return deleted;
+        }
+
+        public async Task<int> DeleteAllAsync(Guid userId, CancellationToken ct)
+        {
+            var deleted = await _repo.DeleteAllForUserAsync(userId, ct);
+            await _repo.SaveChangesAsync(ct);
+            return deleted;
+        }
     }
 }

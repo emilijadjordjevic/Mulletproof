@@ -1,0 +1,143 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MulletProof • Download</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: system-ui;
+            color: #f5f0ff;
+            background: radial-gradient(900px 500px at 20% 10%, #6a28ff55, transparent 60%), radial-gradient(800px 450px at 80% 25%, #ff5fd155, transparent 55%), linear-gradient(180deg, #0b0613, #120726);
+            padding: 24px;
+        }
+
+        .card {
+            width: min(760px, 100%);
+            border: 1px solid #ffffff22;
+            background: #140a2aee;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 18px 50px #00000055;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px
+        }
+
+        .muted {
+            color: #c7b9ffcc;
+            margin: 8px 0 0;
+            font-size: 14px;
+            line-height: 1.5
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            align-items: center
+        }
+
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-weight: 800;
+            font-size: 14px;
+            background: linear-gradient(135deg,#b77bff,#7c4dff);
+            color: #120726;
+            text-decoration: none;
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .ghost {
+            background: #ffffff10;
+            color: #f5f0ff;
+            border: 1px solid #ffffff22;
+        }
+
+        code {
+            background: #00000035;
+            border: 1px solid #ffffff1a;
+            padding: 2px 6px;
+            border-radius: 8px
+        }
+
+        .err {
+            margin-top: 14px;
+            color: #ffe7b3;
+            background: #ffb0201a;
+            border: 1px solid #ffb02033;
+            padding: 10px 12px;
+            border-radius: 14px;
+            display: none
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>MulletProof — Latest Android build</h1>
+        <p class="muted" id="info">Loading latest build…</p>
+
+        <div class="row">
+            <a id="download" class="btn" href="/apk">⬇️ Download APK</a>
+            <button id="copy" class="btn ghost" type="button">🔗 Copy page link</button>
+            <a class="btn ghost" href="/upload.html" target="_blank">📤 Upload Portal</a>
+        </div>
+
+        <div class="err" id="err"></div>
+    </div>
+
+    <script>
+  const info = document.getElementById("info");
+  const err = document.getElementById("err");
+  const download = document.getElementById("download");
+
+  async function load() {
+    try {
+      const r = await fetch("/api/uploads/apk/latest");
+      if (!r.ok) throw new Error(await r.text());
+      const d = await r.json();
+
+      const mb = Math.round((d.sizeBytes || 0) / 1024 / 1024);
+      info.innerHTML =
+        `File: <code>${d.fileName}</code> • Size: <code>${mb} MB</code> • Uploaded: <code>${new Date(d.uploadedAt).toLocaleString()}</code>
+         <br>Stable download: <code>/apk</code>`;
+
+      download.href = "/apk";
+      err.style.display = "none";
+    } catch(e) {
+      info.textContent = "No APK available yet.";
+      err.style.display = "block";
+      err.textContent = "Error: " + e.message;
+      download.href = "#";
+    }
+  }
+
+  document.getElementById("copy").addEventListener("click", async () => {
+      const url = location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      const b = document.getElementById("copy");
+      const old = b.textContent;
+      b.textContent = "✅ Copied";
+      setTimeout(()=>b.textContent=old, 1000);
+    } catch {
+      alert("Copy failed. Copy manually: " + url);
+    }
+  });
+
+  load();
+    </script>
+</body>
+</html>

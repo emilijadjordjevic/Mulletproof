@@ -90,9 +90,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.Property(u => u.PresenceStatus)
-                .HasConversion<int>()
-                .IsRequired()
-                .HasDefaultValue((int)UserPresenceStatus.Offline);
+                 .HasConversion<int>()
+                 .IsRequired()
+                 .HasDefaultValue(UserPresenceStatus.Offline);
+
 
             builder.Property(u => u.LastSeenAt)
                 .IsRequired(false);
@@ -162,7 +163,11 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 LocationSource = null,
                 LocationUpdatedAt = null,
                 ProfileImageUrl = null,
-                UniversityId = null
+                UniversityId = null,
+
+                PresenceStatus = UserPresenceStatus.Offline,
+                PresenceUpdatedAt = null,
+                LastSeenAt = null
             };
         }
     }

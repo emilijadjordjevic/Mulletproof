@@ -47,5 +47,32 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notif
 
             _db.Notifications.RemoveRange(notifs);
         }
+
+        public Task DeleteAsync(UserNotification n, CancellationToken ct)
+        {
+            _db.Notifications.Remove(n);
+            return Task.CompletedTask;
+        }
+
+        public async Task DeleteBatchForUserAsync(Guid userId, List<Guid> ids, CancellationToken ct)
+        {
+            await _db.Notifications
+                .Where(x => x.UserId == userId && ids.Contains(x.Id))
+                .ExecuteDeleteAsync(ct);
+        }
+
+        public async Task<int> DeleteAllReadForUserAsync(Guid userId, CancellationToken ct)
+        {
+            return await _db.Notifications
+                .Where(x => x.UserId == userId && x.IsRead)
+                .ExecuteDeleteAsync(ct);
+        }
+
+        public async Task<int> DeleteAllForUserAsync(Guid userId, CancellationToken ct)
+        {
+            return await _db.Notifications
+                .Where(x => x.UserId == userId)
+                .ExecuteDeleteAsync(ct);
+        }
     }
 }

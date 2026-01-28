@@ -1,128 +1,54 @@
-﻿<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>App Upload Portal</title>
-    <style>
-        body {
-            font-family: system-ui, sans-serif;
-            padding: 40px;
-            max-width: 720px;
-            margin: 0 auto;
-        }
-
-        .card {
-            border: 1px solid #e5e5e5;
-            border-radius: 14px;
-            padding: 18px;
-        }
-
-        .row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        button {
-            padding: 10px 14px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            cursor: pointer;
-        }
-
-            button:disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-            }
-
-        .muted {
-            color: #666;
-        }
-
-        .ok {
-            color: #0a7a2f;
-        }
-
-        .err {
-            color: #b00020;
-        }
-
-        code {
-            background: #f6f6f6;
-            padding: 2px 6px;
-            border-radius: 6px;
-        }
-
-        a {
-            word-break: break-all;
-        }
-    </style>
-</head>
-<body>
-    <h1>Upload your build</h1>
-    <p class="muted">Upload an <b>APK</b> (or ZIP/PDF). After upload, you’ll get a shareable download link.</p>
-
-    <div class="card">
-        <div class="row">
-            <input id="file" type="file" accept=".apk,.zip,.pdf" />
-            <button id="uploadBtn">Upload</button>
-        </div>
-
-        <p id="status" class="muted"></p>
-        <div id="result"></div>
-    </div>
-
-    <script>
+﻿<script>
     const fileInput = document.getElementById("file");
     const uploadBtn = document.getElementById("uploadBtn");
     const statusEl = document.getElementById("status");
     const resultEl = document.getElementById("result");
 
     uploadBtn.addEventListener("click", async () => {
-      resultEl.innerHTML = "";
-      const file = fileInput.files[0];
+        resultEl.innerHTML = "";
+        const file = fileInput.files[0];
 
-      if (!file) {
-        statusEl.className = "err";
-        statusEl.textContent = "Pick a file first.";
-        return;
-      }
-
-      uploadBtn.disabled = true;
-      statusEl.className = "muted";
-      statusEl.textContent = "Uploading...";
-
-      try {
-        const form = new FormData();
-        form.append("file", file);
-
-        const res = await fetch("/api/uploads/apk", {
-          method: "POST",
-          body: form
-        });
-
-        if (!res.ok) {
-          const text = await res.text();
-          throw new Error(text || "Upload failed");
+        if (!file) {
+            statusEl.className = "err";
+            statusEl.textContent = "Pick a file first.";
+            return;
         }
 
-        const data = await res.json();
-        statusEl.className = "ok";
-        statusEl.textContent = "Uploaded successfully ✅";
+        uploadBtn.disabled = true;
+        statusEl.className = "muted";
+        statusEl.textContent = "Uploading...";
 
-        resultEl.innerHTML = `
-          <p><b>File:</b> <code>${data.fileName}</code></p>
-          <p><b>Download link:</b> <a href="${data.url}" target="_blank">${data.url}</a></p>
-        `;
-      } catch (e) {
-        statusEl.className = "err";
-        statusEl.textContent = "Error: " + e.message;
-      } finally {
-        uploadBtn.disabled = false;
-      }
+        try {
+            const form = new FormData();
+            form.append("file", file);
+
+            const res = await fetch("/api/uploads/apk", { method: "POST", body: form });
+
+            if (!res.ok) {
+                const text = await res.text();
+                throw new Error(text || "Upload failed");
+            }
+
+            const data = await res.json();
+            statusEl.className = "ok";
+            statusEl.textContent = "Uploaded successfully ✅";
+
+            const stable = data.latestUrl ? `
+      <hr style="border:none;border-top:1px solid #eee;margin:14px 0;">
+      <p><b>✅ Stable download:</b> <a href="${data.latestUrl}" target="_blank">${data.latestUrl}</a></p>
+      <p><b>✨ Pretty page:</b> <a href="${data.latestPage}" target="_blank">${data.latestPage}</a></p>
+    ` : "";
+
+            resultEl.innerHTML = `
+      <p><b>File:</b> <code>${data.fileName}</code></p>
+      <p><b>Direct file link:</b> <a href="${data.url}" target="_blank">${data.url}</a></p>
+      ${stable}
+    `;
+        } catch (e) {
+            statusEl.className = "err";
+            statusEl.textContent = "Error: " + e.message;
+        } finally {
+            uploadBtn.disabled = false;
+        }
     });
-    </script>
-</body>
-</html>
+</script>
