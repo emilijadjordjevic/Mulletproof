@@ -155,16 +155,15 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 CreateUser("cf7475d9-6dd2-4903-837a-5238233b933d", "marko.petrovic@pmf.kg.ac.rs", "Marko", "Petrović", "markop", "Kragujevac",
                     Gender.Male, ukgId, fPmfgKgId, infProgId, oas1),
 
-                CreateUser("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d", "ana.ilic@pmf.kg.ac.rs", "Ana", "Ilić", "anai", "Kragujevac",
-                    Gender.Female, ukgId, fPmfgKgId, infProgId, oas2),
+                CreateUser("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d", "54-2022@pmf.kg.ac.rs", "Jovan", "Zarkovic", "zare", "Kragujevac",
+                    Gender.Male, ukgId, fPmfgKgId, infProgId, oas4),
            
                 CreateUser("ae7eb9dc-a173-4389-8370-0c90c9c06053", "70-2022@pmf.kg.ac.rs", "Tomislav", "Manojlovic", "toma", "Kragujevac",
                     Gender.Male, ukgId, fPmfgKgId, infProgId, oas4),
             
                 CreateUser("1ec8965d-fbc3-4fc0-9a5b-51534861efd9", "31-2022@pmf.kg.ac.rs", "Ana", "Vukajlovic", "ana", "Kragujevac",
                     Gender.Female, ukgId, fPmfgKgId, infProgId, oas4),
-
-                // Emilija (Female) 
+ 
                 CreateUser("34e2492b-1008-4192-acd3-dcd371a6e295", "49-2022@pmf.kg.ac.rs", "Emilija", "Djordjevic", "emily", "Kragujevac",
                     Gender.Female, ukgId, fPmfgKgId, infProgId, oas4),
 
