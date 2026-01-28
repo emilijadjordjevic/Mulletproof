@@ -97,15 +97,17 @@
                     app:layout_constraintTop_toBottomOf="@id/userName">
 
                     <View
+                        android:id="@+id/viewStatusDot"
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:background="@drawable/circle_purple" />
 
                     <TextView
+                        android:id="@+id/tvStatusText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:text="Aktivan"
+                        android:text="Učitavanje..."
                         android:textColor="#00A63E" />
                 </LinearLayout>
 

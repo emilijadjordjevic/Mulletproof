@@ -108,7 +108,6 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 
         val secondaryItems = listOf(
-            SettingItem(getString(R.string.tamna_tema), R.drawable.dark_theme, isSwitch = true, id = 10),
             SettingItem(getString(R.string.notifikacije), R.drawable.notifications, isSwitch = true, id = 11),
             SettingItem(getString(R.string.o_nama), R.drawable.about_us, isSwitch = false, id = 12)
         )

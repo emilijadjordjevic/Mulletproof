@@ -199,6 +199,7 @@ class MapeActivity : AppCompatActivity() {
                     updateMapWithUsers(users)
                     updateUserCard(users[0])
                 } else {
+                    tvUserCount.text = "0 korisnika u blizini"
                     bottomContainer.visibility = android.view.View.GONE
                 }
             }
@@ -285,7 +286,8 @@ class MapeActivity : AppCompatActivity() {
         val tvCity = findViewById<TextView>(R.id.tvCity)
 
         tvName.text = "${user.firstName} ${user.lastName}"
-        tvFaculty.text = "Fakultet inženjerskih nauka"
+        tvFaculty.text = "${user.FacultyName}"
+        tvCity.text = "${user.City}"
 
         val distKm = user.distanceMeters / 1000.0
         tvDistance.text = String.format("%.1f km", distKm)

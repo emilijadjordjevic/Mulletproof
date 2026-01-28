@@ -2,6 +2,7 @@ package com.example.start.home.homepage
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -20,6 +21,7 @@ import com.example.start.shared.data_classes.enums.Gender
 import com.google.android.material.button.MaterialButton
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.example.start.StatusResponse
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.storage.SessionManager
@@ -27,6 +29,9 @@ import com.google.android.material.chip.Chip
 import com.google.gson.Gson
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class HomeProfileActivity : AppCompatActivity() {
     private var user: UserProfileDto1? = null
@@ -91,6 +96,7 @@ class HomeProfileActivity : AppCompatActivity() {
         bindInfoBoxes(finalUser)
         loadUserInterests(finalUser.id!!)
         loadUserStatistics(finalUser.id)
+        loadUserStatus(finalUser.id)
 
         Log.d("Korisnik", user.toString())
 
@@ -398,6 +404,46 @@ class HomeProfileActivity : AppCompatActivity() {
 
         tvMeetingsCount.text = meetingsCount.toString()
         tvReviewsCount.text = reviewsCount.toString()
+    }
+
+    private fun loadUserStatus(userId: String) {
+        val statusDot = findViewById<View>(R.id.viewStatusDot)
+        val statusText = findViewById<TextView>(R.id.tvStatusText)
+
+        RetrofitInstance.api.getUserStatus(userId).enqueue(object : Callback<StatusResponse> {
+            override fun onResponse(call: Call<StatusResponse>, response: Response<StatusResponse>) {
+                if (response.isSuccessful) {
+                    val status = response.body()?.status
+
+                    when (status) {
+                        "AvailableForStudying" -> {
+                            statusText.text = getString(R.string.dostupan_ucenje)
+                            statusText.setTextColor(ContextCompat.getColor(this@HomeProfileActivity, android.R.color.holo_green_dark))
+                            statusDot.setBackgroundResource(R.drawable.circle_green)
+                        }
+                        "AvailableForCoffee" -> {
+                            statusText.text = getString(R.string.status_kafa)
+                            statusText.setTextColor(ContextCompat.getColor(this@HomeProfileActivity, R.color.purple_figma))
+                            statusDot.setBackgroundResource(R.drawable.circle_purple)
+                        }
+                        "Busy" -> {
+                            statusText.text = getString(R.string.status_zauzet)
+                            statusText.setTextColor(ContextCompat.getColor(this@HomeProfileActivity, android.R.color.holo_red_dark))
+                            statusDot.setBackgroundResource(R.drawable.circle_red)
+                        }
+                        else -> {
+                            statusText.text = "Nepoznato"
+                            statusDot.setBackgroundResource(R.drawable.circle_purple) // default boja
+                        }
+                    }
+                }
+            }
+
+            override fun onFailure(call: Call<StatusResponse>, t: Throwable) {
+                Log.e("STATUS_ERROR", "Greška: ${t.message}")
+                statusText.text = "Status nedostupan"
+            }
+        })
     }
 }
 

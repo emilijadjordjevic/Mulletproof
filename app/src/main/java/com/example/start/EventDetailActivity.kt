@@ -28,8 +28,8 @@ class EventDetailActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_info_dogadjaji)
 
-        val header = findViewById<View>(R.id.headerBlock)
-        header.findViewById<View>(R.id.btnBack).setOnClickListener {
+        val btnBack = findViewById<TextView>(R.id.btnBack)
+        btnBack.setOnClickListener {
             finish()
         }
 

@@ -11,21 +11,36 @@
         android:layout_height="wrap_content"
         android:paddingBottom="32dp">
 
-        <include
-            android:id="@+id/headerBlock"
-            layout="@layout/header_info_o_dogadjaju"
-            android:layout_width="0dp"
+
+        <View
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="57dp"
+            android:background="@android:color/white"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/btnBack"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="20dp"
+            android:drawablePadding="16dp"
+            android:text="@string/info_o_dogadjaju"
+            android:textStyle="bold"
+            android:textColor="#540863"
+            android:textSize="16sp"
+            app:drawableStartCompat="@drawable/baseline_arrow_back_24"
+            app:drawableTint="#540863"
+            app:layout_constraintBottom_toBottomOf="@id/topBar"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
+            app:layout_constraintTop_toTopOf="@id/topBar" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="25dp"
-            app:layout_constraintTop_toBottomOf="@id/headerBlock">
+            app:layout_constraintTop_toBottomOf="@id/topBar">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"

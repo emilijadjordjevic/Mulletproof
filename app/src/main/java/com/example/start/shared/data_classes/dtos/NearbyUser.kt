@@ -5,6 +5,8 @@ data class NearbyUser(
     val firstName: String,
     val lastName: String,
     val profileImageUrl: String?,
+    val City: String?,
+    val FacultyName: String?,
     val lat: Double,
     val lon: Double,
     val distanceMeters: Double
