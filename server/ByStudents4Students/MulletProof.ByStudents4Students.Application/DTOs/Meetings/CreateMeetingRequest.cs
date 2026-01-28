@@ -10,6 +10,7 @@
         List<Guid>? InvitedUserIds,
         int? MaxParticipants,
         bool IsOnline,
-        string? OnlineMeetingUrl
+        string? OnlineMeetingUrl,
+        int DurationMinutes = 60
     );
 }

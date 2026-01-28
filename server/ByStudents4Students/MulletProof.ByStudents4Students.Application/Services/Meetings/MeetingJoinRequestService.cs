@@ -30,7 +30,6 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IChatMemberRepository _chatMembers;
         private readonly ILogger<MeetingJoinRequestService> _log;
 
-
         public MeetingJoinRequestService(
             IUserContext user,
             IMeetingRepository meetings,

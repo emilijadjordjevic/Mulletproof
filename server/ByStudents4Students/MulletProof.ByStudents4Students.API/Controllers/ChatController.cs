@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MulletProof.ByStudents4Students.Application.DTOs.Chats;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Requests;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats;
@@ -77,6 +78,19 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var userId = User.GetUserId();
             return Ok(await _chatService.GetMembersAsync(chatId, userId, ct));
         }
+
+        [HttpPut("{chatId:guid}/messages/{messageId:guid}")]
+        public async Task<ActionResult<ChatMessageDto>> EditMessage(
+            Guid chatId,
+            Guid messageId,
+            [FromBody] EditMessageRequest body,
+            CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            var dto = await _chatService.EditMessageAsync(chatId, messageId, userId, body.Content, ct);
+            return Ok(dto);
+        }
+
 
         [HttpDelete("{chatId:guid}/messages/{messageId:guid}")]
         public async Task<IActionResult> DeleteMessage(Guid chatId, Guid messageId, CancellationToken ct)

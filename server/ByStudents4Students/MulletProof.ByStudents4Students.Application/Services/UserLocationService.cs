@@ -54,6 +54,8 @@ namespace MulletProof.ByStudents4Students.Application.Services
                 x.user.FirstName,
                 x.user.LastName,
                 x.user.ProfileImageUrl,
+                x.user.City,
+                x.user.Faculty?.Name,
                 x.user.Latitude!.Value,
                 x.user.Longitude!.Value,
                 x.distanceMeters

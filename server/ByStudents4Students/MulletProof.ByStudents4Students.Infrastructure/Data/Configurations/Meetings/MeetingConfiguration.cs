@@ -23,7 +23,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
             b.HasOne(m => m.Organizer)
                  .WithMany()
                  .HasForeignKey(m => m.OrganizerId)
-                 .OnDelete(DeleteBehavior.Restrict);
+                 .OnDelete(DeleteBehavior.Cascade);
 
 
             b.HasOne(x => x.ActivityOption)
