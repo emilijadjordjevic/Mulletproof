@@ -8,4 +8,4 @@
 *.crt
 *.cer
 *.pfx
-/server/cv-service/venv/
+/server/cv-service/__pycache__/
