@@ -129,6 +129,11 @@ object NotifMapper {
             chatId = dto.chatId,
             meetingJoinRequestId = dto.meetingJoinRequestId
         )
+
+        android.util.Log.d(
+            "NOTIF_MAP",
+            "dtoType=${dto.type} -> action=$action unread=${!dto.isRead} joinReqId=${dto.meetingJoinRequestId} inviteId=${dto.meetingInviteId}"
+        )
     }
 }
 

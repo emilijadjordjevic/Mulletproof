@@ -24,6 +24,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import androidx.lifecycle.lifecycleScope
 import com.example.start.ForgotPasswordActivity
+import com.example.start.shared.data_classes.dtos.SetPresenceRequest
 import kotlinx.coroutines.launch
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.tasks.await

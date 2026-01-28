@@ -54,6 +54,7 @@ class NotifikacijeAdapter(
         holder.unreadDot.visibility = if (notif.isUnread) View.VISIBLE else View.GONE
 
         fun hideButtons() {
+            Log.d("NOTIF_BTN", "HIDE id=${notif.id}")
             holder.layoutDugmad.visibility = View.GONE
             holder.btnAccept.setOnClickListener(null)
             holder.btnDecline.setOnClickListener(null)
@@ -65,6 +66,7 @@ class NotifikacijeAdapter(
             onAcceptClick: () -> Unit,
             onDeclineClick: () -> Unit
         ) {
+            Log.d("NOTIF_BTN", "SHOW id=${notif.id} action=${notif.action}")
             holder.layoutDugmad.visibility = View.VISIBLE
             holder.btnAccept.text = acceptText
             holder.btnDecline.text = declineText
@@ -75,33 +77,30 @@ class NotifikacijeAdapter(
             "NOTIF_UI",
             "id=${notif.id} rawType=${notif.rawType} action=${notif.action} unread=${notif.isUnread} joinReqId=${notif.meetingJoinRequestId} inviteId=${notif.meetingInviteId}"
         )
-        if (!notif.isUnread) {
-            hideButtons()
-        } else {
-            when (notif.action) {
-                NotifAction.INVITE_ACCEPT_DECLINE -> {
-                    if (notif.meetingInviteId == null) hideButtons()
-                    else showButtons(
-                        acceptText = "Prihvati",
-                        declineText = "Odbij",
-                        onAcceptClick = { onInviteAccept(notif) },
-                        onDeclineClick = { onInviteDecline(notif) }
-                    )
-                }
-
-                NotifAction.JOINREQ_APPROVE_DECLINE -> {
-                    if (notif.meetingJoinRequestId == null) hideButtons()
-                    else showButtons(
-                        acceptText = "Odobri",
-                        declineText = "Odbij",
-                        onAcceptClick = { onJoinReqApprove(notif) },
-                        onDeclineClick = { onJoinReqDecline(notif) }
-                    )
-                }
-
-                NotifAction.NONE -> hideButtons()
+        when (notif.action) {
+            NotifAction.INVITE_ACCEPT_DECLINE -> {
+                if (notif.meetingInviteId == null) hideButtons()
+                else showButtons(
+                    acceptText = "Prihvati",
+                    declineText = "Odbij",
+                    onAcceptClick = { onInviteAccept(notif) },
+                    onDeclineClick = { onInviteDecline(notif) }
+                )
             }
+
+            NotifAction.JOINREQ_APPROVE_DECLINE -> {
+                if (notif.meetingJoinRequestId == null) hideButtons()
+                else showButtons(
+                    acceptText = "Odobri",
+                    declineText = "Odbij",
+                    onAcceptClick = { onJoinReqApprove(notif) },
+                    onDeclineClick = { onJoinReqDecline(notif) }
+                )
+            }
+
+            NotifAction.NONE -> hideButtons()
         }
+
         holder.itemView.setOnClickListener { onOpen(notif) }
     }
 
@@ -117,6 +116,13 @@ class NotifikacijeAdapter(
         if (items.any { it.id == item.id }) return
         items.add(0, item)
         notifyItemInserted(0)
+    }
+
+    fun removeById(id: String) {
+        val idx = items.indexOfFirst { it.id == id }
+        if (idx == -1) return
+        items.removeAt(idx)
+        notifyItemRemoved(idx)
     }
 
     fun markRead(id: String) {

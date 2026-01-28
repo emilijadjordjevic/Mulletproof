@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -20,8 +21,10 @@ import com.example.start.profile.PreferencesViewActivity
 import com.example.start.profile.UserProfileActivity
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.data_classes.dtos.SetPresenceRequest
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -157,8 +160,14 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
     }
 
     private fun performLogout() {
-        AppRealtime.stop()
         val sessionManager = SessionManager(requireContext())
+//        viewLifecycleOwner.lifecycleScope.launch {
+//            runCatching {
+//                RetrofitInstance.api.setMyPresence(SetPresenceRequest(false))
+//            }
+//        }
+        try { AppRealtime.getHub()?.setPresence(false) } catch (_: Exception) { }
+        AppRealtime.stop()
         sessionManager.logout()
         val intent = Intent(requireContext(), com.example.start.auth.login.LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

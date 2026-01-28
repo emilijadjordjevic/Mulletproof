@@ -35,6 +35,7 @@ import com.example.start.shared.data_classes.dtos.MeetingsCountResponse
 import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.data_classes.dtos.ReviewsResponse
 import com.example.start.shared.data_classes.dtos.SendMessageBody
+import com.example.start.shared.data_classes.dtos.SetPresenceRequest
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.User
@@ -382,6 +383,8 @@ interface ApiInterface {
         @Path("targetUserId") targetUserId: String
     ): Response<Unit>
 
+    @PUT("api/users/me/presence")
+    suspend fun setMyPresence(@Body req: SetPresenceRequest): Response<Unit>
 
     @GET("api/relationships/{userId}/blocked")
     suspend fun getBlockedUsers(

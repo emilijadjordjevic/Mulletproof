@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.example.start.shared.data_classes.dtos.ChatMessageDeletedDto
+import com.example.start.shared.data_classes.dtos.PresenceChangedDto
 
 object AppRealtime {
 
@@ -33,6 +34,9 @@ object AppRealtime {
 
     private val _deletedMessages = MutableSharedFlow<ChatMessageDeletedDto>(extraBufferCapacity = 64)
     val deletedMessages = _deletedMessages.asSharedFlow()
+
+    private val _presence = MutableSharedFlow<PresenceChangedDto>(extraBufferCapacity = 64)
+    val presence = _presence.asSharedFlow()
 
     private fun norm(s: String?) = s?.trim()?.lowercase().orEmpty()
 
@@ -98,6 +102,9 @@ object AppRealtime {
                         } else {
                             Log.d(TAG, "Ignored delete for other chat: ${ev.chatId}")
                         }
+                    },
+                    onPresence = { dto ->
+                        _presence.tryEmit(dto)
                     }
                 )
 

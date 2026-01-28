@@ -31,7 +31,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
     private lateinit var recycler: RecyclerView
     private lateinit var etMessage: EditText
-    private lateinit var btnSend: ImageButton
+    private lateinit var btnSend: com.google.android.material.floatingactionbutton.FloatingActionButton
     private lateinit var adapter: ChatAdapter
     private lateinit var session: SessionManager
 
@@ -39,6 +39,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     private lateinit var btnChatInfo: View
 
     private var cachedMembers: List<ChatMemberInfoDto> = emptyList()
+    private var membersAdapter: ChatMembersAdapter? = null
     private var chatId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,7 +72,12 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         tvChatSubtitle = view.findViewById(R.id.tvChatSubtitle)
         btnChatInfo = view.findViewById(R.id.btnChatInfo)
 
-        btnChatInfo.setOnClickListener { openMembersSheet() }
+        btnChatInfo.setOnClickListener {
+            val id = chatId ?: return@setOnClickListener
+            val meId = session.getUserId().orEmpty()
+            loadChatInfo(id, meId)
+            openMembersSheet()
+        }
 
         adapter = ChatAdapter(
             myUserId = me,
@@ -106,6 +112,26 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                         if (ev.chatId == id) adapter.removeMessage(ev.messageId)
                     }
                 }
+
+                launch {
+                    AppRealtime.presence.collect { ev ->
+                        if (!ev.chatId.equals(id, ignoreCase = true)) return@collect
+
+                        val updated = cachedMembers.map { m ->
+                            if (m.userId.equals(ev.userId, true)) {
+                                m.copy(
+                                    presenceStatus = if (ev.isOnline) 1 else 0,
+                                    presenceUpdatedAt = ev.presenceUpdatedAt ?: m.presenceUpdatedAt,
+                                    lastSeenAt = ev.lastSeenAt ?: m.lastSeenAt
+                                )
+                            } else m
+                        }
+
+                        cachedMembers = updated
+                        tvChatSubtitle.text = buildPresenceSubtitle(updated)
+                        membersAdapter?.submitList(updated)
+                    }
+                }
             }
         }
     }
@@ -136,7 +162,10 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
         val rv = v.findViewById<RecyclerView>(R.id.rvMembers)
         rv.layoutManager = LinearLayoutManager(requireContext())
-        rv.adapter = ChatMembersAdapter(cachedMembers) { member -> openMap(member) }
+
+        membersAdapter = ChatMembersAdapter { member: ChatMemberInfoDto -> openMap(member) }
+        rv.adapter = membersAdapter
+        membersAdapter?.submitList(cachedMembers)
 
         dialog.setContentView(v)
         dialog.show()
@@ -162,17 +191,22 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     private fun loadChatInfo(chatId: String, meId: String) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val resp = RetrofitInstance.api.getChatMembers(chatId) // Response<List<ChatMemberInfoDto>>
+                val resp = RetrofitInstance.api.getChatMembers(chatId)
                 if (!resp.isSuccessful) return@launch
 
                 val list = resp.body().orEmpty()
                 cachedMembers = list
-
-                tvChatSubtitle.text = buildSubtitle(list, meId)
-
+                tvChatSubtitle.text = buildPresenceSubtitle(list)
+                membersAdapter?.submitList(cachedMembers)
             } catch (_: Exception) {
             }
         }
+    }
+
+    private fun buildPresenceSubtitle(list: List<ChatMemberInfoDto>): String {
+        val onlineCount = list.count { it.presenceStatus == 1 }
+        val total = list.size
+        return "$onlineCount online • $total učesnika"
     }
 
     private fun buildSubtitle(list: List<ChatMemberInfoDto>, meId: String): String {

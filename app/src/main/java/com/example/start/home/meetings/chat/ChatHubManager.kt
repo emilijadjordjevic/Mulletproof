@@ -1,12 +1,17 @@
 package com.example.start.home.meetings.chat
 
+import android.util.Log
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDeletedDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
+import com.example.start.shared.data_classes.dtos.PresenceChangedDto
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.microsoft.signalr.HubConnection
 import com.microsoft.signalr.HubConnectionBuilder
+import com.microsoft.signalr.HubConnectionState
 import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.schedulers.Schedulers
+import java.util.concurrent.ConcurrentLinkedQueue
 
 class ChatHubManager(
     private val hubUrl: String,
@@ -14,44 +19,60 @@ class ChatHubManager(
 ) {
     private var conn: HubConnection? = null
 
+    private val pending = ConcurrentLinkedQueue<() -> Unit>()
+
+    private fun isConnected(): Boolean =
+        conn?.connectionState == HubConnectionState.CONNECTED
+
+    private fun runOrQueue(action: () -> Unit) {
+        if (isConnected()) action() else pending.add(action)
+    }
+
+    private fun flushPending() {
+        while (true) {
+            val a = pending.poll() ?: break
+            try { a() } catch (_: Throwable) {}
+        }
+    }
+
     fun connect(
         onMessage: (ChatMessageDto) -> Unit,
         onInvite: (ChatInviteDto) -> Unit,
         onNotification: (NotificationDto) -> Unit,
-        onDeleted: (ChatMessageDeletedDto) -> Unit
-    )
-    {
+        onDeleted: (ChatMessageDeletedDto) -> Unit,
+        onPresence: (PresenceChangedDto) -> Unit
+    ) {
+        if (conn != null) return
+
         conn = HubConnectionBuilder.create(hubUrl)
             .withAccessTokenProvider(Single.defer { Single.just(tokenProvider()) })
             .build()
 
-        // Listen for chat messages
-        conn?.on("ChatMessageReceived", { msg: ChatMessageDto ->
-            onMessage(msg)
-        }, ChatMessageDto::class.java)
+        conn?.on("ChatMessageReceived", { msg: ChatMessageDto -> onMessage(msg) }, ChatMessageDto::class.java)
+        conn?.on("ChatInviteReceived", { invite: ChatInviteDto -> onInvite(invite) }, ChatInviteDto::class.java)
+        conn?.on("NotificationReceived", { notif: NotificationDto -> onNotification(notif) }, NotificationDto::class.java)
+        conn?.on("ChatMessageDeleted", { ev: ChatMessageDeletedDto -> onDeleted(ev) }, ChatMessageDeletedDto::class.java)
+        conn?.on("PresenceChanged", { dto: PresenceChangedDto -> onPresence(dto) }, PresenceChangedDto::class.java)
 
-        // Listen for chat invites
-        conn?.on("ChatInviteReceived", { invite: ChatInviteDto ->
-            onInvite(invite)
-        }, ChatInviteDto::class.java)
-
-        // Listen for notifications
-        conn?.on("NotificationReceived", { notif: NotificationDto ->
-            onNotification(notif)
-        }, NotificationDto::class.java)
-
-        conn?.on("ChatMessageDeleted", { ev: ChatMessageDeletedDto ->
-            onDeleted(ev)
-        }, ChatMessageDeletedDto::class.java)
         conn?.start()
+            ?.subscribeOn(Schedulers.io())
+            ?.subscribe(
+                {
+                    Log.d("ChatHubManager", "SignalR CONNECTED")
+                    flushPending()
+                },
+                { e ->
+                    Log.e("ChatHubManager", "SignalR START failed", e)
+                }
+            )
     }
 
     fun joinChat(chatId: String) {
-        conn?.send("JoinChat", chatId)
+        runOrQueue { conn?.send("JoinChat", chatId) }
     }
 
     fun leaveChat(chatId: String) {
-        conn?.send("LeaveChat", chatId)
+        runOrQueue { conn?.send("LeaveChat", chatId) }
     }
 
     fun sendMessage(
@@ -60,13 +81,37 @@ class ChatHubManager(
         onSuccess: (ChatMessageDto) -> Unit,
         onError: (Throwable) -> Unit
     ) {
-        conn?.invoke(ChatMessageDto::class.java, "SendMessage", chatId, content)
-            ?.subscribe(onSuccess, onError)
-            ?: onError(IllegalStateException("Hub not connected"))
+        runOrQueue {
+            conn?.invoke(ChatMessageDto::class.java, "SendMessage", chatId, content)
+                ?.subscribeOn(Schedulers.io())
+                ?.subscribe(onSuccess, onError)
+                ?: onError(IllegalStateException("Hub not connected"))
+        }
+    }
+
+    fun setPresence(
+        isOnline: Boolean,
+        onDone: (() -> Unit)? = null,
+        onError: ((Throwable) -> Unit)? = null
+    ) {
+        runOrQueue {
+            try {
+                conn?.send("SetPresence", isOnline)
+                onDone?.invoke()
+            } catch (t: Throwable) {
+                onError?.invoke(t)
+            }
+        }
     }
 
     fun disconnect() {
         conn?.stop()
+            ?.subscribeOn(Schedulers.io())
+            ?.subscribe(
+                { Log.d("ChatHubManager", "SignalR STOPPED") },
+                { e -> Log.w("ChatHubManager", "SignalR STOP failed", e) }
+            )
         conn = null
+        pending.clear()
     }
 }

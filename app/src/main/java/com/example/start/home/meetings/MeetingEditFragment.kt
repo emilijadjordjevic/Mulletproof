@@ -45,7 +45,7 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
         val etOnlineUrl = view.findViewById<EditText>(R.id.etOnlineUrl)
         val etMaxParticipants = view.findViewById<EditText>(R.id.etMaxParticipants)
         val btnSave = view.findViewById<Button>(R.id.btnSave)
-        val btnPending = view.findViewById<Button>(R.id.btnPendingRequests)
+//        val btnPending = view.findViewById<Button>(R.id.btnPendingRequests)
 
         // Toggle URL field visibility
         cbOnline.setOnCheckedChangeListener { _, isChecked ->
@@ -111,17 +111,17 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
             saveChangesToBackend(id, req)
         }
 
-        btnPending.setOnClickListener {
-            val id = meetingId ?: run {
-                Toast.makeText(requireContext(), "MEETING_ID missing", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            val intent = Intent(requireContext(), PendingJoinRequestsActivity::class.java).apply {
-                putExtra("MEETING_ID", id)
-            }
-            startActivity(intent)
-        }
+//        btnPending.setOnClickListener {
+//            val id = meetingId ?: run {
+//                Toast.makeText(requireContext(), "MEETING_ID missing", Toast.LENGTH_SHORT).show()
+//                return@setOnClickListener
+//            }
+//
+//            val intent = Intent(requireContext(), PendingJoinRequestsActivity::class.java).apply {
+//                putExtra("MEETING_ID", id)
+//            }
+//            startActivity(intent)
+//        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
