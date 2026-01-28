@@ -185,7 +185,10 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                     LocationAccuracyMeters = table.Column<double>(type: "double precision", nullable: true),
                     LocationSource = table.Column<int>(type: "integer", nullable: true),
                     LocationUpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    IsLocationVisible = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false)
+                    IsLocationVisible = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
+                    PresenceStatus = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    LastSeenAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    PresenceUpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -261,7 +264,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         column: x => x.CreatedByUserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -295,7 +298,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         column: x => x.OrganizerId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -362,13 +365,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         column: x => x.SourceUserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_user_relationships_users_TargetUserId",
                         column: x => x.TargetUserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -509,13 +512,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         column: x => x.InvitedByUserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_meeting_invitations_users_InvitedUserId",
                         column: x => x.InvitedUserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -542,7 +545,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         column: x => x.UserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -572,13 +575,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
                         column: x => x.ReviewedUserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_meeting_user_reviews_users_ReviewerUserId",
                         column: x => x.ReviewerUserId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -802,25 +805,25 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Migrations
 
             migrationBuilder.InsertData(
                 table: "users",
-                columns: new[] { "Id", "City", "CreatedAt", "Email", "EmailConfirmed", "FacultyId", "FirstName", "Gender", "LastName", "Latitude", "LocationAccuracyMeters", "LocationSource", "LocationUpdatedAt", "Longitude", "PasswordHash", "ProfileImageUrl", "Status", "StatusUpdatedAt", "StudyProgramId", "StudyYearId", "UniversityId", "Username" },
+                columns: new[] { "Id", "City", "CreatedAt", "Email", "EmailConfirmed", "FacultyId", "FirstName", "Gender", "LastName", "LastSeenAt", "Latitude", "LocationAccuracyMeters", "LocationSource", "LocationUpdatedAt", "Longitude", "PasswordHash", "PresenceUpdatedAt", "ProfileImageUrl", "Status", "StatusUpdatedAt", "StudyProgramId", "StudyYearId", "UniversityId", "Username" },
                 values: new object[,]
                 {
-                    { new Guid("010c759a-de85-4902-981b-08612804e01c"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2277), "jelena.markovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Jelena", null, "Marković", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "jelenam" },
-                    { new Guid("1ec8965d-fbc3-4fc0-9a5b-51534861efd9"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2234), "milica.stojanovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Milica", null, "Stojanović", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "milicas" },
-                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e292"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2263), "marko.jovanovic@kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Marko", null, "Jovanović", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "markoj" },
-                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2202), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
-                    { new Guid("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2217), "ana.ilic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Ilić", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "anai" },
-                    { new Guid("4a649fb1-a4e8-440a-a5a4-9e87392778fc"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2294), "nikola.stojanovic@etf.bg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Nikola", null, "Stojanović", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "nikolas" },
-                    { new Guid("81916c08-a954-4742-9b7b-71022716fcde"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2241), "alex.kovacevic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Alex", null, "Kovačević", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "alexk" },
-                    { new Guid("94a307ed-2779-473b-981e-a69f612200cc"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2270), "ana.petrovic@pmf.uns.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Petrović", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "anap" },
-                    { new Guid("a32dcf6b-617c-45c5-b566-48c0c2b805cd"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2300), "ivana.lukic@ftn.bg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ivana", null, "Lukić", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ivanalu" },
-                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2146), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
-                    { new Guid("ae7eb9dc-a173-4389-8370-0c90c9c06053"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2226), "nikola.jovanovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Nikola", null, "Jovanović", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "nikolaj" },
-                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2162), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
-                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2185), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
-                    { new Guid("cf7475d9-6dd2-4903-837a-5238233b933d"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2210), "marko.petrovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Marko", null, "Petrović", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "markop" },
-                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2193), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" },
-                    { new Guid("ffa2c273-9452-473c-9f42-18ae796d1ff8"), null, new DateTime(2026, 1, 26, 23, 24, 12, 330, DateTimeKind.Utc).AddTicks(2254), "stefan.radovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Stefan", null, "Radović", null, null, null, null, null, "", null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "stefanr" }
+                    { new Guid("010c759a-de85-4902-981b-08612804e01c"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3905), "jelena.markovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Jelena", null, "Marković", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "jelenam" },
+                    { new Guid("1ec8965d-fbc3-4fc0-9a5b-51534861efd9"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3836), "milica.stojanovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Milica", null, "Stojanović", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "milicas" },
+                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e292"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3885), "marko.jovanovic@kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Marko", null, "Jovanović", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "markoj" },
+                    { new Guid("34e2492b-1008-4192-acd3-dcd371a6e295"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3770), "49-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Emilija", null, "Djordjevic", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "emily" },
+                    { new Guid("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3789), "ana.ilic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Ilić", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "anai" },
+                    { new Guid("4a649fb1-a4e8-440a-a5a4-9e87392778fc"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3916), "nikola.stojanovic@etf.bg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Nikola", null, "Stojanović", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111114"), null, "nikolas" },
+                    { new Guid("81916c08-a954-4742-9b7b-71022716fcde"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3863), "alex.kovacevic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Alex", null, "Kovačević", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "alexk" },
+                    { new Guid("94a307ed-2779-473b-981e-a69f612200cc"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3895), "ana.petrovic@pmf.uns.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Petrović", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "anap" },
+                    { new Guid("a32dcf6b-617c-45c5-b566-48c0c2b805cd"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3934), "ivana.lukic@ftn.bg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ivana", null, "Lukić", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ivanalu" },
+                    { new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3716), "24-2021@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ana", null, "Anić", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "ana21" },
+                    { new Guid("ae7eb9dc-a173-4389-8370-0c90c9c06053"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3825), "nikola.jovanovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Nikola", null, "Jovanović", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "nikolaj" },
+                    { new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3734), "23-2020@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Boris", null, "Borić", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "boris20" },
+                    { new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3747), "20-2019@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Ceca", null, "Cvetković", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111113"), null, "ceca19" },
+                    { new Guid("cf7475d9-6dd2-4903-837a-5238233b933d"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3779), "marko.petrovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Marko", null, "Petrović", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "markop" },
+                    { new Guid("dddddddd-dddd-dddd-dddd-dddddddddddd"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3758), "12-2022@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Dusan", null, "Djordjević", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111111"), null, "dusan22" },
+                    { new Guid("ffa2c273-9452-473c-9f42-18ae796d1ff8"), null, new DateTime(2026, 1, 28, 1, 36, 35, 2, DateTimeKind.Utc).AddTicks(3875), "stefan.radovic@pmf.kg.ac.rs", true, new Guid("11111111-1111-1111-1111-111111111111"), "Stefan", null, "Radović", null, null, null, null, null, null, "", null, null, 1, null, new Guid("7280d630-ea3b-487a-8fcc-f119fb9b5e89"), new Guid("11111111-1111-1111-1111-111111111112"), null, "stefanr" }
                 });
 
             migrationBuilder.InsertData(

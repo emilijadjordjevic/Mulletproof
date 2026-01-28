@@ -1,5 +1,6 @@
 ﻿using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
 using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats
 {
@@ -9,5 +10,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Ch
         Task NotifyChatInviteAsync(Guid invitedUserId, ChatInviteDto invite, CancellationToken ct = default);
         Task NotifyNotificationAsync(Guid userId, NotificationDto notif, CancellationToken ct = default);
         Task NotifyChatMessageDeletedAsync(Guid chatId, ChatMessageDeletedDto dto, CancellationToken ct = default);
+        Task NotifyPresenceChangedAsync(Guid chatId, PresenceChangedDto dto, CancellationToken ct = default);
     }
 }

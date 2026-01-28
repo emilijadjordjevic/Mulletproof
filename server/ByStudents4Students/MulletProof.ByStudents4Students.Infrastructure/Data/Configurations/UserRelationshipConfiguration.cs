@@ -13,12 +13,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             builder.HasOne(ur => ur.SourceUser)
                 .WithMany(u => u.RelationshipsInitiated)
                 .HasForeignKey(ur => ur.SourceUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(ur => ur.TargetUser)
                 .WithMany(u => u.RelationshipsReceived)
                 .HasForeignKey(ur => ur.TargetUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

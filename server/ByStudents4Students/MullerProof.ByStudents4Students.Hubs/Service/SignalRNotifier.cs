@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using MullerProof.ByStudents4Students.Hubs.Hubs;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
 using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
+using MulletProof.ByStudents4Students.Application.DTOs.User;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Chats;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services.Notifications;
 using MulletProof.ByStudents4Students.Common.Registry;
@@ -80,34 +81,42 @@ namespace MullerProof.ByStudents4Students.Hubs.Service
         public async Task NotifyNotificationAsync(Guid userId, NotificationDto notif, CancellationToken ct = default)
         {
             var connections = _registry.GetConnections(userId).ToList();
-            var isUserOnline = connections.Any();
+            var delivered = false;
 
-            if (isUserOnline)
+            foreach (var connId in connections)
             {
-                foreach (var conn in connections)
+                try
                 {
-                    try { await _hub.Clients.Client(conn).NotificationReceived(notif); }
-                    catch (Exception ex) { _logger.LogWarning(ex, "Failed SignalR notif to {ConnectionId}", conn); }
+                    await _hub.Clients.Client(connId).NotificationReceived(notif);
+                    delivered = true;
                 }
-
-                return;
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "SignalR notify failed userId={UserId} connId={ConnId}", userId, connId);
+                }
             }
+
+            if (delivered) return;
 
             try
             {
                 await _fcmService.SendNotificationAsync(userId, notif, ct);
-                _logger.LogDebug("Push sent to user {UserId}", userId);
+                _logger.LogInformation("FCM fallback sent userId={UserId} notifId={NotifId}", userId, notif.Id);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed push to user {UserId}", userId);
+                _logger.LogError(ex, "FCM send failed userId={UserId} notifId={NotifId}", userId, notif.Id);
             }
         }
-
 
         public async Task NotifyChatMessageDeletedAsync(Guid chatId, ChatMessageDeletedDto dto, CancellationToken ct = default)
         {
             await _hub.Clients.Group(GroupName(chatId)).ChatMessageDeleted(dto);
+        }
+
+        public async Task NotifyPresenceChangedAsync(Guid chatId, PresenceChangedDto dto, CancellationToken ct = default)
+        {
+            await _hub.Clients.Group(GroupName(chatId)).PresenceChanged(dto);
         }
     }
 }

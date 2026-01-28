@@ -92,7 +92,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             builder.Property(u => u.PresenceStatus)
                 .HasConversion<int>()
                 .IsRequired()
-                .HasDefaultValue((int)UserPresenceStatus.Offline);
+                .HasDefaultValue(UserPresenceStatus.Offline);
 
             builder.Property(u => u.LastSeenAt)
                 .IsRequired(false);
