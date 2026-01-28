@@ -132,6 +132,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
 
             cm.LastReadAt = readAt;
             await _chatMembers.UpdateAsync(cm, ct);
+            await _chatMembers.SaveChangesAsync(ct);
         }
 
 
@@ -345,7 +346,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             {
                 msg.Content = trimmed;
                 msg.EditedAt = DateTimeOffset.UtcNow;
-                await _chats.SaveChangesAsync(ct); // same pattern you use for delete :contentReference[oaicite:11]{index=11}
+                await _chats.SaveChangesAsync(ct);
             }
 
             var chat = await _chats.GetByIdAsync(chatId, ct)
