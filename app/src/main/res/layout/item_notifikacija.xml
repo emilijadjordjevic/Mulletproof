@@ -61,6 +61,7 @@
             android:layout_marginTop="8.dp"
             android:text="Pre 10 min"
             android:textSize="12sp"
+            android:textColor="#666"
             app:layout_constraintStart_toStartOf="@id/tvNotifTitle"
             app:layout_constraintTop_toBottomOf="@id/tvNotifBody" />
 
@@ -90,6 +91,7 @@
                 android:layout_height="wrap_content"
                 android:drawablePadding="8.dp"
                 android:text="2025-11-29 • 15:00"
+                android:textColor="#666"
                 app:drawableStartCompat="@drawable/ic_date_small"
                 app:iconTint="@color/purple_figma"
                 />
@@ -101,6 +103,7 @@
                 android:layout_marginTop="4.dp"
                 android:drawablePadding="8.dp"
                 android:text="Kabinet 204, PMF"
+                android:textColor="#666"
                 app:drawableStartCompat="@drawable/ic_meeting_location" />
         </LinearLayout>
 
@@ -132,9 +135,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8.dp"
                 android:text="@string/odbij"
-                android:textColor="#5A0C69"
-                app:strokeColor="#5A0C69"
+                android:textColor="@color/purple_figma"
+                app:strokeColor="@color/purple_figma"
                 app:cornerRadius="12.dp"
+                app:iconTint="@color/purple_figma"
                 app:icon="@drawable/ic_close" />
         </LinearLayout>
 

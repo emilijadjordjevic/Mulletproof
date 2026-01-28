@@ -12,6 +12,7 @@
         android:layout_gravity="end"
         app:cardCornerRadius="16dp"
         app:cardElevation="2dp"
+        app:cardBackgroundColor="@color/purple_figma"
         app:cardUseCompatPadding="true">
 
         <LinearLayout
@@ -25,7 +26,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="15sp"
-                android:textColor="@android:color/black" />
+                android:textColor="@color/white" />
 
             <TextView
                 android:id="@+id/tvTime"
@@ -33,7 +34,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:textSize="11sp"
-                android:textColor="#666" />
+                android:textColor="@color/white" />
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>
