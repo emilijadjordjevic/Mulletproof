@@ -124,7 +124,7 @@ builder.Services.AddScoped<IUserActivityRepository, UserActivityRepository>();
 builder.Services.AddScoped<IUserReportRepository, UserReportRepository>();
 builder.Services.AddScoped<IFcmTokenRepository, FcmTokenRepository>();
 builder.Services.AddScoped<IMeetingUserReviewRepository, MeetingUserReviewRepository>();
-
+builder.Services.AddHostedService<MeetingReminderService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRecommendationService, UserRecommendationService>();
 builder.Services.AddScoped<IUserSearchService, UserSearchService>();

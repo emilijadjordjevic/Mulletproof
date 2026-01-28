@@ -27,6 +27,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
         private readonly IRealtimeNotifier _realtime;
         private readonly IImageService _imageService;
         private readonly IChatMemberRepository _chatMembers;
+        private readonly IMeetingParticipantRepository _participants;
 
         public MeetingService(
             IMeetingRepository meetings,
@@ -35,7 +36,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             INotificationRepository notifs,
             IRealtimeNotifier realtime,
             IImageService imageSevice,
-            IChatMemberRepository chatMemberRepository)
+            IChatMemberRepository chatMemberRepository,
+            IMeetingParticipantRepository participants)
         {
             _meetings = meetings;
             _chats = chatService;
@@ -44,6 +46,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             _realtime = realtime;
             _imageService = imageSevice;
             _chatMembers = chatMemberRepository;
+            _participants = participants;
         }
 
         public async Task UploadImageAsync(Guid meetingId, Guid userId, IFormFile image, CancellationToken ct)
@@ -302,41 +305,46 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 
         public async Task UpdateAsync(Guid meetingId, Guid userId, UpdateMeetingRequest req, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(req.Title))
-                throw new ArgumentException("Title required.");
-            if (string.IsNullOrWhiteSpace(req.Location))
-                throw new ArgumentException("Location required.");
-
             var meeting = await _meetings.GetByIdAsync(meetingId, ct)
                 ?? throw new KeyNotFoundException("Meeting not found.");
 
             if (meeting.OrganizerId != userId)
-                throw new UnauthorizedAccessException("Only organizer can edit this meeting.");
+                throw new UnauthorizedAccessException("Only organizer can update.");
+
+            DateTimeOffset newStartsAt;
+            if (!DateTimeOffset.TryParse(req.StartsAt, out newStartsAt))
+                throw new ArgumentException("Invalid StartsAt format");
+
+            newStartsAt = newStartsAt.ToUniversalTime();
+
+            if (newStartsAt != meeting.StartsAt)
+            {
+                var duration = TimeSpan.FromHours(1);
+                var hasConflict = await HasScheduleConflictAsync(userId, newStartsAt, duration, meetingId, ct);
+
+                if (hasConflict)
+                {
+                    throw new InvalidOperationException("Već imaš sastanak u novom terminu.");
+                }
+            }
+
+            bool timeChanged = newStartsAt != meeting.StartsAt;
+            bool locationChanged = req.Location != meeting.Location;
 
             meeting.Title = req.Title.Trim();
-            meeting.StartsAt = ParseStartsAtUtc(req.StartsAt);
+            meeting.StartsAt = newStartsAt;
             meeting.Location = req.Location.Trim();
-            meeting.Description = string.IsNullOrWhiteSpace(req.Description) ? null : req.Description.Trim();
+            meeting.Description = req.Description;
             meeting.IsPublic = req.IsPublic;
             meeting.ActivityTypeOptionId = req.ActivityTypeOptionId;
-
             meeting.MaxParticipants = req.MaxParticipants;
-
             meeting.IsOnline = req.IsOnline;
-            meeting.OnlineMeetingUrl = string.IsNullOrWhiteSpace(req.OnlineMeetingUrl) ? null : req.OnlineMeetingUrl.Trim();
-
-            if (meeting.Chat != null)
-                meeting.Chat.Title = meeting.Title;
+            meeting.OnlineMeetingUrl = req.OnlineMeetingUrl;
 
             await _meetings.SaveChangesAsync(ct);
 
-            var recipientIds = meeting.Participants
-                .Select(p => p.UserId)
-                .Where(id => id != meeting.OrganizerId)
-                .Distinct()
-                .ToList();
-
-            if (recipientIds.Count == 0) return;
+            var recipientIds = await _participants.GetActiveParticipantIdsAsync(meetingId, ct);
+            recipientIds = recipientIds.Where(id => id != userId).ToList();
 
             var realtimeToSend = new List<(Guid userId, NotificationDto dto)>();
 
@@ -361,7 +369,7 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                     targetUserId,
                     new NotificationDto(
                         notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
-                        notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
+                        notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId, null
                     )
                 ));
             }
@@ -370,6 +378,108 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 
             foreach (var (targetUserId, dto) in realtimeToSend)
                 await _realtime.NotifyNotificationAsync(targetUserId, dto, ct);
+        }
+
+        public async Task CancelMeetingAsync(Guid meetingId, Guid userId, string? reason, CancellationToken ct)
+        {
+            var meeting = await _meetings.GetByIdAsync(meetingId, ct)
+                ?? throw new KeyNotFoundException("Meeting not found.");
+
+            if (meeting.OrganizerId != userId)
+                throw new UnauthorizedAccessException("Only organizer can cancel meeting.");
+
+            if (meeting.StartsAt <= DateTimeOffset.UtcNow)
+                throw new InvalidOperationException("Cannot cancel past meetings.");
+
+            var recipientIds = await _participants.GetActiveParticipantIdsAsync(meetingId, ct);
+            recipientIds = recipientIds.Where(id => id != userId).ToList();
+
+            var cancellationMessage = string.IsNullOrWhiteSpace(reason)
+                ? $"Sastanak \"{meeting.Title}\" je otkazan."
+                : $"Sastanak \"{meeting.Title}\" je otkazan. Razlog: {reason}";
+
+            foreach (var targetUserId in recipientIds)
+            {
+                var notif = new UserNotification
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = targetUserId,
+                    Type = NotificationType.MeetingCancelled,
+                    Title = "Sastanak otkazan ❌",
+                    Body = cancellationMessage,
+                    IsRead = false,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    MeetingId = meetingId
+                };
+
+                await _notifs.AddAsync(notif, ct);
+
+                await _realtime.NotifyNotificationAsync(
+                    targetUserId,
+                    new NotificationDto(
+                        notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                        notif.MeetingId, null, notif.ChatId, notif.ChatMessageId
+                    ),
+                    ct
+                );
+            }
+
+            await _notifs.SaveChangesAsync(ct);
+
+            await DeleteAsync(meetingId, userId, ct);
+        }
+
+        public async Task LeaveMeetingAsync(Guid meetingId, Guid userId, CancellationToken ct)
+        {
+            var meeting = await _meetings.GetByIdAsync(meetingId, ct)
+                ?? throw new KeyNotFoundException("Meeting not found.");
+
+            if (meeting.OrganizerId == userId)
+                throw new InvalidOperationException("Organizer cannot leave - use cancel instead.");
+
+            var participant = await _participants.GetAsync(meetingId, userId, ct);
+            if (participant == null)
+                throw new InvalidOperationException("You are not a participant.");
+
+            // Remove from chat if exists
+            if (meeting.Chat != null)
+            {
+                var chatMember = await _chatMembers.GetAsync(meeting.Chat.Id, userId, ct);
+                if (chatMember != null)
+                {
+                    chatMember.LeftAt = DateTimeOffset.UtcNow;
+                    await _chatMembers.SaveChangesAsync(ct);
+                }
+            }
+
+            // Remove participant
+            meeting.Participants.Remove(participant);
+            await _meetings.SaveChangesAsync(ct);
+
+            // Notify organizer
+            var notif = new UserNotification
+            {
+                Id = Guid.NewGuid(),
+                UserId = meeting.OrganizerId,
+                Type = NotificationType.MeetingParticipantLeft,
+                Title = "Učesnik napustio sastanak",
+                Body = $"Korisnik je napustio sastanak: {meeting.Title}",
+                IsRead = false,
+                CreatedAt = DateTimeOffset.UtcNow,
+                MeetingId = meetingId
+            };
+
+            await _notifs.AddAsync(notif, ct);
+            await _notifs.SaveChangesAsync(ct);
+
+            await _realtime.NotifyNotificationAsync(
+                meeting.OrganizerId,
+                new NotificationDto(
+                    notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+                    notif.MeetingId, null, notif.ChatId, notif.ChatMessageId
+                ),
+                ct
+            );
         }
 
         public async Task AddInvitesAsync(Guid meetingId, Guid organizerId, AddMeetingInvitesRequest req, CancellationToken ct)
@@ -524,6 +634,77 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 ImageUrl = m.ImageUrl ?? "",
                 PendingInvitations = pendingInvites
             };
+        }
+
+        public async Task<List<MeetingListItemDto>> GetTodaysMeetingsAsync(Guid userId, CancellationToken ct)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var todayStart = new DateTimeOffset(now.Date, now.Offset);
+            var todayEnd = todayStart.AddDays(1);
+
+            var allMeetings = await _meetings.GetMyMeetingsAsync(userId, ct);
+
+            return allMeetings
+                .Where(m => m.StartsAt >= todayStart && m.StartsAt < todayEnd)
+                .OrderBy(m => m.StartsAt)
+                .Select(m => new MeetingListItemDto(
+                    m.Id, m.Title, m.StartsAt, m.Location, m.ImageUrl
+                ))
+                .ToList();
+        }
+
+        public Task<CalendarViewDto> GetCalendarViewAsync(Guid userId, DateTimeOffset startDate, DateTimeOffset endDate, CancellationToken ct)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<List<MeetingConflictDto>> GetScheduleConflictsAsync(Guid userId, DateTimeOffset startsAt, TimeSpan duration, CancellationToken ct)
+        {
+            var endsAt = startsAt.Add(duration);
+            var conflicts = new List<MeetingConflictDto>();
+
+            var userMeetings = await _meetings.GetMyMeetingsAsync(userId, ct);
+
+            foreach (var meeting in userMeetings)
+            {
+                var meetingEndsAt = meeting.StartsAt.AddHours(1);
+
+                bool hasOverlap = startsAt < meetingEndsAt && meeting.StartsAt < endsAt;
+
+                if (hasOverlap)
+                {
+                    conflicts.Add(new MeetingConflictDto(
+                        meeting.Id,
+                        meeting.Title,
+                        meeting.StartsAt,
+                        meeting.Location
+                    ));
+                }
+            }
+
+            return conflicts;
+        }
+
+        public async Task<bool> HasScheduleConflictAsync(Guid userId, DateTimeOffset startsAt, TimeSpan duration, Guid? excludeMeetingId, CancellationToken ct)
+        {
+            var endsAt = startsAt.Add(duration);
+
+            var userMeetings = await _meetings.GetMyMeetingsAsync(userId, ct);
+
+            foreach (var meeting in userMeetings)
+            {
+                if (excludeMeetingId.HasValue && meeting.Id == excludeMeetingId.Value)
+                    continue;
+
+                var meetingEndsAt = meeting.StartsAt.AddHours(1);
+
+                bool hasOverlap = startsAt < meetingEndsAt && meeting.StartsAt < endsAt;
+
+                if (hasOverlap)
+                    return true;
+            }
+
+            return false;
         }
     }
 }

@@ -5,6 +5,8 @@
         string? FirstName,
         string? LastName,
         string? ProfileImageUrl,
+        string? City,
+        string? FacultyName,
         double Lat,
         double Lon,
         double DistanceMeters

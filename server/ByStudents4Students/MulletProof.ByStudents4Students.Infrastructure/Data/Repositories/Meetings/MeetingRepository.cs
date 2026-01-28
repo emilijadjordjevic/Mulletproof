@@ -108,7 +108,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                     participant => participant.UserId,
                     user => user.Id,
                     (participant, user) => new { participant, user })
-                // Spajamo sa recenzijama da vidimo da li je currentUserId ocenio ovog usera (user.Id)
                 .GroupJoin(_context.MeetingUserReviews.Where(r => r.MeetingId == meetingId && r.ReviewerUserId == currentUserId),
                     combined => combined.user.Id,
                     review => review.ReviewedUserId,
@@ -117,7 +116,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                         Id = combined.user.Id.ToString(),
                         FullName = combined.user.FirstName + " " + combined.user.LastName,
                         ProfileImageUrl = combined.user.ProfileImageUrl,
-                        // Uzimamo prvu ocenu ako postoji, inače null
                         RatingByCurrentUser = reviews.Select(r => (int?)r.Rating).FirstOrDefault()
                     })
                 .ToListAsync(ct);
@@ -164,6 +162,31 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
                 .Include(m => m.Invites)
                 .ThenInclude(i => i.InvitedUser)
                 .FirstOrDefaultAsync(m => m.Id == meetingId, ct);
+        }
+
+        public async Task<List<Meeting>> GetUpcomingMeetingsInRangeAsync(DateTimeOffset startTime, DateTimeOffset endTime, CancellationToken ct)
+        {
+            return await _context.Meetings
+                .AsNoTracking()
+                .Where(m => m.StartsAt >= startTime && m.StartsAt <= endTime)
+                .Include(m => m.Participants)
+                .ToListAsync(ct);
+        }
+
+        public async Task<bool> HasMeetingAtTimeAsync(Guid userId, DateTimeOffset startsAt, DateTimeOffset endsAt, Guid? excludeMeetingId, CancellationToken ct)
+        {
+            var query = _context.Meetings
+        .Where(m => m.Participants.Any(p => p.UserId == userId));
+
+            if (excludeMeetingId.HasValue)
+            {
+                query = query.Where(m => m.Id != excludeMeetingId.Value);
+            }
+
+            return await query.AnyAsync(m =>
+                m.StartsAt < endsAt &&
+                m.StartsAt.AddHours(1) > startsAt,
+                ct);
         }
     }
 }
