@@ -63,6 +63,11 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         LocaleManager.applySavedLocale(requireContext())
 
         val session = SessionManager(requireContext())
+        val userId = session.getUserId()
+
+        if (!userId.isNullOrEmpty()) {
+            (activity as? Register)?.scheduleRegistrationCleanup(userId)
+        }
 
         nameInput =  view.findViewById(R.id.nameInput)
         universityInput =  view.findViewById(R.id.universityDropdown)
@@ -122,11 +127,11 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
                                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                                     Log.d("REG_DEBUG", "Brisanje uspešno: ${response.isSuccessful}")
-//                                    finishCleanup()
+                                    finishCleanup()
                                 }
                                 override fun onFailure(call: Call<Void>, t: Throwable) {
                                     Log.e("REG_DEBUG", "Greška pri brisanju: ${t.message}")
-//                                    finishCleanup()
+                                    finishCleanup()
                                 }
                             })
                         } else {
@@ -145,7 +150,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                 if (userId != null) {
                     androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
                 }
-                session.logout()
+//                session.logout()
                 requireActivity().finish()
             }
         })

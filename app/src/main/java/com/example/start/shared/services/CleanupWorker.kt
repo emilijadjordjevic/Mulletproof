@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.storage.SessionManager
 import java.io.IOException
 
 class CleanupWorker(
@@ -15,6 +16,7 @@ class CleanupWorker(
     override fun doWork(): Result {
         // Izvlačimo USER_ID koji smo prosledili pri zakazivanju
         val userId = inputData.getString("USER_ID") ?: return Result.failure()
+        val session = SessionManager(applicationContext)
 
         Log.d("CLEANUP_WORKER", "Pokretanje automatskog brisanja za korisnika: $userId")
 
@@ -24,6 +26,7 @@ class CleanupWorker(
 
             if (response.isSuccessful) {
                 Log.d("CLEANUP_WORKER", "Korisnik uspešno obrisan nakon isteka vremena ili gašenja aplikacije.")
+                session.logout()
                 Result.success()
             } else {
                 Log.e("CLEANUP_WORKER", "Server vratio grešku: ${response.code()}. Pokušaćemo ponovo.")

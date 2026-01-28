@@ -60,6 +60,10 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         val session = SessionManager(requireContext())
         userId = session.getUserId()
 
+        if (!userId.isNullOrEmpty()) {
+            (activity as? Register)?.scheduleRegistrationCleanup(userId!!)
+        }
+
         uploadBtn = view.findViewById(R.id.btnUploadImage)
         genderRadioGroup = view.findViewById(R.id.genderRadioGroup)
         genderRadioGroup.check(R.id.radioFemale)
@@ -125,7 +129,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                 if (userId != null) {
                     androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
                 }
-                session.logout()
+//                session.logout()
                 requireActivity().finish()
             }
         })
@@ -226,6 +230,10 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     if (response.isSuccessful) {
 //                        requireActivity().stopService(Intent(requireActivity(),
 //                            RegistrationGuardService::class.java))
+
+                        val session = SessionManager(requireContext())
+                        session.setRegistrationFinished(true)
+
                         androidx.work.WorkManager.getInstance(requireContext())
                             .cancelUniqueWork("registration_cleanup")
 

@@ -38,7 +38,7 @@ class Register : AppCompatActivity() {
 
                 Log.d("REG_DEBUG", "Activity primio Deep Link i sačuvao: userId=$userId")
 
-//                scheduleRegistrationCleanup(userId)
+                scheduleRegistrationCleanup(userId)
                 Log.d("REG_DEBUG1", "Worker zakazan preko Activity-ja za ID: $userId")
 
 //                startService(Intent(this, RegistrationGuardService::class.java))

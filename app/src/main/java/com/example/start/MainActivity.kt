@@ -20,6 +20,12 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import com.example.start.R
+import com.example.start.auth.register.Register
+import com.example.start.shared.api.RetrofitInstance
+import retrofit2.Response
+import retrofit2.Call
+import retrofit2.Callback
+
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,11 +35,41 @@ class MainActivity : AppCompatActivity() {
 
         val sessionManager = SessionManager(this)
         val token = sessionManager.getToken()
-        if (!token.isNullOrEmpty()) {
-            startActivity(Intent(this, HomeActivity::class.java))
-            finish()
-            return
+        val isFinished = sessionManager.isRegistrationFinished()
+        val userId = sessionManager.getUserId()
+
+        Log.d("AUTH_CHECK", "Token: ${token != null}, isFinished: $isFinished")
+
+        if (!token.isNullOrEmpty() || !userId.isNullOrEmpty()) {
+            if (isFinished) {
+                // Sve je tip-top, idi na Home
+                startActivity(Intent(this, HomeActivity::class.java))
+                finish()
+                return
+            } else {
+                // DETEKTIV: Imamo ili token ili samo ID, ali nije završeno.
+                // Ovo je onaj tvoj slučaj kad je izašao pre passworda!
+
+                Log.d("AUTH_DEBUG", "Detektovan zombi (token: ${token != null}, id: ${userId != null})")
+
+                if (!userId.isNullOrEmpty()) {
+                    // Pokušaj brisanja na serveru odmah (za svaki slučaj)
+                    RetrofitInstance.api.deleteUserById(userId).enqueue(object : Callback<Void> {
+                        override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                            if (response.isSuccessful) {
+                                Log.d("AUTH_DEBUG", "Server očišćen u MainActivity")
+                                androidx.work.WorkManager.getInstance(applicationContext).cancelUniqueWork("registration_cleanup")
+                            }
+                        }
+                        override fun onFailure(call: Call<Void>, t: Throwable) {}
+                    })
+                }
+
+                // Čistimo lokalnu sesiju da bismo omogućili novu registraciju
+                sessionManager.clearIncompleteSession()
+            }
         }
+
         LocaleManager.applySavedLocale(this)
         setContentView(R.layout.activity_main)
 

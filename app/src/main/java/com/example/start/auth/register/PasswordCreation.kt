@@ -63,13 +63,16 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         val userIdFromArgs = arguments?.getString("userId")
 
         // Ako su stigli, upisujemo ih u sesiju (za svaki slučaj ako Activity nije stigao)
-        if (!userIdFromArgs.isNullOrEmpty()) {
+        if (!userIdFromArgs.isNullOrEmpty() && !emailFromArgs.isNullOrEmpty()) {
             session.saveUserId(userIdFromArgs)
+            session.saveEmail(emailFromArgs)
 //            scheduleCleanup(userIdFromArgs)
+            session.setRegistrationFinished(false)
+
             (activity as? Register)?.scheduleRegistrationCleanup(userIdFromArgs)
             Log.d("REG_DEBUG1", "Worker zakazan preko Activity-ja za ID: $userIdFromArgs")
         }
-        if (!emailFromArgs.isNullOrEmpty()) session.saveEmail(emailFromArgs)
+
 
 
         val finalEmail = emailFromArgs ?: session.getEmail()
@@ -95,11 +98,11 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
                             RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
                                 override fun onResponse(call: Call<Void>, response: Response<Void>) {
                                     Log.d("REG_DEBUG", "Delete success: ${response.isSuccessful}")
-//                                    finishCleanup()
+                                    finishCleanup()
                                 }
                                 override fun onFailure(call: Call<Void>, t: Throwable) {
                                     Log.e("REG_DEBUG", "Delete failed: ${t.message}")
-//                                    finishCleanup()
+                                    finishCleanup()
                                 }
                             })
                         } else {
@@ -117,7 +120,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
                 if (userId != null) {
                     androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
                 }
-                session.logout()
+//                session.logout()
                 requireActivity().finish()
             }
         })

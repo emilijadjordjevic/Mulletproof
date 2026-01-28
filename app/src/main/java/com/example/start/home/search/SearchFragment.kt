@@ -48,7 +48,8 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private lateinit var btnUsers: MaterialButton
     private lateinit var btnEvents: MaterialButton
 
-
+    private var userSearchFragment: UserSearchFragment? = null
+    private var eventSearchFragment: EventSearchFragment? = null
 
 
     @SuppressLint("ClickableViewAccessibility")
@@ -94,25 +95,40 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         val white = ContextCompat.getColor(requireContext(), R.color.white)
 
         if (isUsers) {
-
             updateButtonStyle(btnUsers, isSelected = true, purple, white)
             updateButtonStyle(btnEvents, isSelected = false, purple, white)
 
-            loadChildFragment(UserSearchFragment())
+            if (userSearchFragment == null) {
+                userSearchFragment = UserSearchFragment()
+            }
+            showChildFragment(userSearchFragment!!)
         } else {
-
             updateButtonStyle(btnUsers, isSelected = false, purple, white)
             updateButtonStyle(btnEvents, isSelected = true, purple, white)
 
-            loadChildFragment(EventSearchFragment())
+            if (eventSearchFragment == null) {
+                eventSearchFragment = EventSearchFragment()
+            }
+            showChildFragment(eventSearchFragment!!)
         }
     }
 
-    private fun loadChildFragment(fragment: Fragment) {
+    private fun showChildFragment(fragment: Fragment) {
+        val transaction = childFragmentManager.beginTransaction()
 
-        childFragmentManager.beginTransaction()
-            .replace(R.id.childFragmentContainer, fragment)
-            .commit()
+        // 1. Sakrij sve fragmente koji su trenutno u childFragmentManager-u
+        childFragmentManager.fragments.forEach {
+            transaction.hide(it)
+        }
+
+        // 2. Ako fragment nikada nije dodat, dodaj ga. Ako jeste, samo ga prikaži.
+        if (!fragment.isAdded) {
+            transaction.add(R.id.childFragmentContainer, fragment)
+        } else {
+            transaction.show(fragment)
+        }
+
+        transaction.commit()
     }
 
     private fun updateButtonStyle(btn: MaterialButton, isSelected: Boolean, primaryColor: Int, whiteColor: Int) {

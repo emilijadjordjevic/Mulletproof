@@ -144,9 +144,19 @@ class HomeActivity : AppCompatActivity() {
 //        transaction.commit()
 //    }
 
+//    private fun showFragment(fragment: androidx.fragment.app.Fragment) {
+//        supportFragmentManager.beginTransaction()
+//            .replace(R.id.fragmentContainer, fragment)
+//            .commit()
+//    }
     private fun showFragment(fragment: androidx.fragment.app.Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+        val transaction = supportFragmentManager.beginTransaction()
+
+        // Sakrij sve fragmente koji su trenutno dodati
+        supportFragmentManager.fragments.forEach { transaction.hide(it) }
+
+        // Prikaži onaj koji nam treba
+        transaction.show(fragment)
+        transaction.commit()
     }
 }
