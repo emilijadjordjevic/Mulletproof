@@ -278,7 +278,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 StudyYearId = studyYearId,       // Može biti null
 
                 EmailConfirmed = true,
-                PasswordHash = "ovde-stavi-svoj-hash",
+                PasswordHash = "",
                 CreatedAt = DateTime.UtcNow,
                 Status = UserStatus.AvailableForStudying, // Proveri da li se enum zove ovako kod tebe
                 StatusUpdatedAt = DateTime.UtcNow,
