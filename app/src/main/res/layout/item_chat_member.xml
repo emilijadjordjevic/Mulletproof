@@ -1,17 +1,39 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="10dp"
+    android:padding="12dp"
     android:orientation="horizontal"
-    android:gravity="center_vertical">
+    android:gravity="center_vertical"
+    android:background="@android:color/white">
 
-    <ImageView
-        android:id="@+id/ivAvatar"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:src="@drawable/ic_person"
-        android:background="@drawable/bg_circle"
-        android:clipToOutline="true"/>
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp">
+
+        <ImageView
+            android:id="@+id/ivAvatar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/user_image"
+            android:scaleType="centerCrop"
+            android:background="@drawable/bg_circle"
+            android:clipToOutline="true" />
+
+<!--        <View-->
+<!--            android:id="@+id/viewOnlineDot"-->
+<!--            android:layout_width="12dp"-->
+<!--            android:layout_height="12dp"-->
+<!--            android:layout_gravity="bottom|end"-->
+<!--            android:background="@drawable/bg_online_dot"-->
+<!--            android:visibility="gone" />-->
+        <View
+            android:id="@+id/viewOnlineDot"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/bg_online_dot"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -26,14 +48,15 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textColor="#111111"
-            android:textSize="14sp"/>
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvMeta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#666666"
-            android:textSize="12sp"/>
+            android:textSize="12sp"
+            android:layout_marginTop="2dp" />
     </LinearLayout>
 
     <TextView
@@ -41,6 +64,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Mapa"
-        android:textColor="#6A1B9A"
-        android:textStyle="bold"/>
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:textStyle="bold"
+        android:textColor="#5B2AAE"
+        android:background="@drawable/bg_chip"
+        android:visibility="gone" />
 </LinearLayout>

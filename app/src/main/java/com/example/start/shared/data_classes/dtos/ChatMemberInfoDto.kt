@@ -9,5 +9,10 @@ data class ChatMemberInfoDto(
     val latitude: Double?,
     val longitude: Double?,
     val isLocationVisible: Boolean,
-    val locationUpdatedAt: String?
+    val locationUpdatedAt: String?,
+    val lastReadAt: String?,
+
+    val presenceStatus: Int,
+    val presenceUpdatedAt: String?,
+    val lastSeenAt: String?
 )

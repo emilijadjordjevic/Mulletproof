@@ -9,15 +9,15 @@ import com.example.start.R
 import com.example.start.shared.data_classes.dtos.ChatMemberInfoDto
 
 class ChatMembersAdapter(
-    private val items: List<ChatMemberInfoDto>,
     private val onMapClick: (ChatMemberInfoDto) -> Unit
-) : RecyclerView.Adapter<ChatMembersAdapter.VH>() {
+) : androidx.recyclerview.widget.ListAdapter<ChatMemberInfoDto, ChatMembersAdapter.VH>(DIFF) {
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val iv = v.findViewById<android.widget.ImageView>(R.id.ivAvatar)
         val tvName = v.findViewById<android.widget.TextView>(R.id.tvName)
         val tvMeta = v.findViewById<android.widget.TextView>(R.id.tvMeta)
         val tvAction = v.findViewById<android.widget.TextView>(R.id.tvAction)
+        val onlineDot = v.findViewById<View>(R.id.viewOnlineDot)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -26,7 +26,9 @@ class ChatMembersAdapter(
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        val m = items[position]
+        val m = getItem(position)
+
+        holder.onlineDot.visibility = if (m.presenceStatus == 1) View.VISIBLE else View.GONE
 
         holder.iv.load(m.profileImageUrl) {
             crossfade(true)
@@ -36,13 +38,37 @@ class ChatMembersAdapter(
 
         holder.tvName.text = m.fullName
 
-        val last = m.locationUpdatedAt ?: m.statusUpdatedAt
-        holder.tvMeta.text = if (last != null) "poslednji put: $last" else "—"
+        holder.tvMeta.text =
+            if (m.presenceStatus == 1) "Aktivan/na sada"
+            else "Poslednji put: ${prettyLastSeen(m.lastSeenAt ?: m.presenceUpdatedAt)}"
 
         val canShowMap = m.isLocationVisible && m.latitude != null && m.longitude != null
         holder.tvAction.visibility = if (canShowMap) View.VISIBLE else View.GONE
         holder.tvAction.setOnClickListener { onMapClick(m) }
     }
 
-    override fun getItemCount() = items.size
+    companion object {
+        private val DIFF = object : androidx.recyclerview.widget.DiffUtil.ItemCallback<ChatMemberInfoDto>() {
+            override fun areItemsTheSame(a: ChatMemberInfoDto, b: ChatMemberInfoDto) =
+                a.userId.equals(b.userId, ignoreCase = true)
+
+            override fun areContentsTheSame(a: ChatMemberInfoDto, b: ChatMemberInfoDto) =
+                a == b
+        }
+    }
+
+    private fun prettyLastSeen(iso: String?): String {
+        if (iso.isNullOrBlank()) return "—"
+        return runCatching {
+            val odt = java.time.OffsetDateTime.parse(iso)
+            val now = java.time.OffsetDateTime.now()
+            val mins = java.time.Duration.between(odt, now).toMinutes()
+            when {
+                mins < 1 -> "malopre"
+                mins < 60 -> "pre ${mins} min"
+                mins < 24 * 60 -> "pre ${mins / 60} h"
+                else -> odt.toLocalDateTime().toString().replace('T', ' ').take(16)
+            }
+        }.getOrElse { iso.take(16) }
+    }
 }
