@@ -64,7 +64,7 @@ class Register : AppCompatActivity() {
         val data = workDataOf("USER_ID" to userId)
 
         val cleanupRequest = OneTimeWorkRequestBuilder<CleanupWorker>()
-            .setInitialDelay(1, TimeUnit.MINUTES) // Dajemo mu 10 min da završi reg
+            .setInitialDelay(5, TimeUnit.MINUTES) // Dajemo mu 10 min da završi reg
             .addTag("reg_cleanup_$userId")
             .setInputData(data)
             .build()
