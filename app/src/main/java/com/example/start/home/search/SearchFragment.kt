@@ -164,7 +164,6 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         headerLayout.findViewById<TextView>(R.id.usernameText).setOnClickListener(openProfileClick)
 
 
-//        val imageUrl = user.profileImageUrl?.let { "http://192.168.1.50:5050$it" }
         val imageUrl = user.profileImageUrl?.let {
 //            "http://softeng.pmf.kg.ac.rs:10000$it"
             "http://192.168.1.50:5050$it" // zare
