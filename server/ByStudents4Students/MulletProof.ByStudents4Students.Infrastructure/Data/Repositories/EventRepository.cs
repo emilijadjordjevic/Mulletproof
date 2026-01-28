@@ -26,6 +26,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             return await _context.Events
                 .Include(e => e.EventOptions)
                    .ThenInclude(eo => eo.Option)
+                .Include(e => e.CreatedByUser)
                 .Include(e => e.UserEvents)
                     .ThenInclude(ue => ue.User)
                 .FirstOrDefaultAsync(e => e.Id == id);

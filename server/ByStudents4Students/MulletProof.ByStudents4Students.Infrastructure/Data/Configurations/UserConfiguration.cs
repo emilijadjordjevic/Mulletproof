@@ -146,27 +146,21 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             builder.HasData(
                 // === PMF KRAGUJEVAC (IMAJU Program i Godinu) ===
 
-                // Ana (Female)
                 CreateUser("AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA", "24-2021@pmf.kg.ac.rs", "Ana", "Anić", "ana21", "Kragujevac",
                     Gender.Female, ukgId, fPmfgKgId, infProgId, oas1),
 
-                // Boris (Male)
                 CreateUser("BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB", "23-2020@pmf.kg.ac.rs", "Boris", "Borić", "boris20", "Kragujevac",
                     Gender.Male, ukgId, fPmfgKgId, infProgId, oas2),
 
-                // Marko P (Male)
                 CreateUser("cf7475d9-6dd2-4903-837a-5238233b933d", "marko.petrovic@pmf.kg.ac.rs", "Marko", "Petrović", "markop", "Kragujevac",
                     Gender.Male, ukgId, fPmfgKgId, infProgId, oas1),
 
-                // Ana I (Female)
                 CreateUser("3f949699-b1e4-4b57-a3fa-ef9ff1c1ed2d", "ana.ilic@pmf.kg.ac.rs", "Ana", "Ilić", "anai", "Kragujevac",
                     Gender.Female, ukgId, fPmfgKgId, infProgId, oas2),
-
-                // Nikola J (Male)
+           
                 CreateUser("ae7eb9dc-a173-4389-8370-0c90c9c06053", "70-2022@pmf.kg.ac.rs", "Tomislav", "Manojlovic", "toma", "Kragujevac",
                     Gender.Male, ukgId, fPmfgKgId, infProgId, oas4),
-
-                // Milica (Female)
+            
                 CreateUser("1ec8965d-fbc3-4fc0-9a5b-51534861efd9", "31-2022@pmf.kg.ac.rs", "Ana", "Vukajlovic", "ana", "Kragujevac",
                     Gender.Female, ukgId, fPmfgKgId, infProgId, oas4),
 
@@ -176,47 +170,38 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
 
                 // === BEOGRAD ===
 
-                // Dusan (Male) - ETF
                 CreateUser("DDDDDDDD-DDDD-DDDD-DDDD-DDDDDDDDDDDD", "dusan.dj@etf.bg.ac.rs", "Dusan", "Djordjević", "dusan22", "Beograd",
                     Gender.Male, ubId, fEtfBgId, null, null),
 
-                // Nikola S (Male) - MATF
                 CreateUser("4a649fb1-a4e8-440a-a5a4-9e87392778fc", "nikola.stojanovic@matf.bg.ac.rs", "Nikola", "Stojanović", "nikolas", "Beograd",
                     Gender.Male, ubId, fMatfBgId, null, null),
 
-                // Stefan (Male) - KPU
                 CreateUser("ffa2c273-9452-473c-9f42-18ae796d1ff8", "stefan.radovic@kpu.edu.rs", "Stefan", "Radović", "stefanr", "Beograd",
                     Gender.Male, kpuId, fKpuId, null, null),
 
                 // === NOVI SAD ===
 
-                // Ana P (Female) - PMF NS (Nije PMF KG, dakle null)
                 CreateUser("94a307ed-2779-473b-981e-a69f612200cc", "ana.petrovic@pmf.uns.ac.rs", "Ana", "Petrović", "anap", "Novi Sad",
                     Gender.Female, unsId, fPmfgNsId, null, null),
 
-                // Ivana (Female) - PMF NS
                 CreateUser("a32dcf6b-617c-45c5-b566-48c0c2b805cd", "ivana.lukic@pmf.uns.ac.rs", "Ivana", "Lukić", "ivanalu", "Novi Sad",
                     Gender.Female, unsId, fPmfgNsId, null, null),
 
                 // === NIŠ ===
 
-                // Ceca (Female) - Elfak
                 CreateUser("CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCCCCCC", "ceca.cvetkovic@elfak.ni.ac.rs", "Ceca", "Cvetković", "ceca19", "Niš",
                     Gender.Female, uniId, fElfakNiId, null, null),
 
                 // === ČAČAK ===
 
-                // Alex (Male) - FTN Čačak
                 CreateUser("81916c08-a954-4742-9b7b-71022716fcde", "alex.kovacevic@ftn.kg.ac.rs", "Alex", "Kovačević", "alexk", "Čačak",
                     Gender.Male, ukgId, fFtnKgId, null, null),
 
                 // === KRAGUJEVAC (Ostali) ===
 
-                // Marko J (Male) - Mašinski
                 CreateUser("34e2492b-1008-4192-acd3-dcd371a6e292", "marko.jovanovic@mfkg.kg.ac.rs", "Marko", "Jovanović", "markoj", "Kragujevac",
                     Gender.Male, ukgId, fMasKgId, null, null),
 
-                // Jelena (Female) - Pravni
                 CreateUser("010c759a-de85-4902-981b-08612804e01c", "jelena.markovic@jura.kg.ac.rs", "Jelena", "Marković", "jelenam", "Kragujevac",
                     Gender.Female, ukgId, fPravniKgId, null, null)
             );

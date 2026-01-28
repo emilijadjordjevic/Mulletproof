@@ -26,7 +26,11 @@ namespace MulletProof.ByStudents4Students.Application.Mapping
             .ForMember(dest => dest.Attendees,
                 opt => opt.MapFrom(src => src.UserEvents.Select(ue => ue.User)))
             .ForMember(dest => dest.ImageUrl,
-                opt => opt.MapFrom(src => src.ImageUrl));
+                opt => opt.MapFrom(src => src.ImageUrl))
+            .ForMember(dest => dest.Organizer,
+                opt => opt.MapFrom(src => src.CreatedByUser));
+
+            
 
             CreateMap<Option, OptionDto>();
             CreateMap<User, AtendeeDto>();
