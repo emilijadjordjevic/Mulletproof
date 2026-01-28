@@ -40,6 +40,7 @@ import com.example.start.home.homepage.HomeProfileActivity
 import com.example.start.home.homepage.HomeUsersFragment
 import com.example.start.profile.UserProfileActivity
 import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 
 class SearchFragment : Fragment(R.layout.fragment_search) {
@@ -54,7 +55,9 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
+
 
         // ------------------------------- nov kod ------------------------
         val repo = UserRepository(RetrofitInstance.api)

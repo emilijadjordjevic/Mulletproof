@@ -19,12 +19,14 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import androidx.core.graphics.toColorInt
+import com.example.start.shared.utils.LocaleManager
 
 class EventDetailActivity : AppCompatActivity() {
 
     private var isJoined: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_info_dogadjaji)
 

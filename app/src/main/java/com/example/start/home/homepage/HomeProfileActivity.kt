@@ -25,6 +25,7 @@ import com.example.start.StatusResponse
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.chip.Chip
 import com.google.gson.Gson
 import kotlinx.coroutines.async
@@ -40,6 +41,7 @@ class HomeProfileActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home_profile)
 

@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.start.R
+import com.example.start.shared.utils.LocaleManager
 
 class HomeUsersFragment : Fragment(R.layout.fragment_home_users) {
 
@@ -15,6 +16,7 @@ class HomeUsersFragment : Fragment(R.layout.fragment_home_users) {
     private lateinit var viewModel: HomeViewModel
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
 

@@ -26,6 +26,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.text.SimpleDateFormat
 import java.util.*
 import android.text.TextWatcher
+import com.example.start.shared.utils.LocaleManager
 import kotlinx.coroutines.delay
 
 class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
@@ -51,6 +52,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         val etNaslov = view.findViewById<EditText>(R.id.etNaslov)

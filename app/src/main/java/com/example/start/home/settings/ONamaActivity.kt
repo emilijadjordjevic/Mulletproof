@@ -14,8 +14,9 @@ import com.example.start.shared.utils.LocaleManager
 class ONamaActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         LocaleManager.applySavedLocale(this)
+        super.onCreate(savedInstanceState)
+
         setContentView(R.layout.activity_o_nama)
 
         val header = findViewById<View>(R.id.headerBlock)

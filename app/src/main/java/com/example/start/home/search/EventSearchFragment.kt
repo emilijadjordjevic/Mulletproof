@@ -29,6 +29,7 @@ import com.example.start.home.homepage.HomeViewModel
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.EventDto
+import com.example.start.shared.utils.LocaleManager
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -65,6 +66,7 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         val cvFilterToggle = view.findViewById<CardView>(R.id.cvFilterToggle)

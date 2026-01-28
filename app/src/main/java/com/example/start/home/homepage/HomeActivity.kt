@@ -18,6 +18,7 @@ import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.gson.Gson
 
@@ -82,6 +83,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
 

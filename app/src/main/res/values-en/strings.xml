@@ -248,5 +248,12 @@
     <string name="kliknite_da_dodate">Click to add image</string>
     <string name="unesite_adresu">Enter an address</string>
 
+    <string name="mapa">Map</string>
+    <string name="zona">Zones show approximate location</string>
+    <string name="radijus_3km">Users within a 3km radius</string>
+
+
+
+
     <string name="istorija_sastanaka">Meeting history</string>
 </resources>

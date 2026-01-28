@@ -82,6 +82,7 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
     private fun setupLists(view: View) {
         val rvSettings = view.findViewById<RecyclerView>(R.id.rvSettings)
+        val sessionManager = SessionManager(requireContext())
         rvSettings.layoutManager = LinearLayoutManager(requireContext())
 
         val items = listOf(
@@ -108,17 +109,31 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 
         val secondaryItems = listOf(
-            SettingItem(getString(R.string.notifikacije), R.drawable.notifications, isSwitch = true, id = 11),
+            SettingItem(
+                getString(R.string.notifikacije),
+                R.drawable.notifications,
+                isSwitch = true,
+                isChecked = sessionManager.isNotificationsEnabled(), // Uzima iz memorije true ili false
+                id = 11
+            ),
             SettingItem(getString(R.string.o_nama), R.drawable.about_us, isSwitch = false, id = 12)
         )
 
         rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
-            if (item.id == 10) {
-                val mode = if (item.isChecked) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-                else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode)
-            } else if (item.id == 12) {
-                startActivity(Intent(requireContext(), ONamaActivity::class.java))
+            when (item.id) {
+                11 -> { // NOTIFIKACIJE
+                    if (item.isChecked) {
+                        // Korisnik želi da uključi notifikacije
+                        proveriIDozvoliNotifikacije()
+                    } else {
+                        // Korisnik želi da isključi
+                        isključiNotifikacijeNaServeru()
+                    }
+                    // Obavezno sačuvaj stanje lokalno
+                    SessionManager(requireContext()).setNotificationsEnabled(item.isChecked)
+                }
+
+                12 -> { startActivity(Intent(requireContext(), ONamaActivity::class.java)) }
             }
         }
     }
@@ -135,6 +150,20 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { requireActivity().finish() }
         })
+    }
+
+    private fun proveriIDozvoliNotifikacije() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                // Ako nemamo dozvolu, prikaži sistemski dijalog
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
+            }
+        }
+        // Ovde možeš pozvati API da kažeš serveru: "Ovaj korisnik želi notifikacije"
     }
 
     private fun prikaziLogoutDijalog() {
@@ -154,6 +183,11 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
             .setNegativeButton(getString(R.string.otkazi), null)
             .setIcon(android.R.drawable.ic_dialog_alert)
             .show()
+    }
+    private fun isključiNotifikacijeNaServeru() {
+        // Za sada ostavi samo Toast da proveriš da li switch radi.
+        // Kasnije ćeš ovde dodati Retrofit poziv ako tvoj server podržava gašenje notifikacija.
+        Toast.makeText(requireContext(), "Notifikacije isključene", Toast.LENGTH_SHORT).show()
     }
 
     private fun performLogout() {

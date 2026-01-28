@@ -64,4 +64,12 @@ class SessionManager(context: Context) {
     fun isRegistrationFinished(): Boolean {
         return prefs.getBoolean("registration_finished", false)
     }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean("notifications_enabled", enabled) }
+    }
+
+    fun isNotificationsEnabled(): Boolean {
+        return prefs.getBoolean("notifications_enabled", true)
+    }
 }

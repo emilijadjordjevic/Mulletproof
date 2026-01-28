@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import android.widget.Toast
 import com.bumptech.glide.Glide
 import com.example.start.R
+import com.example.start.shared.utils.LocaleManager
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -41,6 +42,7 @@ class EditPreferencesFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         binding.headerBlock.btnClose.setOnClickListener { closeScreen() }
