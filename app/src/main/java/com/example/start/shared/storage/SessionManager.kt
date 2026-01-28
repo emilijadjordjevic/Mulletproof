@@ -47,4 +47,12 @@ class SessionManager(context: Context) {
     fun logout() {
         prefs.edit().clear().apply()
     }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean("notifications_enabled", enabled) }
+    }
+
+    fun isNotificationsEnabled(): Boolean {
+        return prefs.getBoolean("notifications_enabled", true)
+    }
 }

@@ -12,6 +12,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.start.EventDetailActivity
 import com.example.start.R
 import com.example.start.home.search.SearchViewModel
+import com.example.start.shared.utils.LocaleManager
 
 class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
 
@@ -31,6 +32,7 @@ class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         viewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]

@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import com.example.start.MapeActivity
 import com.example.start.NotifikacijeActivity
 import com.example.start.profile.UserProfileActivity
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -32,6 +33,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private lateinit var btnEvents: MaterialButton
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         viewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]

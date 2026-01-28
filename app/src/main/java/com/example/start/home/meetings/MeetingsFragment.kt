@@ -18,6 +18,7 @@ import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -55,6 +56,7 @@ class MeetingsFragment : Fragment(R.layout.fragment_meetings) {
     private var joinInFlight = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onCreate(savedInstanceState)
 
         detailsLauncher =

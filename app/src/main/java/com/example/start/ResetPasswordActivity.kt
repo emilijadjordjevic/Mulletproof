@@ -10,6 +10,7 @@ import com.example.start.R
 import com.example.start.auth.login.LoginActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.ResetPasswordRequest
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import retrofit2.Call
@@ -21,6 +22,7 @@ class ResetPasswordActivity : AppCompatActivity() {
     private var token: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reset_password)
 

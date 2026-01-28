@@ -36,6 +36,7 @@ import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 import com.example.start.shared.data_classes.dtos.search.SearchOption
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 
 class UserSearchFragment : Fragment(R.layout.fragment_search_user) {
 
@@ -70,6 +71,7 @@ class UserSearchFragment : Fragment(R.layout.fragment_search_user) {
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
 

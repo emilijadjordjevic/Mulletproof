@@ -21,6 +21,7 @@ import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.Job
@@ -42,6 +43,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         val etNaslov = view.findViewById<EditText>(R.id.etNaslov)

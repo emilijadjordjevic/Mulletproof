@@ -253,6 +253,12 @@
     <string name="kliknite_da_dodate">Kliknite da dodate sliku</string>
     <string name="unesite_adresu">Unesite adresu</string>
 
+    <string name="mapa">Mapa</string>
+    <string name="zona">Zone prikazuju približnu lokaciju</string>
+    <string name="radijus_3km">Korisnici u radijusu od 3km</string>
+
+
+
 
 
 

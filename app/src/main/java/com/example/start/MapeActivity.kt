@@ -34,6 +34,7 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.NearbyUser
+import com.example.start.shared.utils.LocaleManager
 
 // Osmdroid mape
 import org.osmdroid.config.Configuration
@@ -53,6 +54,7 @@ class MapeActivity : AppCompatActivity() {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         Configuration.getInstance().load(this, getSharedPreferences("osm_pref", MODE_PRIVATE))
         setContentView(R.layout.activity_mape)

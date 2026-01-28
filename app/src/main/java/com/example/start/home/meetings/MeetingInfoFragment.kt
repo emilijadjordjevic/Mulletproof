@@ -22,6 +22,7 @@ import com.example.start.R
 import com.example.start.shared.Resource
 import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto1
+import com.example.start.shared.utils.LocaleManager
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
@@ -42,6 +43,7 @@ class MeetingInfoFragment : Fragment(R.layout.fragment_meeting_info) {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         val id = meetingId ?: return
