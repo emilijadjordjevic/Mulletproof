@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MulletProof.ByStudents4Students.Application.DTOs.Event;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
+using MulletProof.ByStudents4Students.Common.Helpers;
 
 namespace MulletProof.ByStudents4Students.API.Controllers
 {
@@ -36,20 +37,23 @@ namespace MulletProof.ByStudents4Students.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetFiltered([FromQuery] EventFilterDto filter)
         {
-            var result = await _eventService.GetFilteredAsync(filter);
+            var userId = User.GetUserId();
+            var result = await _eventService.GetFilteredAsync(filter, userId);
             return Ok(result);
         }
 
         [HttpPost("{id}/attend")]
-        public async Task<IActionResult> Attend(Guid userId, Guid id)
+        public async Task<IActionResult> Attend(Guid id)
         {
+            var userId = User.GetUserId();
             await _userEventService.AttendAsync(id, userId);
             return Ok();
         }
 
         [HttpDelete("{id}/leave")]
-        public async Task<IActionResult> Leave(Guid userId, Guid id)
+        public async Task<IActionResult> Leave(Guid id)
         {
+            var userId = User.GetUserId();
             await _userEventService.LeaveAsync(id, userId);
             return Ok();
         }
@@ -61,5 +65,14 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var url = await _eventService.UploadEventImageAsync(id, file);
             return Ok(new { ImageUrl = url });
         }
+
+        [HttpGet("my")]
+        public async Task<IActionResult> GetMyEvents()
+        {
+            var userId = User.GetUserId();
+            var result = await _eventService.GetMyEventsAsync(userId);
+            return Ok(result);
+        }
+
     }
 }

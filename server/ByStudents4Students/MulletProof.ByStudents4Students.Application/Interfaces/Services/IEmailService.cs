@@ -1,4 +1,5 @@
-﻿using MulletProof.ByStudents4Students.Domain.Entities.Users;
+﻿using MulletProof.ByStudents4Students.Application.DTOs.Event;
+using MulletProof.ByStudents4Students.Domain.Entities.Users;
 
 namespace MulletProof.ByStudents4Students.Application.Interfaces.Services
 {

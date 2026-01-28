@@ -68,9 +68,9 @@ namespace MulletProof.ByStudents4Students.Application.Services
             return _mapper.Map<EventDetailsDto>(@event);
         }
 
-        public async Task<List<EventDetailsDto>> GetFilteredAsync(EventFilterDto filter)
+        public async Task<List<EventDetailsDto>> GetFilteredAsync(EventFilterDto filter, Guid userId)
         {
-            var events = await _eventRepository.GetFilteredAsync(filter);
+            var events = await _eventRepository.GetFilteredAsync(filter, userId);
             return _mapper.Map<List<EventDetailsDto>>(events);
         }
 
@@ -93,6 +93,12 @@ namespace MulletProof.ByStudents4Students.Application.Services
             await _eventRepository.UpdateAsync(@event);
 
             return url;
+        }
+
+        public async Task<List<EventDetailsDto>> GetMyEventsAsync(Guid userId)
+        {
+            var events = await _eventRepository.GetMyEventsAsync(userId);
+            return _mapper.Map<List<EventDetailsDto>>(events);
         }
     }
 }
