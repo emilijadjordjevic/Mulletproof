@@ -93,7 +93,9 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
                     SenderName = u.FullName ?? "User",
                     ProfileImageUrl = u.ProfileImageUrl,
                     Content = m.Content,
-                    CreatedAt = m.CreatedAt
+                    CreatedAt = m.CreatedAt,
+                    EditedAt = m.EditedAt,
+                    DeletedAt = m.DeletedAt
                 };
             }).ToList();
         }
@@ -318,6 +320,60 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             }, ct);
 
             await _chatMembers.SaveChangesAsync(ct);
+        }
+
+        public async Task<ChatMessageDto> EditMessageAsync(Guid chatId, Guid messageId, Guid requesterUserId, string newContent, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(newContent))
+                throw new ArgumentException("Content is required.");
+
+            var msg = await _chats.GetMessageAsync(chatId, messageId, ct)
+                ?? throw new KeyNotFoundException("Message not found.");
+
+            if (msg.DeletedAt != null)
+                throw new InvalidOperationException("Message is deleted.");
+
+            if (msg.SenderUserId != requesterUserId)
+                throw new UnauthorizedAccessException("Only sender can edit.");
+
+            var trimmed = newContent.Trim();
+            if (trimmed == msg.Content)
+            {
+                // no-op; still return current state
+            }
+            else
+            {
+                msg.Content = trimmed;
+                msg.EditedAt = DateTimeOffset.UtcNow;
+                await _chats.SaveChangesAsync(ct); // same pattern you use for delete :contentReference[oaicite:11]{index=11}
+            }
+
+            var chat = await _chats.GetByIdAsync(chatId, ct)
+                ?? throw new KeyNotFoundException("Chat not found.");
+
+            var meeting = await _meetings.GetByIdAsync(chat.MeetingId, ct);
+            if (meeting == null)
+                throw new KeyNotFoundException("Meeting not found.");
+
+            var targets = meeting.Participants.Select(p => p.UserId).Distinct().ToList();
+
+            var myName = await _userRepo.GetFullNameByIdAsync(msg.SenderUserId, ct);
+            myName ??= _user.FullName ?? "User";
+
+            var dto = new ChatMessageDto
+            {
+                Id = msg.Id,
+                ChatId = msg.ChatId,
+                SenderUserId = msg.SenderUserId,
+                SenderName = myName,
+                Content = msg.Content,
+                CreatedAt = msg.CreatedAt,
+                EditedAt = msg.EditedAt,
+                DeletedAt = msg.DeletedAt
+            };
+
+            await _realtimeNotifier.NotifyChatMessageEditedAsync(chatId, dto, ct);
+            return dto;
         }
     }
 }

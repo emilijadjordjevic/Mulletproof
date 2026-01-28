@@ -8,6 +8,7 @@ using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
 using MullerProof.ByStudents4Students.Hubs.Service;
 using MulletProof.ByStudents4Students.Application.Interfaces.Services;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
+using MulletProof.ByStudents4Students.Application.DTOs.Chats;
 
 
 namespace MullerProof.ByStudents4Students.Hubs.Hubs
@@ -32,11 +33,8 @@ namespace MullerProof.ByStudents4Students.Hubs.Hubs
         public override async Task OnConnectedAsync()
         {
             var isFirst = _registry.Add(_user.UserId, Context.ConnectionId);
-
             if (isFirst)
-            {
                 await _users.SetPresenceAsync(_user.UserId, true, Context.ConnectionAborted);
-            }
 
             await base.OnConnectedAsync();
         }
@@ -91,9 +89,9 @@ namespace MullerProof.ByStudents4Students.Hubs.Hubs
             _registry.LeaveChat(_user.UserId, Context.ConnectionId, chatId);
         }
 
-        public async Task<ChatMessageDto> SendMessage(Guid chatId, string content)
+        public Task<ChatMessageDto> SendMessage(Guid chatId, string content)
         {
-            return await _chatService.SendMessageAsync(new SendMessageRequest
+            return _chatService.SendMessageAsync(new SendMessageRequest
             {
                 ChatId = chatId,
                 Content = content
@@ -102,16 +100,41 @@ namespace MullerProof.ByStudents4Students.Hubs.Hubs
 
         public async Task MarkRead(Guid chatId, DateTimeOffset readAt)
         {
+            var serverReadAt = readAt == default ? DateTimeOffset.UtcNow : readAt;
+
             await _chatService.MarkChatReadAsync(new MarkChatReadRequest
             {
                 ChatId = chatId,
-                ReadAt = readAt
+                ReadAt = serverReadAt
             });
+
+            await _realtimeNotifier.NotifyChatReadReceiptAsync(chatId, new ChatReadReceiptDto(
+                ChatId: chatId,
+                UserId: _user.UserId,
+                ReadAt: serverReadAt
+            ));
         }
 
-        public async Task SetPresence(bool isOnline)
+        public Task SetPresence(bool isOnline)
         {
-            await _users.SetPresenceAsync(_user.UserId, isOnline, CancellationToken.None);
+            return _users.SetPresenceAsync(_user.UserId, isOnline, CancellationToken.None);
+        }
+
+        public async Task Typing(Guid chatId, bool isTyping)
+        {
+            await _chatService.GetMessagesAsync(chatId, 1, 1);
+
+            await _realtimeNotifier.NotifyChatTypingAsync(chatId, new ChatTypingDto(
+                ChatId: chatId,
+                UserId: _user.UserId,
+                IsTyping: isTyping,
+                At: DateTimeOffset.UtcNow
+            ));
+        }
+
+        public Task<ChatMessageDto> EditMessage(Guid chatId, Guid messageId, string content)
+        {
+            return _chatService.EditMessageAsync(chatId, messageId, _user.UserId, content, Context.ConnectionAborted);
         }
     }
 }

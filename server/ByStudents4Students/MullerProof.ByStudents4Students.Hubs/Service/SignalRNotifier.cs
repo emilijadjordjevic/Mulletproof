@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using MullerProof.ByStudents4Students.Hubs.Hubs;
+using MulletProof.ByStudents4Students.Application.DTOs.Chats;
 using MulletProof.ByStudents4Students.Application.DTOs.Chats.Response;
 using MulletProof.ByStudents4Students.Application.DTOs.Notifications;
 using MulletProof.ByStudents4Students.Application.DTOs.User;
@@ -118,5 +119,15 @@ namespace MullerProof.ByStudents4Students.Hubs.Service
         {
             await _hub.Clients.Group(GroupName(chatId)).PresenceChanged(dto);
         }
+
+        public Task NotifyChatTypingAsync(Guid chatId, ChatTypingDto dto, CancellationToken ct = default)
+            => _hub.Clients.Group(GroupName(chatId)).ChatTyping(dto);
+
+        public Task NotifyChatReadReceiptAsync(Guid chatId, ChatReadReceiptDto dto, CancellationToken ct = default)
+            => _hub.Clients.Group(GroupName(chatId)).ChatReadReceipt(dto);
+
+        public Task NotifyChatMessageEditedAsync(Guid chatId, ChatMessageDto dto, CancellationToken ct = default)
+            => _hub.Clients.Group(GroupName(chatId)).ChatMessageEdited(dto);
+
     }
 }

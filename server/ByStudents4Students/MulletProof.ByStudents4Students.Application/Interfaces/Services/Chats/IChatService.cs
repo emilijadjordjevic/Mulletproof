@@ -14,5 +14,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Services.Chats
         Task<List<ChatMemberInfoDto>> GetMembersAsync(Guid chatId, Guid requesterUserId, CancellationToken ct = default);
 
         Task DeleteMessageAsync(Guid chatId, Guid messageId, Guid requesterUserId, CancellationToken ct = default);
+        Task<ChatMessageDto> EditMessageAsync(Guid chatId, Guid messageId, Guid requesterUserId, string newContent, CancellationToken ct = default);
     }
 }
