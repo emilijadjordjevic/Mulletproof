@@ -20,7 +20,8 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             //var sub = User.FindFirstValue("sub");
             //return BadRequest($"NameId={nameId ?? "null"} sub={sub ?? "null"}");
 
-            var id = await _svc.RequestJoinAsync(meetingId, message, CancellationToken.None);
+            var id = await _svc.RequestJoinAsync(meetingId, message, ct);
+
             return Ok(id);
         }
 

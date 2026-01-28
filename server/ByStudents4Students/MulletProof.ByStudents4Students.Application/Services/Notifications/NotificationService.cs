@@ -36,7 +36,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Notifications
                 n.MeetingId,
                 n.MeetingInviteId,
                 n.ChatId,
-                n.ChatMessageId
+                n.ChatMessageId,
+                n.MeetingJoinRequestId
             )).ToList();
         }
 

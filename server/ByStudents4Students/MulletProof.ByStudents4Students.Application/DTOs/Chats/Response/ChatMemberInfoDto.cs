@@ -16,6 +16,9 @@ namespace MulletProof.ByStudents4Students.Application.DTOs.Chats.Response
        double? Longitude,
        bool IsLocationVisible,
        DateTimeOffset? LocationUpdatedAt,
-       DateTimeOffset? LastReadAt
-   );
+       DateTimeOffset? LastReadAt,
+       int PresenceStatus,
+       DateTimeOffset? PresenceUpdatedAt,
+       DateTimeOffset? LastSeenAt
+    );
 }

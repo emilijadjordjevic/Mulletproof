@@ -215,20 +215,20 @@ using (var scope = app.Services.CreateScope())
     FirebaseInitializer.Initialize(configuration, logger);
 }
 
-//if (app.Environment.IsDevelopment())
-//{
-//    app.UseDeveloperExceptionPage();
-//    app.UseSwagger();
-//    app.UseSwaggerUI();
-//}
-//else
-//{
-    //app.UseExceptionHandler("/error");
-//}
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+else
+{
+    app.UseExceptionHandler("/error");
+}
 
 app.UseHttpsRedirection();
-app.UseSwagger();
-app.UseSwaggerUI();
+//app.UseSwagger();
+//app.UseSwaggerUI();
 app.UseStaticFiles();
 app.UseDefaultFiles();
 app.MapHub<ChatHub>("/hubs/chat");

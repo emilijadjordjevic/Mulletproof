@@ -305,5 +305,14 @@ namespace MulletProof.ByStudents4Students.API.Controllers
             var dto = await _location.GetMyLocationAsync(userId, ct);
             return Ok(dto);
         }
+
+        [Authorize]
+        [HttpPut("me/presence")]
+        public async Task<IActionResult> SetMyPresence([FromBody] SetPresenceRequest req, CancellationToken ct)
+        {
+            var userId = User.GetUserId();
+            await _userService.SetPresenceAsync(userId, req.IsOnline, ct);
+            return NoContent();
+        }
     }
 }

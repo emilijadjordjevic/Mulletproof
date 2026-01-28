@@ -237,5 +237,13 @@ namespace MulletProof.ByStudents4Students.Application.Services
         {
             return await _meetingService.GetMeetingCountForUserAsync(userId, ct);
         }
+
+        public async Task SetPresenceAsync(Guid userId, bool isOnline, CancellationToken ct)
+        {
+            if (isOnline)
+                await _userRepo.SetPresenceOnlineAsync(userId, ct);
+            else
+                await _userRepo.SetPresenceOfflineAsync(userId, DateTimeOffset.UtcNow, ct);
+        }
     }
 }

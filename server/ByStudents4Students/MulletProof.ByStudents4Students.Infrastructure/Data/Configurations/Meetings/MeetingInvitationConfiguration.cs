@@ -27,12 +27,12 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
             builder.HasOne(x => x.InvitedUser)
                 .WithMany() 
                 .HasForeignKey(x => x.InvitedUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(x => x.InvitedByUser)
                 .WithMany()
                 .HasForeignKey(x => x.InvitedByUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -48,5 +48,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
             CancellationToken ct = default);
 
         Task<MyLocationDto?> GetMyLocationAsync(Guid userId, CancellationToken ct = default);
+        Task SetPresenceOnlineAsync(Guid userId, CancellationToken ct);
+        Task SetPresenceOfflineAsync(Guid userId, DateTimeOffset lastSeenAt, CancellationToken ct);
     }
 }

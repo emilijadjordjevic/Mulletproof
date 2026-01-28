@@ -43,7 +43,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             builder.HasOne(e => e.CreatedByUser)
                 .WithMany()
                 .HasForeignKey(e => e.CreatedByUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(e => e.EventOptions)
                 .WithOne(eo => eo.Event)

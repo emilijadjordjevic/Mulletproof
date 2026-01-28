@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MulletProof.ByStudents4Students.Domain.Entities.Universities;
 using MulletProof.ByStudents4Students.Domain.Entities.Users;
+using MulletProof.ByStudents4Students.Domain.Entities.Users.Enum;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
 {
@@ -120,6 +121,18 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             var fMatfBgId = Guid.Parse("A3A3A3A3-3333-3333-3333-A3A3A3A3A3A3");
 
             // Studijski programi i godine (Koristimo postojeće varijable)
+            builder.Property(u => u.PresenceStatus)
+                .HasConversion<int>()
+                .IsRequired()
+                .HasDefaultValue(UserPresenceStatus.Offline);
+
+            builder.Property(u => u.LastSeenAt)
+                .IsRequired(false);
+
+            builder.Property(u => u.PresenceUpdatedAt)
+                .IsRequired(false);
+
+            // var pmfKgFacultyId = Guid.Parse("11111111-1111-1111-1111-111111111111");
             var infProgId = Guid.Parse("7280D630-EA3B-487A-8FCC-F119FB9B5E89");
             // NAPOMENA: Ovde koristim infProgId za sve studente informatike nezavisno od fakulteta 
             // radi jednostavnosti seed-ovanja, ali u realnosti bi svaki fakultet imao svoj ID programa.
@@ -248,30 +261,30 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
             Guid facultyId,
             Guid? studyProgramId,   // NOVO: Nullable (može biti null)
             Guid? studyYearId)      // NOVO: Nullable (može biti null)
-                {
-                return new User
-                {
-                    Id = Guid.Parse(id),
-                    Email = email,
-                    FirstName = firstName,
-                    LastName = lastName,
-                    Username = username,
-                    City = city,
+        {
+            return new User
+            {
+                Id = Guid.Parse(id),
+                Email = email,
+                FirstName = firstName,
+                LastName = lastName,
+                Username = username,
+                City = city,
 
-                    Gender = gender,               // Postavljamo pol
-                    UniversityId = universityId,
-                    FacultyId = facultyId,
-                    StudyProgramId = studyProgramId, // Može biti null
-                    StudyYearId = studyYearId,       // Može biti null
+                Gender = gender,               // Postavljamo pol
+                UniversityId = universityId,
+                FacultyId = facultyId,
+                StudyProgramId = studyProgramId, // Može biti null
+                StudyYearId = studyYearId,       // Može biti null
 
-                    EmailConfirmed = true,
-                    PasswordHash = "ovde-stavi-svoj-hash",
-                    CreatedAt = DateTime.UtcNow,
-                    Status = UserStatus.AvailableForStudying, // Proveri da li se enum zove ovako kod tebe
-                    StatusUpdatedAt = DateTime.UtcNow,
-                    IsLocationVisible = false,
-                    ProfileImageUrl = null
-                };
+                EmailConfirmed = true,
+                PasswordHash = "ovde-stavi-svoj-hash",
+                CreatedAt = DateTime.UtcNow,
+                Status = UserStatus.AvailableForStudying, // Proveri da li se enum zove ovako kod tebe
+                StatusUpdatedAt = DateTime.UtcNow,
+                IsLocationVisible = false,
+                ProfileImageUrl = null
+            };
         }
 
         //private static User CreateUser(

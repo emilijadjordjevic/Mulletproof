@@ -18,11 +18,6 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
                   .HasForeignKey(x => x.MeetingId)
                   .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasOne<User>()  
-                  .WithMany()
-                  .HasForeignKey(x => x.UserId)
-                  .OnDelete(DeleteBehavior.Restrict);
-
             builder.Property(x => x.JoinedAt)
                   .IsRequired()
                   .HasDefaultValueSql("now()");
@@ -30,7 +25,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations.Mee
             builder.HasOne(x => x.User)
                 .WithMany() 
                 .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(x => x.UserId);
         }
