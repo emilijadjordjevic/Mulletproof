@@ -4,6 +4,8 @@ import android.util.Log
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDeletedDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
+import com.example.start.shared.data_classes.dtos.ChatReadReceiptDto
+import com.example.start.shared.data_classes.dtos.ChatTypingDto
 import com.example.start.shared.data_classes.dtos.PresenceChangedDto
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
 import com.microsoft.signalr.HubConnection
@@ -40,7 +42,10 @@ class ChatHubManager(
         onInvite: (ChatInviteDto) -> Unit,
         onNotification: (NotificationDto) -> Unit,
         onDeleted: (ChatMessageDeletedDto) -> Unit,
-        onPresence: (PresenceChangedDto) -> Unit
+        onPresence: (PresenceChangedDto) -> Unit,
+        onTyping: (ChatTypingDto) -> Unit,
+        onRead: (ChatReadReceiptDto) -> Unit,
+        onEdited: (ChatMessageDto) -> Unit
     ) {
         if (conn != null) return
 
@@ -53,6 +58,9 @@ class ChatHubManager(
         conn?.on("NotificationReceived", { notif: NotificationDto -> onNotification(notif) }, NotificationDto::class.java)
         conn?.on("ChatMessageDeleted", { ev: ChatMessageDeletedDto -> onDeleted(ev) }, ChatMessageDeletedDto::class.java)
         conn?.on("PresenceChanged", { dto: PresenceChangedDto -> onPresence(dto) }, PresenceChangedDto::class.java)
+        conn?.on("ChatTyping", { dto: ChatTypingDto -> onTyping(dto) }, ChatTypingDto::class.java)
+        conn?.on("ChatReadReceipt", { dto: ChatReadReceiptDto -> onRead(dto) }, ChatReadReceiptDto::class.java)
+        conn?.on("ChatMessageEdited", { dto: ChatMessageDto -> onEdited(dto) }, ChatMessageDto::class.java)
 
         conn?.start()
             ?.subscribeOn(Schedulers.io())
@@ -83,6 +91,29 @@ class ChatHubManager(
     ) {
         runOrQueue {
             conn?.invoke(ChatMessageDto::class.java, "SendMessage", chatId, content)
+                ?.subscribeOn(Schedulers.io())
+                ?.subscribe(onSuccess, onError)
+                ?: onError(IllegalStateException("Hub not connected"))
+        }
+    }
+
+    fun typing(chatId: String, isTyping: Boolean) {
+        runOrQueue { conn?.send("Typing", chatId, isTyping) }
+    }
+
+    fun markRead(chatId: String, readAtIso: String) {
+        runOrQueue { conn?.send("MarkRead", chatId, readAtIso) }
+    }
+
+    fun editMessage(
+        chatId: String,
+        messageId: String,
+        content: String,
+        onSuccess: (ChatMessageDto) -> Unit,
+        onError: (Throwable) -> Unit
+    ) {
+        runOrQueue {
+            conn?.invoke(ChatMessageDto::class.java, "EditMessage", chatId, messageId, content)
                 ?.subscribeOn(Schedulers.io())
                 ?.subscribe(onSuccess, onError)
                 ?: onError(IllegalStateException("Hub not connected"))

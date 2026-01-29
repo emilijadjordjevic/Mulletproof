@@ -27,6 +27,13 @@ class ChatAdapter(
         notifyDataSetChanged()
     }
 
+    fun updateMessage(updated: ChatMessageDto) {
+        val idx = items.indexOfFirst { it.id == updated.id }
+        if (idx == -1) return
+        items[idx] = updated
+        notifyItemChanged(idx)
+    }
+
     fun addMessage(msg: ChatMessageDto) {
         if (!ids.add(msg.id)) return
         items.add(msg)
