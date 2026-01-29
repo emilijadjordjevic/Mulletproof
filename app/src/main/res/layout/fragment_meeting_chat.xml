@@ -52,7 +52,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Info"
                 android:src="@drawable/ic_info"
-                android:tint="@color/purple_figma" />
+                app:tint="@color/purple_figma" />
 
         </LinearLayout>
     </com.google.android.material.appbar.MaterialToolbar>

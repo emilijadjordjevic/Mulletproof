@@ -184,7 +184,7 @@ class MapeActivity : AppCompatActivity() {
 
         try {
             val response = RetrofitInstance.api.getNearbyUsers(radius, limit)
-            Log.d("tagmape", "5. Nearby users odgovor: ${response.code()}")
+            Log.d("tagmape", "5. Nearby users odgovor: ${response.body()}")
 
             if (response.isSuccessful) {
                 val users = response.body() ?: emptyList()

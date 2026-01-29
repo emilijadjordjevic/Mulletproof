@@ -30,7 +30,12 @@ class ChatMembersAdapter(
 
         holder.onlineDot.visibility = if (m.presenceStatus == 1) View.VISIBLE else View.GONE
 
-        holder.iv.load(m.profileImageUrl) {
+        val imageUrl = m.profileImageUrl?.let {
+            "http://192.168.1.50:5050$it"
+//            "http://softeng.pmf.kg.ac.rs:10000$it"
+        }
+
+        holder.iv.load(imageUrl) {
             crossfade(true)
             placeholder(R.drawable.user_image)
             error(R.drawable.user_image)

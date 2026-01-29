@@ -179,7 +179,9 @@ class MeetingInfoFragment : Fragment(R.layout.fragment_meeting_info) {
             // 1. SETOVANJE PODATAKA O KORISNIKU (Ovo ti je falilo)
             tvName.text = item.fullName
 
+//            val fullUrl = if (!item.profileImageUrl.isNullOrBlank()) "http://softeng.pmf.kg.ac.rs:10000${item.profileImageUrl}" else null
             val fullUrl = if (!item.profileImageUrl.isNullOrBlank()) "http://192.168.1.50${item.profileImageUrl}" else null
+
             ivPhoto.load(fullUrl) {
                 error(R.drawable.user_icon)
                 placeholder(R.drawable.user_icon)
