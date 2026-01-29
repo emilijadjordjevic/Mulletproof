@@ -115,8 +115,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         usernameText.text = user.firstName
 
         val imageUrl = user.profileImageUrl?.let {
-//            "http://softeng.pmf.kg.ac.rs:10000$it"
-            "http://192.168.1.50:5050$it"
+            "http://softeng.pmf.kg.ac.rs:10000$it"
+//            "http://192.168.1.50:5050$it"
         }
         Glide.with(requireContext()).load(imageUrl).error(R.drawable.account_pic).circleCrop().into(profileImage)
     }
@@ -143,10 +143,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun showExitDialog() {
         android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Napuštanje aplikacije")
-            .setMessage("Da li ste sigurni da želite da izađete? ")
-            .setPositiveButton("Da") { _, _ -> requireActivity().finish() }
-            .setNegativeButton("Ne", null)
+            .setTitle(getString(R.string.napustanje_aplikacije))
+            .setMessage(getString(R.string.dalizelisdaizadjes))
+            .setPositiveButton(getString(R.string.da)) { _, _ -> requireActivity().finish() }
+            .setNegativeButton(getString(R.string.ne), null)
             .show()
     }
     override fun onResume() {

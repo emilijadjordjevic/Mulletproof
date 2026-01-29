@@ -102,23 +102,23 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             val maxParticipantsStr = etMaxParticipants.text.toString().trim()
             val maxParticipants = if (maxParticipantsStr.isNotBlank()) maxParticipantsStr.toIntOrNull() else null
 
-            if (title.isBlank()) { etNaslov.error = "Naslov je obavezan"; return@setOnClickListener }
-            if (location.isBlank()) { etLokacija.error = "Lokacija je obavezna"; return@setOnClickListener }
-            if (etDatum.text.isBlank()) { etDatum.error = "Datum je obavezan"; return@setOnClickListener }
-            if (etVreme.text.isBlank()) { etVreme.error = "Vreme je obavezno"; return@setOnClickListener }
+            if (title.isBlank()) { etNaslov.error = getString(R.string.naslovobavezan); return@setOnClickListener }
+            if (location.isBlank()) { etLokacija.error = getString(R.string.lokacijaobavezna); return@setOnClickListener }
+            if (etDatum.text.isBlank()) { etDatum.error = getString(R.string.datobav); return@setOnClickListener }
+            if (etVreme.text.isBlank()) { etVreme.error = getString(R.string.vremeobav); return@setOnClickListener }
 
             if (isOnline && onlineUrl.isNullOrBlank()) {
-                etOnlineUrl.error = "URL je obavezan za online sastanak"
+                etOnlineUrl.error = getString(R.string.urlobavezan)
                 return@setOnClickListener
             }
 
             if (maxParticipants != null && maxParticipants < 2) {
-                etMaxParticipants.error = "Minimum 2 učesnika"
+                etMaxParticipants.error = getString(R.string.mindva)
                 return@setOnClickListener
             }
 
             val selectedOptionId = currentSelectedOptionId ?: run {
-                Toast.makeText(requireContext(), "Izaberi tip aktivnosti", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.izaberi_aktivnost), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -139,7 +139,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             )
 
             if (checkCalendar.before(Calendar.getInstance())) {
-                Toast.makeText(requireContext(), "Vreme sastanka ne može biti u prošlosti!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.vremenemozeproslost), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val startsAtUtc = "${dateIso}T${timeIso}:00Z"
@@ -161,14 +161,14 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                 try {
                     val resp = RetrofitInstance.api.createMeeting(req)
                     if (resp.isSuccessful) {
-                        Toast.makeText(requireContext(), "Sastanak kreiran!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.uspesnokreirano), Toast.LENGTH_SHORT).show()
                         requireActivity().finish()
                     } else {
                         val errorBody = resp.errorBody()?.string()
-                        Toast.makeText(requireContext(), "Greška: ${resp.code()}\n$errorBody", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "Error: ${resp.code()}\n$errorBody", Toast.LENGTH_LONG).show()
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(requireContext(), "Mrežna greška: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Network error: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -357,7 +357,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                         etLokacija.setAdapter(adapter)
                         etLokacija.showDropDown()
                     } catch (e: Exception) {
-                        Log.e("GEOCODE", "Greška: ${e.message}")
+                        Log.e("GEOCODE", "Error: ${e.message}")
                     }
                 }
             }

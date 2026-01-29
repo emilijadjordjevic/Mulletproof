@@ -75,7 +75,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
             val location = cyrillicToLatin(rawLocation)
 
             if (title.isBlank() || pickedDateIso == null || pickedTimeIso == null || selectedOptionIds.isEmpty()) {
-                Toast.makeText(requireContext(), "Popunite sva polja", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.popunitesvapolja), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -86,7 +86,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                 calendar.set(dateParts[0].toInt(), dateParts[1].toInt() - 1, dateParts[2].toInt(),
                     timeParts[0].toInt(), timeParts[1].toInt(), 0)
                 if (calendar.before(Calendar.getInstance())) {
-                    Toast.makeText(requireContext(), "Vreme ne može biti u prošlosti!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.vremenemozeproslost), Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
@@ -120,7 +120,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                                 uploadEventImage(eventId, selectedImageUri!!)
                             }
 
-                            Toast.makeText(requireContext(), "Uspešno kreirano!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(requireContext(), getString(R.string.uspesnokreirano), Toast.LENGTH_SHORT).show()
 
                             val intent = Intent(requireContext(), HomeActivity::class.java)
                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -132,7 +132,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                     }
                 }
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Greška u formatu", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.greska), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -271,7 +271,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                         etLokacija.setAdapter(adapter)
                         etLokacija.showDropDown()
                     } catch (e: Exception) {
-                        Log.e("GEOCODE", "Greška: ${e.message}")
+                        Log.e("GEOCODE", "Error: ${e.message}")
                     }
                 }
             }

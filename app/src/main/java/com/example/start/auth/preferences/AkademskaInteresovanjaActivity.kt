@@ -49,7 +49,7 @@ class AkademskaInteresovanjaActivity : AppCompatActivity(){
 
         sledece.setOnClickListener {
             if (!adapter.hasSelection()) {
-                Toast.makeText(this, "Izaberite barem jednu aktivnost", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.izaberi_jednu_akt), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

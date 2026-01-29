@@ -31,8 +31,7 @@ class PendingJoinRequestsAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
         holder.tvUser.text = "UserId: ${item.requesterUserId}"
-        holder.tvMsg.text = item.message ?: "(nema poruke)"
-
+        holder.tvMsg.text = item.message ?: holder.itemView.context.getString(R.string.nema_poruka)
         holder.btnApprove.setOnClickListener { onApprove(item) }
         holder.btnDecline.setOnClickListener { onDecline(item) }
     }

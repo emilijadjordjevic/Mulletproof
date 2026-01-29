@@ -288,4 +288,86 @@
 
     <string name="od_">From</string>
     <string name="do_">To</string>
+
+    <string name="greska_pri_prijavi">Login error</string>
+
+    <string name="izaberi_jednu_akt">Choose at least one activity</string>
+    <string name="greska_cuvanje_pref">Error saving prefferences</string>
+    <string name="link_poslat">Verification link sent!</string>
+    <string name="greska">Error</string>
+    <string name="mejl_zauzet">This email adress is already used by other user.</string>
+    <string name="vec_imate_nalog">You already have account with this email address. Please log in.</string>
+    <string name="reg_zapoceta">Registration has started. Check your email or wait a few minutes.</string>
+
+    <string name="registracija_u_toku">Registration is in progress. Wait for the cleaning process to finish (1 min).</string>
+
+
+    <string name="napustanje_reg">Exit registration</string>
+    <string name="da_li_ste_sigurni">Are you sure you want to exit? Your account will be deleted.</string>
+    <string name="provera_slike">Image check...</string>
+    <string name="prilozite">Please upload image.</string>
+    <string name="izaberite_pol">Please choose gender.</string>
+    <string name="slanje">Sending...</string>
+
+    <string name="greska_pri_validaciji">Network error during validation</string>
+    <string name="slika_ne_ispunjava_uslove">The image does not meet the requirements. Please try with a different image.</string>
+    <string name="upload_neuspesan">Upload failed</string>
+    <string name="greska_pri_cuvanju_pola">Error saving gender</string>
+
+    <string name="REG">REGISTRATION</string>
+    <string name="unesite_i_ime">Please enter full name.</string>
+
+    <string name="greska_pri_ucitavanju_god">Error loading study years.</string>
+
+
+
+    <string name="napustanje_aplikacije">Exiting the application</string>
+    <string name="dalizelisdaizadjes">Are you sure you want to exit?</string>
+
+    <string name="greska_pri_ucitavanju_prof">Error loading profile</string>
+    <string name="neblokirajsebe">You can\'t block yourself.</string>
+    <string name="blokiranje">Blocking</string>
+    <string name="sigblokiras">Are you sure you want to block this user?</string>
+    <string name="sviublokade">User blocked</string>
+    <string name="greskablokiranje">Error blocking</string>
+
+
+    <string name="vecsiprijavio">You have already reported this user.</string>
+    <string name="statusnedostupan">Status nedostupan</string>
+    <string name="nema_poruka">(no message)</string>
+    <string name="uspesnokreirano">Created successfully!</string>
+
+    <string name="popunitesvapolja">Fill in all fields.</string>
+    <string name="vremenemozeproslost">Time cannot be in the past!</string>
+
+
+    <string name="naslovobavezan">Title is required</string>
+    <string name="lokacijaobavezna">Location is required</string>
+    <string name="datobav">Date is required</string>
+    <string name="vremeobav">Time is required</string>
+    <string name="urlobavezan">URL is required for online meeting</string>
+
+    <string name="mindva">Minimum of 2 participants</string>
+    <string name="brisanjeneuspesno">Delete failed</string>
+    <string name="slanjeneuspesno">Sending failed.</string>
+
+
+    <string name="neucitavam">Can\'t load messages.</string>
+    <string name="obrporuku">Delete message?</string>
+    <string name="sad">now</string>
+    <string name="ti">You</string>
+    <string name="aktivan_pre">last seen</string>
+    <string name="plus_vise">+%1$d</string>
+
+    <string name="online_count">%1$d online</string>
+    <string name="ucesnika_count">%1$d participants</string>
+    <string name="nemoguotvoritiprof">Can\'t open profile</string>
+
+    <string name="aktivan_sada">Active now</string>
+    <string name="poslednji_put">Last seen: %1$s</string>
+
+    <string name="malopre">a while ago</string>
+    <string name="pre_minuta">%1$d min ago</string>
+    <string name="pre_sati">%1$d h ago</string>
+    <string name="nema_podataka">-</string>
 </resources>

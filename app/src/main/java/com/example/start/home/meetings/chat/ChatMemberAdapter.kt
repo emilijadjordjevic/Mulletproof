@@ -27,12 +27,12 @@ class ChatMembersAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val m = getItem(position)
-
+        val context = holder.itemView.context
         holder.onlineDot.visibility = if (m.presenceStatus == 1) View.VISIBLE else View.GONE
 
         val imageUrl = m.profileImageUrl?.let {
-            "http://192.168.1.50:5050$it"
-//            "http://softeng.pmf.kg.ac.rs:10000$it"
+//            "http://192.168.1.50:5050$it"
+            "http://softeng.pmf.kg.ac.rs:10000$it"
         }
 
         holder.iv.load(imageUrl) {
@@ -43,9 +43,12 @@ class ChatMembersAdapter(
 
         holder.tvName.text = m.fullName
 
-        holder.tvMeta.text =
-            if (m.presenceStatus == 1) "Aktivan/na sada"
-            else "Poslednji put: ${prettyLastSeen(m.lastSeenAt ?: m.presenceUpdatedAt)}"
+        holder.tvMeta.text = if (m.presenceStatus == 1) {
+            context.getString(R.string.aktivan_sada)
+        } else {
+            val lastSeenTime = prettyLastSeen(m.lastSeenAt ?: m.presenceUpdatedAt, context)
+            context.getString(R.string.poslednji_put, lastSeenTime)
+        }
 
         val canShowMap = m.isLocationVisible && m.latitude != null && m.longitude != null
         holder.tvAction.visibility = if (canShowMap) View.VISIBLE else View.GONE
@@ -62,16 +65,18 @@ class ChatMembersAdapter(
         }
     }
 
-    private fun prettyLastSeen(iso: String?): String {
-        if (iso.isNullOrBlank()) return "—"
+    private fun prettyLastSeen(iso: String?, context: android.content.Context): String {
+        if (iso.isNullOrBlank()) return context.getString(R.string.nema_podataka)
+
         return runCatching {
             val odt = java.time.OffsetDateTime.parse(iso)
             val now = java.time.OffsetDateTime.now()
             val mins = java.time.Duration.between(odt, now).toMinutes()
+
             when {
-                mins < 1 -> "malopre"
-                mins < 60 -> "pre ${mins} min"
-                mins < 24 * 60 -> "pre ${mins / 60} h"
+                mins < 1 -> context.getString(R.string.malopre)
+                mins < 60 -> context.getString(R.string.pre_minuta, mins.toInt())
+                mins < 24 * 60 -> context.getString(R.string.pre_sati, (mins / 60).toInt())
                 else -> odt.toLocalDateTime().toString().replace('T', ' ').take(16)
             }
         }.getOrElse { iso.take(16) }

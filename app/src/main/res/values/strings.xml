@@ -297,4 +297,88 @@
 
     <string name="od_">Od</string>
     <string name="do_">Do</string>
+
+    <string name="greska_pri_prijavi">Greška pri prijavi</string>
+
+    <string name="izaberi_jednu_akt">Izaberite barem jednu aktivnost</string>
+    <string name="greska_cuvanje_pref">Greška pri čuvanju preferencija</string>
+
+    <string name="registracija_u_toku">Registracija je u toku. Sačekajte da proces čišćenja završi (1 min).</string>
+    <string name="link_poslat">Link za verifikaciju je poslat!</string>
+    <string name="greska">Greška</string>
+    <string name="mejl_zauzet">Ovaj mejl je već zauzet od strane drugog korisnika.</string>
+    <string name="vec_imate_nalog">Već imate nalog sa ovim mejlom. Molimo prijavite se.</string>
+    <string name="reg_zapoceta">Registracija je započeta. Proverite mejl ili sačekajte par minuta.</string>
+
+    <string name="napustanje_reg">Napuštanje registracije</string>
+    <string name="da_li_ste_sigurni">Da li ste sigurni da želite da izađete? Vaš nalog će biti obrisan.</string>
+    <string name="provera_slike">Provera slike...</string>
+    <string name="prilozite">Molimo priložite sliku.</string>
+    <string name="izaberite_pol">Molimo izaberite pol.</string>
+    <string name="slanje">Slanje...</string>
+
+    <string name="greska_pri_validaciji">Mrežna greška pri validaciji</string>
+    <string name="slika_ne_ispunjava_uslove">Slika ne ispunjava uslove. Molimo probajte sa drugom slikom.</string>
+    <string name="upload_neuspesan">Upload neuspešan</string>
+    <string name="greska_pri_cuvanju_pola">Greška pri čuvanju pola</string>
+
+    <string name="REG">REGISTRACIJA</string>
+    <string name="unesite_i_ime">Molimo unesite i ime i prezime.</string>
+
+    <string name="greska_pri_ucitavanju_god">Greška pri učitavanju godina studiranja.</string>
+
+
+
+    <string name="napustanje_aplikacije">Napuštanje aplikacije</string>
+    <string name="dalizelisdaizadjes">Da li ste sigurni da želite da izađete?</string>
+
+    <string name="greska_pri_ucitavanju_prof">Greška pri učitavanju profila</string>
+    <string name="neblokirajsebe">Ne možete blokirati sebe.</string>
+    <string name="blokiranje">Blokiranje</string>
+    <string name="sigblokiras">Da li ste sigurni da želite da blokirate ovog korisnika?</string>
+    <string name="sviublokade">Korisnik blokiran</string>
+    <string name="greskablokiranje">Greška pri blokiranju</string>
+
+
+    <string name="vecsiprijavio">Već ste prijavili ovog korisnika.</string>
+    <string name="statusnedostupan">Status nedostupan</string>
+    <string name="nema_poruka">(nema poruke)</string>
+    <string name="uspesnokreirano">Uspešno kreirano!</string>
+
+    <string name="popunitesvapolja">Popunite sva polja</string>
+    <string name="vremenemozeproslost">Vreme ne može biti u prošlosti!</string>
+
+
+    <string name="naslovobavezan">Naslov je obavezan</string>
+    <string name="lokacijaobavezna">Lokacija je obavezna</string>
+    <string name="datobav">Datum je obavezan</string>
+    <string name="vremeobav">Vreme je obavezno</string>
+    <string name="urlobavezan">URL je obavezan za online sastanak</string>
+
+    <string name="mindva">Minimum 2 učesnika</string>
+    <string name="brisanjeneuspesno">Brisanje neuspešno</string>
+    <string name="slanjeneuspesno">Slanje nije uspelo.</string>
+
+
+    <string name="neucitavam">Ne mogu da učitam poruke.</string>
+    <string name="obrporuku">Obriši poruku?</string>
+    <string name="sad">sad</string>
+    <string name="ti">Ti</string>
+    <string name="aktivan_pre">aktivan pre</string>
+    <string name="plus_vise">+%1$d</string>
+
+    <string name="online_count">%1$d online</string>
+    <string name="ucesnika_count">%1$d učesnika</string>
+    <string name="nemoguotvoritiprof">Ne mogu otvoriti profil</string>
+
+    <string name="aktivan_sada">Aktivan/na sada</string>
+    <string name="poslednji_put">Poslednji put: %1$s</string>
+
+    <string name="malopre">malopre</string>
+    <string name="pre_minuta">pre %1$d min</string>
+    <string name="pre_sati">pre %1$d h</string>
+    <string name="nema_podataka">-</string>
+
+
+
 </resources>

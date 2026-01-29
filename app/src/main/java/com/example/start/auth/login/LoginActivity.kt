@@ -37,7 +37,7 @@ class LoginActivity : AppCompatActivity() {
 
     private fun startLogin(email: String, password: String, btnLogin: MaterialButton) {
         btnLogin.isEnabled = false
-        btnLogin.text = "Prijava u toku..."
+        btnLogin.text = getString(R.string.prijava_u_toku)
 
         val request = LoginDto(email, password)
 
@@ -54,7 +54,7 @@ class LoginActivity : AppCompatActivity() {
                         when (response.code()) {
                             404 -> emailLayout.error = getString(R.string.error_invalid_credentials)
                             401 -> passwordLayout.error = getString(R.string.pogresna_lozinka)
-                            else -> passwordLayout.error = "Greška pri prijavi"
+                            else -> passwordLayout.error = getString(R.string.greska_pri_prijavi)
                         }
                         return
                     }
