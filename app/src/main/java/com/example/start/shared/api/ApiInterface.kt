@@ -40,6 +40,7 @@ import com.example.start.shared.data_classes.dtos.ReviewRequest
 import com.example.start.shared.data_classes.dtos.ReviewsResponse
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.SetPresenceRequest
+import com.example.start.shared.data_classes.dtos.UnreadCountResponse
 import com.example.start.shared.data_classes.dtos.UpdateUserOptionsDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.User
@@ -97,6 +98,9 @@ interface ApiInterface {
     fun getStudyPrograms(
         @Path("facultyId") facultyId: String
     ): Call<List<StudyProgramDto>>
+
+    @GET("notifications/unread-count")
+    suspend fun getUnreadCount(): Response<UnreadCountResponse>
 
     @GET("/api/faculty/programs/{studyProgramId}/years")
     fun getStudyYearsByProgram(
