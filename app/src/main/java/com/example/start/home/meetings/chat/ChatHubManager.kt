@@ -4,7 +4,6 @@ import android.util.Log
 import com.example.start.shared.data_classes.dtos.ChatInviteDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDeletedDto
 import com.example.start.shared.data_classes.dtos.ChatMessageDto
-import com.example.start.shared.data_classes.dtos.ChatReadReceiptDto
 import com.example.start.shared.data_classes.dtos.ChatTypingDto
 import com.example.start.shared.data_classes.dtos.PresenceChangedDto
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
@@ -43,9 +42,7 @@ class ChatHubManager(
         onNotification: (NotificationDto) -> Unit,
         onDeleted: (ChatMessageDeletedDto) -> Unit,
         onPresence: (PresenceChangedDto) -> Unit,
-        onTyping: (ChatTypingDto) -> Unit,
-        onRead: (ChatReadReceiptDto) -> Unit,
-        onEdited: (ChatMessageDto) -> Unit
+        onTyping: (ChatTypingDto) -> Unit
     ) {
         if (conn != null) return
 
@@ -59,8 +56,6 @@ class ChatHubManager(
         conn?.on("ChatMessageDeleted", { ev: ChatMessageDeletedDto -> onDeleted(ev) }, ChatMessageDeletedDto::class.java)
         conn?.on("PresenceChanged", { dto: PresenceChangedDto -> onPresence(dto) }, PresenceChangedDto::class.java)
         conn?.on("ChatTyping", { dto: ChatTypingDto -> onTyping(dto) }, ChatTypingDto::class.java)
-        conn?.on("ChatReadReceipt", { dto: ChatReadReceiptDto -> onRead(dto) }, ChatReadReceiptDto::class.java)
-        conn?.on("ChatMessageEdited", { dto: ChatMessageDto -> onEdited(dto) }, ChatMessageDto::class.java)
 
         conn?.start()
             ?.subscribeOn(Schedulers.io())
@@ -83,6 +78,10 @@ class ChatHubManager(
         runOrQueue { conn?.send("LeaveChat", chatId) }
     }
 
+    fun typing(chatId: String, isTyping: Boolean) {
+        runOrQueue { conn?.send("Typing", chatId, isTyping) }
+    }
+
     fun sendMessage(
         chatId: String,
         content: String,
@@ -95,10 +94,6 @@ class ChatHubManager(
                 ?.subscribe(onSuccess, onError)
                 ?: onError(IllegalStateException("Hub not connected"))
         }
-    }
-
-    fun typing(chatId: String, isTyping: Boolean) {
-        runOrQueue { conn?.send("Typing", chatId, isTyping) }
     }
 
     fun markRead(chatId: String, readAtIso: String) {

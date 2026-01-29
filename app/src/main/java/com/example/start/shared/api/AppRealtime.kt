@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.example.start.shared.data_classes.dtos.ChatMessageDeletedDto
-import com.example.start.shared.data_classes.dtos.ChatReadReceiptDto
 import com.example.start.shared.data_classes.dtos.ChatTypingDto
 import com.example.start.shared.data_classes.dtos.PresenceChangedDto
 
@@ -42,12 +41,6 @@ object AppRealtime {
 
     private val _typing = MutableSharedFlow<ChatTypingDto>(extraBufferCapacity = 64)
     val typing = _typing.asSharedFlow()
-
-    private val _readReceipts = MutableSharedFlow<ChatReadReceiptDto>(extraBufferCapacity = 64)
-    val readReceipts = _readReceipts.asSharedFlow()
-
-    private val _editedMessages = MutableSharedFlow<ChatMessageDto>(extraBufferCapacity = 64)
-    val editedMessages = _editedMessages.asSharedFlow()
 
     private fun norm(s: String?) = s?.trim()?.lowercase().orEmpty()
 
@@ -93,6 +86,15 @@ object AppRealtime {
                             Log.d(TAG, "Ignored message for other chat: ${msg.chatId}")
                         }
                     },
+                    onTyping = { t ->
+                        val active = _activeChatId.value
+                        val activeNorm = norm(active)
+                        val tChatNorm = norm(t.chatId)
+
+                        if (activeNorm.isNotEmpty() && tChatNorm == activeNorm) {
+                            _typing.tryEmit(t)
+                        }
+                    },
                     onInvite = { invite ->
                         val ok = _invites.tryEmit(invite)
                         if (!ok) Log.w(TAG, "invites buffer full; dropped invite")
@@ -116,15 +118,6 @@ object AppRealtime {
                     },
                     onPresence = { dto ->
                         _presence.tryEmit(dto)
-                    },
-                    onTyping = { dto ->
-                        if (norm(dto.chatId) == norm(_activeChatId.value)) _typing.tryEmit(dto)
-                    },
-                    onRead = { dto ->
-                        if (norm(dto.chatId) == norm(_activeChatId.value)) _readReceipts.tryEmit(dto)
-                    },
-                    onEdited = { dto ->
-                        if (norm(dto.chatId) == norm(_activeChatId.value)) _editedMessages.tryEmit(dto)
                     }
                 )
 

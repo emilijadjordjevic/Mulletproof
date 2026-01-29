@@ -3,9 +3,9 @@ package com.example.start.home.meetings
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
-import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,15 +22,14 @@ import com.example.start.shared.data_classes.dtos.ChatMessageDto
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.storage.SessionManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.OffsetDateTime
-import androidx.core.net.toUri
-import kotlinx.coroutines.Job
 
 class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
-    private var isReadOnly: Boolean = false
     private lateinit var recycler: RecyclerView
     private lateinit var etMessage: EditText
     private lateinit var btnSend: com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -39,26 +38,28 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
     private lateinit var tvChatSubtitle: TextView
     private lateinit var btnChatInfo: View
-    private var typingJob: Job? = null
-    private var lastTypingSent = false
+
+    // NEW: typing dots view + animation job
+    private lateinit var tvTypingDots: TextView
+    private var typingDotsJob: Job? = null
 
     private var cachedMembers: List<ChatMemberInfoDto> = emptyList()
     private var membersAdapter: ChatMembersAdapter? = null
     private var chatId: String? = null
 
-    private lateinit var tvTyping: TextView
+    // If you have realtime typing events, track who is typing (optional)
     private val typingUsers = mutableSetOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         chatId = arguments?.getString(ARG_CHAT_ID)
-        isReadOnly = arguments?.getBoolean(ARG_IS_READ_ONLY, false) ?: false
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         session = SessionManager(requireContext())
+
         val id = chatId
         if (id.isNullOrBlank()) {
             Toast.makeText(requireContext(), "Chat ID missing", Toast.LENGTH_SHORT).show()
@@ -75,24 +76,18 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         recycler = view.findViewById(R.id.chatRecycler)
         etMessage = view.findViewById(R.id.etMessage)
         btnSend = view.findViewById(R.id.btnSend)
-        tvTyping = view.findViewById(R.id.tvTyping)
+
         tvChatSubtitle = view.findViewById(R.id.tvChatSubtitle)
         btnChatInfo = view.findViewById(R.id.btnChatInfo)
 
-        recycler.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, oldBottom ->
-            if (bottom < oldBottom) { // Ako je novi dno manje od starog, znači da je tastatura iskočila
-                recycler.postDelayed({
-                    if (adapter.itemCount > 0) {
-                        recycler.smoothScrollToPosition(adapter.itemCount - 1)
-                    }
-                }, 100)
-            }
-        }
+        // NEW
+        tvTypingDots = view.findViewById(R.id.tvTypingDots)
+        tvTypingDots.visibility = View.GONE
 
         btnChatInfo.setOnClickListener {
-            val id = chatId ?: return@setOnClickListener
+            val cid = chatId ?: return@setOnClickListener
             val meId = session.getUserId().orEmpty()
-            loadChatInfo(id, meId)
+            loadChatInfo(cid, meId)
             openMembersSheet()
         }
 
@@ -110,20 +105,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
         loadChatInfo(id, me)
         loadHistory(id)
-//        setupSend(id)
-//        setupTyping(id)
-
-        if (isReadOnly) {
-            etMessage.visibility = View.GONE
-            btnSend.visibility = View.GONE
-
-
-            tvTyping.visibility = View.VISIBLE
-            tvTyping.text = "Sastanak je završen. Chat je u režimu čitanja."
-        } else {
-            setupSend(id)
-            setupTyping(id)
-        }
+        setupSend(id)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -164,86 +146,58 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 }
 
                 launch {
-                    AppRealtime.editedMessages.collect { msg ->
-                        if (msg.chatId == id) adapter.updateMessage(msg)
+                    AppRealtime.typing.collect { t ->
+                        if (t.chatId != id) return@collect
+                        onTypingEvent(t.userId, t.isTyping)
                     }
                 }
 
-                launch {
-                    AppRealtime.readReceipts.collect { rr ->
-                        if (rr.chatId != id) return@collect
-                        cachedMembers = cachedMembers.map { m ->
-                            if (m.userId.equals(rr.userId, true)) m.copy(lastReadAt = rr.readAt) else m
-                        }
-                        membersAdapter?.submitList(cachedMembers)
-                    }
-                }
-
+                // OPTIONAL: if you DO have a typing stream, handle it here.
+                // If your project doesn't have AppRealtime.typing, just delete this block.
+                /*
                 launch {
                     AppRealtime.typing.collect { t ->
                         if (t.chatId != id) return@collect
-                        showTyping(t.userId, t.isTyping)
+                        onTypingEvent(t.userId, t.isTyping)
                     }
                 }
-
-                launch {
-                    AppRealtime.presence.collect { ev ->
-                        if (!ev.chatId.equals(id, ignoreCase = true)) return@collect
-
-                        val updated = cachedMembers.map { m ->
-                            if (m.userId.equals(ev.userId, true)) {
-                                m.copy(
-                                    presenceStatus = if (ev.isOnline) 1 else 0,
-                                    presenceUpdatedAt = ev.presenceUpdatedAt ?: m.presenceUpdatedAt,
-                                    lastSeenAt = ev.lastSeenAt ?: m.lastSeenAt
-                                )
-                            } else m
-                        }
-
-                        cachedMembers = updated
-                        tvChatSubtitle.text = buildPresenceSubtitle(updated)
-                        membersAdapter?.submitList(updated)
-                    }
-                }
+                */
             }
         }
     }
 
-    private fun setupTyping(id: String) {
-        etMessage.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable?) {
-                val hub = AppRealtime.getHub() ?: return
-                val hasText = !s.isNullOrBlank()
-
-                if (hasText && !lastTypingSent) {
-                    lastTypingSent = true
-                    hub.typing(id, true)
-                }
-
-                typingJob?.cancel()
-                typingJob = viewLifecycleOwner.lifecycleScope.launch {
-                    kotlinx.coroutines.delay(900)
-                    if (lastTypingSent) {
-                        lastTypingSent = false
-                        hub.typing(id, false)
-                    }
-                }
-            }
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        })
-    }
-
-    private fun showTyping(userId: String, isTyping: Boolean) {
-        if (userId.equals(session.getUserId(), true)) return // ignore yourself
+    // Call this from your realtime typing events:
+    private fun onTypingEvent(userId: String, isTyping: Boolean) {
+        if (userId.equals(session.getUserId(), true)) return // ignore self
 
         if (isTyping) typingUsers.add(userId) else typingUsers.remove(userId)
 
-        if (typingUsers.isEmpty()) {
-            tvTyping.visibility = View.GONE
-        } else {
-            tvTyping.text = "Neko kuca..."
-            tvTyping.visibility = View.VISIBLE
+        setTypingIndicatorVisible(typingUsers.isNotEmpty())
+    }
+
+    // NEW: shows a 3-dots animation in bottom-right
+    private fun setTypingIndicatorVisible(show: Boolean) {
+        if (!this::tvTypingDots.isInitialized) return
+
+        if (!show) {
+            tvTypingDots.visibility = View.GONE
+            typingDotsJob?.cancel()
+            typingDotsJob = null
+            return
+        }
+
+        if (tvTypingDots.visibility == View.VISIBLE && typingDotsJob != null) return
+
+        tvTypingDots.visibility = View.VISIBLE
+        typingDotsJob?.cancel()
+        typingDotsJob = viewLifecycleOwner.lifecycleScope.launch {
+            val frames = arrayOf(".", "..", "...")
+            var i = 0
+            while (true) {
+                tvTypingDots.text = frames[i % frames.size]
+                i++
+                delay(300)
+            }
         }
     }
 
@@ -262,7 +216,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 startActivity(intent)
 
             } catch (_: Exception) {
-                Toast.makeText(requireContext(), getString(R.string.nemoguotvoritiprof), Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Ne mogu otvoriti profil", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -274,7 +228,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         val rv = v.findViewById<RecyclerView>(R.id.rvMembers)
         rv.layoutManager = LinearLayoutManager(requireContext())
 
-        membersAdapter = ChatMembersAdapter { }
+        membersAdapter = ChatMembersAdapter { member: ChatMemberInfoDto -> openMap(member) }
         rv.adapter = membersAdapter
         membersAdapter?.submitList(cachedMembers)
 
@@ -282,22 +236,23 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         dialog.show()
     }
 
-//    private fun openMap(m: ChatMemberInfoDto) {
-//        if (!(m.isLocationVisible && m.latitude != null && m.longitude != null)) {
-//            Toast.makeText(requireContext(), "Lokacija nije dostupna.", Toast.LENGTH_SHORT).show()
-//            return
-//        }
-//
-//        val uri = "geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${
-//            android.net.Uri.encode(m.fullName)
-//        })".toUri()
-//        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
-//        try {
-//            startActivity(intent)
-//        } catch (_: Exception) {
-//            Toast.makeText(requireContext(), "Ne mogu otvoriti mapu", Toast.LENGTH_SHORT).show()
-//        }
-//    }
+    private fun openMap(m: ChatMemberInfoDto) {
+        if (!(m.isLocationVisible && m.latitude != null && m.longitude != null)) {
+            Toast.makeText(requireContext(), "Lokacija nije dostupna.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val uri = "geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${
+            android.net.Uri.encode(m.fullName)
+        })".toUri()
+
+        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(requireContext(), "Ne mogu otvoriti mapu", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private fun loadChatInfo(chatId: String, meId: String) {
         viewLifecycleOwner.lifecycleScope.launch {
@@ -317,45 +272,29 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     private fun buildPresenceSubtitle(list: List<ChatMemberInfoDto>): String {
         val onlineCount = list.count { it.presenceStatus == 1 }
         val total = list.size
-
-        // getString može da primi argument koji menja %1$d u XML-u
-        val onlineText = getString(R.string.online_count, onlineCount)
-        val totalText = getString(R.string.ucesnika_count, total)
-
-        return "$onlineText • $totalText"
+        return "$onlineCount online • $total učesnika"
     }
 
     private fun buildSubtitle(list: List<ChatMemberInfoDto>, meId: String): String {
         val others = list.filter { !it.userId.equals(meId, ignoreCase = true) }
         val names = others.take(2).joinToString(", ") { it.fullName }
         val more = (others.size - 2).coerceAtLeast(0)
-
-        // Sređujemo prvi deo (Imena)
-        val namePart = when {
-            others.isEmpty() -> getString(R.string.ti)
-            more > 0 -> "$names ${getString(R.string.plus_vise, more)}"
-            else -> names
-        }
+        val namePart = if (others.isEmpty()) "Ti" else if (more > 0) "$names +$more" else names
 
         val last = others
             .mapNotNull { it.statusUpdatedAt ?: it.locationUpdatedAt }
             .mapNotNull { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
             .maxOrNull()
 
-        // Sređujemo drugi deo (Vreme)
-        val lastPart = last?.let {
-            " • ${getString(R.string.aktivan_pre)} ${relativeTime(it)}"
-        } ?: ""
-
-        // Spajamo sve koristeći string resurs za "Učesnici"
-        return "${getString(R.string.ucesnici)}: $namePart$lastPart"
+        val lastPart = last?.let { " • aktivan pre ${relativeTime(it)}" } ?: ""
+        return "Učesnici: $namePart$lastPart"
     }
 
     private fun relativeTime(t: OffsetDateTime): String {
         val d = Duration.between(t, OffsetDateTime.now())
         val mins = d.toMinutes()
         return when {
-            mins < 1 -> getString(R.string.sad)
+            mins < 1 -> "sad"
             mins < 60 -> "${mins}m"
             mins < 60 * 24 -> "${mins / 60}h"
             else -> "${mins / (60 * 24)}d"
@@ -366,13 +305,13 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         val chat = chatId ?: return
 
         android.app.AlertDialog.Builder(requireContext())
-            .setTitle(getString(R.string.obrporuku))
+            .setTitle("Obriši poruku?")
             .setMessage(msg.content)
-            .setPositiveButton(getString(R.string.obrisi)) { _, _ ->
+            .setPositiveButton("Obriši") { _, _ ->
                 deleteMessage(chat, msg.id)
                 adapter.removeMessage(msg.id)
             }
-            .setNegativeButton(getString(R.string.otkazi), null)
+            .setNegativeButton("Otkaži", null)
             .show()
     }
 
@@ -381,19 +320,16 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         val id = chatId ?: return
         AppRealtime.setActiveChat(id)
         AppRealtime.getHub()?.joinChat(id)
-        AppRealtime.getHub()?.markRead(id, OffsetDateTime.now().toString())
     }
 
     override fun onStop() {
         super.onStop()
         val id = chatId ?: return
-        typingJob?.cancel()
-        if (lastTypingSent) {
-            lastTypingSent = false
-            AppRealtime.getHub()?.typing(id, false)
-        }
         AppRealtime.setActiveChat(null)
         AppRealtime.getHub()?.leaveChat(id)
+
+        // NEW: stop dots animation when leaving screen
+        setTypingIndicatorVisible(false)
     }
 
     private fun loadHistory(id: String) {
@@ -402,9 +338,8 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 val msgs = RetrofitInstance.api.getMessages(id)
                 adapter.setMessages(msgs)
                 scrollBottom()
-                AppRealtime.getHub()?.markRead(id, OffsetDateTime.now().toString()) // ✅ added
             } catch (_: Exception) {
-                Toast.makeText(requireContext(), getString(R.string.neucitavam), Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Ne mogu da učitam poruke.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -426,7 +361,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                         }
                     },
                     onError = {
-                        Toast.makeText(requireContext(),getString(R.string.slanjeneuspesno) , Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "Slanje nije uspelo.", Toast.LENGTH_SHORT).show()
                     }
                 )
                 etMessage.text.clear()
@@ -440,7 +375,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                     etMessage.text.clear()
                     scrollBottom()
                 } catch (_: Exception) {
-                    Toast.makeText(requireContext(), getString(R.string.slanjeneuspesno), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Slanje nije uspelo.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -451,7 +386,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
             try {
                 RetrofitInstance.api.deleteMessage(chatId, messageId)
             } catch (_: Exception) {
-                Toast.makeText(requireContext(), getString(R.string.brisanjeneuspesno), Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Delete failed", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -471,12 +406,8 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
     companion object {
         private const val ARG_CHAT_ID = "CHAT_ID"
-        private const val ARG_IS_READ_ONLY = "IS_READ_ONLY"
-        fun newInstance(chatId: String, isReadOnly: Boolean = false) = MeetingChatFragment().apply {
-            arguments = Bundle().apply {
-                putString(ARG_CHAT_ID, chatId)
-                putBoolean(ARG_IS_READ_ONLY, isReadOnly)
-            }
+        fun newInstance(chatId: String) = MeetingChatFragment().apply {
+            arguments = Bundle().apply { putString(ARG_CHAT_ID, chatId) }
         }
     }
 }
