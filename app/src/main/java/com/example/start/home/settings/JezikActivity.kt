@@ -1,10 +1,13 @@
 package com.example.start.home.settings
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.start.R
+import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.utils.LocaleManager
 import androidx.core.graphics.toColorInt
 
@@ -34,22 +37,16 @@ class JezikActivity : AppCompatActivity() {
     }
 
     private fun promeniJezik(izaberi: String) {
-        val currentLang = LocaleManager.getSavedLanguage(this)
+        if (izaberi == LocaleManager.getSavedLanguage(this)) return
 
-        // Ako je kliknuto na već aktivan jezik, ne radi ništa
-        if (izaberi == currentLang) return
-
-        // 1. Promeni jezik u celoj aplikaciji
         LocaleManager.setLocale(this, izaberi)
-
-        // 2. Javi sistemu da je došlo do promene (opciono, ali dobro za UX)
-        setResult(RESULT_OK)
-
-        // 3. Recreate osvežava samo ovaj ekran trenutno
-        recreate()
-
-        // SAVET: Ako želiš da se i HomeActivity odmah osveži u pozadini,
-        // ovde bi mogao ići onaj "agresivni" restart, ali probali smo bez njega.
+        val poruka = if (izaberi == "sr") "Jezik je promenjen na srpski!" else "Language changed to English!"
+        Toast.makeText(applicationContext, poruka, Toast.LENGTH_SHORT).show()
+        // RESTART: Ovo ubija staru instancu aplikacije i pokreće novu sa novim jezikom
+        val intent = Intent(this, HomeActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
     }
 
     private fun updateUI() {

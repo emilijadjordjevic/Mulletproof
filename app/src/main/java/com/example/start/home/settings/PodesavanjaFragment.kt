@@ -32,6 +32,14 @@ import retrofit2.Response
 class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
     private val userViewModel: UserProfileViewModel by activityViewModels()
+    private val requestNotificationPermissionLauncher =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                Toast.makeText(requireContext(), "Dozvola odobrena!", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(requireContext(), "Dozvola odbijena", Toast.LENGTH_SHORT).show()
+            }
+        }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -125,15 +133,15 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
             when (item.id) {
                 11 -> { // NOTIFIKACIJE
+                    sessionManager.setNotificationsEnabled(item.isChecked)
+
                     if (item.isChecked) {
-                        // Korisnik želi da uključi notifikacije
+                        // Pozovi metodu za dozvolu
                         proveriIDozvoliNotifikacije()
+                        Toast.makeText(requireContext(), "Notifikacije uključene", Toast.LENGTH_SHORT).show()
                     } else {
-                        // Korisnik želi da isključi
                         isključiNotifikacijeNaServeru()
                     }
-                    // Obavezno sačuvaj stanje lokalno
-                    SessionManager(requireContext()).setNotificationsEnabled(item.isChecked)
                 }
 
                 12 -> { startActivity(Intent(requireContext(), ONamaActivity::class.java)) }
@@ -157,16 +165,8 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
 
     private fun proveriIDozvoliNotifikacije() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (androidx.core.content.ContextCompat.checkSelfPermission(
-                    requireContext(),
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) {
-                // Ako nemamo dozvolu, prikaži sistemski dijalog
-                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
-            }
+            requestNotificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
-        // Ovde možeš pozvati API da kažeš serveru: "Ovaj korisnik želi notifikacije"
     }
 
     private fun prikaziLogoutDijalog() {

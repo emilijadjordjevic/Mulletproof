@@ -45,16 +45,18 @@ class PodesavanjaAdapter(
             holder.arrow.visibility = View.GONE
             holder.switchSetting.visibility = View.VISIBLE
 
+            // Sprečavamo da Switch samostalno hvata klikove, neka to radi ceo red (itemView)
+            holder.switchSetting.isClickable = false
+            holder.switchSetting.isFocusable = false
+
             holder.switchSetting.setOnCheckedChangeListener(null)
             holder.switchSetting.isChecked = item.isChecked
 
-            holder.switchSetting.setOnCheckedChangeListener { _, isChecked ->
-                item.isChecked = isChecked
-                onClick(item)
-            }
-
             holder.itemView.setOnClickListener {
-                holder.switchSetting.toggle()
+                val newState = !item.isChecked
+                item.isChecked = newState
+                holder.switchSetting.isChecked = newState // Vizuelno pomeri slider
+                onClick(item) // Pošalji informaciju Fragmentu
             }
         } else {
             holder.arrow.visibility = View.VISIBLE

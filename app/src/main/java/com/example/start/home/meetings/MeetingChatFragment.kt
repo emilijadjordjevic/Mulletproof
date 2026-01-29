@@ -51,7 +51,6 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         super.onViewCreated(view, savedInstanceState)
 
         session = SessionManager(requireContext())
-
         val id = chatId
         if (id.isNullOrBlank()) {
             Toast.makeText(requireContext(), "Chat ID missing", Toast.LENGTH_SHORT).show()
@@ -71,6 +70,16 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
         tvChatSubtitle = view.findViewById(R.id.tvChatSubtitle)
         btnChatInfo = view.findViewById(R.id.btnChatInfo)
+
+        recycler.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, oldBottom ->
+            if (bottom < oldBottom) { // Ako je novi dno manje od starog, znači da je tastatura iskočila
+                recycler.postDelayed({
+                    if (adapter.itemCount > 0) {
+                        recycler.smoothScrollToPosition(adapter.itemCount - 1)
+                    }
+                }, 100)
+            }
+        }
 
         btnChatInfo.setOnClickListener {
             val id = chatId ?: return@setOnClickListener
