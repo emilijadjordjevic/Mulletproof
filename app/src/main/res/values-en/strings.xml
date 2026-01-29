@@ -104,7 +104,7 @@
     <string name="sacuvaj">Save</string>
     <string name="cuvanje">Saving...</string>
 
-    <string name="unesite_trenutnu_lozinku">Enter password</string>
+    <string name="unesite_lozinku">Enter password</string>
     <string name="unesite_trenutnu_lozinku">Enter current password</string>
     <string name="unesite_novu_lozinku">Enter new password</string>
     <string name="potvrdite_novu_lozinku">Confirm new password</string>
