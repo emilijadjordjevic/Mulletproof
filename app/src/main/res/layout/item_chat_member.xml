@@ -63,7 +63,7 @@
         android:id="@+id/tvAction"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Mapa"
+        android:text="@string/mapa"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp"
         android:textStyle="bold"

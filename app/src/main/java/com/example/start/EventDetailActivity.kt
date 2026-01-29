@@ -140,8 +140,8 @@ class EventDetailActivity : AppCompatActivity() {
         val imageIv = findViewById<ImageView>(R.id.ivEventImage)
 
         titleTv.text = event.title
-        timeTv.text = "Vreme: ${formatDateTime(event.startTime)}"
-        locationTv.text = "Lokacija: ${event.location ?: "Nije navedena"}"
+        timeTv.text = getString(R.string.vremee) + ": ${formatDateTime(event.startTime)}"
+        locationTv.text = getString(R.string.loc) + ": ${event.location ?: "Nije navedena"}"
 
 //        val BASE_URL = "http://softeng.pmf.kg.ac.rs:10000"
         val BASE_URL = "http://192.168.1.50:5050"
@@ -176,50 +176,12 @@ class EventDetailActivity : AppCompatActivity() {
         }
     }
 
-//    private fun setupJoinButton(eventId: String) {
-//        val btnJoinEvent = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnJoinEvent)
-//        val sessionManager = com.example.start.shared.storage.SessionManager(this)
-//        val currentUserId = sessionManager.getUserId()
-//
-//        btnJoinEvent.setOnClickListener {
-//            if (currentUserId == null) {
-//                Toast.makeText(this, "Morate biti prijavljeni", Toast.LENGTH_SHORT).show()
-//                return@setOnClickListener
-//            }
-//
-//            // Vizuelni feedback - onemogući dugme dok se šalje
-//            btnJoinEvent.isEnabled = false
-//            btnJoinEvent.text = "Slanje..."
-//
-//            RetrofitInstance.api.joinEvent(eventId).enqueue(object : Callback<Unit> {
-//                override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
-//                    if (response.isSuccessful) {
-//                        Toast.makeText(this@EventDetailActivity, "Uspešno ste se prijavili!", Toast.LENGTH_SHORT).show()
-//
-//                        setResult(RESULT_OK)
-//                        finish()
-//                    } else {
-//                        btnJoinEvent.isEnabled = true
-//                        btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
-//                        Toast.makeText(this@EventDetailActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
-//                    }
-//                }
-//
-//                override fun onFailure(call: Call<Unit>, t: Throwable) {
-//                    btnJoinEvent.isEnabled = true
-//                    btnJoinEvent.text = getString(R.string.prikljuci_se_dogadjaju)
-//                    Toast.makeText(this@EventDetailActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
-//                }
-//            })
-//        }
-//    }
-
     private fun setupActionButton(eventId: String) {
         val btnAction = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnJoinEvent)
 
         // Podešavanje izgleda na osnovu isJoined
         if (isJoined) {
-            btnAction.text = "Napusti događaj"
+            btnAction.text = getString(R.string.napusti_dogadjaj)
             btnAction.setBackgroundColor(android.graphics.Color.parseColor("#EF4444")) // Crvena
             btnAction.setIconResource(R.drawable.ic_close)
         } else {
@@ -241,7 +203,7 @@ class EventDetailActivity : AppCompatActivity() {
             call.enqueue(object : Callback<Unit> {
                 override fun onResponse(call: Call<Unit>, response: Response<Unit>) {
                     if (response.isSuccessful) {
-                        val message = if (isJoined) "Napustili ste događaj" else "Prijavljeni ste!"
+                        val message = if (isJoined) getString(R.string.napustili_dogadjaj) else getString(R.string.prijavili_na_dogadjaj)
                         Toast.makeText(this@EventDetailActivity, message, Toast.LENGTH_SHORT).show()
 
                         // Javljamo launcherima da urade REFRESH na oba fragmenta
@@ -268,11 +230,11 @@ class EventDetailActivity : AppCompatActivity() {
 
         attendeesListLl.removeAllViews()
 
-        attendeeCountTv.text = "Učesnici (${event.attendeeCount})"
+        attendeeCountTv.text = getString(R.string.ucesnici) + " (${event.attendeeCount})"
 
         if (event.attendees.isNullOrEmpty()) {
             val tvEmpty = TextView(this)
-            tvEmpty.text = "Još uvek nema prijavljenih."
+            tvEmpty.text = getString(R.string.nema_prijavljenih)
             tvEmpty.setTextColor(android.graphics.Color.GRAY)
             attendeesListLl.addView(tvEmpty)
             return

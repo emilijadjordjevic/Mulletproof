@@ -10,7 +10,7 @@
         android:id="@+id/tvSectionTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Akademska interesovanja"
+        android:text="@string/akademska_interesovanja"
         android:textStyle="bold"
         android:textColor="@color/black"
         android:textSize="18dp"

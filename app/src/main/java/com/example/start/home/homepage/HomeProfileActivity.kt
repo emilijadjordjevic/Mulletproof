@@ -362,25 +362,25 @@ class HomeProfileActivity : AppCompatActivity() {
     private fun bindInfoBoxes(user: UserProfileDto1) {
 
         val genderBox = findViewById<View>(R.id.infoGender)
-        genderBox.findViewById<TextView>(R.id.infoLabel).text = "Pol"
+        genderBox.findViewById<TextView>(R.id.infoLabel).text = getString(R.string.gender)
 
 
         genderBox.findViewById<TextView>(R.id.infoValue).text = GendertoText(user.gender)
 
 
         val cityBox = findViewById<View>(R.id.infoCity)
-        cityBox.findViewById<TextView>(R.id.infoLabel).text = "Grad"
+        cityBox.findViewById<TextView>(R.id.infoLabel).text = getString(R.string.city)
 
 
-        cityBox.findViewById<TextView>(R.id.infoValue).text = user.city ?: "Nije uneto"
+        cityBox.findViewById<TextView>(R.id.infoValue).text = user.city ?: getString(R.string.error_generic)
     }
 
     private fun GendertoText(gender: Gender?): String {
         return when (gender) {
-            Gender.Male -> "Muški"
-            Gender.Female -> "Ženski"
-            Gender.Other -> "Drugo"
-            else -> "Greška"
+            Gender.Male -> getString(R.string.male)
+            Gender.Female -> getString(R.string.female)
+            Gender.Other -> getString(R.string.other)
+            else -> getString(R.string.error_generic)
         }
     }
 

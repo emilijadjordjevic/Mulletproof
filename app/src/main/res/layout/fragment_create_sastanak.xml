@@ -169,7 +169,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Kategorija"
+                    android:text="@string/kategorija"
                     android:textStyle="bold"
                     android:textColor="#333" />
 
@@ -188,7 +188,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Tip aktivnosti"
+                    android:text="@string/tip_aktivnosti"
                     android:textStyle="bold"
                     android:textColor="#333" />
 
@@ -207,7 +207,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Učesnici"
+                    android:text="@string/ucesnici"
                     android:textStyle="bold"
                     android:textColor="#333" />
 
@@ -216,7 +216,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Preporučeni"
+                    android:text="@string/preporuceni"
                     android:textStyle="bold"
                     android:textColor="#333"
                     android:visibility="gone" />
@@ -236,7 +236,7 @@
                     android:layout_height="50dp"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/edit_text_bg"
-                    android:hint="Pretraži korisnike..."
+                    android:hint="@string/pretrazi_korisnike"
                     android:paddingStart="12dp"
                     android:inputType="textPersonName"
                     android:textColor="#111111"
@@ -283,7 +283,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Online sastanak"
+                    android:text="@string/online_sastanak"
                     android:buttonTint="@color/purple_figma"
                     android:textColor="#333" />
 
@@ -305,7 +305,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Maksimalan broj učesnika (opciono)"
+                    android:text="@string/max_broj_ucesnika"
                     android:textStyle="bold"
                     android:textColor="#333" />
 
@@ -315,7 +315,7 @@
                     android:layout_height="50dp"
                     android:layout_marginTop="5dp"
                     android:background="@drawable/edit_text_bg"
-                    android:hint="Npr. 10"
+                    android:hint=""
                     android:paddingStart="12dp"
                     android:inputType="number"
                     android:textColor="#111111"

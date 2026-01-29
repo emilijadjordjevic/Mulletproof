@@ -27,7 +27,7 @@
         app:layout_constraintStart_toStartOf="@id/tvUser"
         app:layout_constraintEnd_toEndOf="@id/tvUser"
         app:layout_constraintTop_toBottomOf="@id/tvUser"
-        android:text="Poruka..."/>
+        android:text="@string/poruka1"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnApprove"

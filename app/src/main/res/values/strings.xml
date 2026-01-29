@@ -104,6 +104,7 @@
     <string name="sacuvaj">Sačuvaj</string>
     <string name="cuvanje">Čuvanje...</string>
 
+    <string name="unesite_lozinku">Unesite lozinku</string>
     <string name="unesite_trenutnu_lozinku">Unesite trenutnu lozinku</string>
     <string name="unesite_novu_lozinku">Unesite novu lozinku</string>
     <string name="potvrdite_novu_lozinku">Potvrdite novu lozinku</string>
@@ -257,7 +258,7 @@
     <string name="zona">Zone prikazuju približnu lokaciju</string>
     <string name="radijus_3km">Korisnici u radijusu od 3km</string>
 
-
+    <string name="korisnici_u_blizini">korisnik/a u blizini</string>
 
 
 
@@ -266,4 +267,31 @@
 
     <string name="zaboravili_ste">Zaboravili ste lozinku?</string>
     <string name="tekst_ispod">Unesite svoj akademski email i poslaćemo vam link za resetovanje lozinke</string>
+
+    <string name="ucesnici">Učesnici</string>
+
+    <string name="nema_prijavljenih">Još uvek nema prijavljenih.</string>
+
+    <string name="napustili_dogadjaj">Napustili ste događaj!</string>
+    <string name="prijavili_na_dogadjaj">Prijavljeni ste na događaj!</string>
+
+    <string name="napusti_dogadjaj">Napustite događaj</string>
+
+    <string name="preporuceni">Preporučeni</string>
+    <string name="pretrazi_korisnike">Pretraži korisnike...</string>
+
+    <string name="online_sastanak">Online sastanak</string>
+    <string name="max_broj_ucesnika">Maksimalan broj učesnika (opciono)</string>
+    <string name="npr10">Npr. 10</string>
+
+    <string name="meeting_chat">Sastanak ćaskanje</string>
+    <string name="naslov_sastanka">Naslov sastanka</string>
+
+    <string name="filteri_dogadjaja">Filteri događaja</string>
+    <string name="opseg_datuma">Opseg datuma</string>
+    <string name="izaberi_datum">Izaberi datum</string>
+
+    <string name="poruka1">Poruka...</string>
+
+    <string name="zahtev_za_sastanak">Zahtev za sastanak</string>
 </resources>

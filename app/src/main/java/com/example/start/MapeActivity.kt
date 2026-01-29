@@ -197,13 +197,14 @@ class MapeActivity : AppCompatActivity() {
                 if (users.isNotEmpty()) {
                     bottomContainer.visibility = android.view.View.VISIBLE
 
-                    tvUserCount.text = "${users.size} korisnika u blizini"
-                    tvInfoTitle.text = "Korisnici u radijusu od ${radius / 1000} km"
+                    tvUserCount.text = "${users.size} " + getString(R.string.korisnici_u_blizini)
+//                    tvInfoTitle.text = "Korisnici u radijusu od ${radius / 1000} km"
+                    tvInfoTitle.text = getString(R.string.radijus_3km)
 
                     updateMapWithUsers(users)
                     updateUserCard(users[0])
                 } else {
-                    tvUserCount.text = "0 korisnika u blizini"
+                    tvUserCount.text = "0 " + getString(R.string.korisnici_u_blizini)
                     bottomContainer.visibility = android.view.View.GONE
                 }
             }

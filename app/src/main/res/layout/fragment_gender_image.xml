@@ -131,18 +131,6 @@
         android:layout_marginBottom="24dp"/>
 
 
-<!--    <ImageView-->
-<!--        android:id="@+id/profileImage"-->
-<!--        android:layout_width="88dp"-->
-<!--        android:layout_height="88dp"-->
-<!--        android:layout_marginTop="16dp"-->
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintHorizontal_bias="0.5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/imageTitle"-->
-<!--        app:srcCompat="@drawable/user_image" />-->
-
-
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/profileImage"
         android:layout_width="120dp"

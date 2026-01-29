@@ -104,9 +104,10 @@
     <string name="sacuvaj">Save</string>
     <string name="cuvanje">Saving...</string>
 
-    <string name="unesite_trenutnu_lozinku">Enter a current password</string>
-    <string name="unesite_novu_lozinku">Enter a new password</string>
-    <string name="potvrdite_novu_lozinku">Confirm a new password</string>
+    <string name="unesite_trenutnu_lozinku">Enter password</string>
+    <string name="unesite_trenutnu_lozinku">Enter current password</string>
+    <string name="unesite_novu_lozinku">Enter new password</string>
+    <string name="potvrdite_novu_lozinku">Confirm new password</string>
     <string name="popunite_sva_polja">Fill in all the fields.</string>
     <string name="lozinke_se_ne_poklapaju">Passwords do not match.</string>
     <string name="lozinka_promenjena">Password changed.</string>
@@ -251,9 +252,37 @@
     <string name="mapa">Map</string>
     <string name="zona">Zones show approximate location</string>
     <string name="radijus_3km">Users within a 3km radius</string>
-
+    <string name="korisnici_u_blizini">user/s nearby</string>
 
 
 
     <string name="istorija_sastanaka">Meeting history</string>
+
+    <string name="ucesnici">Participants</string>
+
+    <string name="nema_prijavljenih">No participants yet.</string>
+
+    <string name="napustili_dogadjaj">You left the event!</string>
+    <string name="prijavili_na_dogadjaj">You are registered for the event!</string>
+
+    <string name="napusti_dogadjaj">Leave event</string>
+
+    <string name="preporuceni">Recommended</string>
+    <string name="pretrazi_korisnike">Search users...</string>
+
+    <string name="online_sastanak">Online meeting</string>
+    <string name="max_broj_ucesnika">Max number of attendees (optional)</string>
+    <string name="npr10">e.g. 10</string>
+
+    <string name="meeting_chat">Meeting chat</string>
+
+    <string name="naslov_sastanka">Meeting title</string>
+
+    <string name="filteri_dogadjaja">Event filters</string>
+    <string name="opseg_datuma">Date span</string>
+    <string name="izaberi_datum">Select date</string>
+
+    <string name="poruka1">Message...</string>
+
+    <string name="zahtev_za_sastanak">Meeting request</string>
 </resources>

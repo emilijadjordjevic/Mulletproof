@@ -88,7 +88,8 @@
                 android:drawablePadding="8dp"
                 android:text="0/10 učesnika"
                 android:textColor="#667085"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:gravity="center"/>
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

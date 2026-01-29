@@ -51,55 +51,6 @@
         app:layout_constraintStart_toStartOf="parent"
         android:layout_marginBottom="24dp"/>
 
-
-
-<!--    <com.google.android.material.textfield.TextInputLayout-->
-<!--        android:id="@+id/nameLayout"-->
-<!--        android:layout_width="354dp"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:layout_gravity="top|center_horizontal"-->
-
-<!--        android:elevation="6dp"-->
-<!--        android:hint="@string/full_name"-->
-<!--        app:boxBackgroundColor="@android:color/white"-->
-
-
-<!--        app:boxBackgroundMode="outline"-->
-<!--        app:boxCornerRadiusBottomEnd="12dp"-->
-<!--        app:boxCornerRadiusBottomStart="12dp"-->
-<!--        app:boxCornerRadiusTopEnd="12dp"-->
-<!--        app:boxCornerRadiusTopStart="12dp"-->
-
-<!--        android:layout_marginTop="4dp"-->
-
-<!--        app:boxStrokeColor="@android:color/transparent"-->
-<!--        app:boxStrokeWidth="0dp"-->
-
-<!--        app:hintEnabled="true"-->
-
-<!--        app:hintTextAppearance="@style/HintStyle"-->
-
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintHorizontal_bias="0.5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/textView">-->
-
-<!--        <com.google.android.material.textfield.TextInputEditText-->
-<!--            android:id="@+id/nameInput"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="48dp"-->
-<!--            android:background="@null"-->
-<!--            android:gravity="center_vertical"-->
-<!--            android:inputType="textPersonName"-->
-<!--            android:padding="12dp"-->
-
-<!--            android:textColor="#540863"-->
-<!--            android:textSize="16sp"-->
-
-<!--            />-->
-
-<!--    </com.google.android.material.textfield.TextInputLayout>-->
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/nameLayout"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -141,47 +92,6 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-
-<!--    <com.google.android.material.textfield.TextInputLayout-->
-<!--        android:id="@+id/studyYearLayout"-->
-<!--        android:layout_width="354dp"-->
-<!--        android:layout_height="wrap_content"-->
-
-<!--        android:layout_marginTop="16dp"-->
-
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintHorizontal_bias="0.5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/studyProgramLayout"-->
-
-
-<!--        app:boxBackgroundMode="outline"-->
-<!--        app:boxStrokeColor="@android:color/transparent"-->
-<!--        app:boxStrokeWidth="0dp"-->
-<!--        app:boxBackgroundColor="@android:color/white"-->
-
-<!--        app:boxCornerRadiusBottomEnd="12dp"-->
-<!--        app:boxCornerRadiusBottomStart="12dp"-->
-<!--        app:boxCornerRadiusTopEnd="12dp"-->
-<!--        app:boxCornerRadiusTopStart="12dp"-->
-
-<!--        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu"-->
-<!--        >-->
-
-<!--        <AutoCompleteTextView-->
-<!--            android:id="@+id/studyYearDropdown"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="48dp"-->
-<!--            android:inputType="text"-->
-<!--            android:padding="16dp"-->
-<!--            android:textColor="#540863"-->
-<!--            android:textSize="16sp"-->
-<!--            android:hint="@string/study_level"-->
-<!--            />-->
-
-<!--    </com.google.android.material.textfield.TextInputLayout>-->
-
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/studyYearLayout"
         style="@style/MyExposedDropdown"
@@ -222,47 +132,6 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-
-<!--    <com.google.android.material.textfield.TextInputLayout-->
-<!--        android:id="@+id/studyProgramLayout"-->
-<!--        android:layout_width="354dp"-->
-<!--        android:layout_height="wrap_content"-->
-
-<!--        android:layout_marginTop="16dp"-->
-
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintHorizontal_bias="0.5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/cityLayout"-->
-
-
-<!--        app:boxBackgroundMode="outline"-->
-<!--        app:boxStrokeColor="@android:color/transparent"-->
-<!--        app:boxStrokeWidth="0dp"-->
-<!--        app:boxBackgroundColor="@android:color/white"-->
-
-<!--        app:boxCornerRadiusBottomEnd="12dp"-->
-<!--        app:boxCornerRadiusBottomStart="12dp"-->
-<!--        app:boxCornerRadiusTopEnd="12dp"-->
-<!--        app:boxCornerRadiusTopStart="12dp"-->
-
-<!--        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu"-->
-<!--        >-->
-
-<!--        <AutoCompleteTextView-->
-<!--            android:id="@+id/studyProgramDropdown"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="48dp"-->
-<!--            android:inputType="text"-->
-<!--            android:padding="16dp"-->
-<!--            android:textColor="#540863"-->
-<!--            android:textSize="16sp"-->
-<!--            android:hint="@string/study_program"-->
-<!--            />-->
-
-<!--    </com.google.android.material.textfield.TextInputLayout>-->
-
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/studyProgramLayout"
         style="@style/MyExposedDropdown"
@@ -302,46 +171,6 @@
             android:textStyle="bold" />
 
     </com.google.android.material.textfield.TextInputLayout>
-
-
-<!--    <com.google.android.material.textfield.TextInputLayout-->
-<!--        android:id="@+id/facultyLayout"-->
-<!--        android:layout_width="354dp"-->
-<!--        android:layout_height="wrap_content"-->
-
-<!--        android:layout_marginTop="16dp"-->
-
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintHorizontal_bias="0.5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/universityLayout"-->
-
-
-
-<!--        app:boxBackgroundMode="outline"-->
-<!--        app:boxStrokeColor="@android:color/transparent"-->
-<!--        app:boxStrokeWidth="0dp"-->
-<!--        app:boxBackgroundColor="@android:color/white"-->
-
-<!--        app:boxCornerRadiusBottomEnd="12dp"-->
-<!--        app:boxCornerRadiusBottomStart="12dp"-->
-<!--        app:boxCornerRadiusTopEnd="12dp"-->
-<!--        app:boxCornerRadiusTopStart="12dp"-->
-
-<!--        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu"-->
-<!--        >-->
-
-<!--        <AutoCompleteTextView-->
-<!--            android:id="@+id/facultyDropdown"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="48dp"-->
-<!--            android:inputType="text"-->
-<!--            android:padding="16dp"-->
-<!--            android:textColor="#540863"-->
-<!--            android:textSize="16sp"-->
-<!--            android:hint="@string/faculty"/>-->
-
-<!--    </com.google.android.material.textfield.TextInputLayout>-->
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/facultyLayout"
@@ -386,50 +215,6 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-
-
-
-<!--    <com.google.android.material.textfield.TextInputLayout-->
-<!--        android:id="@+id/cityLayout"-->
-<!--        android:layout_width="354dp"-->
-<!--        android:layout_height="wrap_content"-->
-
-<!--        android:layout_marginTop="16dp"-->
-
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintHorizontal_bias="0.5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/facultyLayout"-->
-
-
-
-<!--        app:boxBackgroundMode="outline"-->
-<!--        app:boxStrokeColor="@android:color/transparent"-->
-<!--        app:boxStrokeWidth="0dp"-->
-<!--        app:boxBackgroundColor="@android:color/white"-->
-
-<!--        app:boxCornerRadiusBottomEnd="12dp"-->
-<!--        app:boxCornerRadiusBottomStart="12dp"-->
-<!--        app:boxCornerRadiusTopEnd="12dp"-->
-<!--        app:boxCornerRadiusTopStart="12dp"-->
-
-<!--        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu"-->
-<!--        >-->
-
-<!--        <AutoCompleteTextView-->
-<!--            android:id="@+id/cityDropdown"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="48dp"-->
-<!--            android:inputType="text"-->
-<!--            android:padding="16dp"-->
-<!--            android:textColor="#540863"-->
-<!--            android:textSize="16sp"-->
-<!--            android:hint="@string/city"-->
-<!--            />-->
-
-<!--    </com.google.android.material.textfield.TextInputLayout>-->
-
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/cityLayout"
         style="@style/MyExposedDropdown"
@@ -470,46 +255,6 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-<!--    <com.google.android.material.textfield.TextInputLayout-->
-<!--        android:id="@+id/universityLayout"-->
-<!--        android:layout_width="354dp"-->
-<!--        android:layout_height="wrap_content"-->
-
-<!--        android:layout_marginTop="16dp"-->
-
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintHorizontal_bias="0.5"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/nameLayout"-->
-
-
-
-<!--        app:boxBackgroundMode="outline"-->
-<!--        app:boxStrokeColor="@android:color/transparent"-->
-<!--        app:boxStrokeWidth="0dp"-->
-<!--        app:boxBackgroundColor="@android:color/white"-->
-
-<!--        app:boxCornerRadiusBottomEnd="12dp"-->
-<!--        app:boxCornerRadiusBottomStart="12dp"-->
-<!--        app:boxCornerRadiusTopEnd="12dp"-->
-<!--        app:boxCornerRadiusTopStart="12dp"-->
-
-<!--        style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu"-->
-<!--        >-->
-
-<!--        <AutoCompleteTextView-->
-<!--            android:id="@+id/universityDropdown"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="48dp"-->
-<!--            android:inputType="text"-->
-<!--            android:padding="16dp"-->
-<!--            android:textColor="#540863"-->
-<!--            android:textSize="16sp"-->
-<!--            android:hint="@string/university"-->
-<!--            />-->
-
-<!--    </com.google.android.material.textfield.TextInputLayout>-->
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/universityLayout"
         style="@style/MyExposedDropdown"
@@ -521,7 +266,6 @@
         app:hintTextColor="@color/hint_color_selector"
 
         app:endIconMode="none"
-
 
         app:boxBackgroundColor="@color/white"
         app:boxBackgroundMode="outline"
@@ -553,8 +297,6 @@
             android:enabled="false"/>
 
     </com.google.android.material.textfield.TextInputLayout>
-
-
 
     <TextView
         android:id="@+id/error"

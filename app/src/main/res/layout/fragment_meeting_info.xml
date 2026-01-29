@@ -18,7 +18,7 @@
             android:id="@+id/tvInfoTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Naslov sastanka"
+            android:text="@string/naslov_sastanka"
             android:textColor="#1F1F1F"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -39,7 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Lokacija"
+            android:text="@string/loc"
             android:textColor="#333333"
             android:textSize="16sp" />
 
@@ -49,7 +49,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Organizator"
+            android:text="@string/organizator"
             android:textColor="#333333"
             android:textSize="16sp" />
 
@@ -59,7 +59,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Opis..."
+            android:text="@string/opis"
             android:textColor="#444444"
             android:textSize="15sp" />
 
@@ -201,7 +201,7 @@
 
                 android:layout_height="wrap_content"
 
-                android:text="Učesnici"
+                android:text="@string/ucesnici"
 
                 android:layout_marginTop="20dp"
 

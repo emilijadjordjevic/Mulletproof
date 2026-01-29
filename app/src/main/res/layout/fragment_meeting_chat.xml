@@ -31,7 +31,7 @@
                     android:id="@+id/tvChatTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Meeting chat"
+                    android:text="@string/meeting_chat"
                     android:textStyle="bold"
                     android:textSize="16sp"
                     android:textColor="#111111" />

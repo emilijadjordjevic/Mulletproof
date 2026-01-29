@@ -36,7 +36,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16.dp"
-            android:text="Zahtev za sastanak"
+            android:text="@string/zahtev_za_sastanak"
             android:textStyle="bold"
             android:textColor="#333"
             app:layout_constraintStart_toEndOf="@id/iconContainer"

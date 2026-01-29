@@ -30,7 +30,7 @@
                 android:drawableEnd="@drawable/ic_close"
                 android:drawablePadding="12dp"
                 android:drawableTint="#757575"
-                android:hint="Pretražite događaje..."
+                android:hint="@string/pretrazite_dogadjaje"
                 android:paddingHorizontal="20dp"
                 android:singleLine="true"
                 android:textColor="@color/black"/>
@@ -55,7 +55,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
-                    android:text="Filteri"
+                    android:text="@string/filteri"
                     android:textColor="#1A1A1A"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -145,7 +145,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Filteri događaja"
+                            android:text="@string/filteri_dogadjaja"
                             android:textSize="20sp"
                             android:textStyle="bold"
                             android:textColor="#1A1A1A" />
@@ -175,7 +175,7 @@
                             android:id="@+id/btnResetFilters"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Resetuj"
+                            android:text="@string/resetuj"
                             android:textColor="@color/purple_figma"
                             android:textSize="14sp"
                             android:textStyle="bold"
@@ -208,10 +208,10 @@
                     android:background="#E0E0E0"
                     android:layout_marginBottom="16dp" />
 
-                <TextView style="@style/FilterLabelStyle" android:text="Grad" />
+                <TextView style="@style/FilterLabelStyle" android:text="@string/city" />
                 <Spinner android:id="@+id/spinnerCityFull" style="@style/FilterSpinnerStyle" />
 
-                <TextView style="@style/FilterLabelStyle" android:text="Opseg datuma" />
+                <TextView style="@style/FilterLabelStyle" android:text="@string/opseg_datuma" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -237,7 +237,7 @@
                         <TextView
                             android:id="@+id/tvDateFrom"
                             style="@style/FilterSpinnerStyle"
-                            android:text="Izaberi datum"
+                            android:text="@string/izaberi_datum"
                             android:gravity="center_vertical"
                             android:drawableEnd="@drawable/ic_calendar"
                             android:clickable="true"
@@ -261,7 +261,7 @@
                         <TextView
                             android:id="@+id/tvDateTo"
                             style="@style/FilterSpinnerStyle"
-                            android:text="Izaberi datum"
+                            android:text="@string/izaberi_datum"
                             android:gravity="center_vertical"
                             android:drawableEnd="@drawable/ic_calendar"
                             android:clickable="true"
@@ -273,7 +273,7 @@
                     android:id="@+id/btnApplyFull"
                     android:layout_width="match_parent"
                     android:layout_height="55dp"
-                    android:text="Primeni"
+                    android:text="@string/primeni"
                     android:backgroundTint="@color/purple_figma"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
