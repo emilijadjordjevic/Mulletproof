@@ -274,7 +274,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         val rv = v.findViewById<RecyclerView>(R.id.rvMembers)
         rv.layoutManager = LinearLayoutManager(requireContext())
 
-        membersAdapter = ChatMembersAdapter { member: ChatMemberInfoDto -> openMap(member) }
+        membersAdapter = ChatMembersAdapter { }
         rv.adapter = membersAdapter
         membersAdapter?.submitList(cachedMembers)
 
@@ -282,22 +282,22 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         dialog.show()
     }
 
-    private fun openMap(m: ChatMemberInfoDto) {
-        if (!(m.isLocationVisible && m.latitude != null && m.longitude != null)) {
-            Toast.makeText(requireContext(), "Lokacija nije dostupna.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val uri = "geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${
-            android.net.Uri.encode(m.fullName)
-        })".toUri()
-        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
-        try {
-            startActivity(intent)
-        } catch (_: Exception) {
-            Toast.makeText(requireContext(), "Ne mogu otvoriti mapu", Toast.LENGTH_SHORT).show()
-        }
-    }
+//    private fun openMap(m: ChatMemberInfoDto) {
+//        if (!(m.isLocationVisible && m.latitude != null && m.longitude != null)) {
+//            Toast.makeText(requireContext(), "Lokacija nije dostupna.", Toast.LENGTH_SHORT).show()
+//            return
+//        }
+//
+//        val uri = "geo:${m.latitude},${m.longitude}?q=${m.latitude},${m.longitude}(${
+//            android.net.Uri.encode(m.fullName)
+//        })".toUri()
+//        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
+//        try {
+//            startActivity(intent)
+//        } catch (_: Exception) {
+//            Toast.makeText(requireContext(), "Ne mogu otvoriti mapu", Toast.LENGTH_SHORT).show()
+//        }
+//    }
 
     private fun loadChatInfo(chatId: String, meId: String) {
         viewLifecycleOwner.lifecycleScope.launch {

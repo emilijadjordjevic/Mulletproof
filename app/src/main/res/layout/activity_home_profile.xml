@@ -408,21 +408,21 @@
 
                     app:layout_constraintTop_toBottomOf="@id/rateCard">
 
-                    <!-- PRIMARY BUTTON -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnCreateMeeting"
-                        android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:text="@string/kreiraj_sastanak"
-                        android:textAllCaps="false"
-                        android:textColor="@android:color/white"
-                        app:icon="@drawable/ic_calendar"
-                        app:iconTint="@android:color/white"
-                        app:iconPadding="8dp"
-                        app:cornerRadius="16dp"
-                        android:textSize="16sp"
-                        app:backgroundTint="@color/purple_figma"
-                        app:iconGravity="textStart"/>
+                    <!-- CREATE MEETING BUTTON -->
+<!--                    <com.google.android.material.button.MaterialButton-->
+<!--                        android:id="@+id/btnCreateMeeting"-->
+<!--                        android:layout_width="match_parent"-->
+<!--                        android:layout_height="60dp"-->
+<!--                        android:text="@string/kreiraj_sastanak"-->
+<!--                        android:textAllCaps="false"-->
+<!--                        android:textColor="@android:color/white"-->
+<!--                        app:icon="@drawable/ic_calendar"-->
+<!--                        app:iconTint="@android:color/white"-->
+<!--                        app:iconPadding="8dp"-->
+<!--                        app:cornerRadius="16dp"-->
+<!--                        android:textSize="16sp"-->
+<!--                        app:backgroundTint="@color/purple_figma"-->
+<!--                        app:iconGravity="textStart"/>-->
 
                     <!-- SECONDARY BUTTONS ROW -->
                     <LinearLayout

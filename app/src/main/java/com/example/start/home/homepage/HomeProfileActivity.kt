@@ -107,7 +107,7 @@ class HomeProfileActivity : AppCompatActivity() {
             finish() // goes back to the previous screen
         }
 
-        val btnCreateMeeting = findViewById<MaterialButton>(R.id.btnCreateMeeting)
+//        val btnCreateMeeting = findViewById<MaterialButton>(R.id.btnCreateMeeting)
         val btnBlock = findViewById<MaterialButton>(R.id.btnBlock)
         val btnReport = findViewById<MaterialButton>(R.id.btnReport)
 
@@ -141,28 +141,28 @@ class HomeProfileActivity : AppCompatActivity() {
         }
 
         // KREIRAJ SASTANAK todo kad se poveze backend
-        btnCreateMeeting.setOnClickListener {
-            btnCreateMeeting.isEnabled = false
-            btnCreateMeeting.text = getString(R.string.slanje)
-
-            lifecycleScope.launch {
-                try {
-                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, finalUser.id!!)
-                    if (response.isSuccessful) {
-                        Toast.makeText(this@HomeProfileActivity, "Zahtev poslat!", Toast.LENGTH_SHORT).show()
-                        btnCreateMeeting.text = "Zahtev poslat"
-                    } else {
-                        btnCreateMeeting.isEnabled = true
-                        btnCreateMeeting.text = "Kreiraj sastanak"
-                        Toast.makeText(this@HomeProfileActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
-                    }
-                } catch (e: Exception) {
-                    btnCreateMeeting.isEnabled = true
-                    btnCreateMeeting.text = getString(R.string.kreiraj_sastanak)
-                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_network_error), Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
+//        btnCreateMeeting.setOnClickListener {
+//            btnCreateMeeting.isEnabled = false
+//            btnCreateMeeting.text = getString(R.string.slanje)
+//
+//            lifecycleScope.launch {
+//                try {
+//                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, finalUser.id!!)
+//                    if (response.isSuccessful) {
+//                        Toast.makeText(this@HomeProfileActivity, "Zahtev poslat!", Toast.LENGTH_SHORT).show()
+//                        btnCreateMeeting.text = "Zahtev poslat"
+//                    } else {
+//                        btnCreateMeeting.isEnabled = true
+//                        btnCreateMeeting.text = "Kreiraj sastanak"
+//                        Toast.makeText(this@HomeProfileActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+//                    }
+//                } catch (e: Exception) {
+//                    btnCreateMeeting.isEnabled = true
+//                    btnCreateMeeting.text = getString(R.string.kreiraj_sastanak)
+//                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_network_error), Toast.LENGTH_SHORT).show()
+//                }
+//            }
+//        }
 
         // REPORT todo kad se poveze backend
         btnReport.setOnClickListener {

@@ -50,9 +50,6 @@ class ChatMembersAdapter(
             context.getString(R.string.poslednji_put, lastSeenTime)
         }
 
-        val canShowMap = m.isLocationVisible && m.latitude != null && m.longitude != null
-        holder.tvAction.visibility = if (canShowMap) View.VISIBLE else View.GONE
-        holder.tvAction.setOnClickListener { onMapClick(m) }
     }
 
     companion object {

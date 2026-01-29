@@ -120,29 +120,29 @@ class PodesavanjaFragment : Fragment(R.layout.activity_podesavanja) {
         rvSecondary.layoutManager = LinearLayoutManager(requireContext())
 
         val secondaryItems = listOf(
-            SettingItem(
-                getString(R.string.notifikacije),
-                R.drawable.notifications,
-                isSwitch = true,
-                isChecked = sessionManager.isNotificationsEnabled(), // Uzima iz memorije true ili false
-                id = 11
-            ),
+//            SettingItem(
+//                getString(R.string.notifikacije),
+//                R.drawable.notifications,
+//                isSwitch = true,
+//                isChecked = sessionManager.isNotificationsEnabled(), // Uzima iz memorije true ili false
+//                id = 11
+//            ),
             SettingItem(getString(R.string.o_nama), R.drawable.about_us, isSwitch = false, id = 12)
         )
 
         rvSecondary.adapter = PodesavanjaAdapter(secondaryItems) { item ->
             when (item.id) {
-                11 -> { // NOTIFIKACIJE
-                    sessionManager.setNotificationsEnabled(item.isChecked)
-
-                    if (item.isChecked) {
-                        // Pozovi metodu za dozvolu
-                        proveriIDozvoliNotifikacije()
-                        Toast.makeText(requireContext(), "Notifikacije uključene", Toast.LENGTH_SHORT).show()
-                    } else {
-                        isključiNotifikacijeNaServeru()
-                    }
-                }
+//                11 -> { // NOTIFIKACIJE
+//                    sessionManager.setNotificationsEnabled(item.isChecked)
+//
+//                    if (item.isChecked) {
+//                        // Pozovi metodu za dozvolu
+//                        proveriIDozvoliNotifikacije()
+//                        Toast.makeText(requireContext(), "Notifikacije uključene", Toast.LENGTH_SHORT).show()
+//                    } else {
+//                        isključiNotifikacijeNaServeru()
+//                    }
+//                }
 
                 12 -> { startActivity(Intent(requireContext(), ONamaActivity::class.java)) }
             }
