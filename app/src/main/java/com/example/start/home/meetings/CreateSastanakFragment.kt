@@ -197,19 +197,21 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val resp = RetrofitInstance.api.getMyRecommendations()
-                if (resp.isSuccessful) {
-                    val list = resp.body().orEmpty()
-                        .filter { it.id !in selectedUsers.keys }
+                Log.d("RECO", "code=${resp.code()} success=${resp.isSuccessful}")
 
-                    val has = list.isNotEmpty()
-                    title.visibility = if (has) View.VISIBLE else View.GONE
-                    rv.visibility = if (has) View.VISIBLE else View.GONE
-                    if (has) adapter.submit(list)
-                } else {
-                    title.visibility = View.GONE
-                    rv.visibility = View.GONE
+                val body = resp.body()
+                Log.d("RECO", "body null? ${body == null} size=${body?.size ?: -1}")
+
+                body?.take(5)?.forEach {
+                    Log.d("RECO", "user: id='${it.id}' name='${it.firstName} ${it.lastName}'")
                 }
-            } catch (_: Exception) {
+
+                if (resp.isSuccessful) {
+                    val list = body.orEmpty().filter { it.id !in selectedUsers.keys }
+                    Log.d("RECO", "filtered size=${list.size}")
+                }
+            } catch (e: Exception) {
+                Log.e("RECO", "error", e)
                 title.visibility = View.GONE
                 rv.visibility = View.GONE
             }
@@ -264,10 +266,18 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
         val chip = Chip(requireContext()).apply {
             text = displayName
+            Log.d("CHIP", "trying add id='${user.id}' already=${selectedUsers.containsKey(user.id)}")
             isCloseIconVisible = true
             chipBackgroundColor = android.content.res.ColorStateList.valueOf(
                 android.graphics.Color.parseColor("#540863")
             )
+            selectedUsers[user.id] = user
+            Log.d("CHIP", "added. selectedUsers size=${selectedUsers.size}")
+
+            if (user.id.isBlank()) {
+                Toast.makeText(requireContext(), "User id is empty – DTO mapping problem", Toast.LENGTH_LONG).show()
+                return
+            }
             typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.outfit)
             setTextColor(android.graphics.Color.WHITE)
 

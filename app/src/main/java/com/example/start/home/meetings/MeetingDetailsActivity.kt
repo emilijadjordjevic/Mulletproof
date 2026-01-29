@@ -18,7 +18,6 @@ class MeetingDetailsActivity : AppCompatActivity() {
 
     private lateinit var meetingId: String
     private var details: MeetingDetailsDto? = null
-
     private lateinit var tabInfo: TextView
     private lateinit var tabChat: TextView
     private lateinit var tabEdit: TextView
@@ -172,7 +171,7 @@ class MeetingDetailsActivity : AppCompatActivity() {
                     odt.isBefore(java.time.OffsetDateTime.now())
                 } catch (e: Exception) { false }
 
-                MeetingChatFragment.newInstance(chatId, isReadOnly = isPast)
+                MeetingChatFragment.newInstance(chatId)
             }
 
             else -> MeetingEditFragment.newInstance(meetingId)
