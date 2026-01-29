@@ -27,7 +27,7 @@ class HomeEventsFragment : Fragment(R.layout.fragment_home_events) {
 
             searchViewModel.fetchEvents()
             viewModel.fetchMyEvents()
-            Toast.makeText(context, "Moji događaji osveženi", Toast.LENGTH_SHORT).show()
+//            Toast.makeText(context, "Moji događaji osveženi", Toast.LENGTH_SHORT).show()
         }
     }
 

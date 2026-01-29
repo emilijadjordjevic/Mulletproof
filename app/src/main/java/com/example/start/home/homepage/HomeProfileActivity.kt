@@ -237,9 +237,22 @@ class HomeProfileActivity : AppCompatActivity() {
                     setResult(RESULT_OK)
                     finish()
                 } else {
-                    Log.e("REPORT_ERROR", "Kod: ${response.code()}")
-                    Log.e("REPORT_ERROR", "Kod: ${response.body()}")
-                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_error), Toast.LENGTH_SHORT).show()
+                    if (response.code() == 500) {
+                        Toast.makeText(
+                            this@HomeProfileActivity,
+                            "Već ste prijavili ovog korisnika.", // Možeš dodati u strings.xml
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
+
+                        Log.e("REPORT_ERROR", "Kod: ${response.code()}")
+                        Log.e("REPORT_ERROR", "Kod: ${response.body()}")
+                        Toast.makeText(
+                            this@HomeProfileActivity,
+                            getString(R.string.report_error),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("REPORT_ERROR", "Greška: ${e.message}")

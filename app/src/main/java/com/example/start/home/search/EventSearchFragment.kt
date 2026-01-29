@@ -40,7 +40,7 @@ class EventSearchFragment : Fragment(R.layout.fragment_search_event) {
         if (result.resultCode == android.app.Activity.RESULT_OK) {
             homeViewModel.fetchMyEvents()
             viewModel.fetchEvents()
-            Toast.makeText(context, "Lista osvežena", Toast.LENGTH_SHORT).show()
+//            Toast.makeText(context, "Lista osvežena", Toast.LENGTH_SHORT).show()
         }
     }
 

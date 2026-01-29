@@ -346,8 +346,11 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                         val geocoder = android.location.Geocoder(requireContext(), Locale("sr"))
                         val addresses = geocoder.getFromLocationName(query, 5)
 
+//                        val suggestions = addresses?.map { addr ->
+//                            "${addr.getAddressLine(0)}"
+//                        } ?: emptyList()
                         val suggestions = addresses?.map { addr ->
-                            "${addr.getAddressLine(0)}"
+                            cyrillicToLatin(addr.getAddressLine(0)) // Konvertuje predlog pre nego što ga prikaže
                         } ?: emptyList()
 
                         val adapter = ArrayAdapter(requireContext(), R.layout.item_dropdown, suggestions)
@@ -369,5 +372,22 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             pickedTimeIso = "%02d:%02d".format(h, min)
             etVreme.setText(pickedTimeIso)
         }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
+    }
+
+    private fun cyrillicToLatin(input: String): String {
+        val cyrillic = charArrayOf(
+            'а', 'б', 'в', 'г', 'д', 'ђ', 'е', 'ж', 'з', 'и', 'ј', 'к', 'л', 'љ', 'м', 'н', 'њ', 'о', 'п', 'р', 'с', 'т', 'ћ', 'у', 'ф', 'х', 'ц', 'ч', 'џ', 'ш',
+            'А', 'Б', 'В', 'Г', 'Д', 'Ђ', 'Е', 'Ž', 'З', 'И', 'Ј', 'К', 'Л', 'Љ', 'М', 'Н', 'Њ', 'О', 'П', 'Р', 'С', 'Т', 'Ћ', 'У', 'Ф', 'Х', 'Ц', 'Č', 'Џ', 'Š'
+        )
+        val latin = arrayOf(
+            "a", "b", "v", "g", "d", "đ", "e", "ž", "z", "i", "j", "k", "l", "lj", "m", "n", "nj", "o", "p", "r", "s", "t", "ć", "u", "f", "h", "c", "č", "dž", "š",
+            "A", "B", "V", "G", "D", "Đ", "E", "Ž", "Z", "I", "J", "K", "L", "Lj", "M", "N", "Nj", "O", "P", "R", "S", "T", "Ć", "U", "F", "H", "C", "Č", "Dž", "Š"
+        )
+
+        var output = input
+        for (i in cyrillic.indices) {
+            output = output.replace(cyrillic[i].toString(), latin[i])
+        }
+        return output
     }
 }
