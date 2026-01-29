@@ -294,4 +294,7 @@
     <string name="poruka1">Poruka...</string>
 
     <string name="zahtev_za_sastanak">Zahtev za sastanak</string>
+
+    <string name="od_">Od</string>
+    <string name="do_">Do</string>
 </resources>

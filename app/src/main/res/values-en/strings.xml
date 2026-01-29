@@ -285,4 +285,7 @@
     <string name="poruka1">Message...</string>
 
     <string name="zahtev_za_sastanak">Meeting request</string>
+
+    <string name="od_">From</string>
+    <string name="do_">To</string>
 </resources>

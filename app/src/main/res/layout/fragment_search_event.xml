@@ -228,7 +228,7 @@
                         android:layout_marginEnd="8dp">
 
                         <TextView
-                            android:text="Od"
+                            android:text="@string/od_"
                             android:textSize="12sp"
                             android:textColor="#757575"
                             android:layout_width="wrap_content"
@@ -252,7 +252,7 @@
                         android:layout_marginStart="8dp">
 
                         <TextView
-                            android:text="Do"
+                            android:text="@string/do_"
                             android:textSize="12sp"
                             android:textColor="#757575"
                             android:layout_width="wrap_content"

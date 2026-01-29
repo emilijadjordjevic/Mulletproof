@@ -96,7 +96,7 @@
                 android:textColor="#333"/>
 
             <TextView
-                android:text="Opis"
+                android:text="@string/opis"
                 style="@style/LabelStyle"
                 android:layout_marginTop="16dp"
                 android:textColor="#333"/>
