@@ -29,6 +29,10 @@
         <item name="strokeColor">@color/purple_figma</item>
         <item name="android:textColor">@color/purple_figma</item>
     </style>
+    <style name="MyExposedDropdown" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="android:popupBackground">@android:color/white</item>
+        <item name="android:dropDownSelector">@android:color/white</item>
+    </style>
     <style name="FieldLabel">
         <item name="android:fontFamily">@font/outfit</item>
         <item name="android:textStyle">bold</item>

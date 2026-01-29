@@ -102,6 +102,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/nameLayout"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="354dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
@@ -183,7 +184,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/studyYearLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        style="@style/MyExposedDropdown"
         android:layout_width="354dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -212,6 +213,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="none"
+            android:popupBackground="@android:color/white"
+            android:dropDownSelector="@android:color/transparent"
             android:paddingVertical="16dp"
             android:textColor="@color/purple_figma"
             android:textSize="16sp"
@@ -262,7 +265,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/studyProgramLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        style="@style/MyExposedDropdown"
         android:layout_width="354dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -288,6 +291,8 @@
 
         <AutoCompleteTextView
             android:id="@+id/studyProgramDropdown"
+            android:popupBackground="@android:color/white"
+            android:dropDownSelector="@android:color/transparent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="none"
@@ -340,7 +345,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/facultyLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        style="@style/MyExposedDropdown"
         android:layout_width="354dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -371,6 +376,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="none"
+            android:popupBackground="@android:color/white"
+            android:dropDownSelector="@android:color/transparent"
             android:paddingVertical="16dp"
             android:textColor="@color/purple_figma"
             android:textSize="16sp"
@@ -425,7 +432,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/cityLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        style="@style/MyExposedDropdown"
         android:layout_width="354dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -451,6 +458,8 @@
 
         <AutoCompleteTextView
             android:id="@+id/cityDropdown"
+            android:popupBackground="@android:color/white"
+            android:dropDownSelector="@android:color/transparent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="none"
@@ -503,7 +512,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/universityLayout"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        style="@style/MyExposedDropdown"
         android:layout_width="354dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -534,6 +543,8 @@
             android:id="@+id/universityDropdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:popupBackground="@android:color/white"
+            android:dropDownSelector="@android:color/transparent"
             android:inputType="none"
             android:paddingVertical="16dp"
             android:textColor="@color/purple_figma"

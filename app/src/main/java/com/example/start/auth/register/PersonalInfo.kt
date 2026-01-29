@@ -96,7 +96,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
             val cityAdapter = ArrayAdapter(
                 requireContext(),
-                android.R.layout.simple_list_item_1,
+                R.layout.item_dropdown,
                 cities
             )
 
@@ -263,7 +263,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             // University
                             val uniAdapter = ArrayAdapter(
                                 requireContext(),
-                                android.R.layout.simple_dropdown_item_1line,
+                                R.layout.item_dropdown,
                                 listOf(it.universityName)
                             )
                             universityInput.setAdapter(uniAdapter)
@@ -273,7 +273,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             // Faculty
                             val facultyAdapter = ArrayAdapter(
                                 requireContext(),
-                                android.R.layout.simple_dropdown_item_1line,
+                                R.layout.item_dropdown,
                                 listOf(it.facultyName)
                             )
                             facultyInput.setAdapter(facultyAdapter)
@@ -335,7 +335,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
         val adapter = ArrayAdapter(
             requireContext(),
-            android.R.layout.simple_dropdown_item_1line,
+            R.layout.item_dropdown,
             names
         )
 
@@ -393,7 +393,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
         val adapter = ArrayAdapter(
             requireContext(),
-            android.R.layout.simple_dropdown_item_1line,
+            R.layout.item_dropdown,
             displayValues
         )
 

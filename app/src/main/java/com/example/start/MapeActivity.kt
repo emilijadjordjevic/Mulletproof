@@ -189,7 +189,9 @@ class MapeActivity : AppCompatActivity() {
             if (response.isSuccessful) {
                 val users = response.body() ?: emptyList()
                 Log.d("tagmape", "6. Broj korisnika: ${users.size}")
-
+                users.forEach { user ->
+                    Log.d("korinsik", "Korisnik: ${user.firstName}, Fakultet: ${user.facultyName}")
+                }
                 loader.visibility = android.view.View.GONE
 
                 if (users.isNotEmpty()) {
@@ -288,9 +290,9 @@ class MapeActivity : AppCompatActivity() {
         val tvCity = findViewById<TextView>(R.id.tvCity)
 
         tvName.text = "${user.firstName} ${user.lastName}"
-        tvFaculty.text = "${user.FacultyName}"
-        tvCity.text = "${user.City}"
-
+        tvFaculty.text = "${user.facultyName}"
+        tvCity.text = "${user.city}"
+        Log.d("faks", "Pokušavam da upišem u karticu: ${user.facultyName}")
         val distKm = user.distanceMeters / 1000.0
         tvDistance.text = String.format("%.1f km", distKm)
 
@@ -299,8 +301,6 @@ class MapeActivity : AppCompatActivity() {
         } else {
             null
         }
-
-        Log.d("tagmape", "Učitavam sliku u karticu: $fullUrl")
 
         Glide.with(this)
             .load(fullUrl)

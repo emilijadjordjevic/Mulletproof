@@ -63,7 +63,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="200dp"
                         android:scaleType="centerCrop"
-                        android:src="@drawable/event_placeholder"
+                        android:src="@drawable/ic_event"
                         app:shapeAppearanceOverlay="@style/RoundedCorner16" />
 
                     <TextView
