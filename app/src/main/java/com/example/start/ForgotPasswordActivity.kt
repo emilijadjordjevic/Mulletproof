@@ -1,8 +1,10 @@
 package com.example.start
 
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageView
 import android.view.animation.AnimationUtils
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -23,12 +25,27 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         LocaleManager.applySavedLocale(this)
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_forgot_password)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.emailVerificationFragment)) { v, insets ->
-            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
-            v.setPadding(0, 0, 0, imeInsets.bottom)
+        val scrollView = findViewById<ScrollView>(R.id.skrol)
+        val emailLayout = findViewById<View>(R.id.emailLayout)
+
+        // 1. Jedini listener koji ti treba za tastaturu i status bar
+        ViewCompat.setOnApplyWindowInsetsListener(scrollView) { v, insets ->
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val system = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            // Podešavamo padding tako da tastatura ne prekrije sadržaj
+            v.setPadding(system.left, system.top, system.right, ime.bottom)
+
+            // Ako tastatura izađe, automatski skroluj do polja za mejl
+            if (insets.isVisible(WindowInsetsCompat.Type.ime())) {
+                scrollView.post {
+                    scrollView.smoothScrollTo(0, emailLayout.top)
+                }
+            }
             insets
         }
 

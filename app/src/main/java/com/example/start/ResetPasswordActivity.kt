@@ -67,6 +67,7 @@ class ResetPasswordActivity : AppCompatActivity() {
                 if (response.isSuccessful) {
                     Toast.makeText(this@ResetPasswordActivity, "Lozinka uspešno promenjena!", Toast.LENGTH_LONG).show()
                     val intent = Intent(this@ResetPasswordActivity, LoginActivity::class.java)
+                    startActivity(intent)
                     finish()
                 } else {
                     Toast.makeText(this@ResetPasswordActivity, "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()

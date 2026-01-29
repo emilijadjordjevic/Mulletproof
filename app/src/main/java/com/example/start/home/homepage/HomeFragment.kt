@@ -149,7 +149,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .setNegativeButton("Ne", null)
             .show()
     }
+    override fun onResume() {
+        super.onResume()
+        // 1. Ponovo primeni lokalizaciju za svaki slučaj
+        LocaleManager.applySavedLocale(requireContext())
 
+        // 2. Ručno osveži tekstove na komponentama koje su u ovom fragmentu
+        refreshTranslations()
+    }
+
+    private fun refreshTranslations() {
+        // Ako imaš naslove ili statične tekstove, ovde ih ponovo postavi
+        btnUsers.text = getString(R.string.korisnici) // Primer tvojih stringova
+        btnEvents.text = getString(R.string.dogadjaji)
+
+        // Ako imaš neki placeholder u headeru
+        // view?.findViewById<TextView>(R.id.neki_naslov)?.text = getString(R.string.dobrodosli)
+    }
     private fun dpToPx(dp: Int): Int {
         return (dp * resources.displayMetrics.density).toInt()
     }
