@@ -78,13 +78,145 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             return dto.ToUniversalTime();
         }
 
+        //public async Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct)
+        //{
+        //    if (string.IsNullOrWhiteSpace(req.Title))
+        //        throw new ArgumentException("Title required.");
+
+        //    if (string.IsNullOrWhiteSpace(req.Location))
+        //        throw new ArgumentException("Location required.");
+
+        //    var meeting = new Meeting
+        //    {
+        //        Id = Guid.NewGuid(),
+        //        OrganizerId = userId,
+        //        Title = req.Title.Trim(),
+        //        StartsAt = req.StartsAt.ToUniversalTime(),
+        //        Location = req.Location.Trim(),
+        //        Description = req.Description,
+        //        IsPublic = req.IsPublic,
+        //        ActivityTypeOptionId = req.ActivityTypeOptionId,
+        //        MaxParticipants = req.MaxParticipants,
+        //        IsOnline = req.IsOnline,
+        //        OnlineMeetingUrl = string.IsNullOrWhiteSpace(req.OnlineMeetingUrl) ? null : req.OnlineMeetingUrl.Trim()
+        //    };
+
+        //    meeting.Participants.Add(new MeetingParticipant
+        //    {
+        //        MeetingId = meeting.Id,
+        //        UserId = userId,
+        //        IsOrganizer = true,
+        //        JoinedAt = DateTimeOffset.UtcNow
+        //    });
+
+        //    var meetingId = meeting.Id;
+
+        //    var chat = new Chat
+        //    {
+        //        Id = Guid.NewGuid(),
+        //        MeetingId = meetingId,
+        //        Title = meeting.Title,
+        //        Type = ChatType.Group,
+        //        CreatedAt = DateTimeOffset.UtcNow
+        //    };
+
+        //    await _meetings.AddAsync(meeting, ct);
+        //    await _chats.AddAsync(chat, ct);
+
+        //    await _meetings.SaveChangesAsync(ct);
+        //    await _chats.SaveChangesAsync(ct);
+
+        //    await _chatMembers.AddAsync(new ChatMember
+        //    {
+        //        ChatId = chat.Id,
+        //        UserId = userId,
+        //        Role = ChatMemberRole.Admin,
+        //        JoinedAt = DateTimeOffset.UtcNow,
+        //        LeftAt = null,
+        //        LastReadAt = DateTimeOffset.UtcNow
+        //    }, ct);
+
+        //    await _chatMembers.SaveChangesAsync(ct);
+
+        //    var realtimeToSend = new List<(Guid userId, NotificationDto dto)>();
+
+        //    if (req.InvitedUserIds is { Count: > 0 })
+        //    {
+        //        foreach (var invited in req.InvitedUserIds.Distinct())
+        //        {
+        //            if (invited == Guid.Empty || invited == userId) continue;
+
+        //            var existing = await _invites.GetByMeetingAndUserAsync(meetingId, invited, ct);
+        //            if (existing != null && existing.Status == MeetingInviteStatus.Pending)
+        //                continue;
+
+        //            var invite = existing ?? new MeetingInvitation
+        //            {
+        //                Id = Guid.NewGuid(),
+        //                MeetingId = meetingId,
+        //                InvitedUserId = invited,
+        //                InvitedByUserId = userId,
+        //                CreatedAt = DateTimeOffset.UtcNow
+        //            };
+
+        //            invite.InvitedByUserId = userId;
+        //            invite.Status = MeetingInviteStatus.Pending;
+        //            invite.RespondedAt = null;
+
+        //            if (existing == null)
+        //                await _invites.AddAsync(invite, ct);
+
+        //            var notif = new UserNotification
+        //            {
+        //                Id = Guid.NewGuid(),
+        //                UserId = invited,
+        //                Type = NotificationType.MeetingInvite,
+        //                Title = "Zahtev za sastanak",
+        //                Body = $"Pozvani ste na sastanak: {meeting.Title}",
+        //                IsRead = false,
+        //                CreatedAt = DateTimeOffset.UtcNow,
+        //                MeetingId = meetingId,
+        //                MeetingInviteId = invite.Id
+        //            };
+
+        //            await _notifs.AddAsync(notif, ct);
+
+        //            realtimeToSend.Add((
+        //                invited,
+        //                new NotificationDto(
+        //                    notif.Id, notif.Type, notif.Title, notif.Body, notif.IsRead, notif.CreatedAt,
+        //                    notif.MeetingId, notif.MeetingInviteId, notif.ChatId, notif.ChatMessageId
+        //                )
+        //            ));
+        //        }
+
+        //        await _chatMembers.SaveChangesAsync(ct);
+
+        //        await _invites.SaveChangesAsync(ct);
+        //        await _notifs.SaveChangesAsync(ct);
+        //    }
+
+        //    foreach (var (targetUserId, dto) in realtimeToSend)
+        //        await _realtime.NotifyNotificationAsync(targetUserId, dto, ct);
+
+        //    return meetingId;
+        //}
+
         public async Task<Guid> CreateAsync(Guid userId, CreateMeetingRequest req, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(req.Title))
                 throw new ArgumentException("Title required.");
 
-            if (string.IsNullOrWhiteSpace(req.Location))
-                throw new ArgumentException("Location required.");
+            if (req.IsOnline)
+            {
+                if (string.IsNullOrWhiteSpace(req.OnlineMeetingUrl))
+                    throw new ArgumentException("Online meeting URL required.");
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(req.Location))
+                    throw new ArgumentException("Location required.");
+            }
 
             var meeting = new Meeting
             {
@@ -92,13 +224,15 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                 OrganizerId = userId,
                 Title = req.Title.Trim(),
                 StartsAt = req.StartsAt.ToUniversalTime(),
-                Location = req.Location.Trim(),
+                Location = (req.Location ?? "").Trim(),
                 Description = req.Description,
                 IsPublic = req.IsPublic,
                 ActivityTypeOptionId = req.ActivityTypeOptionId,
                 MaxParticipants = req.MaxParticipants,
                 IsOnline = req.IsOnline,
-                OnlineMeetingUrl = string.IsNullOrWhiteSpace(req.OnlineMeetingUrl) ? null : req.OnlineMeetingUrl.Trim()
+                OnlineMeetingUrl = req.IsOnline
+                    ? req.OnlineMeetingUrl!.Trim()
+                    : null
             };
 
             meeting.Participants.Add(new MeetingParticipant
@@ -189,8 +323,6 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
                         )
                     ));
                 }
-
-                await _chatMembers.SaveChangesAsync(ct);
 
                 await _invites.SaveChangesAsync(ct);
                 await _notifs.SaveChangesAsync(ct);
@@ -310,6 +442,18 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
 
             if (meeting.OrganizerId != userId)
                 throw new UnauthorizedAccessException("Only organizer can update.");
+            if (req.IsOnline)
+            {
+                if (string.IsNullOrWhiteSpace(req.OnlineMeetingUrl))
+                    throw new ArgumentException("Online meeting URL required.");
+
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(req.Location))
+                    throw new ArgumentException("Location required.");
+
+            }
 
             DateTimeOffset newStartsAt;
             if (!DateTimeOffset.TryParse(req.StartsAt, out newStartsAt))

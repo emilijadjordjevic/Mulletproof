@@ -98,9 +98,32 @@ namespace MullerProof.ByStudents4Students.Hubs.Hubs
             });
         }
 
-        public async Task MarkRead(Guid chatId, DateTimeOffset readAt)
+        //public async Task MarkRead(Guid chatId, DateTimeOffset readAt)
+        //{
+        //    var serverReadAt = readAt == default ? DateTimeOffset.UtcNow : readAt;
+
+        //    await _chatService.MarkChatReadAsync(new MarkChatReadRequest
+        //    {
+        //        ChatId = chatId,
+        //        ReadAt = serverReadAt
+        //    });
+
+        //    await _realtimeNotifier.NotifyChatReadReceiptAsync(chatId, new ChatReadReceiptDto(
+        //        ChatId: chatId,
+        //        UserId: _user.UserId,
+        //        ReadAt: serverReadAt
+        //    ));
+        //}
+
+        public async Task MarkRead(Guid chatId, string? readAtIso)
         {
-            var serverReadAt = readAt == default ? DateTimeOffset.UtcNow : readAt;
+            DateTimeOffset serverReadAt;
+
+            if (!string.IsNullOrWhiteSpace(readAtIso) &&
+                DateTimeOffset.TryParse(readAtIso, null, System.Globalization.DateTimeStyles.RoundtripKind, out var parsed))
+                serverReadAt = parsed;
+            else
+                serverReadAt = DateTimeOffset.UtcNow;
 
             await _chatService.MarkChatReadAsync(new MarkChatReadRequest
             {

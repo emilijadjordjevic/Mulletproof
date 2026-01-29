@@ -266,6 +266,33 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             return await _chats.GetChatMembersAsync(chat.MeetingId, chatId, ct);
         }
 
+        //public async Task DeleteMessageAsync(Guid chatId, Guid messageId, Guid requesterUserId, CancellationToken ct = default)
+        //{
+        //    var msg = await _chats.GetMessageAsync(chatId, messageId, ct)
+        //        ?? throw new KeyNotFoundException("Message not found.");
+
+        //    if (msg.SenderUserId != requesterUserId)
+        //        throw new UnauthorizedAccessException("Only sender can delete.");
+
+        //    if (msg.DeletedAt != null)
+        //        return;
+
+        //    msg.DeletedAt = DateTimeOffset.UtcNow;
+        //    await _chats.SaveChangesAsync(ct);
+
+        //    var chat = await _chats.GetByIdAsync(chatId, ct)
+        //        ?? throw new KeyNotFoundException("Chat not found.");
+
+        //    var meeting = await _meetings.GetByIdAsync(chat.MeetingId, ct);
+        //    if (meeting == null) return;
+
+        //    var targets = meeting.Participants.Select(p => p.UserId).Distinct().ToList();
+        //    var dto = new ChatMessageDeletedDto(chatId, messageId, msg.DeletedAt.Value);
+
+        //    foreach (var u in targets)
+        //        await _realtimeNotifier.NotifyChatMessageDeletedAsync(u, dto, ct);
+        //}
+
         public async Task DeleteMessageAsync(Guid chatId, Guid messageId, Guid requesterUserId, CancellationToken ct = default)
         {
             var msg = await _chats.GetMessageAsync(chatId, messageId, ct)
@@ -280,17 +307,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Chats
             msg.DeletedAt = DateTimeOffset.UtcNow;
             await _chats.SaveChangesAsync(ct);
 
-            var chat = await _chats.GetByIdAsync(chatId, ct)
-                ?? throw new KeyNotFoundException("Chat not found.");
-
-            var meeting = await _meetings.GetByIdAsync(chat.MeetingId, ct);
-            if (meeting == null) return;
-
-            var targets = meeting.Participants.Select(p => p.UserId).Distinct().ToList();
             var dto = new ChatMessageDeletedDto(chatId, messageId, msg.DeletedAt.Value);
-
-            foreach (var u in targets)
-                await _realtimeNotifier.NotifyChatMessageDeletedAsync(u, dto, ct);
+            await _realtimeNotifier.NotifyChatMessageDeletedAsync(chatId, dto, ct);
         }
 
         private async Task<Chat> RequireMeetingParticipantAsync(Guid chatId, CancellationToken ct)
