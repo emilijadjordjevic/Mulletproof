@@ -597,9 +597,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Meetings
             }
 
             // Remove participant
-            meeting.Participants.Remove(participant);
+            await _participants.DeleteAsync(meetingId, userId, ct);
             await _meetings.SaveChangesAsync(ct);
-
             // Notify organizer
             var notif = new UserNotification
             {

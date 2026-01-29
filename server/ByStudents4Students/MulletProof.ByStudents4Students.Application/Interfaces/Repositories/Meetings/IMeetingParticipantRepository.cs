@@ -9,5 +9,6 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Me
         Task<List<Guid>> GetActiveParticipantIdsAsync(Guid meetingId, CancellationToken ct);
         Task<List<Guid>> GetMeetingParticipantIdsAsync(Guid meetingId, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
+        Task DeleteAsync(Guid meetingId, Guid userId, CancellationToken ct);
     }
 }
