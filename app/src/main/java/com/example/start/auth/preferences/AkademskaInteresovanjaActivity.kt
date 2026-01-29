@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
 import android.util.Log
+import android.widget.ImageView
 import androidx.recyclerview.widget.GridLayoutManager
 import android.widget.TextView
 import android.widget.Toast
@@ -29,12 +30,22 @@ class AkademskaInteresovanjaActivity : AppCompatActivity(){
 
         rv.layoutManager = GridLayoutManager(this, 3)
 
+        adapter = AktivnostiAdapter(emptyList())
+        rv.adapter = adapter
+
         viewModel.options.observe(this) { list ->
-            adapter = AktivnostiAdapter(list)
-            rv.adapter = adapter
+//            adapter = AktivnostiAdapter(list)
+//            rv.adapter = adapter
+            adapter.submitList(list)
         }
 
         viewModel.load(categoryId = 2)
+
+        val btnBack = findViewById<ImageView>(R.id.btnBack)
+        btnBack.setOnClickListener {
+
+            onBackPressedDispatcher.onBackPressed()
+        }
 
         sledece.setOnClickListener {
             if (!adapter.hasSelection()) {
@@ -42,14 +53,24 @@ class AkademskaInteresovanjaActivity : AppCompatActivity(){
                 return@setOnClickListener
             }
 
-            val selectedIds = adapter.getSelectedIds()
-            Log.d("SELECTED_IDS", selectedIds.toString())
+            val listFromFirst = intent.getIntegerArrayListExtra("all_ids") ?: arrayListOf()
+            // Dodajemo ID-jeve iz drugog ekrana u istu listu
+            listFromFirst.addAll(adapter.getSelectedIds())
 
-            startActivity(Intent(this, StilUcenjaActivity::class.java))
+            Log.d("Options_vm", listFromFirst.toString())
+
+            val intent = Intent(this, StilUcenjaActivity::class.java)
+            intent.putIntegerArrayListExtra("all_ids", listFromFirst)
+            startActivity(intent)
         }
 
         preskoci.setOnClickListener {
-            startActivity(Intent(this, StilUcenjaActivity::class.java))
+//            startActivity(Intent(this, StilUcenjaActivity::class.java))
+
+            val currentIds = intent.getIntegerArrayListExtra("all_ids") ?: arrayListOf()
+            val intent = Intent(this, StilUcenjaActivity::class.java)
+            intent.putIntegerArrayListExtra("all_ids", currentIds)
+            startActivity(intent)
         }
     }
 }

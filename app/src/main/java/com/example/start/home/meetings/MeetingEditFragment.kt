@@ -16,6 +16,7 @@ import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
+import com.example.start.shared.utils.LocaleManager
 import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.util.Calendar
@@ -31,6 +32,7 @@ class MeetingEditFragment : Fragment(R.layout.fragment_meeting_edit) {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         meetingId = arguments?.getString(ARG_MEETING_ID)

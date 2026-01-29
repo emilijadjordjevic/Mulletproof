@@ -43,8 +43,24 @@
 
         <activity android:name=".MapeActivity" android:windowSoftInputMode="adjustResize"/>
 
-        <activity android:name=".ForgotPasswordActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ForgotPasswordActivity"
+            android:windowSoftInputMode="adjustResize"
+            />
 
+        <activity android:name=".ResetPasswordActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="reset-password"
+                    android:scheme="mulletproof" />
+            </intent-filter>
+        </activity>
 
         <activity android:name=".home.meetings.KreirajActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".NotifikacijeActivity" android:windowSoftInputMode="adjustResize"/>
@@ -69,6 +85,7 @@
         <activity android:name=".home.settings.BlokiraniKorisnikActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".home.settings.PromenaLozinkeActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PromenaStatusaActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".EventDetailActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".home.settings.JezikActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".profile.UserProfileActivity" android:windowSoftInputMode="adjustResize" />
         <activity
@@ -100,6 +117,11 @@
             android:name=".home.meetings.MeetingDetailsActivity"
             android:windowSoftInputMode="adjustResize"
             android:screenOrientation="portrait" />
+
+        <service
+            android:name=".shared.services.RegistrationGuardService"
+            android:stopWithTask="false"
+            android:enabled="true"/>
 
     </application>
 

@@ -1,6 +1,8 @@
 package com.example.start.auth.register
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment // Crucial import for requireContext()
 
 
@@ -16,6 +18,7 @@ import com.example.start.R
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.example.start.auth.login.LoginDto
+import com.example.start.shared.services.RegistrationGuardService
 import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -33,73 +36,95 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
     private lateinit var btn: MaterialButton
     private lateinit var passwordInput: TextInputEditText
     private lateinit var passwordConfirmationInput: TextInputEditText
-    private lateinit var passwordErrorText: TextView
-
-
     private lateinit var passwordLayout: TextInputLayout
-
     private lateinit var passwordConfirmationLayout: TextInputLayout
-
-    private var receivedEmail: String? = null
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         LocaleManager.applySavedLocale(requireContext())
-        val token = arguments?.getString("token")
-        val email = arguments?.getString("email")
+
         val logo = view.findViewById<ImageView>(R.id.logoImage)
         val pulseLogo = AnimationUtils.loadAnimation(requireContext(), R.anim.puls)
         logo.startAnimation(pulseLogo)
+
 
         emailInput = view.findViewById(R.id.emailInput)
         btn = view.findViewById(R.id.continueRegister)
         passwordInput = view.findViewById(R.id.passwordInput)
         passwordConfirmationInput = view.findViewById(R.id.passwordConfirmationInput)
-        passwordErrorText = view.findViewById(R.id.passwordError)
         passwordLayout = view.findViewById(R.id.passwordLayout)
         passwordConfirmationLayout = view.findViewById(R.id.passwordConfirmationLayout)
 
+        val session = SessionManager(requireContext())
 
 
-        if (!token.isNullOrEmpty() && !email.isNullOrEmpty()) {
-            emailInput.setText(email)
+        val emailFromArgs = arguments?.getString("email")
+        val userIdFromArgs = arguments?.getString("userId")
+
+        // Ako su stigli, upisujemo ih u sesiju (za svaki slučaj ako Activity nije stigao)
+        if (!userIdFromArgs.isNullOrEmpty() && !emailFromArgs.isNullOrEmpty()) {
+            session.saveUserId(userIdFromArgs)
+            session.saveEmail(emailFromArgs)
+//            scheduleCleanup(userIdFromArgs)
+            session.setRegistrationFinished(false)
+
+            (activity as? Register)?.scheduleRegistrationCleanup(userIdFromArgs)
+            Log.d("REG_DEBUG1", "Worker zakazan preko Activity-ja za ID: $userIdFromArgs")
+        }
+
+
+
+        val finalEmail = emailFromArgs ?: session.getEmail()
+        if (!finalEmail.isNullOrEmpty()) {
+            emailInput.setText(finalEmail)
             emailInput.isEnabled = false
         }
 
-//        if (!receivedEmail.isNullOrEmpty()) {
-//            emailInput.setText(receivedEmail)
-//            emailInput.isEnabled = false
-//        }
+        btn.setOnClickListener { validateAndSubmit() }
 
-        passwordInput.addTextChangedListener(SimpleTextWatcher {
-            passwordLayout.error = null
-            passwordLayout.isErrorEnabled = false
-        })
 
-        passwordConfirmationInput.addTextChangedListener(SimpleTextWatcher {
-            passwordConfirmationLayout.error = null
-            passwordConfirmationLayout.isErrorEnabled = false
-        })
-
-        btn.setOnClickListener {
-            validateAndSubmit()
-        }
-
-        // ako je pritisnuto back dugme
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-
                 android.app.AlertDialog.Builder(requireContext())
                     .setTitle("Napuštanje registracije")
                     .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
                     .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish() // Isključuje aplikaciju
+                        val currentUserId = session.getUserId()
+
+                        Log.d("REG_DEBUG", "Back pritisnut. ID u sesiji: $currentUserId")
+
+                        if (!currentUserId.isNullOrEmpty()) {
+                            RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
+                                override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                                    Log.d("REG_DEBUG", "Delete success: ${response.isSuccessful}")
+                                    finishCleanup()
+                                }
+                                override fun onFailure(call: Call<Void>, t: Throwable) {
+                                    Log.e("REG_DEBUG", "Delete failed: ${t.message}")
+                                    finishCleanup()
+                                }
+                            })
+                        } else {
+                            requireActivity().finish()
+                        }
                     }
                     .setNegativeButton("Ne", null)
                     .show()
             }
+
+            private fun finishCleanup() {
+
+//                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
+                val userId = session.getUserId()
+                if (userId != null) {
+                    androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
+                }
+//                session.logout()
+                requireActivity().finish()
+            }
         })
+
     }
 
     private fun validateAndSubmit() {
@@ -181,6 +206,24 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
                 }
             })
     }
+
+    private fun scheduleCleanup(userId: String) {
+        val data = androidx.work.workDataOf("USER_ID" to userId)
+
+        val cleanupRequest = androidx.work.OneTimeWorkRequestBuilder<com.example.start.shared.services.CleanupWorker>()
+            .setInitialDelay(15, java.util.concurrent.TimeUnit.MINUTES)
+            .addTag("reg_cleanup_$userId")
+            .setInputData(data)
+            .build()
+
+        androidx.work.WorkManager.getInstance(requireContext()).enqueueUniqueWork(
+            "registration_cleanup",
+            androidx.work.ExistingWorkPolicy.KEEP, // Zadrži postojeći ako već teče tajmer
+            cleanupRequest
+        )
+        Log.d("REG_DEBUG", "WorkManager zakazan za korisnika: $userId")
+    }
+
 
     private class SimpleTextWatcher(val onTextChange: () -> Unit) : android.text.TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}

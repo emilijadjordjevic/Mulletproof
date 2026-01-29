@@ -15,11 +15,14 @@ import com.example.start.home.meetings.MeetingDetailsActivity
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import kotlinx.coroutines.launch
+import com.example.start.shared.utils.LocaleManager
+
 class NotifikacijeActivity : AppCompatActivity() {
 
     private lateinit var adapter: NotifikacijeAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_notifikacije)
 

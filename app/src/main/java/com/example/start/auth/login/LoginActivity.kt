@@ -70,6 +70,7 @@ class LoginActivity : AppCompatActivity() {
                     session.saveToken(jwt)
                     session.saveEmail(email)
 
+
                     lifecycleScope.launch {
                         try {
                             val meResp = RetrofitInstance.api.getMe()
@@ -104,8 +105,10 @@ class LoginActivity : AppCompatActivity() {
                             }
 
                             AppRealtime.start(applicationContext, forceReconnect = true)
-
+                            session.setRegistrationFinished(true)
+                            Log.d("LOGIN_DEBUG", "Registracija označena kao završena i sačuvana.")
                             startActivity(Intent(this@LoginActivity, HomeActivity::class.java))
+//                            startActivity(Intent(this@LoginActivity, TipoviActivity::class.java))
                             finish()
                         } catch (e: Exception) {
                             Log.e("LOGIN", "Login flow exception", e)

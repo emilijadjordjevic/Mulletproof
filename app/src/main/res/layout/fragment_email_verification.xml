@@ -79,6 +79,7 @@
             app:errorIconTint="@color/red"
             app:errorTextColor="@color/red"
             app:hintTextAppearance="@style/BoldHintAppearance"
+            android:textColorHint="@color/hint_color_selector"
             app:hintTextColor="@color/hint_color_selector"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

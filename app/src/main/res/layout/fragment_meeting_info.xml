@@ -78,7 +78,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_video"
-                android:tint="@color/purple_figma" />
+                app:tint="@color/purple_figma" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -119,7 +119,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_link"
-                android:tint="@color/purple_figma" />
+                app:tint="@color/purple_figma" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -188,5 +188,59 @@
             </LinearLayout>
         </LinearLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="20dp"
+                android:background="#EEEEEE" />
+
+
+            <TextView
+
+                android:layout_width="wrap_content"
+
+                android:layout_height="wrap_content"
+
+                android:text="Učesnici"
+
+                android:layout_marginTop="20dp"
+
+                android:textColor="#888888"
+
+                android:textSize="14sp" />
+
+
+
+            <androidx.recyclerview.widget.RecyclerView
+
+                android:id="@+id/rvParticipants"
+
+                android:layout_width="match_parent"
+
+                android:layout_height="wrap_content"
+
+                android:layout_marginTop="8dp"
+
+                android:nestedScrollingEnabled="false" />
+
+
+
+            <com.google.android.material.card.MaterialCardView
+
+                android:id="@+id/rateCard"
+
+                android:layout_width="match_parent"
+
+                android:layout_height="wrap_content"
+
+                android:layout_marginTop="24dp"
+
+                android:visibility="gone"
+
+                app:cardBackgroundColor="#FAFAFA"
+
+                app:cardCornerRadius="12dp"
+
+                app:cardElevation="0dp"/>
     </LinearLayout>
 </ScrollView>

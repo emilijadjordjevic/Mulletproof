@@ -7,6 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.start.R
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
 
 class MeetingsAdapter(
     private val items: List<MeetingListItemDto>,
@@ -28,10 +30,20 @@ class MeetingsAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
         holder.title.text = item.title
-        holder.time.text = item.startsAt
+        holder.time.text = formatMeetingDate(item.startsAt)
         holder.location.text = item.location
 
         holder.itemView.setOnClickListener { onItemClick(item) }
+    }
+    private fun formatMeetingDate(rawDate: String?): String {
+        if (rawDate.isNullOrBlank()) return "Nema datuma"
+        return try {
+            val odt = OffsetDateTime.parse(rawDate)
+            val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy • HH:mm")
+            odt.toLocalDateTime().format(formatter)
+        } catch (e: Exception) {
+            rawDate.take(16)
+        }
     }
 
     override fun getItemCount() = items.size

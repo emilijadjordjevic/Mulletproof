@@ -1,10 +1,13 @@
 package com.example.start.shared.api
 
-import com.example.start.CreateEventRequest
+import com.example.start.shared.data_classes.dtos.CreateEventRequest
+import com.example.start.shared.data_classes.dtos.LocationRequest
+import com.example.start.shared.data_classes.dtos.NearbyUser
 import com.example.start.PasswordResetRequest
+import com.example.start.shared.data_classes.dtos.ResetPasswordRequest
 import com.example.start.StatusResponse
 import com.example.start.UpdateStatusRequest
-import com.example.start.ValidationResponse
+import com.example.start.shared.data_classes.dtos.ValidationResponse
 import com.example.start.shared.data_classes.responses.ApiResponse
 import com.example.start.shared.data_classes.dtos.CompleteProfileDto
 import com.example.start.shared.data_classes.dtos.EmailRequest
@@ -33,6 +36,7 @@ import com.example.start.shared.data_classes.dtos.InviteToChatRequest
 import com.example.start.shared.data_classes.dtos.Meeting
 import com.example.start.shared.data_classes.dtos.MeetingsCountResponse
 import com.example.start.shared.data_classes.dtos.ReportRequest
+import com.example.start.shared.data_classes.dtos.ReviewRequest
 import com.example.start.shared.data_classes.dtos.ReviewsResponse
 import com.example.start.shared.data_classes.dtos.SendMessageBody
 import com.example.start.shared.data_classes.dtos.SetPresenceRequest
@@ -45,6 +49,8 @@ import com.example.start.shared.data_classes.dtos.joinRequests.PendingJoinReques
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
 import com.example.start.shared.data_classes.dtos.meetings.MeetingDetailsDto
 import com.example.start.shared.data_classes.dtos.meetings.MeetingListItemDto
+import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto
+import com.example.start.shared.data_classes.dtos.meetings.MeetingParticipantDto1
 import com.example.start.shared.data_classes.dtos.meetings.PublicMeetingListItemDto
 import com.example.start.shared.data_classes.dtos.meetings.UpdateMeetingRequest
 import com.example.start.shared.data_classes.dtos.notifications.NotificationDto
@@ -425,7 +431,7 @@ interface ApiInterface {
         @Path("userId") userId: String
     ): Response<List<OptionDto>>
 
-    @POST("api/users/users/{userId}/report")
+    @POST("api/users/{userId}/report")
     suspend fun reportUser(
         @Path("userId") userId: String,
         @Body request: ReportRequest
@@ -436,6 +442,9 @@ interface ApiInterface {
 
     @GET("/api/events")
     suspend fun getAllEvents(): Response<List<EventDto>>
+
+    @GET("/api/events/my")
+    suspend fun getMyEvents(): Response<List<EventDto>>
 
     @GET("api/users/{userId}/reviews")
     suspend fun getUserReviews(@Path("userId") userId: String): Response<ReviewsResponse>
@@ -450,6 +459,46 @@ interface ApiInterface {
 
     @POST("api/auth/password-reset/request")
     fun requestPasswordReset(@Body request: PasswordResetRequest): Call<Void>
+    @POST("/api/auth/password-reset/confirm")
+    fun confirmPasswordReset(
+        @Body request: ResetPasswordRequest
+    ): Call<Void>
 
+
+    @GET("api/meetings/{id}/users")
+    suspend fun getMeetingParticipants(@Path("id") meetingId: String): Response<List<MeetingParticipantDto1>>
+
+    @POST("api/meetings/{meetingId}/reviews")
+    suspend fun rateUser(
+        @Path("meetingId") meetingId: String,
+        @Body request: ReviewRequest
+    ): Response<Unit>
+
+    @GET("/api/users/nearby")
+    suspend fun getNearbyUsers(
+        @Query("radiusMeters") radius: Int,
+        @Query("limit") limit: Int
+    ): Response<List<NearbyUser>>
+
+    @PUT("/api/users/me/location")
+    suspend fun updateMyLocation(
+        @Body locationData: LocationRequest
+    ): Response<Unit>
+
+    @GET("api/events/{id}")
+    fun getEventById(@Path("id") id: String): Call<EventDto>
+
+    @POST("api/events/{id}/attend")
+    fun joinEvent(
+        @Path("id") eventId: String
+    ): Call<Unit>
+
+    @DELETE("api/events/{id}/leave")
+    fun leaveEvent(
+        @Path("id") eventId: String
+    ): Call<Unit>
+
+    @DELETE("api/users/{id}")
+    fun deleteUserById(@Path("id") userId: String): Call<Void>
 }
-data class EventResponse(val id: String)
+

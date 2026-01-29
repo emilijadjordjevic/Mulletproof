@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
 import android.util.Log
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -39,23 +40,53 @@ class StilUcenjaActivity : AppCompatActivity() {
 
         viewModel.load(categoryId = 3)
 
+        val btnBack = findViewById<ImageView>(R.id.btnBack)
+        btnBack.setOnClickListener {
+
+            onBackPressedDispatcher.onBackPressed()
+        }
+
         sledece.setOnClickListener {
             if (!adapter.hasSelection()) {
                 Toast.makeText(this, "Izaberite barem jednu aktivnost", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+//
+//            val selectedIds = adapter.getSelectedIds()
+//            Log.d("SELECTED_IDS", selectedIds.toString())
+//
+//
+//            val intent = Intent(this, HomeActivity::class.java)
+//            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+//            startActivity(intent)
 
-            val selectedIds = adapter.getSelectedIds()
-            Log.d("SELECTED_IDS", selectedIds.toString())
-
-
-            val intent = Intent(this, HomeActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
+            val finalIds = intent.getIntegerArrayListExtra("all_ids") ?: arrayListOf()
+            finalIds.addAll(adapter.getSelectedIds())
+            Log.d("Options_vm", finalIds.toString())
+            saveAndFinish(finalIds)
         }
 
         preskoci.setOnClickListener {
-            startActivity(Intent(this, PodesavanjaFragment::class.java))
+//            startActivity(Intent(this, HomeActivity::class.java))
+                val previousIds = intent.getIntegerArrayListExtra("all_ids") ?: arrayListOf()
+
+
+                saveAndFinish(previousIds)
+        }
+    }
+    private fun saveAndFinish(allIds: List<Int>) {
+
+        findViewById<MaterialButton>(R.id.btnNext).isEnabled = false
+
+        viewModel.saveUserOptions(allIds) { uspeh ->
+            if (uspeh) {
+                val intent = Intent(this, HomeActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+            } else {
+                findViewById<MaterialButton>(R.id.btnNext).isEnabled = true
+                Toast.makeText(this, "Greška pri čuvanju preferencija", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

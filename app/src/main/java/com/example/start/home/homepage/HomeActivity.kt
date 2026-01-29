@@ -13,15 +13,21 @@ import com.example.start.home.search.SearchFragment
 import com.example.start.home.settings.PodesavanjaFragment
 import com.example.start.home.meetings.MeetingsFragment
 import com.example.start.home.search.SearchViewModel
+import com.example.start.home.settings.UserProfileViewModel
 import com.example.start.profile.repositories.UserRepository
 import com.example.start.shared.api.AppRealtime
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.gson.Gson
 
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var viewModel: HomeViewModel
+
+
+    // Keep fragments as properties
     private val homeFragment = HomeFragment()
     private val searchFragment = SearchFragment()
     private val settingsFragment = PodesavanjaFragment()
@@ -38,16 +44,46 @@ class HomeActivity : AppCompatActivity() {
             val searchViewModel = ViewModelProvider(this)[SearchViewModel::class.java]
             searchViewModel.fetchCurrentUser()
             Log.d("HomeActivity", "Profile updated -> refreshed models")
+
+            val userViewModel = ViewModelProvider(this)[UserProfileViewModel::class.java]
+            userViewModel.loadProfile(forceRefresh = true)
+
+            Log.d("refreshh", "fetchovano opet")
         }
     }
 
+//    fun openUserProfile(user: UserProfileDto1) {
+//        val intent = Intent(this, HomeProfileActivity::class.java)
+//        intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
+//        profileLauncher.launch(intent)
+//    }
+//    fun openUserProfile(user: UserProfileDto1) {
+//        val intent = Intent(this, HomeProfileActivity::class.java)
+//        val bundle = Bundle()
+//
+//        // 1. Postavi ClassLoader na Bundle
+//        bundle.classLoader = UserProfileDto1::class.java.classLoader
+//        bundle.putParcelable(HomeProfileActivity.EXTRA_USER, user)
+//
+//        // 2. Ubaci bundle u intent
+//        intent.putExtras(bundle)
+//
+//        // 3. Koristi profileLauncher (da bi ti radio refresh kad se vratiš)
+//        profileLauncher.launch(intent)
+//    }
+
     fun openUserProfile(user: UserProfileDto1) {
         val intent = Intent(this, HomeProfileActivity::class.java)
-        intent.putExtra(HomeProfileActivity.EXTRA_USER, user)
+
+        // Pretvaramo objekat u običan String (JSON)
+        val userJson = Gson().toJson(user)
+        intent.putExtra("USER_JSON", userJson)
+
         profileLauncher.launch(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
 
@@ -103,9 +139,26 @@ class HomeActivity : AppCompatActivity() {
         bottomNav.selectedItemId = R.id.navigation_home
     }
 
+//    private fun showFragment(fragment: androidx.fragment.app.Fragment) {
+//        val transaction = supportFragmentManager.beginTransaction()
+//        supportFragmentManager.fragments.forEach { transaction.hide(it) }
+//        transaction.show(fragment)
+//        transaction.commit()
+//    }
+
+//    private fun showFragment(fragment: androidx.fragment.app.Fragment) {
+//        supportFragmentManager.beginTransaction()
+//            .replace(R.id.fragmentContainer, fragment)
+//            .commit()
+//    }
     private fun showFragment(fragment: androidx.fragment.app.Fragment) {
-        val tx = supportFragmentManager.beginTransaction()
-        supportFragmentManager.fragments.forEach { tx.hide(it) }
-        tx.show(fragment).commit()
+        val transaction = supportFragmentManager.beginTransaction()
+
+        // Sakrij sve fragmente koji su trenutno dodati
+        supportFragmentManager.fragments.forEach { transaction.hide(it) }
+
+        // Prikaži onaj koji nam treba
+        transaction.show(fragment)
+        transaction.commit()
     }
 }

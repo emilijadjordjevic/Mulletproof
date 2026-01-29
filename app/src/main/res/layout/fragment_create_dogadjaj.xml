@@ -109,19 +109,36 @@
                             android:textSize="16sp"/>
                     </LinearLayout>
                 </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/lokacija"
+                    android:textStyle="bold"
+                    android:textColor="#333" />
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15dp" android:text="@string/lokacija" android:textStyle="bold" android:textColor="#333"/>
-                <EditText
-                    android:id="@+id/etLokacija"
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
-                    android:background="@drawable/edit_text_bg"
-                    android:hint="@string/unesi_lokaciju"
-                    android:paddingStart="12dp"
-                    android:textColor="#111111"
-                    android:textColorHint="#888888"
-                    android:textSize="16sp" />
+                    app:hintEnabled="false"
+                    app:boxBackgroundMode="none"
+                    app:boxStrokeWidth="0dp"
+                    app:boxStrokeWidthFocused="0dp">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/etLokacija"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:background="@drawable/edit_text_bg"
+                        android:hint="@string/unesite_adresu"
+                        android:textColorHint="#888888"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:inputType="text"
+                        android:textColor="@color/black"
+                        android:textSize="16sp" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="15dp" android:text="@string/opis" android:textStyle="bold" android:textColor="#333" />
                 <EditText
@@ -142,7 +159,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Kategorija"
+                    android:text="@string/kategorija"
                     android:textStyle="bold"
                     android:textColor="#333" />
 
@@ -161,25 +178,52 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Tip aktivnosti"
+                    android:text="@string/opcije"
                     android:textStyle="bold"
                     android:textColor="#333" />
 
-                <Spinner
-                    android:id="@+id/spOption"
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupOptions"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacing="8dp" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
-                    android:background="@drawable/edit_text_bg"
-                    android:popupBackground="#FFFFFF"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:overlapAnchor="false"/>
+                    app:endIconMode="dropdown_menu"
+                    app:endIconTint="@color/purple_figma"
+                    app:boxBackgroundColor="@color/white"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxStrokeColor="@color/purple_figma"
+                    app:boxStrokeWidth="1dp">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/autoCompleteOptions"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:hint="@string/izaberi_opcije"
+                        android:textColorHint="@color/purple_figma"
+                        android:inputType="none"
+                        android:paddingStart="12dp"
+                        android:background="@null"
+                        android:popupBackground="@android:color/white"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:typeface="normal"
+                        android:textSize="16sp" />
+                </com.google.android.material.textfield.TextInputLayout>
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Slika"
+                    android:text="@string/slika"
                     android:textStyle="bold"
                     android:textColor="#333" />
 
@@ -214,7 +258,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:text="Kliknite da dodate sliku"
+                            android:text="@string/kliknite_da_dodate"
                             android:textColor="#666"
                             android:textSize="14sp" />
 

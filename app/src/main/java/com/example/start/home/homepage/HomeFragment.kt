@@ -19,6 +19,7 @@ import com.example.start.NotifikacijeActivity
 import com.example.start.R
 import com.example.start.profile.UserProfileActivity
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import de.hdodenhof.circleimageview.CircleImageView
 import kotlinx.coroutines.Job
@@ -35,6 +36,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var notifPollJob: Job? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         viewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]

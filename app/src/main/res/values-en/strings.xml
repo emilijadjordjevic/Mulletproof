@@ -149,7 +149,6 @@
     <string name="preference">User preferences</string>
     <string name="tamna_tema">Dark theme</string>
     <string name="podesavanja_profila">User settings</string>
-    <string name="opcije">Options</string>
     <string name="podesavanja">Settings</string>
     <string name="obrisi">Delete</string>
 
@@ -241,6 +240,20 @@
     <string name="tip_aktivnosti">Activity type</string>
     <string name="drugo">Other</string>
     <string name="primeni">Apply</string>
+
+    <string name="opcije">Options</string>
+    <string name="kategorija">Category</string>
+    <string name="izaberi_opcije">Select options</string>
+    <string name="slika">Image</string>
+    <string name="kliknite_da_dodate">Click to add image</string>
+    <string name="unesite_adresu">Enter an address</string>
+
+    <string name="mapa">Map</string>
+    <string name="zona">Zones show approximate location</string>
+    <string name="radijus_3km">Users within a 3km radius</string>
+
+
+
 
     <string name="istorija_sastanaka">Meeting history</string>
 </resources>

@@ -62,7 +62,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Info"
                 android:src="@drawable/ic_info"
-                android:tint="#5B2AAE" />
+                app:tint="@color/purple_figma" />
 
         </LinearLayout>
     </com.google.android.material.appbar.MaterialToolbar>
@@ -82,24 +82,27 @@
         android:background="@android:color/white"
         android:padding="12dp"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            app:boxBackgroundMode="outline"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp">
+            app:boxBackgroundMode="none"
+            app:hintEnabled="false">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_input_purple"
                 android:hint="@string/poruka"
-                android:padding="12dp" />
+                android:padding="12dp"
+                android:textColor="@color/purple_figma"
+                android:textColorHint="#9CA3AF" />
+
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -108,7 +111,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             app:srcCompat="@drawable/ic_send"
-            app:backgroundTint="#5B2AAE"
+            app:backgroundTint="@color/purple_figma"
             app:tint="@android:color/white"
             app:fabSize="mini" />
     </LinearLayout>

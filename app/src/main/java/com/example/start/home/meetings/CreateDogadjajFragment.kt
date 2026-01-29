@@ -5,16 +5,19 @@ import android.app.TimePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
 import android.util.Log
 import android.view.View
 import android.widget.*
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.example.start.CreateEventRequest
+import com.example.start.shared.data_classes.dtos.CreateEventRequest
 import com.example.start.R
 import com.example.start.home.homepage.HomeActivity
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
+import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -22,13 +25,19 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.text.SimpleDateFormat
 import java.util.*
+import android.text.TextWatcher
+import com.example.start.shared.utils.LocaleManager
+import kotlinx.coroutines.delay
 
 class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
 
     private var pickedDateIso: String? = null
     private var pickedTimeIso: String? = null
     private var selectedImageUri: Uri? = null
-    private var currentSelectedOptionId: Int? = null
+
+    private var locationJob: Job? = null
+
+    private val selectedOptionIds = mutableSetOf<Int>()
 
     private val pickImageLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
@@ -43,6 +52,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         val etNaslov = view.findViewById<EditText>(R.id.etNaslov)
@@ -53,17 +63,18 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
         val btnKreiraj = view.findViewById<Button>(R.id.btnKreiraj)
         val cardAddImage = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardAddImage)
 
-        setupCategoryOptionDropdowns(view)
+        setupMultiSelectOptions(view)
         setupDateTimePickers(etDatum, etVreme)
+        setupLocationAutocomplete(view)
 
         cardAddImage.setOnClickListener { pickImageLauncher.launch("image/*") }
 
         btnKreiraj.setOnClickListener {
             val title = etNaslov.text.toString().trim()
-            val location = etLokacija.text.toString().trim()
-            val selectedOptionId = currentSelectedOptionId
+            val rawLocation = etLokacija.text.toString().trim()
+            val location = cyrillicToLatin(rawLocation)
 
-            if (title.isBlank() || pickedDateIso == null || pickedTimeIso == null || selectedOptionId == null) {
+            if (title.isBlank() || pickedDateIso == null || pickedTimeIso == null || selectedOptionIds.isEmpty()) {
                 Toast.makeText(requireContext(), "Popunite sva polja", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -74,7 +85,10 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                 val calendar = Calendar.getInstance()
                 calendar.set(dateParts[0].toInt(), dateParts[1].toInt() - 1, dateParts[2].toInt(),
                     timeParts[0].toInt(), timeParts[1].toInt(), 0)
-
+                if (calendar.before(Calendar.getInstance())) {
+                    Toast.makeText(requireContext(), "Vreme ne može biti u prošlosti!", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
                 sdf.timeZone = TimeZone.getTimeZone("UTC")
                 val startTimeIso = sdf.format(calendar.time)
@@ -89,7 +103,7 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                     endTime = endTimeIso,
                     location = location,
                     imageUrl = null,
-                    optionIds = listOf(selectedOptionId)
+                    optionIds = selectedOptionIds.toList()
                 )
 
                 val sessionManager = SessionManager(requireContext())
@@ -144,52 +158,83 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
         }
     }
 
-    private fun setupCategoryOptionDropdowns(view: View) {
+    private fun setupMultiSelectOptions(view: View) {
         val spCategory = view.findViewById<Spinner>(R.id.spCategory)
-        val spOption = view.findViewById<Spinner>(R.id.spOption)
+        val autoCompleteOptions = view.findViewById<AutoCompleteTextView>(R.id.autoCompleteOptions)
+        val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupOptions)
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val categories = RetrofitInstance.api.getAllCategories()
+                val rawCategories = RetrofitInstance.api.getAllCategories()
+                val categories = rawCategories.dropLast(1)
 
                 val catAdapter = ArrayAdapter(requireContext(), R.layout.spiner_dizajn, categories.map { it.name })
-                catAdapter.setDropDownViewResource(R.layout.spiner_dizajn)
                 spCategory.adapter = catAdapter
 
-                fun fillOptionsFor(catIndex: Int) {
-                    val options = categories[catIndex].options
-                    val optAdapter = ArrayAdapter(requireContext(), R.layout.spiner_dizajn, options.map { it.name })
-                    optAdapter.setDropDownViewResource(R.layout.spiner_dizajn)
-                    spOption.adapter = optAdapter
-                    currentSelectedOptionId = options.firstOrNull()?.id
-                }
-
-                if (categories.isNotEmpty()) fillOptionsFor(0)
-
                 spCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                    override fun onItemSelected(p0: AdapterView<*>?, v: View?, pos: Int, id: Long) { fillOptionsFor(pos) }
-                    override fun onNothingSelected(p0: AdapterView<*>?) {}
-                }
-
-                spOption.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(p0: AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                        currentSelectedOptionId = categories[spCategory.selectedItemPosition].options[pos].id
+                        val currentOptions = categories[pos].options
+                        val optAdapter = ArrayAdapter(requireContext(), R.layout.item_dropdown, currentOptions.map { it.name })
+
+                        autoCompleteOptions.setAdapter(optAdapter)
+
+                        autoCompleteOptions.setOnClickListener {
+                            autoCompleteOptions.showDropDown()
+                        }
+
+                        autoCompleteOptions.setOnFocusChangeListener { _, hasFocus ->
+                            if (hasFocus) autoCompleteOptions.showDropDown()
+                        }
+
+                        autoCompleteOptions.setOnItemClickListener { parent, _, position, _ ->
+                            val selectedName = parent.getItemAtPosition(position) as String
+                            val option = currentOptions.find { it.name == selectedName }
+
+                            if (option != null && !selectedOptionIds.contains(option.id)) {
+                                addOptionChip(option.id, option.name, chipGroup)
+
+                                autoCompleteOptions.setText("", false)
+                            }
+                        }
                     }
                     override fun onNothingSelected(p0: AdapterView<*>?) {}
                 }
-            } catch (e: Exception) {
-                Log.e("CAT_ERROR", e.message ?: "")
+            } catch (e: Exception) { Log.e("CAT_ERROR", e.message ?: "") }
+        }
+    }
+
+    private fun addOptionChip(id: Int, name: String, chipGroup: ChipGroup) {
+        selectedOptionIds.add(id)
+        val chip = com.google.android.material.chip.Chip(requireContext()).apply {
+            text = name
+            isCloseIconVisible = true
+            chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.parseColor("#540863")
+            )
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.outfit)
+            setTextColor(android.graphics.Color.WHITE)
+
+            closeIconTint = android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.WHITE
+            )
+            setOnCloseIconClickListener {
+                selectedOptionIds.remove(id)
+                chipGroup.removeView(this)
             }
         }
+        chipGroup.addView(chip)
     }
 
     private fun setupDateTimePickers(etDatum: EditText, etVreme: EditText) {
         etDatum.setOnClickListener {
             val c = Calendar.getInstance()
-            DatePickerDialog(requireContext(), { _, y, m, d ->
+            val datePicker = DatePickerDialog(requireContext(), { _, y, m, d ->
                 pickedDateIso = "%04d-%02d-%02d".format(y, m + 1, d)
                 etDatum.setText("%02d.%02d.%04d.".format(d, m + 1, y))
-            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+            }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
+
+            datePicker.datePicker.minDate = System.currentTimeMillis()
+            datePicker.show()
         }
 
         etVreme.setOnClickListener {
@@ -199,5 +244,56 @@ class CreateDogadjajFragment : Fragment(R.layout.fragment_create_dogadjaj) {
                 etVreme.setText(pickedTimeIso)
             }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
         }
+    }
+    private fun setupLocationAutocomplete(view: View) {
+        val etLokacija = view.findViewById<AutoCompleteTextView>(R.id.etLokacija)
+
+        etLokacija.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                val query = s.toString().trim()
+                if (query.length < 3) return
+
+                locationJob?.cancel()
+                locationJob = viewLifecycleOwner.lifecycleScope.launch {
+                    delay(500)
+                    try {
+                        val geocoder = android.location.Geocoder(requireContext(), Locale("sr"))
+                        val addresses = geocoder.getFromLocationName(query, 5)
+
+                        val suggestions = addresses?.map { addr ->
+                            cyrillicToLatin(addr.getAddressLine(0)) // Konvertuje predlog pre nego što ga prikaže
+                        } ?: emptyList()
+//                        val suggestions = addresses?.map { addr ->
+//                            "${addr.getAddressLine(0)}"
+//                        } ?: emptyList()
+
+                        val adapter = ArrayAdapter(requireContext(), R.layout.item_dropdown, suggestions)
+                        etLokacija.setAdapter(adapter)
+                        etLokacija.showDropDown()
+                    } catch (e: Exception) {
+                        Log.e("GEOCODE", "Greška: ${e.message}")
+                    }
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+    }
+
+    private fun cyrillicToLatin(input: String): String {
+        val cyrillic = charArrayOf(
+            'а', 'б', 'в', 'г', 'д', 'ђ', 'е', 'ж', 'з', 'и', 'ј', 'к', 'л', 'љ', 'м', 'н', 'њ', 'о', 'п', 'р', 'с', 'т', 'ћ', 'у', 'ф', 'х', 'ц', 'ч', 'џ', 'ш',
+            'А', 'Б', 'В', 'Г', 'Д', 'Ђ', 'Е', 'Ž', 'З', 'И', 'Ј', 'К', 'Л', 'Љ', 'М', 'Н', 'Њ', 'О', 'П', 'Р', 'С', 'Т', 'Ћ', 'У', 'Ф', 'Х', 'Ц', 'Č', 'Џ', 'Š'
+        )
+        val latin = arrayOf(
+            "a", "b", "v", "g", "d", "đ", "e", "ž", "z", "i", "j", "k", "l", "lj", "m", "n", "nj", "o", "p", "r", "s", "t", "ć", "u", "f", "h", "c", "č", "dž", "š",
+            "A", "B", "V", "G", "D", "Đ", "E", "Ž", "Z", "I", "J", "K", "L", "Lj", "M", "N", "Nj", "O", "P", "R", "S", "T", "Ć", "U", "F", "H", "C", "Č", "Dž", "Š"
+        )
+
+        var output = input
+        for (i in cyrillic.indices) {
+            output = output.replace(cyrillic[i].toString(), latin[i])
+        }
+        return output
     }
 }

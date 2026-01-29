@@ -2,6 +2,7 @@ package com.example.start.home.homepage
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -20,44 +21,84 @@ import com.example.start.shared.data_classes.enums.Gender
 import com.google.android.material.button.MaterialButton
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.example.start.StatusResponse
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.ReportRequest
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.chip.Chip
+import com.google.gson.Gson
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class HomeProfileActivity : AppCompatActivity() {
-
+    private var user: UserProfileDto1? = null
     companion object {
-        const val EXTRA_USER = "EXTRA_USER"
+        const val EXTRA_USER = "EXTRA_USER_NEW_VERSION"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home_profile)
 
-        val user: UserProfileDto1? =
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(
-                    HomeProfileActivity.EXTRA_USER,
-                    UserProfileDto1::class.java
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableExtra(HomeProfileActivity.EXTRA_USER)
-            }
+//        val user: UserProfileDto1? =
+//            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+//                intent.getParcelableExtra(
+//                    HomeProfileActivity.EXTRA_USER,
+//                    UserProfileDto1::class.java
+//                )
+//            } else {
+//                @Suppress("DEPRECATION")
+//                intent.getParcelableExtra(HomeProfileActivity.EXTRA_USER)
+//            }
+//        intent.extras?.classLoader = UserProfileDto1::class.java.classLoader
+//
+//        val user: UserProfileDto1? =
+//            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+//                intent.getParcelableExtra(EXTRA_USER, UserProfileDto1::class.java)
+//            } else {
+//                @Suppress("DEPRECATION")
+//                intent.getParcelableExtra(EXTRA_USER)
+//            }
+//
+//        if (user == null) {
+//            finish()
+//            return
+//        }
+//
+//        bindUser(user)
+//        bindInfoBoxes(user)
+//
+//        loadUserInterests(user.id!!)
+//        loadUserStatistics(user.id)
+        val userJson = intent.getStringExtra("USER_JSON")
 
+        // 2. Pretvori ga nazad u objekat
+        user = try {
+            Gson().fromJson(userJson, UserProfileDto1::class.java)
+        } catch (e: Exception) {
+            null
+        }
+
+        // 3. Ako je nešto pošlo po zlu, zatvori ekran
         if (user == null) {
+            Toast.makeText(this, "Greška pri učitavanju profila", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        bindUser(user)
-        bindInfoBoxes(user)
+        // 4. Sada koristi 'user!!' za sve funkcije
+        val finalUser = user!!
 
-        loadUserInterests(user.id!!)
-        loadUserStatistics(user.id)
+        bindUser(finalUser)
+        bindInfoBoxes(finalUser)
+        loadUserInterests(finalUser.id!!)
+        loadUserStatistics(finalUser.id)
+        loadUserStatus(finalUser.id)
 
         Log.d("Korisnik", user.toString())
 
@@ -73,7 +114,7 @@ class HomeProfileActivity : AppCompatActivity() {
         val currentUserId = SessionManager(this).getUserId() ?: ""
 
         btnBlock.setOnClickListener {
-            if(currentUserId == user.id){
+            if(currentUserId == finalUser.id){
                 Toast.makeText(this, "Ne možete blokirati sebe.", Toast.LENGTH_SHORT).show()
             }
             android.app.AlertDialog.Builder(this)
@@ -82,7 +123,7 @@ class HomeProfileActivity : AppCompatActivity() {
                 .setPositiveButton("Da") { _, _ ->
                     lifecycleScope.launch {
                         try {
-                            val response = RetrofitInstance.api.blockUser(currentUserId, user.id!!)
+                            val response = RetrofitInstance.api.blockUser(currentUserId, finalUser.id!!)
                             if (response.isSuccessful) {
                                 Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
                                 setResult(RESULT_OK)
@@ -106,7 +147,7 @@ class HomeProfileActivity : AppCompatActivity() {
 
             lifecycleScope.launch {
                 try {
-                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, user.id!!)
+                    val response = RetrofitInstance.api.sendMeetingRequest(currentUserId, finalUser.id!!)
                     if (response.isSuccessful) {
                         Toast.makeText(this@HomeProfileActivity, "Zahtev poslat!", Toast.LENGTH_SHORT).show()
                         btnCreateMeeting.text = "Zahtev poslat"
@@ -125,7 +166,7 @@ class HomeProfileActivity : AppCompatActivity() {
 
         // REPORT todo kad se poveze backend
         btnReport.setOnClickListener {
-            showReportDialog(user.id)
+            showReportDialog(finalUser.id)
 //            Toast.makeText(this, "Prijava poslata administraciji", Toast.LENGTH_SHORT).show()
         }
 
@@ -196,8 +237,22 @@ class HomeProfileActivity : AppCompatActivity() {
                     setResult(RESULT_OK)
                     finish()
                 } else {
-                    Log.e("REPORT_ERROR", "Kod: ${response.code()}")
-                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_error), Toast.LENGTH_SHORT).show()
+                    if (response.code() == 500) {
+                        Toast.makeText(
+                            this@HomeProfileActivity,
+                            "Već ste prijavili ovog korisnika.", // Možeš dodati u strings.xml
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
+
+                        Log.e("REPORT_ERROR", "Kod: ${response.code()}")
+                        Log.e("REPORT_ERROR", "Kod: ${response.body()}")
+                        Toast.makeText(
+                            this@HomeProfileActivity,
+                            getString(R.string.report_error),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("REPORT_ERROR", "Greška: ${e.message}")
@@ -364,6 +419,46 @@ class HomeProfileActivity : AppCompatActivity() {
 
         tvMeetingsCount.text = meetingsCount.toString()
         tvReviewsCount.text = reviewsCount.toString()
+    }
+
+    private fun loadUserStatus(userId: String) {
+        val statusDot = findViewById<View>(R.id.viewStatusDot)
+        val statusText = findViewById<TextView>(R.id.tvStatusText)
+
+        RetrofitInstance.api.getUserStatus(userId).enqueue(object : Callback<StatusResponse> {
+            override fun onResponse(call: Call<StatusResponse>, response: Response<StatusResponse>) {
+                if (response.isSuccessful) {
+                    val status = response.body()?.status
+
+                    when (status) {
+                        "AvailableForStudying" -> {
+                            statusText.text = getString(R.string.dostupan_ucenje)
+                            statusText.setTextColor(ContextCompat.getColor(this@HomeProfileActivity, android.R.color.holo_green_dark))
+                            statusDot.setBackgroundResource(R.drawable.circle_green)
+                        }
+                        "AvailableForCoffee" -> {
+                            statusText.text = getString(R.string.status_kafa)
+                            statusText.setTextColor(ContextCompat.getColor(this@HomeProfileActivity, R.color.purple_figma))
+                            statusDot.setBackgroundResource(R.drawable.circle_purple)
+                        }
+                        "Busy" -> {
+                            statusText.text = getString(R.string.status_zauzet)
+                            statusText.setTextColor(ContextCompat.getColor(this@HomeProfileActivity, android.R.color.holo_red_dark))
+                            statusDot.setBackgroundResource(R.drawable.circle_red)
+                        }
+                        else -> {
+                            statusText.text = "Nepoznato"
+                            statusDot.setBackgroundResource(R.drawable.circle_purple) // default boja
+                        }
+                    }
+                }
+            }
+
+            override fun onFailure(call: Call<StatusResponse>, t: Throwable) {
+                Log.e("STATUS_ERROR", "Greška: ${t.message}")
+                statusText.text = "Status nedostupan"
+            }
+        })
     }
 }
 

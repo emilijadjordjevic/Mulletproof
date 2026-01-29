@@ -21,12 +21,14 @@ import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.data_classes.dtos.UserProfileDto
 import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.Locale
 
 class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
@@ -35,11 +37,13 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
     private var pickedDateIso: String? = null
     private var pickedTimeIso: String? = null
+    private var locationJob: Job? = null
 
     private var searchJob: Job? = null
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(requireContext())
         super.onViewCreated(view, savedInstanceState)
 
         val etNaslov = view.findViewById<EditText>(R.id.etNaslov)
@@ -86,6 +90,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         setupParticipantsSearch(view)
         setupRecommendedUsers(view)
         setupDateTimePickers(etDatum, etVreme)
+        setupLocationAutocomplete(view)
 
         btnKreiraj.setOnClickListener {
             val title = etNaslov.text.toString().trim()
@@ -120,6 +125,23 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             val invitedIds = selectedUsers.keys.toList()
             val dateIso = pickedDateIso ?: return@setOnClickListener
             val timeIso = pickedTimeIso ?: return@setOnClickListener
+            val dateParts = dateIso.split("-")
+            val timeParts = timeIso.split(":")
+
+            val checkCalendar = Calendar.getInstance()
+            checkCalendar.set(
+                dateParts[0].toInt(),
+                dateParts[1].toInt() - 1,
+                dateParts[2].toInt(),
+                timeParts[0].toInt(),
+                timeParts[1].toInt(),
+                0
+            )
+
+            if (checkCalendar.before(Calendar.getInstance())) {
+                Toast.makeText(requireContext(), "Vreme sastanka ne može biti u prošlosti!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val startsAtUtc = "${dateIso}T${timeIso}:00Z"
 
             val req = CreateMeetingRequest(
@@ -243,6 +265,15 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         val chip = Chip(requireContext()).apply {
             text = displayName
             isCloseIconVisible = true
+            chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.parseColor("#540863")
+            )
+            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.outfit)
+            setTextColor(android.graphics.Color.WHITE)
+
+            closeIconTint = android.content.res.ColorStateList.valueOf(
+                android.graphics.Color.WHITE
+            )
             setOnCloseIconClickListener {
                 selectedUsers.remove(user.id)
                 chipGroup.removeView(this)
@@ -296,7 +327,43 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             pickedDateIso = "%04d-%02d-%02d".format(y, m + 1, d)
             etDatum.setText("%02d.%02d.%04d.".format(d, m + 1, y))
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
+        datePicker.datePicker.minDate = System.currentTimeMillis()
+
         datePicker.show()
+    }
+    private fun setupLocationAutocomplete(view: View) {
+        val etLokacija = view.findViewById<AutoCompleteTextView>(R.id.etLokacija)
+
+        etLokacija.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                val query = s.toString().trim()
+                if (query.length < 3) return
+
+                locationJob?.cancel()
+                locationJob = viewLifecycleOwner.lifecycleScope.launch {
+                    delay(500)
+                    try {
+                        val geocoder = android.location.Geocoder(requireContext(), Locale("sr"))
+                        val addresses = geocoder.getFromLocationName(query, 5)
+
+//                        val suggestions = addresses?.map { addr ->
+//                            "${addr.getAddressLine(0)}"
+//                        } ?: emptyList()
+                        val suggestions = addresses?.map { addr ->
+                            cyrillicToLatin(addr.getAddressLine(0)) // Konvertuje predlog pre nego što ga prikaže
+                        } ?: emptyList()
+
+                        val adapter = ArrayAdapter(requireContext(), R.layout.item_dropdown, suggestions)
+                        etLokacija.setAdapter(adapter)
+                        etLokacija.showDropDown()
+                    } catch (e: Exception) {
+                        Log.e("GEOCODE", "Greška: ${e.message}")
+                    }
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
     }
 
     private fun openTimePicker(etVreme: EditText) {
@@ -305,5 +372,22 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             pickedTimeIso = "%02d:%02d".format(h, min)
             etVreme.setText(pickedTimeIso)
         }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
+    }
+
+    private fun cyrillicToLatin(input: String): String {
+        val cyrillic = charArrayOf(
+            'а', 'б', 'в', 'г', 'д', 'ђ', 'е', 'ж', 'з', 'и', 'ј', 'к', 'л', 'љ', 'м', 'н', 'њ', 'о', 'п', 'р', 'с', 'т', 'ћ', 'у', 'ф', 'х', 'ц', 'ч', 'џ', 'ш',
+            'А', 'Б', 'В', 'Г', 'Д', 'Ђ', 'Е', 'Ž', 'З', 'И', 'Ј', 'К', 'Л', 'Љ', 'М', 'Н', 'Њ', 'О', 'П', 'Р', 'С', 'Т', 'Ћ', 'У', 'Ф', 'Х', 'Ц', 'Č', 'Џ', 'Š'
+        )
+        val latin = arrayOf(
+            "a", "b", "v", "g", "d", "đ", "e", "ž", "z", "i", "j", "k", "l", "lj", "m", "n", "nj", "o", "p", "r", "s", "t", "ć", "u", "f", "h", "c", "č", "dž", "š",
+            "A", "B", "V", "G", "D", "Đ", "E", "Ž", "Z", "I", "J", "K", "L", "Lj", "M", "N", "Nj", "O", "P", "R", "S", "T", "Ć", "U", "F", "H", "C", "Č", "Dž", "Š"
+        )
+
+        var output = input
+        for (i in cyrillic.indices) {
+            output = output.replace(cyrillic[i].toString(), latin[i])
+        }
+        return output
     }
 }

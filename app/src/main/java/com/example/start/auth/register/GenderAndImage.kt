@@ -14,13 +14,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.example.start.shared.data_classes.dtos.GenderRequest
 import com.example.start.R
-import com.example.start.ValidationResponse
+import com.example.start.shared.data_classes.dtos.ValidationResponse
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
 import com.example.start.auth.preferences.TipoviActivity
 import com.example.start.shared.data_classes.enums.Gender
 import com.example.start.shared.data_classes.responses.UploadImageResponse
 import com.example.start.shared.data_classes.responses.VerifyResponse
+import com.example.start.shared.services.RegistrationGuardService
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -53,8 +55,14 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        com.example.start.shared.utils.LocaleManager.applySavedLocale(requireContext())
-        userId = SessionManager(requireContext()).getUserId()
+        LocaleManager.applySavedLocale(requireContext())
+
+        val session = SessionManager(requireContext())
+        userId = session.getUserId()
+
+        if (!userId.isNullOrEmpty()) {
+            (activity as? Register)?.scheduleRegistrationCleanup(userId!!)
+        }
 
         uploadBtn = view.findViewById(R.id.btnUploadImage)
         genderRadioGroup = view.findViewById(R.id.genderRadioGroup)
@@ -88,12 +96,41 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             override fun handleOnBackPressed() {
                 android.app.AlertDialog.Builder(requireContext())
                     .setTitle("Napuštanje registracije")
-                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš nalog će biti obrisan.")
                     .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish()
+                        val currentUserId = session.getUserId()
+
+                        Log.d("REG_DEBUG", "Back na GenderAndImage. ID: $currentUserId")
+
+                        if (!currentUserId.isNullOrEmpty()) {
+                            RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
+                                override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                                    Log.d("REG_DEBUG", "Korisnik obrisan pre izlaska.")
+                                    finishCleanup()
+                                }
+                                override fun onFailure(call: Call<Void>, t: Throwable) {
+                                    Log.e("REG_DEBUG", "Greška pri brisanju: ${t.message}")
+                                    finishCleanup()
+                                }
+                            })
+                        } else {
+                            requireActivity().finish()
+                        }
                     }
                     .setNegativeButton("Ne", null)
                     .show()
+            }
+
+            private fun finishCleanup() {
+
+//              requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
+                val userId = session.getUserId()
+
+                if (userId != null) {
+                    androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
+                }
+//                session.logout()
+                requireActivity().finish()
             }
         })
     }
@@ -191,6 +228,15 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             .enqueue(object : Callback<VerifyResponse> {
                 override fun onResponse(call: Call<VerifyResponse>, response: Response<VerifyResponse>) {
                     if (response.isSuccessful) {
+//                        requireActivity().stopService(Intent(requireActivity(),
+//                            RegistrationGuardService::class.java))
+
+                        val session = SessionManager(requireContext())
+                        session.setRegistrationFinished(true)
+
+                        androidx.work.WorkManager.getInstance(requireContext())
+                            .cancelUniqueWork("registration_cleanup")
+
                         startActivity(Intent(requireActivity(), TipoviActivity::class.java))
                         requireActivity().finish()
                     } else {

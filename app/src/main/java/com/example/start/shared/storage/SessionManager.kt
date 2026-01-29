@@ -44,7 +44,32 @@ class SessionManager(context: Context) {
         return prefs.getString("fcm_token", null)
     }
 
+    fun clearIncompleteSession() {
+        prefs.edit {
+            remove("jwt_token")
+            remove("user_id")
+//            remove("user_email")
+
+            putBoolean("registration_finished", false)
+        }
+    }
     fun logout() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
+    }
+
+    fun setRegistrationFinished(isFinished: Boolean) {
+        prefs.edit().putBoolean("registration_finished", isFinished).commit()
+    }
+
+    fun isRegistrationFinished(): Boolean {
+        return prefs.getBoolean("registration_finished", false)
+    }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean("notifications_enabled", enabled) }
+    }
+
+    fun isNotificationsEnabled(): Boolean {
+        return prefs.getBoolean("notifications_enabled", true)
     }
 }

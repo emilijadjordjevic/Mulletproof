@@ -44,18 +44,23 @@ class BlokiraniKorisnikAdapter(
 
         holder.year.visibility = View.GONE
 
-        val imageUrl = if (!item.profileImageUrl.isNullOrEmpty()) {
-            RetrofitInstance.BASE_URL + item.profileImageUrl
-        } else {
-            null
+        val fullUrl = item.profileImageUrl?.let { imagePath ->
+            if (imagePath.startsWith("http")) {
+                imagePath
+            } else {
+                "http://192.168.1.50:5050/$imagePath"
+//                "http://192.168.1.7:5050/$imagePath"
+//                "http://softeng.pmf.kg.ac.rs:10000$imagePath"
+            }
         }
 
-        holder.avatar.load(imageUrl) {
+        holder.avatar.load(fullUrl) {
             crossfade(true)
             placeholder(R.drawable.user_image)
             error(R.drawable.user_image)
             transformations(CircleCropTransformation())
         }
+        // --------------------------------
 
         holder.unblock.setOnClickListener {
             onUnblock(item)

@@ -30,11 +30,16 @@ import com.example.start.profile.viewmodels.UserViewModel
 import com.example.start.profile.viewmodels.UserViewModelFactory
 import com.google.android.material.imageview.ShapeableImageView
 import java.io.File
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import androidx.lifecycle.lifecycleScope
+import com.example.start.shared.data_classes.dtos.ValidationResponse
 import kotlinx.coroutines.launch
 
 class UserProfileActivity : AppCompatActivity() {
 
+    private var isImageUpload = false
     private lateinit var viewModel: UserViewModel
 
     private lateinit var ivProfile: ShapeableImageView
@@ -138,7 +143,10 @@ class UserProfileActivity : AppCompatActivity() {
                     setButtonIdle()
                     toast(res.data)
                     setResult(RESULT_OK)
-                    finish()
+
+                    if (!isImageUpload) {
+                        finish()
+                    }
                 }
                 is Resource.Error -> {
                     setButtonIdle()
@@ -213,6 +221,10 @@ class UserProfileActivity : AppCompatActivity() {
                 is Resource.Success -> {
                     setButtonIdle()
                     toast(res.data)
+                    setResult(RESULT_OK)
+                    if (!isImageUpload) {
+                        finish()
+                    }
                 }
                 is Resource.Error -> {
                     setButtonIdle()
@@ -221,7 +233,62 @@ class UserProfileActivity : AppCompatActivity() {
             }
         }
     }
+    private fun validateAndUpload(userId: String, uri: Uri) {
+        val contentResolver = contentResolver
+        val mimeType = contentResolver.getType(uri) ?: "image/jpeg"
+        val inputStream = contentResolver.openInputStream(uri)
+        val bytes = inputStream?.use { it.readBytes() } ?: return
 
+        val requestBody = okhttp3.RequestBody.create(
+            mimeType.toMediaTypeOrNull(),
+            bytes
+        )
+
+        val imagePart = okhttp3.MultipartBody.Part.createFormData("file", "profile.jpg", requestBody)
+
+        setButtonLoading("Validacija...")
+
+        RetrofitInstance.api.validateImage(imagePart).enqueue(object : retrofit2.Callback<ValidationResponse> {
+            override fun onResponse(
+                call: retrofit2.Call<ValidationResponse>,
+                response: retrofit2.Response<ValidationResponse>
+            ) {
+                if (response.isSuccessful) {
+                    val validationResult = response.body()
+                    if (validationResult != null && validationResult.isValid) {
+                        try {
+                            val file = uriToTempFile(uri)
+                            viewModel.uploadPicture(userId, file)
+                            isImageUpload = true
+                            setButtonIdle()
+                        } catch (e: Exception) {
+                            setButtonIdle()
+                            toast("Greška pri pripremi fajla: ${e.message}")
+                        }
+                    } else {
+                        setButtonIdle()
+                        val reasons = validationResult?.rejectionReasons ?: emptyList()
+                        when {
+                            reasons.contains("IMAGE_BLURRY") -> toast("Slika je mutna!")
+                            reasons.contains("NO_FACE_DETECTED") -> toast("Lice nije detektovano!")
+                            reasons.contains("MULTIPLE_FACES_DETECTED") -> toast("Pronađeno više lica!")
+                            reasons.contains("FACE_TOO_SMALL") -> toast("Lice je predaleko!")
+                            else -> toast("Slika ne ispunjava uslove.")
+                        }
+                        viewModel.getMe()
+                    }
+                } else {
+                    setButtonIdle()
+                    toast("Serverska greška pri validaciji")
+                }
+            }
+
+            override fun onFailure(call: retrofit2.Call<ValidationResponse>, t: Throwable) {
+                setButtonIdle()
+                toast("Mrežna greška pri validaciji")
+            }
+        })
+    }
     private fun setupCityDropdown() {
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, serbianCities)
         actvCity.setAdapter(adapter)
@@ -254,6 +321,7 @@ class UserProfileActivity : AppCompatActivity() {
         }
 
         btnUpdate.setOnClickListener {
+            isImageUpload = false
             val (firstName, lastName) = splitName(etFullName.text?.toString())
 
             val gender = when (rgGender.checkedRadioButtonId) {
@@ -347,14 +415,20 @@ class UserProfileActivity : AppCompatActivity() {
             memoryCachePolicy(coil.request.CachePolicy.ENABLED)
         }
 
-        val fullName = "${user.firstName ?: ""} ${user.lastName ?: ""}".trim()
-        etFullName.setText(if (fullName.isNotEmpty()) fullName else "Not set")
+        val firstName = user.firstName.orEmpty()
+        val lastName = user.lastName.orEmpty()
+        val fullName = "$firstName $lastName".trim()
+        etFullName.setText(fullName.ifBlank { "Not set" })
 
-        when (user.gender) {
-            Gender.Male -> rbMale.isChecked = true
-            Gender.Female -> rbFemale.isChecked = true
-            Gender.Other -> rbOther.isChecked = true
-            null -> rgGender.clearCheck()
+        val gender = user.gender
+        if (gender == null) {
+            rgGender.clearCheck()
+        } else {
+            when (gender) {
+                Gender.Male -> rbMale.isChecked = true
+                Gender.Female -> rbFemale.isChecked = true
+                Gender.Other -> rbOther.isChecked = true
+            }
         }
 
         etUniversity.setText(user.universityName ?: "Not set")
@@ -409,12 +483,7 @@ class UserProfileActivity : AppCompatActivity() {
     }
 
     private fun uploadImage(userId: String, uri: Uri) {
-        try {
-            val file = uriToTempFile(uri)
-            viewModel.uploadPicture(userId, file)
-        } catch (e: Exception) {
-            toast("Error uploading image: ${e.message}")
-        }
+        validateAndUpload(userId, uri)
     }
 
     private fun uriToTempFile(uri: Uri): File {

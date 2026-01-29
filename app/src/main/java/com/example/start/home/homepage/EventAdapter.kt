@@ -21,18 +21,19 @@ class EventAdapter(
     inner class EventViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val image: ImageView = itemView.findViewById(R.id.eventImage)
         val title: TextView = itemView.findViewById(R.id.tvEventTitle)
-        val date: TextView = itemView.findViewById(R.id.tvEventDate)
-        val location: TextView = itemView.findViewById(R.id.tvEventLocation)
+//        val date: TextView = itemView.findViewById(R.id.tvEventDate)
+//        val location: TextView = itemView.findViewById(R.id.tvEventLocation)
         val button: MaterialButton = itemView.findViewById(R.id.btnShowEvent)
 
         fun bind(event: EventDto) {
             title.text = event.title
-            date.text = formatDate(event.startTime)
-            location.text = event.location
+//            date.text = formatDate(event.startTime)
+//            location.text = event.location
 
             // Učitavanje slike
             val imageUrl = event.imageUrl?.let {
-                "http://192.168.1.50:5050$it" // Pazi na IP adresu
+                "http://192.168.1.50:5050$it"
+//                "http://softeng.pmf.kg.ac.rs:10000$it"
             }
 
             Glide.with(itemView.context)
@@ -64,13 +65,18 @@ class EventAdapter(
 
     private fun formatDate(dateString: String): String {
         return try {
-
             val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
 
-            val outputFormat = SimpleDateFormat("dd. MMM yyyy. • HH:mm", Locale.getDefault())
+            val localeLatin = Locale.forLanguageTag("sr-Latn-RS") // todo u zavisnosti od jezika?
+
+            val outputFormat = SimpleDateFormat("dd. MMM yyyy. • HH:mm", localeLatin)
 
             val date = inputFormat.parse(dateString)
-            if (date != null) outputFormat.format(date) else dateString
+            if (date != null) {
+                outputFormat.format(date)
+            } else {
+                dateString
+            }
         } catch (e: Exception) {
             dateString
         }

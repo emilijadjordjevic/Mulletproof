@@ -11,6 +11,7 @@ import com.example.start.shared.data_classes.dtos.UserSearchRequestDto
 import com.example.start.shared.data_classes.dtos.search.ProgramYearResponse
 import com.example.start.shared.data_classes.dtos.search.SearchOption
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SearchViewModel(private val repo: UserRepository) : ViewModel() {
 
@@ -31,8 +32,23 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
     val programs = MutableLiveData<List<SearchOption>>()
     val years = MutableLiveData<List<SearchOption>>()
 
+
+    private var allEventsList: List<EventDto> = emptyList()
+
+    // LIVE DATA ZA PRIKAZ - Ovo posmatra Fragment
     private val _searchEvents = MutableLiveData<List<EventDto>>()
     val searchEvents: LiveData<List<EventDto>> = _searchEvents
+
+    private var currentQuery: String? = ""
+    private var currentCity: String? = null
+    private var currentStartDate: Long? = null
+    private var currentEndDate: Long? = null
+
+    private val _availableCities = MutableLiveData<List<String>>()
+    val availableCities: LiveData<List<String>> = _availableCities
+
+    // Čuvamo poziciju selektovanog grada
+    var selectedCityPosition: Int = 0
 
     var currentSearchText: String = ""
 
@@ -56,12 +72,33 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+//    private fun fetchUsersExceptMe(userId: String) {
+//        viewModelScope.launch {
+//            try {
+//                val response = repo.getUsersExceptMe(userId)
+//                if (response.isSuccessful) {
+//                    _otherUsers.value = response.body() ?: emptyList()
+//                } else {
+//                    _error.value = "Error fetching users: ${response.code()}"
+//                }
+//            } catch (e: Exception) {
+//                _error.value = e.message
+//            }
+//        }
+//    }
     private fun fetchUsersExceptMe(userId: String) {
         viewModelScope.launch {
             try {
                 val response = repo.getUsersExceptMe(userId)
                 if (response.isSuccessful) {
-                    _otherUsers.value = response.body() ?: emptyList()
+                    val allUsers = response.body() ?: emptyList()
+
+                    // FILTRIRANJE: Izbacujemo one sa null imenom ili prezimenom
+                    val validUsers = allUsers.filter {
+                        !it.firstName.isNullOrBlank() && !it.lastName.isNullOrBlank()
+                    }
+
+                    _otherUsers.value = validUsers
                 } else {
                     _error.value = "Error fetching users: ${response.code()}"
                 }
@@ -186,6 +223,50 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
         }
     }
 
+//    fun fetchEvents() {
+//        viewModelScope.launch {
+//            try {
+//                val response = repo.getAllEvents()
+//                if (response.isSuccessful) {
+//                    val events = response.body() ?: emptyList()
+//                    allEventsList = events // Ažuriramo master listu
+//                    _searchEvents.value = events // Šaljemo sve na UI
+//                } else {
+//                    _error.value = "Greška pri učitavanju događaja: ${response.code()}"
+//                }
+//            } catch (e: Exception) {
+//                _error.value = "Mrežna greška: ${e.message}"
+//            }
+//        }
+//    }
+    fun fetchEvents() {
+        viewModelScope.launch {
+        try {
+            val response = repo.getAllEvents()
+            if (response.isSuccessful) {
+                allEventsList = response.body() ?: emptyList()
+
+                // Izvuci jedinstvene gradove iz MASTER liste
+                extractCities(allEventsList)
+
+                // Primeni filtere (ako ih ima od ranije)
+                performLocalEventSearch(currentQuery, currentCity, currentStartDate, currentEndDate)
+            }
+        } catch (e: Exception) { /* error */ }
+        }
+    }
+
+    private fun extractCities(events: List<EventDto>) {
+        val cities = mutableSetOf<String>()
+        cities.add("Izaberi grad")
+        events.forEach { event ->
+            val city = event.location?.split(",")?.getOrNull(1)?.trim()
+            if (!city.isNullOrEmpty()) cities.add(cyrillicToLatin(city))
+        }
+        _availableCities.value = cities.toList()
+    }
+
+
     // todo
 //    fun performEventSearch(city: String?, startDate: Long?, endDate: Long?) {
 //        viewModelScope.launch {
@@ -202,6 +283,86 @@ class SearchViewModel(private val repo: UserRepository) : ViewModel() {
 //            }
 //        }
 //    }
+
+//    fun performLocalEventSearch(query: String?, city: String?, startDate: Long?, endDate: Long?) {
+//        // Koristimo Default dispatcher za filtriranje (Background thread)
+//        // tako da UI thread ostane slobodan za animacije i klikove
+//        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+//            val filtered = allEventsList.filter { event ->
+//                // Tekstualna pretraga
+//                val matchesQuery = query.isNullOrBlank() ||
+//                        event.title.contains(query, ignoreCase = true)
+//
+//                // Grad
+//                val rawCityFromEvent = event.location?.split(",")?.getOrNull(1)?.trim() ?: ""
+//                val cityInLatin = cyrillicToLatin(rawCityFromEvent)
+//                val matchesCity = city == null || city == "Izaberi grad" ||
+//                        cityInLatin.equals(city, ignoreCase = true)
+//
+//                // Datum
+//                val eventTimestamp = parseIsoToMillis(event.startTime)
+//                val matchesStart = startDate == null || eventTimestamp >= startDate
+//                val matchesEnd = endDate == null || eventTimestamp <= (endDate + 86400000L)
+//
+//                matchesQuery && matchesCity && matchesStart && matchesEnd
+//            }
+//
+//            // Vraćamo rezultat na Main Thread da bismo ažurirali LiveData
+//            withContext(kotlinx.coroutines.Dispatchers.Main) {
+//                _searchEvents.value = filtered
+//            }
+//        }
+//    }
+
+    fun performLocalEventSearch(query: String?, city: String?, startDate: Long?, endDate: Long?) {
+        // Sačuvaj trenutno stanje u ViewModelu
+        this.currentQuery = query
+        this.currentCity = city
+        this.currentStartDate = startDate
+        this.currentEndDate = endDate
+
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            val filtered = allEventsList.filter { event ->
+                val matchesQuery = query.isNullOrBlank() || event.title.contains(query, ignoreCase = true)
+
+                val rawCityFromEvent = event.location?.split(",")?.getOrNull(1)?.trim() ?: ""
+                val cityInLatin = cyrillicToLatin(rawCityFromEvent)
+                val matchesCity = city == null || city == "Izaberi grad" || cityInLatin.equals(city, ignoreCase = true)
+
+                val eventTimestamp = parseIsoToMillis(event.startTime)
+                val matchesStart = startDate == null || eventTimestamp >= startDate
+                val matchesEnd = endDate == null || eventTimestamp <= (endDate + 86400000L)
+
+                matchesQuery && matchesCity && matchesStart && matchesEnd
+            }
+
+            withContext(kotlinx.coroutines.Dispatchers.Main) {
+                _searchEvents.value = filtered
+            }
+        }
+    }
+
+    // Getter za grad kako bi fragment mogao da ga povuče
+    fun getCurrentCity(): String? = currentCity
+
+    // Pomoćna funkcija za datum
+    private fun parseIsoToMillis(isoString: String?): Long {
+        if (isoString == null) return 0L
+        return try {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
+            sdf.parse(isoString)?.time ?: 0L
+        } catch (e: Exception) { 0L }
+    }
+
+    // Tvoja funkcija za konverziju (prekopirana ovde da bi ViewModel bio nezavisan)
+    private fun cyrillicToLatin(input: String): String {
+        val cyrillic = charArrayOf('а','б','в','г','д','ђ','е','ж','з','и','ј','к','л','љ','м','н','њ','о','п','р','с','т','ћ','у','ф','х','ц','č','џ','ш','А','Б','В','Г','Д','Ђ','Е','Ž','З','И','Ј','К','Л','Љ','М','Н','Њ','О','П','Р','С','T','Ć','У','Ф','Х','Ц','Č','Џ','Š')
+        val latin = arrayOf("a","b","v","g","d","đ","e","ž","z","i","j","k","l","lj","m","n","nj","o","p","r","s","t","ć","u","f","h","c","č","dž","š","A","B","V","G","D","Đ","E","Ž","Z","I","J","K","L","Lj","M","N","Nj","O","P","R","S","T","Ć","U","F","H","C","Č","Dž","Š")
+        var output = input
+        for (i in cyrillic.indices) output = output.replace(cyrillic[i].toString(), latin[i])
+        return output
+    }
+
 
 }
 

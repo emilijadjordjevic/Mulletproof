@@ -105,4 +105,8 @@ class UserRepository(private val api: ApiInterface) {
     suspend fun getAllEvents():  Response<List<EventDto>> {
         return api.getAllEvents()
     }
+
+    suspend fun getMyEvents(): Response<List<EventDto>> {
+        return api.getMyEvents()
+    }
 }

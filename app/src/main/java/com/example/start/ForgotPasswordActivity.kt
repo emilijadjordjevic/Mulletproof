@@ -14,6 +14,7 @@ import com.google.android.material.textfield.TextInputEditText
 import android.widget.Toast
 import com.example.start.shared.api.ApiInterface
 import com.example.start.shared.api.RetrofitInstance
+import com.example.start.shared.utils.LocaleManager
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -21,8 +22,8 @@ import retrofit2.Response
 class ForgotPasswordActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_forgot_password)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.emailVerificationFragment)) { v, insets ->

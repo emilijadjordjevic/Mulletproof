@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.start.R
 import com.example.start.shared.utils.LocaleManager
+import androidx.core.graphics.toColorInt
 
 class JezikActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,27 +64,36 @@ class JezikActivity : AppCompatActivity() {
         val tvEn = findViewById<TextView>(R.id.tvEngleski)
 
         val purpleColor = resources.getColor(R.color.purple_figma, theme)
-        val defaultColor = android.graphics.Color.parseColor("#333333")
+        val defaultColor = "#333333".toColorInt()
 
-        // Osveži naslov na novom jeziku (bitno zbog recreate)
-        findViewById<TextView>(R.id.titleText).text = getString(R.string.jezik)
+        val outfitBold = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.outfitbold)
+        val outfitRegular = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.outfitregular)
 
         if (currentLang == "sr") {
             checkSr.visibility = View.VISIBLE
             checkEn.visibility = View.GONE
+
             cardSr.strokeWidth = dpToPx(2)
             cardSr.strokeColor = purpleColor
             tvSr.setTextColor(purpleColor)
+            tvSr.typeface = outfitBold
+
             cardEn.strokeWidth = 0
             tvEn.setTextColor(defaultColor)
+            tvEn.typeface = outfitRegular
         } else {
+            // ENGLESKI AKTIVAN
             checkSr.visibility = View.GONE
             checkEn.visibility = View.VISIBLE
+
             cardEn.strokeWidth = dpToPx(2)
             cardEn.strokeColor = purpleColor
             tvEn.setTextColor(purpleColor)
+            tvEn.typeface = outfitBold
+
             cardSr.strokeWidth = 0
             tvSr.setTextColor(defaultColor)
+            tvSr.typeface = outfitRegular
         }
     }
 

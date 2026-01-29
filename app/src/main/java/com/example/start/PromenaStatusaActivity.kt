@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.start.shared.api.ApiInterface
 import com.example.start.shared.api.RetrofitInstance
 import com.example.start.shared.storage.SessionManager
+import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import retrofit2.Call
 import retrofit2.Callback
@@ -29,6 +30,7 @@ class PromenaStatusaActivity : AppCompatActivity() {
     private lateinit var apiService: ApiInterface
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        LocaleManager.applySavedLocale(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_promena_statusa)
 

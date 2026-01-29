@@ -1,5 +1,6 @@
 package com.example.start.auth.register
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.Fragment // Crucial import for requireContext()
@@ -20,6 +21,7 @@ import com.example.start.shared.data_classes.dtos.StudyProgramDto
 import com.example.start.shared.data_classes.dtos.StudyYearDto
 import com.example.start.shared.data_classes.dtos.UniversityFacultyDto
 import com.example.start.shared.data_classes.responses.VerifyResponse
+import com.example.start.shared.services.RegistrationGuardService
 import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -60,6 +62,13 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         super.onViewCreated(view, savedInstanceState)
         LocaleManager.applySavedLocale(requireContext())
 
+        val session = SessionManager(requireContext())
+        val userId = session.getUserId()
+
+        if (!userId.isNullOrEmpty()) {
+            (activity as? Register)?.scheduleRegistrationCleanup(userId)
+        }
+
         nameInput =  view.findViewById(R.id.nameInput)
         universityInput =  view.findViewById(R.id.universityDropdown)
         cityInput =  view.findViewById(R.id.cityDropdown)
@@ -71,9 +80,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         errorText.visibility = View.INVISIBLE
 
         btn = view.findViewById(R.id.continueRegister)
-
-        // when user stops typing, first and last name get updated in db
-
 
         receivedEmail = arguments?.getString("email")
 
@@ -90,7 +96,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
             val cityAdapter = ArrayAdapter(
                 requireContext(),
-                android.R.layout.simple_list_item_1,
+                R.layout.item_dropdown,
                 cities
             )
 
@@ -107,18 +113,45 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
             sendProfileIfValid()
         }
 
-        // ako je pritisnuto back dugme
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-
                 android.app.AlertDialog.Builder(requireContext())
                     .setTitle("Napuštanje registracije")
-                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
+                    .setMessage("Da li ste sigurni da želite da izađete? Vaš nalog će biti obrisan.")
                     .setPositiveButton("Da") { _, _ ->
-                        requireActivity().finish() // Iskljucuje aplikaciju
+                        val currentUserId = session.getUserId()
+
+                        Log.d("REG_DEBUG", "Back na PersonalInfo. ID: $currentUserId")
+
+                        if (!currentUserId.isNullOrEmpty()) {
+                            RetrofitInstance.api.deleteUserById(currentUserId).enqueue(object : Callback<Void> {
+                                override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                                    Log.d("REG_DEBUG", "Brisanje uspešno: ${response.isSuccessful}")
+                                    finishCleanup()
+                                }
+                                override fun onFailure(call: Call<Void>, t: Throwable) {
+                                    Log.e("REG_DEBUG", "Greška pri brisanju: ${t.message}")
+                                    finishCleanup()
+                                }
+                            })
+                        } else {
+                            requireActivity().finish()
+                        }
                     }
                     .setNegativeButton("Ne", null)
                     .show()
+            }
+
+            private fun finishCleanup() {
+
+//                requireActivity().stopService(Intent(requireActivity(), RegistrationGuardService::class.java))
+                val userId = session.getUserId()
+
+                if (userId != null) {
+                    androidx.work.WorkManager.getInstance(requireContext()).cancelUniqueWork("registration_cleanup")
+                }
+//                session.logout()
+                requireActivity().finish()
             }
         })
     }
@@ -170,7 +203,6 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                 city = selectedCity,
                 studyProgramId = selectedStudyProgramId!!,
                 studyYearId = selectedStudyYearId!!
-                // todo add study program, and add study program to backend
             )
 
             RetrofitInstance.api.completeProfile(request)
@@ -184,11 +216,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             Log.d("zare", response.body().toString())
 
                             val userId = response.body()?.message
-//                            Toast.makeText(
-//                                requireContext(),
-//                                "Profile updated",
-//                                Toast.LENGTH_SHORT
-//                            ).show()
+
                             if (userId != null) {
                                 SessionManager(requireContext()).saveUserId(userId)
                             }
@@ -235,7 +263,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             // University
                             val uniAdapter = ArrayAdapter(
                                 requireContext(),
-                                android.R.layout.simple_dropdown_item_1line,
+                                R.layout.item_dropdown,
                                 listOf(it.universityName)
                             )
                             universityInput.setAdapter(uniAdapter)
@@ -245,7 +273,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             // Faculty
                             val facultyAdapter = ArrayAdapter(
                                 requireContext(),
-                                android.R.layout.simple_dropdown_item_1line,
+                                R.layout.item_dropdown,
                                 listOf(it.facultyName)
                             )
                             facultyInput.setAdapter(facultyAdapter)
@@ -307,7 +335,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
         val adapter = ArrayAdapter(
             requireContext(),
-            android.R.layout.simple_dropdown_item_1line,
+            R.layout.item_dropdown,
             names
         )
 
@@ -365,7 +393,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
         val adapter = ArrayAdapter(
             requireContext(),
-            android.R.layout.simple_dropdown_item_1line,
+            R.layout.item_dropdown,
             displayValues
         )
 

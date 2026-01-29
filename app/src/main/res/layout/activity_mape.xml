@@ -9,12 +9,14 @@
 
     <org.osmdroid.views.MapView
         android:id="@+id/mapView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        android:clickable="true"
+        android:focusable="true"/>
 
     <androidx.cardview.widget.CardView
         android:id="@+id/headerCard"
@@ -28,7 +30,8 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp">
+            android:padding="16dp"
+            android:background="@color/white">
 
             <ImageView
                 android:id="@+id/btnBack"
@@ -43,7 +46,7 @@
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mapa"
+                android:text="@string/mapa"
                 android:textColor="@color/purple_figma"
                 android:textSize="18sp"
                 android:textStyle="bold"
@@ -52,9 +55,11 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
+                android:id="@+id/tvUserCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="5 korisnika u blizini"
+                android:textColor="#212121"
+                android:text="0 korisnika u blizini"
                 android:textSize="12sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -62,134 +67,168 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/infoBar"
-        android:layout_width="0dp"
+    <ProgressBar
+        android:id="@+id/loader"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/mape_bg"
-        android:padding="12dp"
-        app:layout_constraintBottom_toTopOf="@+id/userCard"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <TextView
-            android:id="@+id/tvInfoTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Korisnici u radijusu od 2km"
-            android:textColor="@color/purple_figma"
-            android:textStyle="bold"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Zone prikazuju približnu lokaciju"
-            android:textSize="11sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvInfoTitle" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/userCard"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="8dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/bottomContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp">
+            android:background="@color/white"
+            android:paddingBottom="16dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:visibility="gone">
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/profileImg"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:scaleType="centerCrop"
-                android:background="#DDDDDD"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/CircleImage" />
-
-            <TextView
-                android:id="@+id/tvUserName"
-                android:layout_width="wrap_content"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/infoBar"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:text="Marko Petrović"
-                android:textColor="#000000"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toEndOf="@id/profileImg"
-                app:layout_constraintTop_toTopOf="parent" />
+                android:padding="16dp"
+                android:background="@drawable/mape_bg"
+                app:layout_constraintTop_toTopOf="parent">
 
-            <ImageView
-                android:id="@+id/ivSchool"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginTop="4dp"
-                android:src="@drawable/ic_location"
-                app:tint="#6A1B9A"
-                app:layout_constraintStart_toStartOf="@id/tvUserName"
-                app:layout_constraintTop_toBottomOf="@id/tvUserName" />
+                <FrameLayout
+                    android:id="@+id/pinCircle"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/purple_circle_bg"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <TextView
-                android:id="@+id/tvFaculty"
-                android:layout_width="0dp"
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_location"
+                        app:tint="@color/white" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvInfoTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/radijus_3km"
+                    android:textColor="@color/purple_figma"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toTopOf="@+id/tvInfoSubtitle"
+                    app:layout_constraintStart_toEndOf="@id/pinCircle"
+                    app:layout_constraintTop_toTopOf="@id/pinCircle"
+                    app:layout_constraintVertical_chainStyle="packed" />
+
+                <TextView
+                    android:id="@+id/tvInfoSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/zona"
+                    android:textColor="#757575"
+                    android:textSize="13sp"
+                    app:layout_constraintStart_toStartOf="@id/tvInfoTitle"
+                    app:layout_constraintTop_toBottomOf="@id/tvInfoTitle" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/userCard"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="Fakultet inženjerskih nauka"
-                android:textColor="@color/purple_figma"
-                android:textSize="12sp"
-                app:layout_constraintBottom_toBottomOf="@id/ivSchool"
-                app:layout_constraintEnd_toStartOf="@+id/tvDistance"
-                app:layout_constraintStart_toEndOf="@id/ivSchool"
-                app:layout_constraintTop_toTopOf="@id/ivSchool" />
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="8dp" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp"
+                app:cardElevation="8dp" app:cardUseCompatPadding="true" app:cardBackgroundColor="@color/white"
+                app:layout_constraintTop_toBottomOf="@id/infoBar">
 
-            <ImageView
-                android:id="@+id/ivLoc"
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginTop="4dp"
-                android:src="@drawable/ic_location"
-                app:tint="#757575"
-                app:layout_constraintStart_toStartOf="@id/ivSchool"
-                app:layout_constraintTop_toBottomOf="@id/ivSchool" />
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="Kragujevac"
-                android:textColor="#757575"
-                android:textSize="11sp"
-                app:layout_constraintBottom_toBottomOf="@id/ivLoc"
-                app:layout_constraintStart_toEndOf="@id/ivLoc"
-                app:layout_constraintTop_toTopOf="@id/ivLoc" />
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/profileImg"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:scaleType="centerCrop"
+                        app:shapeAppearanceOverlay="@style/CircleImage"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent" />
 
-            <TextView
-                android:id="@+id/tvDistance"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/purple_circle"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="0.8 km"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                    <TextView
+                        android:id="@+id/tvUserName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="8dp"
+                        android:text="Marko Petrović"
+                        android:textColor="#000000"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        app:layout_constraintEnd_toStartOf="@+id/tvDistance"
+                        app:layout_constraintStart_toEndOf="@id/profileImg"
+                        app:layout_constraintTop_toTopOf="parent" />
 
+                    <TextView
+                        android:id="@+id/tvFaculty"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginEnd="8dp"
+                        android:text="Fakultet inženjerskih nauka"
+                        android:textColor="@color/purple_figma"
+                        android:textSize="12sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        app:layout_constraintEnd_toStartOf="@+id/tvDistance"
+                        app:layout_constraintStart_toStartOf="@id/tvUserName"
+                        app:layout_constraintTop_toBottomOf="@id/tvUserName" />
+
+                    <ImageView
+                        android:id="@+id/ivLoc"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="4dp"
+                        android:src="@drawable/ic_location"
+                        app:tint="#757575"
+                        app:layout_constraintStart_toStartOf="@id/tvUserName"
+                        app:layout_constraintTop_toBottomOf="@id/tvFaculty" />
+
+                    <TextView
+                        android:id="@+id/tvCity"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="Kragujevac"
+                        android:textColor="#757575"
+                        android:textSize="11sp"
+                        app:layout_constraintBottom_toBottomOf="@id/ivLoc"
+                        app:layout_constraintStart_toEndOf="@id/ivLoc"
+                        app:layout_constraintTop_toTopOf="@id/ivLoc" />
+
+                    <TextView
+                        android:id="@+id/tvDistance"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/purple_circle"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="0.8 km"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </androidx.cardview.widget.CardView>
         </androidx.constraintlayout.widget.ConstraintLayout>
-    </androidx.cardview.widget.CardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
