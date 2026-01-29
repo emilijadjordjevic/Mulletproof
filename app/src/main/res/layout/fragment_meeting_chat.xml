@@ -51,7 +51,7 @@
                     android:layout_height="wrap_content"
                     android:text="Neko kuca..."
                     android:textSize="12sp"
-                    android:textColor="#5B2AAE"
+                    android:textColor="@color/purple_figma"
                     android:visibility="gone"
                     android:paddingTop="2dp" />
             </LinearLayout>

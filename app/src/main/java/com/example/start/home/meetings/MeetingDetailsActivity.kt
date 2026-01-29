@@ -22,6 +22,7 @@ class MeetingDetailsActivity : AppCompatActivity() {
     private lateinit var tabInfo: TextView
     private lateinit var tabChat: TextView
     private lateinit var tabEdit: TextView
+    private lateinit var btnTopAction: ImageButton
 
     private var pendingTab: Int? = null
     private var selectedTab: Int = 0
@@ -35,9 +36,10 @@ class MeetingDetailsActivity : AppCompatActivity() {
             finish(); return
         }
 
-        findViewById<ImageButton>(R.id.btnDelete).setOnClickListener {
-            confirmDelete()
-        }
+//        findViewById<ImageButton>(R.id.btnDelete).setOnClickListener {
+//            confirmDelete()
+//        }
+        btnTopAction = findViewById(R.id.btnTopAction)
 
         vm.fetchMeetingDetails(meetingId)
         tabInfo = findViewById(R.id.tabInfo)
@@ -83,25 +85,6 @@ class MeetingDetailsActivity : AppCompatActivity() {
         }
     }
 
-//    private fun loadDetails() {
-//        lifecycleScope.launch {
-//            try {
-//                val resp = RetrofitInstance.api.getMeetingDetails(meetingId)
-//                if (!resp.isSuccessful) {
-//                    Toast.makeText(this@MeetingDetailsActivity, "Greška: ${resp.code()}", Toast.LENGTH_SHORT).show()
-//                    return@launch
-//                }
-//                details = resp.body()
-//
-//                if (pendingTab == 1 && !details?.chatId.isNullOrBlank()) {
-//                    selectTab(1)
-//                }
-//
-//            } catch (e: Exception) {
-//                Toast.makeText(this@MeetingDetailsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
-//            }
-//        }
-//    }
 
     private fun loadDetails() {
         val sessionManager = com.example.start.shared.storage.SessionManager(this)
@@ -113,13 +96,34 @@ class MeetingDetailsActivity : AppCompatActivity() {
                 if (resp.isSuccessful) {
                     details = resp.body()
 
-                    if (details?.organizerId != currentUserId) {
-                        tabEdit.visibility = android.view.View.GONE
-                        findViewById<ImageButton>(R.id.btnDelete).visibility = android.view.View.GONE
+                    // --- PROVERA DA LI JE SASTANAK GOTOV ---
+                    val isPast = try {
+                        val odt = java.time.OffsetDateTime.parse(details?.startsAt)
+                        odt.isBefore(java.time.OffsetDateTime.now())
+                    } catch (e: Exception) { false }
+
+                    if (isPast) {
+                        setupPastMeetingUI()
                     } else {
-                        tabEdit.visibility = android.view.View.VISIBLE
-                        findViewById<ImageButton>(R.id.btnDelete).visibility = android.view.View.VISIBLE
+                        setupActiveMeetingUI(currentUserId)
                     }
+
+//                    btnTopAction.visibility = android.view.View.VISIBLE
+//
+//                    if (details?.organizerId == currentUserId) {
+//                        // ORGANIZATOR - Delete opcija
+//                        tabEdit.visibility = android.view.View.VISIBLE
+//                        btnTopAction.setImageResource(R.drawable.ic_delete)
+//                        btnTopAction.setBackgroundResource(R.drawable.bg_meeting_delete)
+//                        btnTopAction.setOnClickListener { confirmDelete() }
+//                    } else {
+//                        // UČESNIK - Leave opcija
+//                        tabEdit.visibility = android.view.View.GONE
+//                        btnTopAction.setImageResource(R.drawable.ic_logout) // Dodaj ikonu za izlaz/logout
+//                        btnTopAction.setBackgroundResource(R.drawable.bg_meeting_delete)
+//                        btnTopAction.imageTintList = android.content.res.ColorStateList.valueOf(Color.RED)
+//                        btnTopAction.setOnClickListener { confirmLeave() }
+//                    }
 
                     if (pendingTab == 1 && !details?.chatId.isNullOrBlank()) {
                         selectTab(1)
@@ -133,36 +137,7 @@ class MeetingDetailsActivity : AppCompatActivity() {
         }
     }
 
-//    private fun selectTab(index: Int) {
-//        selectedTab = index
-//
-//        if (index == 1 && details?.chatId.isNullOrBlank()) {
-//            pendingTab = 1
-//            Toast.makeText(this, "Učitavam chat...", Toast.LENGTH_SHORT).show()
-//            return
-//        }
-//        pendingTab = null
-//        val fragment = when (index) {
-//            0 -> MeetingInfoFragment.newInstance(meetingId)
-//
-//            1 -> {
-//                val chatId = details?.chatId
-//                if (chatId.isNullOrBlank()) {
-//                    Toast.makeText(this, "Učitavam chat...", Toast.LENGTH_SHORT).show()
-//                    return
-//                }
-//                MeetingChatFragment.newInstance(chatId)
-//            }
-//
-//            else -> MeetingEditFragment.newInstance(meetingId)
-//        }
-//
-//        supportFragmentManager.beginTransaction()
-//            .replace(R.id.fragmentContainer, fragment)
-//            .commit()
-//
-//        updateTabStyles(index)
-//    }
+
 
     private fun selectTab(index: Int) {
 
@@ -191,7 +166,13 @@ class MeetingDetailsActivity : AppCompatActivity() {
                     Toast.makeText(this, "Učitavam chat...", Toast.LENGTH_SHORT).show()
                     return
                 }
-                MeetingChatFragment.newInstance(chatId)
+
+                val isPast = try {
+                    val odt = java.time.OffsetDateTime.parse(details?.startsAt)
+                    odt.isBefore(java.time.OffsetDateTime.now())
+                } catch (e: Exception) { false }
+
+                MeetingChatFragment.newInstance(chatId, isReadOnly = isPast)
             }
 
             else -> MeetingEditFragment.newInstance(meetingId)
@@ -216,4 +197,61 @@ class MeetingDetailsActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun confirmLeave() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Napuštanje sastanka")
+            .setMessage("Da li ste sigurni da želite da napustite ovaj sastanak?")
+            .setPositiveButton("Napusti") { _, _ -> leaveMeeting() }
+            .setNegativeButton("Otkaži", null)
+            .show()
+    }
+
+    private fun leaveMeeting() {
+        lifecycleScope.launch {
+            try {
+                // Pretpostavljam da imaš ovaj endpoint u API-ju
+                val resp = RetrofitInstance.api.leaveMeeting(meetingId)
+                if (resp.isSuccessful) {
+                    Toast.makeText(this@MeetingDetailsActivity, "Napustili ste sastanak", Toast.LENGTH_SHORT).show()
+                    setResult(RESULT_OK)
+                    finish()
+                } else {
+                    Toast.makeText(this@MeetingDetailsActivity, "Greška pri napuštanju", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@MeetingDetailsActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // Funkcija za aktivni sastanak
+    private fun setupActiveMeetingUI(currentUserId: String?) {
+        btnTopAction.visibility = android.view.View.VISIBLE
+        if (details?.organizerId == currentUserId) {
+            tabEdit.visibility = android.view.View.VISIBLE
+            btnTopAction.setImageResource(R.drawable.ic_delete)
+            btnTopAction.setOnClickListener { confirmDelete() }
+        } else {
+            tabEdit.visibility = android.view.View.GONE
+            btnTopAction.setImageResource(R.drawable.ic_logout)
+            btnTopAction.imageTintList = android.content.res.ColorStateList.valueOf(Color.RED)
+            btnTopAction.setOnClickListener { confirmLeave() }
+        }
+    }
+
+    // Funkcija za završen sastanak
+    private fun setupPastMeetingUI() {
+        tabEdit.visibility = android.view.View.GONE
+        btnTopAction.visibility = android.view.View.GONE // Obično ne brišemo/napuštamo arhivu
+
+        val paramsInfo = tabInfo.layoutParams as android.widget.LinearLayout.LayoutParams
+        paramsInfo.weight = 1.5f
+        tabInfo.layoutParams = paramsInfo
+
+        val paramsChat = tabChat.layoutParams as android.widget.LinearLayout.LayoutParams
+        paramsChat.weight = 1.5f
+        tabChat.layoutParams = paramsChat
+    }
+
 }

@@ -33,7 +33,7 @@
             android:textStyle="bold" />
 
         <ImageButton
-            android:id="@+id/btnDelete"
+            android:id="@+id/btnTopAction"
             android:layout_width="45dp"
             android:layout_height="45dp"
             android:layout_alignParentEnd="true"

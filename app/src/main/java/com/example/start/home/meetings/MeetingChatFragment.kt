@@ -30,6 +30,7 @@ import kotlinx.coroutines.Job
 
 class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
+    private var isReadOnly: Boolean = false
     private lateinit var recycler: RecyclerView
     private lateinit var etMessage: EditText
     private lateinit var btnSend: com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -51,6 +52,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         chatId = arguments?.getString(ARG_CHAT_ID)
+        isReadOnly = arguments?.getBoolean(ARG_IS_READ_ONLY, false) ?: false
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -108,8 +110,20 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
         loadChatInfo(id, me)
         loadHistory(id)
-        setupSend(id)
-        setupTyping(id)
+//        setupSend(id)
+//        setupTyping(id)
+
+        if (isReadOnly) {
+            etMessage.visibility = View.GONE
+            btnSend.visibility = View.GONE
+
+
+            tvTyping.visibility = View.VISIBLE
+            tvTyping.text = "Sastanak je završen. Chat je u režimu čitanja."
+        } else {
+            setupSend(id)
+            setupTyping(id)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -441,8 +455,12 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
 
     companion object {
         private const val ARG_CHAT_ID = "CHAT_ID"
-        fun newInstance(chatId: String) = MeetingChatFragment().apply {
-            arguments = Bundle().apply { putString(ARG_CHAT_ID, chatId) }
+        private const val ARG_IS_READ_ONLY = "IS_READ_ONLY"
+        fun newInstance(chatId: String, isReadOnly: Boolean = false) = MeetingChatFragment().apply {
+            arguments = Bundle().apply {
+                putString(ARG_CHAT_ID, chatId)
+                putBoolean(ARG_IS_READ_ONLY, isReadOnly)
+            }
         }
     }
 }

@@ -500,5 +500,8 @@ interface ApiInterface {
 
     @DELETE("api/users/{id}")
     fun deleteUserById(@Path("id") userId: String): Call<Void>
+
+    @POST("api/meetings/{id}/leave")
+    suspend fun leaveMeeting(@Path("id") id: String): Response<Unit>
 }
 
