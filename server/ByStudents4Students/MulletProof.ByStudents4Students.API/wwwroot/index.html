@@ -1,54 +1,82 @@
-﻿<script>
-    const fileInput = document.getElementById("file");
-    const uploadBtn = document.getElementById("uploadBtn");
-    const statusEl = document.getElementById("status");
-    const resultEl = document.getElementById("result");
+﻿<input id="file" type="file" />
+<button id="uploadBtn" type="button">Upload</button>
 
-    uploadBtn.addEventListener("click", async () => {
-        resultEl.innerHTML = "";
-        const file = fileInput.files[0];
+<div id="status" class="muted"></div>
+<div id="result"></div>
 
-        if (!file) {
-            statusEl.className = "err";
-            statusEl.textContent = "Pick a file first.";
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const fileInput = document.getElementById("file");
+        const uploadBtn = document.getElementById("uploadBtn");
+        const statusEl = document.getElementById("status");
+        const resultEl = document.getElementById("result");
+
+        if (!fileInput || !uploadBtn || !statusEl || !resultEl) {
+            console.error("Upload UI is missing required elements.", {
+                fileInput, uploadBtn, statusEl, resultEl
+            });
             return;
         }
 
-        uploadBtn.disabled = true;
-        statusEl.className = "muted";
-        statusEl.textContent = "Uploading...";
+        const setStatus = (cls, text) => {
+            statusEl.className = cls;
+            statusEl.textContent = text;
+        };
 
-        try {
-            const form = new FormData();
-            form.append("file", file);
+        uploadBtn.addEventListener("click", async () => {
+            resultEl.innerHTML = "";
 
-            const res = await fetch("/api/uploads/apk", { method: "POST", body: form });
-
-            if (!res.ok) {
-                const text = await res.text();
-                throw new Error(text || "Upload failed");
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) {
+                setStatus("err", "Pick a file first.");
+                return;
             }
 
-            const data = await res.json();
-            statusEl.className = "ok";
-            statusEl.textContent = "Uploaded successfully ✅";
+            uploadBtn.disabled = true;
+            setStatus("muted", "Uploading...");
 
-            const stable = data.latestUrl ? `
-      <hr style="border:none;border-top:1px solid #eee;margin:14px 0;">
-      <p><b>✅ Stable download:</b> <a href="${data.latestUrl}" target="_blank">${data.latestUrl}</a></p>
-      <p><b>✨ Pretty page:</b> <a href="${data.latestPage}" target="_blank">${data.latestPage}</a></p>
-    ` : "";
+            try {
+                const form = new FormData();
+                form.append("file", file);
 
-            resultEl.innerHTML = `
-      <p><b>File:</b> <code>${data.fileName}</code></p>
-      <p><b>Direct file link:</b> <a href="${data.url}" target="_blank">${data.url}</a></p>
-      ${stable}
-    `;
-        } catch (e) {
-            statusEl.className = "err";
-            statusEl.textContent = "Error: " + e.message;
-        } finally {
-            uploadBtn.disabled = false;
-        }
+                const res = await fetch("/api/uploads/apk", {
+                    method: "POST",
+                    body: form
+                });
+
+                if (!res.ok) {
+                    const text = await res.text().catch(() => "");
+                    throw new Error(text || `Upload failed (${res.status})`);
+                }
+
+                const data = await res.json();
+
+                setStatus("ok", "Uploaded successfully ✅");
+
+                const fileName = data.fileName ?? file.name;
+                const url = data.url ?? "";
+                const latestUrl = data.latestUrl ?? "";
+                const latestPage = data.latestPage ?? "";
+
+                const stable = latestUrl
+                    ? `
+            <hr style="border:none;border-top:1px solid #eee;margin:14px 0;">
+            <p><b>✅ Stable download:</b> <a href="${latestUrl}" target="_blank" rel="noopener noreferrer">${latestUrl}</a></p>
+            ${latestPage ? `<p><b>✨ Pretty page:</b> <a href="${latestPage}" target="_blank" rel="noopener noreferrer">${latestPage}</a></p>` : ""}
+          `
+                    : "";
+
+                resultEl.innerHTML = `
+          <p><b>File:</b> <code>${fileName}</code></p>
+          ${url ? `<p><b>Direct file link:</b> <a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a></p>` : ""}
+          ${stable}
+        `;
+            } catch (e) {
+                setStatus("err", "Error: " + (e?.message || String(e)));
+                console.error(e);
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        });
     });
 </script>
