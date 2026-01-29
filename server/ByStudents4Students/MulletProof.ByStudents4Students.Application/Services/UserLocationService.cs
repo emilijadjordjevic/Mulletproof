@@ -49,17 +49,7 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
             var rows = await _users.GetNearbyAsync(userId, myLocation.Lat.Value, myLocation.Lon.Value, radiusMeters, limit, ct);
 
-            return rows.Select(x => new NearbyUserDto(
-                x.user.Id,
-                x.user.FirstName,
-                x.user.LastName,
-                x.user.ProfileImageUrl,
-                x.user.City,
-                x.user.Faculty?.Name,
-                x.user.Latitude!.Value,
-                x.user.Longitude!.Value,
-                x.distanceMeters
-            )).ToList();
+            return rows;
         }
     }
 }

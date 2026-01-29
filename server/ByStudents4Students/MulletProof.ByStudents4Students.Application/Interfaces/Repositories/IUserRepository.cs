@@ -39,7 +39,7 @@ namespace MulletProof.ByStudents4Students.Application.Interfaces.Repositories
 
         Task<Dictionary<Guid, UserCardDto>> GetUserCardByIdsAsync(IEnumerable<Guid> userIds, CancellationToken ct);
 
-        Task<List<(User user, double distanceMeters)>> GetNearbyAsync(
+        Task<List<NearbyUserDto>> GetNearbyAsync(
             Guid currentUserId,
             double lat,
             double lon,

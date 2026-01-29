@@ -374,7 +374,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
             if (affected == 0) throw new NotFoundException("User not found");
         }
 
-        public async Task<List<(User user, double distanceMeters)>> GetNearbyAsync(
+        public async Task<List<NearbyUserDto>> GetNearbyAsync(
             Guid currentUserId,
             double lat,
             double lon,
@@ -405,20 +405,38 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories
                 .Where(u => !blockedUserIds.Contains(u.Id))
                 .Select(u => new
                 {
-                    User = u,
+                    u.Id,
+                    u.FirstName,
+                    u.LastName,
+                    u.ProfileImageUrl,
+                    u.City,
+                    FacultyName = u.Faculty != null ? u.Faculty.Name : null,
+                    Lat = u.Latitude!.Value,
+                    Lon = u.Longitude!.Value,
+
                     Dist =
                         2.0 * R * Math.Asin(Math.Sqrt(
-                            Math.Pow(Math.Sin(((u.Latitude!.Value * (Math.PI / 180.0)) - latRad) / 2.0), 2.0) +
-                            Math.Cos(latRad) * Math.Cos(u.Latitude!.Value * (Math.PI / 180.0)) *
-                            Math.Pow(Math.Sin(((u.Longitude!.Value * (Math.PI / 180.0)) - lonRad) / 2.0), 2.0)
-                        ))
+                        Math.Pow(Math.Sin(((u.Latitude!.Value * (Math.PI / 180.0)) - latRad) / 2.0), 2.0) +
+                        Math.Cos(latRad) * Math.Cos(u.Latitude!.Value * (Math.PI / 180.0)) *
+                        Math.Pow(Math.Sin(((u.Longitude!.Value * (Math.PI / 180.0)) - lonRad) / 2.0), 2.0)
+                    ))
                 })
                 .Where(x => x.Dist <= radiusMeters)
                 .OrderBy(x => x.Dist)
                 .Take(limit)
                 .ToListAsync(ct);
 
-            return rows.Select(x => (x.User, x.Dist)).ToList();
+            return rows.Select(x => new NearbyUserDto(
+                 x.Id,
+                 x.FirstName,
+                 x.LastName,
+                 x.ProfileImageUrl,
+                 x.City,
+                 x.FacultyName,
+                 x.Lat,
+                 x.Lon,
+                 x.Dist
+             )).ToList();
         }
 
         public async Task<MyLocationDto?> GetMyLocationAsync(Guid userId, CancellationToken ct)
