@@ -8,6 +8,8 @@ object RetrofitInstance{
     public const val BASE_URL = "http://softeng.pmf.kg.ac.rs:10000/"
 //    public const val BASE_URL = "http://192.168.0.36:5050/"
 //    public const val BASE_URL = "http://192.168.1.50:5050/"
+
+//    public const val BASE_URL = "http://192.168.1.7:5050/"
     private lateinit var appContext: Context
 
     fun init(context: Context) {
