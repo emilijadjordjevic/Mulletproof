@@ -45,11 +45,11 @@
                     android:textSize="12sp"
                     android:textColor="#666666" />
 
+                <!-- Keep this ONLY for read-only status text if you want -->
                 <TextView
                     android:id="@+id/tvTyping"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Neko kuca..."
                     android:textSize="12sp"
                     android:textColor="@color/purple_figma"
                     android:visibility="gone"
@@ -75,6 +75,15 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:padding="14dp" />
+
+    <!-- ✅ Typing indicator at the bottom (above input) -->
+    <com.example.start.home.meetings.chat.TypingIndicatorView
+        android:id="@+id/typingIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginBottom="6dp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/inputArea"
