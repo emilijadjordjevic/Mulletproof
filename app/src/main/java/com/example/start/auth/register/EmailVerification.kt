@@ -73,7 +73,7 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
             checkIfLocked { isLocked ->
                 if (isLocked) {
                     Toast.makeText(requireContext(),
-                        "Registracija je u toku. Sačekajte da proces čišćenja završi (1 min).",
+                        getString(R.string.registracija_u_toku),
                         Toast.LENGTH_LONG).show()
                 } else {
                     startRegistration(emailText)
@@ -133,7 +133,7 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
 
                     if (response.isSuccessful) {
                         // Sve je u redu, mejl je poslat
-                        val msg = response.body()?.message ?: "Link za verifikaciju je poslat!"
+                        val msg = response.body()?.message ?: getString(R.string.link_poslat)
                         Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
                     } else if (response.code() == 500) {
                         val savedEmail = session.getEmail()
@@ -142,30 +142,30 @@ class EmailVerification : Fragment(R.layout.fragment_email_verification) {
                         // PRVI SCENARIO: Isti mejl, registracija NIJE završena
                         if (email == savedEmail && !isFinished) {
                             Toast.makeText(requireContext(),
-                                "Registracija je započeta. Proverite mejl ili sačekajte par minuta.",
+                                getString(R.string.reg_zapoceta),
                                 Toast.LENGTH_LONG).show()
                         }
                         // DRUGI SCENARIO: Isti mejl, registracija JE završena
                         else if (email == savedEmail && isFinished) {
                             Toast.makeText(requireContext(),
-                                "Već imate nalog sa ovim mejlom. Molimo prijavite se.",
+                                getString(R.string.vec_imate_nalog),
                                 Toast.LENGTH_LONG).show()
                         }
                         // TREĆI SCENARIO: Drugi mejl (ili prazna sesija), a server kaže 500
                         else {
                             Toast.makeText(requireContext(),
-                                "Ovaj mejl je već zauzet od strane drugog korisnika.",
+                                getString(R.string.mejl_zauzet),
                                 Toast.LENGTH_LONG).show()
                         }
                     } else {
-                        Toast.makeText(requireContext(), "Greška: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.greska), Toast.LENGTH_SHORT).show()
                     }
                 }
 
                 override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
                     sendEmailBtn.isEnabled = true
                     sendEmailBtn.text = getString(R.string.posalji_link_ponovo)
-                    Toast.makeText(requireContext(), "Mrežna greška: ${t.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.report_network_error), Toast.LENGTH_SHORT).show()
                 }
             })
     }

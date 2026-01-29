@@ -38,8 +38,8 @@ class AktivnostiAdapter(
         val item = items[position]
         holder.title.text = item.name
 
-        val fullImageUrl = "http://192.168.1.50:5050/" + item.imageUrl
-//        val fullImageUrl = "http://softeng.pmf.kg.ac.rs:10000/" + item.imageUrl
+ //       val fullImageUrl = "http://192.168.1.50:5050/" + item.imageUrl
+        val fullImageUrl = "http://softeng.pmf.kg.ac.rs:10000/" + item.imageUrl
 
         holder.icon.load(fullImageUrl) {
             crossfade(true)

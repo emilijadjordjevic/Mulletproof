@@ -32,8 +32,8 @@ class EventAdapter(
 
             // Učitavanje slike
             val imageUrl = event.imageUrl?.let {
-                "http://192.168.1.50:5050$it"
-//                "http://softeng.pmf.kg.ac.rs:10000$it"
+//                "http://192.168.1.50:5050$it"
+                "http://softeng.pmf.kg.ac.rs:10000$it"
             }
 
             Glide.with(itemView.context)

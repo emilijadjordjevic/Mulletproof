@@ -48,7 +48,7 @@ class StilUcenjaActivity : AppCompatActivity() {
 
         sledece.setOnClickListener {
             if (!adapter.hasSelection()) {
-                Toast.makeText(this, "Izaberite barem jednu aktivnost", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.izaberi_jednu_akt), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 //
@@ -85,7 +85,7 @@ class StilUcenjaActivity : AppCompatActivity() {
                 startActivity(intent)
             } else {
                 findViewById<MaterialButton>(R.id.btnNext).isEnabled = true
-                Toast.makeText(this, "Greška pri čuvanju preferencija", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.greska_cuvanje_pref), Toast.LENGTH_SHORT).show()
             }
         }
     }

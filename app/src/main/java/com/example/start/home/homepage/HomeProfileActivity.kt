@@ -86,7 +86,7 @@ class HomeProfileActivity : AppCompatActivity() {
 
         // 3. Ako je nešto pošlo po zlu, zatvori ekran
         if (user == null) {
-            Toast.makeText(this, "Greška pri učitavanju profila", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.greska_pri_ucitavanju_prof), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -115,35 +115,35 @@ class HomeProfileActivity : AppCompatActivity() {
 
         btnBlock.setOnClickListener {
             if(currentUserId == finalUser.id){
-                Toast.makeText(this, "Ne možete blokirati sebe.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.neblokirajsebe), Toast.LENGTH_SHORT).show()
             }
             android.app.AlertDialog.Builder(this)
-                .setTitle("Blokiranje")
-                .setMessage("Da li ste sigurni da želite da blokirate ovog korisnika?")
-                .setPositiveButton("Da") { _, _ ->
+                .setTitle(getString(R.string.blokiranje))
+                .setMessage(getString(R.string.sigblokiras))
+                .setPositiveButton(getString(R.string.da)) { _, _ ->
                     lifecycleScope.launch {
                         try {
                             val response = RetrofitInstance.api.blockUser(currentUserId, finalUser.id!!)
                             if (response.isSuccessful) {
-                                Toast.makeText(this@HomeProfileActivity, "Korisnik blokiran", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this@HomeProfileActivity, getString(R.string.sviublokade), Toast.LENGTH_SHORT).show()
                                 setResult(RESULT_OK)
                                 finish() // Zatvori profil jer je korisnik blokiran
                             } else {
-                                Toast.makeText(this@HomeProfileActivity, "Greška pri blokiranju", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this@HomeProfileActivity, getString(R.string.greskablokiranje), Toast.LENGTH_SHORT).show()
                             }
                         } catch (e: Exception) {
-                            Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@HomeProfileActivity, getString(R.string.report_network_error), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
-                .setNegativeButton("Ne", null)
+                .setNegativeButton(getString(R.string.ne), null)
                 .show()
         }
 
         // KREIRAJ SASTANAK todo kad se poveze backend
         btnCreateMeeting.setOnClickListener {
             btnCreateMeeting.isEnabled = false
-            btnCreateMeeting.text = "Slanje..."
+            btnCreateMeeting.text = getString(R.string.slanje)
 
             lifecycleScope.launch {
                 try {
@@ -158,8 +158,8 @@ class HomeProfileActivity : AppCompatActivity() {
                     }
                 } catch (e: Exception) {
                     btnCreateMeeting.isEnabled = true
-                    btnCreateMeeting.text = "Kreiraj sastanak"
-                    Toast.makeText(this@HomeProfileActivity, "Mrežna greška", Toast.LENGTH_SHORT).show()
+                    btnCreateMeeting.text = getString(R.string.kreiraj_sastanak)
+                    Toast.makeText(this@HomeProfileActivity, getString(R.string.report_network_error), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -240,7 +240,7 @@ class HomeProfileActivity : AppCompatActivity() {
                     if (response.code() == 500) {
                         Toast.makeText(
                             this@HomeProfileActivity,
-                            "Već ste prijavili ovog korisnika.", // Možeš dodati u strings.xml
+                            getString(R.string.vecsiprijavio), // Možeš dodati u strings.xml
                             Toast.LENGTH_LONG
                         ).show()
                     } else {
@@ -285,8 +285,8 @@ class HomeProfileActivity : AppCompatActivity() {
         val profileImage = findViewById<ImageView>(R.id.profileImage)
 
         val imageUrl = user.profileImageUrl?.let {
-//            "http://softeng.pmf.kg.ac.rs:10000$it"
-            "http://192.168.1.50:5050$it" // zare
+            "http://softeng.pmf.kg.ac.rs:10000$it"
+//            "http://192.168.1.50:5050$it" // zare
 //            "http://192.168.1.7:5050$it" // ana
         }
 
@@ -447,7 +447,7 @@ class HomeProfileActivity : AppCompatActivity() {
                             statusDot.setBackgroundResource(R.drawable.circle_red)
                         }
                         else -> {
-                            statusText.text = "Nepoznato"
+                            statusText.text = getString(R.string.statusnedostupan)
                             statusDot.setBackgroundResource(R.drawable.circle_purple) // default boja
                         }
                     }
@@ -456,7 +456,7 @@ class HomeProfileActivity : AppCompatActivity() {
 
             override fun onFailure(call: Call<StatusResponse>, t: Throwable) {
                 Log.e("STATUS_ERROR", "Greška: ${t.message}")
-                statusText.text = "Status nedostupan"
+                statusText.text = getString(R.string.statusnedostupan)
             }
         })
     }

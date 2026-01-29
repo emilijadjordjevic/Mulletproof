@@ -188,10 +188,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun showExitDialog() {
         android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Napuštanje aplikacije")
-            .setMessage("Da li ste sigurni da želite da izađete? ")
-            .setPositiveButton("Da") { _, _ -> requireActivity().finish() }
-            .setNegativeButton("Ne", null)
+            .setTitle(getString(R.string.napustanje_aplikacije))
+            .setMessage(getString(R.string.dalizelisdaizadjes))
+            .setPositiveButton(getString(R.string.da)) { _, _ -> requireActivity().finish() }
+            .setNegativeButton(getString(R.string.ne), null)
             .show()
     }
     override fun onResume() {

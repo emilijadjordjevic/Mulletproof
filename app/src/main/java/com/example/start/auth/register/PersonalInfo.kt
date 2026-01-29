@@ -116,9 +116,9 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Napuštanje registracije")
-                    .setMessage("Da li ste sigurni da želite da izađete? Vaš nalog će biti obrisan.")
-                    .setPositiveButton("Da") { _, _ ->
+                    .setTitle(getString(R.string.napustanje_reg))
+                    .setMessage(getString(R.string.da_li_ste_sigurni))
+                    .setPositiveButton(getString(R.string.da)) { _, _ ->
                         val currentUserId = session.getUserId()
 
                         Log.d("REG_DEBUG", "Back na PersonalInfo. ID: $currentUserId")
@@ -138,7 +138,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                             requireActivity().finish()
                         }
                     }
-                    .setNegativeButton("Ne", null)
+                    .setNegativeButton(getString(R.string.ne), null)
                     .show()
             }
 
@@ -184,7 +184,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
             if (!fullName.contains(" ")) {
                 Toast.makeText(
                     requireContext(),
-                    "Please enter both first and last name",
+                    getString(R.string.unesite_i_ime),
                     Toast.LENGTH_SHORT
                 ).show()
                 return
@@ -285,7 +285,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
 
                         }
                     } else {
-                        Toast.makeText(requireContext(), "Error fetching data", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "Error", Toast.LENGTH_SHORT).show()
                     }
                 }
 
@@ -304,7 +304,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                     response: Response<List<StudyProgramDto>>
                 ) {
                     if (!response.isSuccessful) {
-                        Toast.makeText(requireContext(), "Failed to load study years", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.greska_pri_ucitavanju_god), Toast.LENGTH_SHORT).show()
                         return
                     }
 
@@ -368,7 +368,7 @@ class PersonalInfo : Fragment(R.layout.fragment_personal_info) {
                     response: Response<List<StudyYearDto>>
                 ) {
                     if (!response.isSuccessful) {
-                        Toast.makeText(requireContext(), "Failed to load study years", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.greska_pri_ucitavanju_god), Toast.LENGTH_SHORT).show()
                         return
                     }
 

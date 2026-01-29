@@ -95,9 +95,9 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Napuštanje registracije")
-                    .setMessage("Da li ste sigurni da želite da izađete? Vaš nalog će biti obrisan.")
-                    .setPositiveButton("Da") { _, _ ->
+                    .setTitle(getString(R.string.napustanje_reg))
+                    .setMessage(getString(R.string.da_li_ste_sigurni))
+                    .setPositiveButton(getString(R.string.da)) { _, _ ->
                         val currentUserId = session.getUserId()
 
                         Log.d("REG_DEBUG", "Back na GenderAndImage. ID: $currentUserId")
@@ -117,7 +117,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                             requireActivity().finish()
                         }
                     }
-                    .setNegativeButton("Ne", null)
+                    .setNegativeButton(getString(R.string.ne), null)
                     .show()
             }
 
@@ -141,16 +141,16 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
             return
         }
         if (selectedGender == null) {
-            toast("Please select gender")
+            toast(getString(R.string.izaberite_pol))
             return
         }
         if (selectedImageUri == null) {
-            toast("Please upload image")
+            toast(getString(R.string.prilozite))
             return
         }
 
         registerBtn.isEnabled = false
-        registerBtn.text = "Provera slike..."
+        registerBtn.text = getString(R.string.provera_slike)
 
         validateAndUpload()
     }
@@ -164,7 +164,7 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                     val validationResult = response.body()
 
                     if (validationResult != null && validationResult.isValid) {
-                        registerBtn.text = "Slanje..."
+                        registerBtn.text = getString(R.string.slanje)
                         uploadImageThenSetGender()
                     } else {
                         resetButton()
@@ -176,18 +176,18 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                             reasons.contains("NO_FACE_DETECTED") -> toast("Lice nije detektovano!")
                             reasons.contains("MULTIPLE_FACES_DETECTED") -> toast("Pronađeno više lica!")
                             reasons.contains("FACE_TOO_SMALL") -> toast("Lice je predaleko!")
-                            else -> toast("Slika ne ispunjava uslove.")
+                            else -> toast(getString(R.string.slika_ne_ispunjava_uslove))
                         }
                     }
                 } else {
                     resetButton()
-                    toast("Serverska greška pri validaciji")
+                    toast("ERROR")
                 }
             }
 
             override fun onFailure(call: Call<ValidationResponse>, t: Throwable) {
                 resetButton()
-                toast("Mrežna greška pri validaciji")
+                toast(getString((R.string.greska_pri_validaciji)))
             }
         })
     }
@@ -202,13 +202,13 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                         setGender()
                     } else {
                         resetButton()
-                        toast("Upload neuspešan")
+                        toast(getString(R.string.upload_neuspesan))
                     }
                 }
 
                 override fun onFailure(call: Call<UploadImageResponse>, t: Throwable) {
                     resetButton()
-                    toast("Greška pri uploadu")
+                    toast(getString(R.string.upload_neuspesan))
                 }
             })
     }
@@ -241,13 +241,13 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
                         requireActivity().finish()
                     } else {
                         resetButton()
-                        toast("Greška pri čuvanju pola")
+                        toast(getString(R.string.greska_pri_cuvanju_pola))
                     }
                 }
 
                 override fun onFailure(call: Call<VerifyResponse>, t: Throwable) {
                     resetButton()
-                    toast("Mrežna greška")
+                    toast(getString(R.string.report_network_error))
                 }
             })
     }
@@ -271,6 +271,6 @@ class GenderAndImage : Fragment(R.layout.fragment_gender_image) {
 
     private fun resetButton() {
         registerBtn.isEnabled = true
-        registerBtn.text = "REGISTRACIJA"
+        registerBtn.text = getString(R.string.REG)
     }
 }

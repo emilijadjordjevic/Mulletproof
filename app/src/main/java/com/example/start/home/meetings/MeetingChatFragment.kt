@@ -262,7 +262,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 startActivity(intent)
 
             } catch (_: Exception) {
-                Toast.makeText(requireContext(), "Ne mogu otvoriti profil", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.nemoguotvoritiprof), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -317,29 +317,45 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
     private fun buildPresenceSubtitle(list: List<ChatMemberInfoDto>): String {
         val onlineCount = list.count { it.presenceStatus == 1 }
         val total = list.size
-        return "$onlineCount online • $total učesnika"
+
+        // getString može da primi argument koji menja %1$d u XML-u
+        val onlineText = getString(R.string.online_count, onlineCount)
+        val totalText = getString(R.string.ucesnika_count, total)
+
+        return "$onlineText • $totalText"
     }
 
     private fun buildSubtitle(list: List<ChatMemberInfoDto>, meId: String): String {
         val others = list.filter { !it.userId.equals(meId, ignoreCase = true) }
         val names = others.take(2).joinToString(", ") { it.fullName }
         val more = (others.size - 2).coerceAtLeast(0)
-        val namePart = if (others.isEmpty()) "Ti" else if (more > 0) "$names +$more" else names
+
+        // Sređujemo prvi deo (Imena)
+        val namePart = when {
+            others.isEmpty() -> getString(R.string.ti)
+            more > 0 -> "$names ${getString(R.string.plus_vise, more)}"
+            else -> names
+        }
 
         val last = others
             .mapNotNull { it.statusUpdatedAt ?: it.locationUpdatedAt }
             .mapNotNull { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
             .maxOrNull()
 
-        val lastPart = last?.let { " • aktivan pre ${relativeTime(it)}" } ?: ""
-        return "Učesnici: $namePart$lastPart"
+        // Sređujemo drugi deo (Vreme)
+        val lastPart = last?.let {
+            " • ${getString(R.string.aktivan_pre)} ${relativeTime(it)}"
+        } ?: ""
+
+        // Spajamo sve koristeći string resurs za "Učesnici"
+        return "${getString(R.string.ucesnici)}: $namePart$lastPart"
     }
 
     private fun relativeTime(t: OffsetDateTime): String {
         val d = Duration.between(t, OffsetDateTime.now())
         val mins = d.toMinutes()
         return when {
-            mins < 1 -> "sad"
+            mins < 1 -> getString(R.string.sad)
             mins < 60 -> "${mins}m"
             mins < 60 * 24 -> "${mins / 60}h"
             else -> "${mins / (60 * 24)}d"
@@ -350,13 +366,13 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         val chat = chatId ?: return
 
         android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Obriši poruku?")
+            .setTitle(getString(R.string.obrporuku))
             .setMessage(msg.content)
-            .setPositiveButton("Obriši") { _, _ ->
+            .setPositiveButton(getString(R.string.obrisi)) { _, _ ->
                 deleteMessage(chat, msg.id)
                 adapter.removeMessage(msg.id)
             }
-            .setNegativeButton("Otkaži", null)
+            .setNegativeButton(getString(R.string.otkazi), null)
             .show()
     }
 
@@ -388,7 +404,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                 scrollBottom()
                 AppRealtime.getHub()?.markRead(id, OffsetDateTime.now().toString()) // ✅ added
             } catch (_: Exception) {
-                Toast.makeText(requireContext(), "Ne mogu da učitam poruke.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.neucitavam), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -410,7 +426,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                         }
                     },
                     onError = {
-                        Toast.makeText(requireContext(), "Slanje nije uspelo.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(),getString(R.string.slanjeneuspesno) , Toast.LENGTH_SHORT).show()
                     }
                 )
                 etMessage.text.clear()
@@ -424,7 +440,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
                     etMessage.text.clear()
                     scrollBottom()
                 } catch (_: Exception) {
-                    Toast.makeText(requireContext(), "Slanje nije uspelo.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.slanjeneuspesno), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -435,7 +451,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
             try {
                 RetrofitInstance.api.deleteMessage(chatId, messageId)
             } catch (_: Exception) {
-                Toast.makeText(requireContext(), "Delete failed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.brisanjeneuspesno), Toast.LENGTH_SHORT).show()
             }
         }
     }

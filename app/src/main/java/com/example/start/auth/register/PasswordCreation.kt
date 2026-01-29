@@ -87,9 +87,9 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Napuštanje registracije")
-                    .setMessage("Da li ste sigurni da želite da izađete? Vaš napredak neće biti sačuvan.")
-                    .setPositiveButton("Da") { _, _ ->
+                    .setTitle(getString(R.string.napustanje_reg))
+                    .setMessage(getString(R.string.da_li_ste_sigurni))
+                    .setPositiveButton(getString(R.string.da)) { _, _ ->
                         val currentUserId = session.getUserId()
 
                         Log.d("REG_DEBUG", "Back pritisnut. ID u sesiji: $currentUserId")
@@ -109,7 +109,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
                             requireActivity().finish()
                         }
                     }
-                    .setNegativeButton("Ne", null)
+                    .setNegativeButton(getString(R.string.ne), null)
                     .show()
             }
 
@@ -146,7 +146,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
             passwordConfirmationLayout.error = getString(R.string.error_field_required)
             isValid = false
         } else if (passwordText != passwordConfirmationText) {
-            passwordConfirmationLayout.error = "Lozinke se ne podudaraju"
+            passwordConfirmationLayout.error = getString(R.string.lozinke_se_ne_poklapaju)
             isValid = false
         }
 
@@ -157,7 +157,7 @@ class PasswordCreation : Fragment(R.layout.fragment_password_creation) {
 
     private fun sendPasswordToBackend(email: String, password: String) {
         btn.isEnabled = false
-        btn.text = "Slanje..."
+        btn.text = getString(R.string.slanje)
         val request = LoginDto(email, password)
 
         RetrofitInstance.api.setPassword(request)
