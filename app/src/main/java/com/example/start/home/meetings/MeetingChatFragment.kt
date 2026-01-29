@@ -474,6 +474,7 @@ class MeetingChatFragment : Fragment(R.layout.fragment_meeting_chat) {
         private const val ARG_IS_READ_ONLY = "IS_READ_ONLY"
         fun newInstance(chatId: String, isReadOnly: Boolean = false) = MeetingChatFragment().apply {
             arguments = Bundle().apply {
+                //a
                 putString(ARG_CHAT_ID, chatId)
                 putBoolean(ARG_IS_READ_ONLY, isReadOnly)
             }
