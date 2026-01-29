@@ -273,7 +273,7 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Configurations
                 LocationSource = null,
                 LocationUpdatedAt = null,
                 ProfileImageUrl = null,
-                UniversityId = null,
+                //UniversityId = null,
 
                 PresenceStatus = UserPresenceStatus.Offline,
                 PresenceUpdatedAt = null,
