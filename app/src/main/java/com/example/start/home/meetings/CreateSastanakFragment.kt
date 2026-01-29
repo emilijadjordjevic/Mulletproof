@@ -15,12 +15,11 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.start.ParticipantSearchAdapter
 import com.example.start.R
+import com.example.start.home.homepage.UserProfileDto1
 import com.example.start.shared.api.RetrofitInstance
-import com.example.start.shared.data_classes.dtos.UserProfileDto
-import com.example.start.shared.data_classes.dtos.UserQuerySearchRequestDto
 import com.example.start.shared.data_classes.dtos.meetings.CreateMeetingRequest
+import com.example.start.shared.storage.SessionManager
 import com.example.start.shared.utils.LocaleManager
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -33,13 +32,18 @@ import java.util.Locale
 class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
     private var currentSelectedOptionId: Int? = null
-    private val selectedUsers = linkedMapOf<String, UserProfileDto>()
+
+    // ✅ sad čuvamo UserProfileDto1 direktno
+    private val selectedUsers = linkedMapOf<String, UserProfileDto1>() // key = userId (non-null)
 
     private var pickedDateIso: String? = null
     private var pickedTimeIso: String? = null
     private var locationJob: Job? = null
-
     private var searchJob: Job? = null
+
+    // ✅ filter params (setuj iz UI-a kad korisnik izabere)
+    private var selectedCity: String? = null
+    private var selectedUniversityId: String? = null
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -57,15 +61,10 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         val etMaxParticipants = view.findViewById<EditText>(R.id.etMaxParticipants)
         val btnKreiraj = view.findViewById<Button>(R.id.btnKreiraj)
 
-        // Toggle URL field visibility based on online checkbox
         cbOnline.setOnCheckedChangeListener { _, isChecked ->
             etOnlineUrl.visibility = if (isChecked) View.VISIBLE else View.GONE
-            if (!isChecked) {
-                etOnlineUrl.setText("")
-                etLokacija.isEnabled = true
-            } else {
-                etLokacija.isEnabled = true // Keep enabled for online location description
-            }
+            if (!isChecked) etOnlineUrl.setText("")
+            etLokacija.isEnabled = true
         }
 
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
@@ -77,18 +76,15 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             if (isKeyboardVisible) {
                 v.postDelayed({
                     val focusedView = v.findFocus()
-                    if (focusedView != null) {
-                        val scrollView = v as? ScrollView
-                        scrollView?.smoothScrollTo(0, focusedView.top - 50)
-                    }
+                    val scrollView = v as? ScrollView
+                    if (focusedView != null) scrollView?.smoothScrollTo(0, focusedView.top - 50)
                 }, 100)
             }
             insets
         }
 
         setupCategoryOptionDropdowns(view)
-        setupParticipantsSearch(view)
-        setupRecommendedUsers(view)
+        setupParticipantsSearchFiltered(view) // ✅ filter endpoint
         setupDateTimePickers(etDatum, etVreme)
         setupLocationAutocomplete(view)
 
@@ -122,9 +118,11 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                 return@setOnClickListener
             }
 
-            val invitedIds = selectedUsers.keys.toList()
+            val invitedIds = selectedUsers.keys.toList() // ✅ userId list
+
             val dateIso = pickedDateIso ?: return@setOnClickListener
             val timeIso = pickedTimeIso ?: return@setOnClickListener
+
             val dateParts = dateIso.split("-")
             val timeParts = timeIso.split(":")
 
@@ -142,6 +140,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                 Toast.makeText(requireContext(), getString(R.string.vremenemozeproslost), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+
             val startsAtUtc = "${dateIso}T${timeIso}:00Z"
 
             val req = CreateMeetingRequest(
@@ -174,49 +173,12 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         }
     }
 
-    private fun setupRecommendedUsers(view: View) {
-        val rv = view.findViewById<RecyclerView>(R.id.rvRecommendedUsers)
-        val title = view.findViewById<TextView>(R.id.tvRecommendedTitle)
-        val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupParticipants)
-
-        rv.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        rv.setHasFixedSize(true)
-
-        val adapter = RecommendedUserAdapter()
-        rv.adapter = adapter
-
-        adapter.onAdd = { user ->
-            addParticipantChip(user, chipGroup)
-
-            if (adapter.isEmpty()) {
-                title.visibility = View.GONE
-                rv.visibility = View.GONE
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val resp = RetrofitInstance.api.getMyRecommendations()
-                if (resp.isSuccessful) {
-                    val list = resp.body().orEmpty()
-                        .filter { it.id !in selectedUsers.keys }
-
-                    val has = list.isNotEmpty()
-                    title.visibility = if (has) View.VISIBLE else View.GONE
-                    rv.visibility = if (has) View.VISIBLE else View.GONE
-                    if (has) adapter.submit(list)
-                } else {
-                    title.visibility = View.GONE
-                    rv.visibility = View.GONE
-                }
-            } catch (_: Exception) {
-                title.visibility = View.GONE
-                rv.visibility = View.GONE
-            }
-        }
-    }
-
-    private fun setupParticipantsSearch(view: View) {
+    /**
+     * ✅ koristi GET /api/users/filter
+     * - excludedUserId = moj id
+     * - city/universityId = izabrani filteri (mogu null)
+     */
+    private fun setupParticipantsSearchFiltered(view: View) {
         val etSearch = view.findViewById<EditText>(R.id.etParticipantSearch)
         val rv = view.findViewById<RecyclerView>(R.id.rvParticipantResults)
         val card = view.findViewById<CardView>(R.id.cardParticipantResults)
@@ -224,42 +186,77 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
 
         rv.layoutManager = LinearLayoutManager(requireContext())
         rv.isNestedScrollingEnabled = false
-        val adapter = ParticipantSearchAdapter(onClick = { user ->
-            addParticipantChip(user, chipGroup)
+
+        val adapter = FilteredUserAdapter(onClick = { user ->
+            val id = user.id ?: return@FilteredUserAdapter
+            addParticipantChip(user, chipGroup) // ✅ direktno
             card.visibility = View.GONE
             etSearch.setText("")
         })
         rv.adapter = adapter
 
+        val session = SessionManager(requireContext())
+        val myId = session.getUserId().orEmpty()
+
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 val q = s?.toString()?.trim().orEmpty()
                 searchJob?.cancel()
-                if (q.isBlank()) {
+
+                if (q.isBlank() || q.length < 2) {
                     card.visibility = View.GONE
                     return
                 }
+
                 searchJob = viewLifecycleOwner.lifecycleScope.launch {
                     delay(350)
                     try {
-                        val body = UserQuerySearchRequestDto(query = q, limit = 20)
-                        val resp = RetrofitInstance.api.searchUsersByQuery(body)
-                        if (resp.isSuccessful) {
-                            val list = resp.body().orEmpty().filter { it.id !in selectedUsers.keys }
-                            adapter.submit(list)
-                            card.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+                        val resp = RetrofitInstance.api.getFilteredUsers(
+                            excludedUserId = myId,
+                            city = selectedCity,
+                            universityId = selectedUniversityId
+                        )
+
+                        if (!resp.isSuccessful) {
+                            card.visibility = View.GONE
+                            return@launch
                         }
-                    } catch (e: Exception) { card.visibility = View.GONE }
+
+                        val raw = resp.body().orEmpty()
+
+                        // lokalno filtriranje po imenu/prezimenu + izbacimo već izabrane + izbacimo null id
+                        val qLower = q.lowercase(Locale.getDefault())
+                        val filtered = raw
+                            .asSequence()
+                            .filter { it.id != null }
+                            .filter { it.id !in selectedUsers.keys }
+                            .filter {
+                                val name = listOfNotNull(it.firstName, it.lastName)
+                                    .joinToString(" ")
+                                    .lowercase(Locale.getDefault())
+                                name.contains(qLower)
+                            }
+                            .take(30)
+                            .toList()
+
+                        adapter.submit(filtered)
+                        card.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
+                    } catch (_: Exception) {
+                        card.visibility = View.GONE
+                    }
                 }
             }
+
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
     }
 
-    private fun addParticipantChip(user: UserProfileDto, chipGroup: ChipGroup) {
-        if (selectedUsers.containsKey(user.id)) return
-        selectedUsers[user.id] = user
+    private fun addParticipantChip(user: UserProfileDto1, chipGroup: ChipGroup) {
+        val id = user.id ?: return
+        if (selectedUsers.containsKey(id)) return
+        selectedUsers[id] = user
+
         val displayName = listOfNotNull(user.firstName, user.lastName).joinToString(" ").ifBlank { "Korisnik" }
 
         val chip = Chip(requireContext()).apply {
@@ -268,17 +265,15 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             chipBackgroundColor = android.content.res.ColorStateList.valueOf(
                 android.graphics.Color.parseColor("#540863")
             )
-            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.outfit)
             setTextColor(android.graphics.Color.WHITE)
+            closeIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
 
-            closeIconTint = android.content.res.ColorStateList.valueOf(
-                android.graphics.Color.WHITE
-            )
             setOnCloseIconClickListener {
-                selectedUsers.remove(user.id)
+                selectedUsers.remove(id)
                 chipGroup.removeView(this)
             }
         }
+
         chipGroup.addView(chip)
     }
 
@@ -300,10 +295,12 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                 }
 
                 fillOptionsFor(0)
+
                 spCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(p0: AdapterView<*>?, v: View?, pos: Int, id: Long) { fillOptionsFor(pos) }
                     override fun onNothingSelected(p0: AdapterView<*>?) {}
                 }
+
                 spOption.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(p0: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                         currentSelectedOptionId = categories[spCategory.selectedItemPosition].options[pos].id
@@ -328,9 +325,17 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
             etDatum.setText("%02d.%02d.%04d.".format(d, m + 1, y))
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
         datePicker.datePicker.minDate = System.currentTimeMillis()
-
         datePicker.show()
     }
+
+    private fun openTimePicker(etVreme: EditText) {
+        val c = Calendar.getInstance()
+        TimePickerDialog(requireContext(), { _, h, min ->
+            pickedTimeIso = "%02d:%02d".format(h, min)
+            etVreme.setText(pickedTimeIso)
+        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
+    }
+
     private fun setupLocationAutocomplete(view: View) {
         val etLokacija = view.findViewById<AutoCompleteTextView>(R.id.etLokacija)
 
@@ -346,11 +351,8 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                         val geocoder = android.location.Geocoder(requireContext(), Locale("sr"))
                         val addresses = geocoder.getFromLocationName(query, 5)
 
-//                        val suggestions = addresses?.map { addr ->
-//                            "${addr.getAddressLine(0)}"
-//                        } ?: emptyList()
                         val suggestions = addresses?.map { addr ->
-                            cyrillicToLatin(addr.getAddressLine(0)) // Konvertuje predlog pre nego što ga prikaže
+                            cyrillicToLatin(addr.getAddressLine(0))
                         } ?: emptyList()
 
                         val adapter = ArrayAdapter(requireContext(), R.layout.item_dropdown, suggestions)
@@ -366,28 +368,18 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         })
     }
 
-    private fun openTimePicker(etVreme: EditText) {
-        val c = Calendar.getInstance()
-        TimePickerDialog(requireContext(), { _, h, min ->
-            pickedTimeIso = "%02d:%02d".format(h, min)
-            etVreme.setText(pickedTimeIso)
-        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show()
-    }
-
     private fun cyrillicToLatin(input: String): String {
         val cyrillic = charArrayOf(
-            'а', 'б', 'в', 'г', 'д', 'ђ', 'е', 'ж', 'з', 'и', 'ј', 'к', 'л', 'љ', 'м', 'н', 'њ', 'о', 'п', 'р', 'с', 'т', 'ћ', 'у', 'ф', 'х', 'ц', 'ч', 'џ', 'ш',
-            'А', 'Б', 'В', 'Г', 'Д', 'Ђ', 'Е', 'Ž', 'З', 'И', 'Ј', 'К', 'Л', 'Љ', 'М', 'Н', 'Њ', 'О', 'П', 'Р', 'С', 'Т', 'Ћ', 'У', 'Ф', 'Х', 'Ц', 'Č', 'Џ', 'Š'
+            'а','б','в','г','д','ђ','е','ж','з','и','ј','к','л','љ','м','н','њ','о','п','р','с','т','ћ','у','ф','х','ц','ч','џ','ш',
+            'А','Б','В','Г','Д','Ђ','Е','Ж','З','И','Ј','К','Л','Љ','М','Н','Њ','О','П','Р','С','Т','Ћ','У','Ф','Х','Ц','Ч','Џ','Ш'
         )
         val latin = arrayOf(
-            "a", "b", "v", "g", "d", "đ", "e", "ž", "z", "i", "j", "k", "l", "lj", "m", "n", "nj", "o", "p", "r", "s", "t", "ć", "u", "f", "h", "c", "č", "dž", "š",
-            "A", "B", "V", "G", "D", "Đ", "E", "Ž", "Z", "I", "J", "K", "L", "Lj", "M", "N", "Nj", "O", "P", "R", "S", "T", "Ć", "U", "F", "H", "C", "Č", "Dž", "Š"
+            "a","b","v","g","d","đ","e","ž","z","i","j","k","l","lj","m","n","nj","o","p","r","s","t","ć","u","f","h","c","č","dž","š",
+            "A","B","V","G","D","Đ","E","Ž","Z","I","J","K","L","Lj","M","N","Nj","O","P","R","S","T","Ć","U","F","H","C","Č","Dž","Š"
         )
 
         var output = input
-        for (i in cyrillic.indices) {
-            output = output.replace(cyrillic[i].toString(), latin[i])
-        }
+        for (i in cyrillic.indices) output = output.replace(cyrillic[i].toString(), latin[i])
         return output
     }
 }
