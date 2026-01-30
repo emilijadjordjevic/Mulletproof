@@ -15,11 +15,10 @@ class FilteredUserAdapter(
     private val onAddClick: (UserProfileDto1) -> Unit
 ) : RecyclerView.Adapter<FilteredUserAdapter.VH>() {
 
-    private val items = mutableListOf<UserProfileDto1>()
+    private var items = listOf<UserProfileDto1>()
 
-    fun submit(list: List<UserProfileDto1>) {
-        items.clear()
-        items.addAll(list)
+    fun submit(newList: List<UserProfileDto1>) {
+        this.items = newList
         notifyDataSetChanged()
     }
 
@@ -29,48 +28,39 @@ class FilteredUserAdapter(
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        holder.bind(items[position], onAddClick)
+        val u = items[position]
+
+        // Construct display name
+        val fullName = listOfNotNull(u.firstName, u.lastName)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+            .ifBlank { "Korisnik" }
+
+        // Construct metadata (City + University)
+        val meta = listOfNotNull(u.city, u.universityName)
+            .filter { it.isNotBlank() }
+            .joinToString(" • ")
+
+        holder.name.text = fullName
+        holder.meta.text = meta
+
+        // Load image using Coil
+        holder.avatar.load(u.profileImageUrl) {
+            crossfade(true)
+            placeholder(R.drawable.user_image)
+            error(R.drawable.user_image)
+        }
+
+        holder.btnAdd.setOnClickListener { onAddClick(u) }
+        holder.itemView.setOnClickListener { onAddClick(u) }
     }
 
     override fun getItemCount() = items.size
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
-
-        // Support BOTH possible ids
-        private val avatar: ImageView? =
-            v.findViewById(R.id.imgAvatar) ?: v.findViewById(R.id.ivAvatar)
-
-        // Some of your adapters used tvSub instead of tvMeta
-        private val nameTv: TextView? =
-            v.findViewById(R.id.tvName)
-
-        private val subTv: TextView? =
-            v.findViewById(R.id.tvSub) // in case your file has tvSub instead of tvMeta
-
-        private val metaTv: TextView? =
-            v.findViewById(R.id.tvMeta)
-
-        private val btnAdd: MaterialButton? =
-            v.findViewById(R.id.btnAdd)
-
-        fun bind(u: UserProfileDto1, onAddClick: (UserProfileDto1) -> Unit) {
-            val name = listOfNotNull(u.firstName, u.lastName).joinToString(" ").ifBlank { "Korisnik" }
-            val meta = listOfNotNull(u.city, u.universityName).joinToString(" • ")
-
-            // Put name into whichever exists
-            nameTv?.text = name
-            subTv?.text = meta
-            metaTv?.text = meta
-
-            avatar?.load(u.profileImageUrl) {
-                crossfade(true)
-                placeholder(R.drawable.user_image)
-                error(R.drawable.user_image)
-            }
-
-            // Click behavior
-            btnAdd?.setOnClickListener { onAddClick(u) }
-            itemView.setOnClickListener { onAddClick(u) }
-        }
+        val avatar: ImageView = v.findViewById(R.id.imgAvatar)
+        val name: TextView = v.findViewById(R.id.tvName)
+        val meta: TextView = v.findViewById(R.id.tvMeta)
+        val btnAdd: MaterialButton = v.findViewById(R.id.btnAdd)
     }
 }

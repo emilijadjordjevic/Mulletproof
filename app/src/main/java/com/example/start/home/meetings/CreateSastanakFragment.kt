@@ -82,7 +82,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         }
 
         setupCategoryOptionDropdowns(view)
-        setupParticipantsSearchFiltered(view)
+        setupParticipantsUI(view) // ✅ recommended + search dropdown
         setupDateTimePickers(etDatum, etVreme)
         setupLocationAutocomplete(view)
 
@@ -171,39 +171,57 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
         }
     }
 
-    private fun setupParticipantsSearchFiltered(view: View) {
+    private fun setupParticipantsUI(view: View) {
+        val tvRecTitle = view.findViewById<TextView>(R.id.tvRecommendedTitle)
+        val rvRec = view.findViewById<RecyclerView>(R.id.rvRecommendedUsers)
+
         val etSearch = view.findViewById<EditText>(R.id.etParticipantSearch)
-        val rv = view.findViewById<RecyclerView>(R.id.rvParticipantResults)
         val card = view.findViewById<CardView>(R.id.cardParticipantResults)
+        val rvSearch = view.findViewById<RecyclerView>(R.id.rvParticipantResults)
         val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupParticipants)
-
-        rv.layoutManager = LinearLayoutManager(requireContext())
-        rv.isNestedScrollingEnabled = false
-
-        val adapter = FilteredUserAdapter { user ->
-            addParticipantChip(user, chipGroup)
-            card.visibility = View.GONE
-            etSearch.setText("")
-        }
-        rv.adapter = adapter // ✅ ONLY ONCE
 
         val session = SessionManager(requireContext())
         val myId = session.getUserId().orEmpty()
 
+        // 1. Setup Recommended List (Horizontal)
+        rvRec.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        val recommendedAdapter = FilteredUserAdapter { user -> addParticipantChip(user, chipGroup) }
+        rvRec.adapter = recommendedAdapter
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val resp = RetrofitInstance.api.getUsersExceptMe(myId)
+                if (resp.isSuccessful) {
+                    val list = resp.body().orEmpty().filter { it.id !in selectedUsers.keys }.take(10)
+                    recommendedAdapter.submit(list)
+                    val hasData = list.isNotEmpty()
+                    tvRecTitle.visibility = if (hasData) View.VISIBLE else View.GONE
+                    rvRec.visibility = if (hasData) View.VISIBLE else View.GONE
+                }
+            } catch (e: Exception) { Log.e("API", "Rec error: ${e.message}") }
+        }
+
+        // 2. Setup Search List (Vertical Dropdown)
+        rvSearch.layoutManager = LinearLayoutManager(requireContext())
+        val searchAdapter = FilteredUserAdapter { user ->
+            addParticipantChip(user, chipGroup)
+            card.visibility = View.GONE
+            etSearch.setText("")
+        }
+        rvSearch.adapter = searchAdapter
+
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
-                val q = s?.toString()?.trim().orEmpty()
+                val query = s?.toString()?.trim()?.lowercase() ?: ""
                 searchJob?.cancel()
 
-                if (q.length < 2) {
+                if (query.length < 2) {
                     card.visibility = View.GONE
-                    adapter.submit(emptyList())
                     return
                 }
 
                 searchJob = viewLifecycleOwner.lifecycleScope.launch {
-                    delay(350)
-
+                    delay(300) // Debounce typing
                     try {
                         val resp = RetrofitInstance.api.getFilteredUsers(
                             excludedUserId = myId,
@@ -211,43 +229,27 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                             universityId = selectedUniversityId
                         )
 
-                        Log.d("USER_SEARCH", "code=${resp.code()} ok=${resp.isSuccessful}")
+                        if (resp.isSuccessful) {
+                            val allUsers = resp.body().orEmpty()
 
-                        if (!resp.isSuccessful) {
-                            card.visibility = View.GONE
-                            adapter.submit(emptyList())
-                            return@launch
-                        }
+                            // Local filter for the name substring
+                            val filtered = allUsers.filter { user ->
+                                val fullName = "${user.firstName} ${user.lastName}".lowercase()
+                                user.id !in selectedUsers.keys && fullName.contains(query)
+                            }.take(8)
 
-                        val raw = resp.body().orEmpty()
-                        Log.d("USER_SEARCH", "rawSize=${raw.size}")
-
-                        val qLower = q.lowercase(Locale.getDefault())
-                        val filtered = raw
-                            .asSequence()
-                            .filter { it.id != null }
-                            .filter { it.id !in selectedUsers.keys }
-                            .filter {
-                                val name = listOfNotNull(it.firstName, it.lastName)
-                                    .joinToString(" ")
-                                    .lowercase(Locale.getDefault())
-                                name.contains(qLower)
+                            if (filtered.isNotEmpty()) {
+                                searchAdapter.submit(filtered)
+                                card.visibility = View.VISIBLE
+                            } else {
+                                card.visibility = View.GONE
                             }
-                            .take(30)
-                            .toList()
-
-                        Log.d("USER_SEARCH", "filteredSize=${filtered.size}")
-
-                        adapter.submit(filtered)
-                        card.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
+                        }
                     } catch (e: Exception) {
-                        Log.e("USER_SEARCH", "error=${e.message}", e)
                         card.visibility = View.GONE
-                        adapter.submit(emptyList())
                     }
                 }
             }
-
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
@@ -296,7 +298,7 @@ class CreateSastanakFragment : Fragment(R.layout.fragment_create_sastanak) {
                     currentSelectedOptionId = options.firstOrNull()?.id
                 }
 
-                fillOptionsFor(0)
+                if (categories.isNotEmpty()) fillOptionsFor(0)
 
                 spCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(p0: AdapterView<*>?, v: View?, pos: Int, id: Long) {

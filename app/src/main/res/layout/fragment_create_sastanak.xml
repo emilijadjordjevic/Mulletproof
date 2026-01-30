@@ -224,9 +224,10 @@
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvRecommendedUsers"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="80dp"
                     android:layout_marginTop="8dp"
                     android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
                     android:visibility="gone" />
 
 
@@ -255,20 +256,19 @@
                 <androidx.cardview.widget.CardView
                     android:id="@+id/cardParticipantResults"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="280dp"
+                    android:layout_marginTop="4dp"
                     android:visibility="gone"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="6dp">
+                    app:cardElevation="8dp"
+                    app:cardCornerRadius="12dp">
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rvParticipantResults"
                         android:layout_width="match_parent"
-                        android:layout_height="220dp"
-                        android:overScrollMode="ifContentScrolls"
-                        android:nestedScrollingEnabled="true" />
+                        android:layout_height="match_parent"
+                        android:nestedScrollingEnabled="false"
+                        android:padding="4dp" />
                 </androidx.cardview.widget.CardView>
-
                 <CheckBox
                     android:id="@+id/cbJavni"
                     android:layout_width="match_parent"
