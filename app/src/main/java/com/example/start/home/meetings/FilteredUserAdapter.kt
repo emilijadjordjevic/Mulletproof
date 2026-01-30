@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
+import com.bumptech.glide.Glide
 import com.example.start.R
 import com.example.start.home.homepage.UserProfileDto1
 import com.google.android.material.button.MaterialButton
@@ -44,12 +45,15 @@ class FilteredUserAdapter(
         holder.name.text = fullName
         holder.meta.text = meta
 
-        // Load image using Coil
-        holder.avatar.load(u.profileImageUrl) {
-            crossfade(true)
-            placeholder(R.drawable.user_image)
-            error(R.drawable.user_image)
-        }
+        val fullImageUrl = "http://softeng.pmf.kg.ac.rs:10000/" + u.profileImageUrl
+
+        Glide.with(holder.itemView.context)
+            .load(fullImageUrl)
+            .placeholder(R.drawable.user_image)
+            .error(R.drawable.user_image)
+//            .centerCrop()
+            .circleCrop()
+            .into(holder.avatar)
 
         holder.btnAdd.setOnClickListener { onAddClick(u) }
         holder.itemView.setOnClickListener { onAddClick(u) }
