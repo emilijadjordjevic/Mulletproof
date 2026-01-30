@@ -24,6 +24,8 @@ namespace MulletProof.ByStudents4Students.Application.Services.Notifications
             if (batchSize < 1) batchSize = 50;
             if (batchSize > 200) batchSize = 200;
 
+            await _repo.CleanupMeetingNotificationsForUserAsync(userId, DateTimeOffset.UtcNow, ct);
+
             var list = await _repo.GetForUserAsync(userId, page, batchSize, ct);
 
             return list.Select(n => new NotificationDto(

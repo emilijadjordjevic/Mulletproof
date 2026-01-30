@@ -89,5 +89,36 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notif
                 n.CreatedAt >= since,
                 ct);
         }
+
+        public async Task DeleteOldMeetingNotificationsAsync(DateTimeOffset olderThanUtc, CancellationToken ct)
+        {
+            await _db.Notifications
+                .Where(n => n.MeetingId != null && n.CreatedAt < olderThanUtc)
+                .ExecuteDeleteAsync(ct);
+        }
+
+        public async Task CleanupMeetingNotificationsForUserAsync(Guid userId, DateTimeOffset nowUtc, CancellationToken ct)
+        {
+            await _db.Notifications
+                .Where(n => n.UserId == userId && n.MeetingId != null)
+                .Where(n => !_db.Meetings.Any(m => m.Id == n.MeetingId))
+                .ExecuteDeleteAsync(ct);
+
+            await _db.Notifications
+                .Where(n => n.UserId == userId && n.MeetingId != null)
+                .Join(
+                    _db.Meetings,
+                    n => n.MeetingId!,
+                    m => m.Id,
+                    (n, m) => new { n, m }
+                )
+                .Where(x =>
+                    x.m.StartsAt
+                    .AddMinutes(x.m.DurationMinutes == 0 ? 60 : x.m.DurationMinutes)
+                    <= nowUtc
+                )
+                .Select(x => x.n)
+                .ExecuteDeleteAsync(ct);
+        }
     }
 }

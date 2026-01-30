@@ -55,6 +55,13 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Meeti
             }
         }
 
+        public async Task DeleteForMeetingAsync(Guid meetingId, CancellationToken ct)
+        {
+            await _context.MeetingParticipants
+                .Where(p => p.MeetingId == meetingId)
+                .ExecuteDeleteAsync(ct);
+        }
+
         public async Task DeleteAsync(Guid meetingId, Guid userId, CancellationToken ct)
         {
             var mp = await _context.MeetingParticipants
