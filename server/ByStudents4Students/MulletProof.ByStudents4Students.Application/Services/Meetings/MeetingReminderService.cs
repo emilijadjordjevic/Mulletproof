@@ -14,11 +14,14 @@ namespace MulletProof.ByStudents4Students.Application.Services
     {
         private readonly IServiceProvider _services;
         private readonly ILogger<MeetingReminderService> _logger;
-        private readonly TimeSpan _checkInterval = TimeSpan.FromMinutes(5);
 
-        public MeetingReminderService(
-            IServiceProvider services,
-            ILogger<MeetingReminderService> logger)
+        // runs every 5 minutes
+        private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(5);
+
+        // reminders you want (minutes before meeting)
+        private static readonly int[] ReminderMinutes = { 60, 30 };
+
+        public MeetingReminderService(IServiceProvider services, ILogger<MeetingReminderService> logger)
         {
             _services = services;
             _logger = logger;
@@ -26,7 +29,10 @@ namespace MulletProof.ByStudents4Students.Application.Services
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _logger.LogInformation("Meeting Reminder Service started");
+            _logger.LogInformation("MeetingReminderService started");
+
+            // optional: align ticks to wall clock (prevents jitter duplicates)
+            await AlignToNextTick(stoppingToken);
 
             while (!stoppingToken.IsCancellationRequested)
             {
@@ -39,10 +45,10 @@ namespace MulletProof.ByStudents4Students.Application.Services
                     _logger.LogError(ex, "Error processing meeting reminders");
                 }
 
-                await Task.Delay(_checkInterval, stoppingToken);
+                await Task.Delay(CheckInterval, stoppingToken);
             }
 
-            _logger.LogInformation("Meeting Reminder Service stopped");
+            _logger.LogInformation("MeetingReminderService stopped");
         }
 
         private async Task ProcessRemindersAsync(CancellationToken ct)
@@ -54,71 +60,92 @@ namespace MulletProof.ByStudents4Students.Application.Services
             var notificationRepo = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
             var realtimeNotifier = scope.ServiceProvider.GetRequiredService<IRealtimeNotifier>();
 
-            var now = DateTimeOffset.UtcNow;
+            // tick window: [now, now+interval)
+            var nowUtc = DateTimeOffset.UtcNow;
+            var tickEndUtc = nowUtc.Add(CheckInterval);
 
-            var reminderTime30 = now.AddMinutes(30);
-            var reminderTime60 = now.AddMinutes(60);
+            // fetch meetings that could possibly trigger in this tick.
+            // We need meetings whose start time is within max reminder window.
+            var maxMinutes = ReminderMinutes.Max();
+            var minMinutes = ReminderMinutes.Min();
 
-            var upcomingMeetings = await meetingRepo.GetUpcomingMeetingsInRangeAsync(
-                now.AddMinutes(25),
-                now.AddMinutes(65),
+            // Any meeting that starts between (now + minMinutes) and (now + maxMinutes + interval)
+            // could have a reminder fire during this tick.
+            var meetings = await meetingRepo.GetUpcomingMeetingsInRangeAsync(
+                nowUtc.AddMinutes(minMinutes),
+                nowUtc.AddMinutes(maxMinutes).Add(CheckInterval),
                 ct);
 
-            foreach (var meeting in upcomingMeetings)
+            var tz = ResolveBelgradeTimeZone();
+
+            foreach (var meeting in meetings)
             {
-                var timeUntilMeeting = meeting.StartsAt - now;
-
-                if (timeUntilMeeting.TotalMinutes >= 25 && timeUntilMeeting.TotalMinutes <= 35)
+                foreach (var minutesBefore in ReminderMinutes)
                 {
-                    await SendReminderToParticipantsAsync(
-                        meeting.Id,
-                        meeting.Title,
-                        meeting.StartsAt,
-                        "za 30 minuta",
-                        participantRepo,
-                        notificationRepo,
-                        realtimeNotifier,
-                        ct);
-                }
+                    var fireAtUtc = meeting.StartsAt.ToUniversalTime().AddMinutes(-minutesBefore);
 
-                else if (timeUntilMeeting.TotalMinutes >= 55 && timeUntilMeeting.TotalMinutes <= 65)
-                {
-                    await SendReminderToParticipantsAsync(
-                        meeting.Id,
-                        meeting.Title,
-                        meeting.StartsAt,
-                        "za 1 sat",
-                        participantRepo,
-                        notificationRepo,
-                        realtimeNotifier,
-                        ct);
+                    // Trigger ONLY if the exact fire time falls inside this tick.
+                    // This guarantees "at most once per tick", but we still dedupe by DB check below.
+                    if (fireAtUtc >= nowUtc && fireAtUtc < tickEndUtc)
+                    {
+                        await SendReminderOnceAsync(
+                            meetingId: meeting.Id,
+                            meetingTitle: meeting.Title,
+                            meetingStartsAt: meeting.StartsAt,
+                            minutesBefore: minutesBefore,
+                            tz: tz,
+                            participantRepo: participantRepo,
+                            notificationRepo: notificationRepo,
+                            realtimeNotifier: realtimeNotifier,
+                            ct: ct);
+                    }
                 }
             }
         }
 
-        private async Task SendReminderToParticipantsAsync(
+        private async Task SendReminderOnceAsync(
             Guid meetingId,
             string meetingTitle,
-            DateTimeOffset startsAt,
-            string timeUntil,
+            DateTimeOffset meetingStartsAt,
+            int minutesBefore,
+            TimeZoneInfo tz,
             IMeetingParticipantRepository participantRepo,
             INotificationRepository notificationRepo,
             IRealtimeNotifier realtimeNotifier,
             CancellationToken ct)
         {
-            _logger.LogInformation("Sending reminder for meeting {MeetingId} ({Title})", meetingId, meetingTitle);
+            // Convert meeting time for message display (local)
+            var localStart = TimeZoneInfo.ConvertTime(meetingStartsAt, tz);
+
+            var title = $"Podsetnik: {meetingTitle}";
+            var timeUntilText = minutesBefore == 60 ? "za 1 sat" : $"za {minutesBefore} minuta";
+            var body = $"Sastanak počinje {timeUntilText} ({localStart:HH:mm})";
+
+            _logger.LogInformation("Reminder candidate: meeting={MeetingId} ({Title}) {MinutesBefore}m", meetingId, meetingTitle, minutesBefore);
 
             var participantIds = await participantRepo.GetActiveParticipantIdsAsync(meetingId, ct);
+            var createdCount = 0;
 
             foreach (var userId in participantIds)
             {
+                var alreadySent = await notificationRepo.ExistsMeetingReminderAsync(
+                    userId: userId,
+                    meetingId: meetingId,
+                    minutesBefore: minutesBefore,
+                    title: title,
+                    body: body,
+                    ct: ct);
+
+                if (alreadySent)
+                    continue;
+
                 var notification = new UserNotification
                 {
                     Id = Guid.NewGuid(),
                     UserId = userId,
                     Type = NotificationType.MeetingReminder,
-                    Title = $"Podsetnik: {meetingTitle}",
-                    Body = $"Sastanak počinje {timeUntil} ({startsAt:HH:mm})",
+                    Title = title,
+                    Body = body,
                     IsRead = false,
                     CreatedAt = DateTimeOffset.UtcNow,
                     MeetingId = meetingId
@@ -138,11 +165,40 @@ namespace MulletProof.ByStudents4Students.Application.Services
                 );
 
                 await realtimeNotifier.NotifyNotificationAsync(userId, dto, ct);
+                createdCount++;
             }
 
-            await notificationRepo.SaveChangesAsync(ct);
+            if (createdCount > 0)
+                await notificationRepo.SaveChangesAsync(ct);
 
-            _logger.LogInformation("Sent reminders to {Count} participants", participantIds.Count);
+            _logger.LogInformation("Sent {Count} reminders ({MinutesBefore}m) for meeting {MeetingId}", createdCount, minutesBefore, meetingId);
+        }
+
+        private static async Task AlignToNextTick(CancellationToken ct)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var minutes = now.Minute;
+            var next = ((minutes / 5) + 1) * 5;
+            var delayMinutes = (next >= 60) ? (60 - minutes) : (next - minutes);
+
+            var target = new DateTimeOffset(
+                now.Year, now.Month, now.Day,
+                now.Hour, now.Minute, 0,
+                TimeSpan.Zero).AddMinutes(delayMinutes);
+
+            var delay = target - now;
+            if (delay > TimeSpan.Zero && delay < TimeSpan.FromMinutes(5))
+                await Task.Delay(delay, ct);
+        }
+
+        private static TimeZoneInfo ResolveBelgradeTimeZone()
+        {
+            try { return TimeZoneInfo.FindSystemTimeZoneById("Europe/Belgrade"); }
+            catch
+            {
+                try { return TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time"); }
+                catch { return TimeZoneInfo.Local; }
+            }
         }
     }
 }

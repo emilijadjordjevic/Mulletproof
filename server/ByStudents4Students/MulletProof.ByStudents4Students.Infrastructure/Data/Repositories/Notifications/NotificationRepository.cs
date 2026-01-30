@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MulletProof.ByStudents4Students.Application.Interfaces.Repositories.Notifications;
 using MulletProof.ByStudents4Students.Domain.Entities.Notifications;
+using MulletProof.ByStudents4Students.Domain.Entities.Notifications.Enum;
 using MulletProof.ByStudents4Students.Infrastructure.Data.Context;
 
 namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notifications
@@ -73,6 +74,20 @@ namespace MulletProof.ByStudents4Students.Infrastructure.Data.Repositories.Notif
             return await _db.Notifications
                 .Where(x => x.UserId == userId)
                 .ExecuteDeleteAsync(ct);
+        }
+
+        public async Task<bool> ExistsMeetingReminderAsync(Guid userId, Guid meetingId, int minutesBefore, string title, string body, CancellationToken ct)
+        {
+            var since = DateTimeOffset.UtcNow.AddHours(-6);
+
+            return await _db.Notifications.AnyAsync(n =>
+                n.UserId == userId &&
+                n.MeetingId == meetingId &&
+                n.Type == NotificationType.MeetingReminder &&
+                n.Title == title &&
+                n.Body == body &&
+                n.CreatedAt >= since,
+                ct);
         }
     }
 }
