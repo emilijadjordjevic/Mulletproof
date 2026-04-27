@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35327.3
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MulletProof.ByStudents4Students.API", "MulletProof.ByStudents4Students.API\MulletProof.ByStudents4Students.API.csproj", "{8F04E012-B428-47C8-9F45-56B750AE9C4A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MulletProof.ByStudents4Students.Application", "MulletProof.ByStudents4Students.Application\MulletProof.ByStudents4Students.Application.csproj", "{6C7067FC-CF3A-4905-BB6B-5D86FA40153B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MulletProof.ByStudents4Students.Common", "MulletProof.ByStudents4Students.Common\MulletProof.ByStudents4Students.Common.csproj", "{6726C8FC-BFE7-44C7-A809-7EC28A12488A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MulletProof.ByStudents4Students.Infrastructure", "MulletProof.ByStudents4Students.Infrastructure\MulletProof.ByStudents4Students.Infrastructure.csproj", "{CB11BC06-577E-4D9C-8A48-619DE9FF32D7}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MulletProof.ByStudents4Students.Domain", "MulletProof.ByStudents4Students.Domain\MulletProof.ByStudents4Students.Domain.csproj", "{E91DB42C-A67F-4883-ABB1-4270DA121B09}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MullerProof.ByStudents4Students.Hubs", "MullerProof.ByStudents4Students.Hubs\MullerProof.ByStudents4Students.Hubs.csproj", "{A5B5FB62-D03B-4BCF-A26B-421657316307}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8F04E012-B428-47C8-9F45-56B750AE9C4A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F04E012-B428-47C8-9F45-56B750AE9C4A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F04E012-B428-47C8-9F45-56B750AE9C4A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F04E012-B428-47C8-9F45-56B750AE9C4A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C7067FC-CF3A-4905-BB6B-5D86FA40153B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C7067FC-CF3A-4905-BB6B-5D86FA40153B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C7067FC-CF3A-4905-BB6B-5D86FA40153B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C7067FC-CF3A-4905-BB6B-5D86FA40153B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6726C8FC-BFE7-44C7-A809-7EC28A12488A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6726C8FC-BFE7-44C7-A809-7EC28A12488A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6726C8FC-BFE7-44C7-A809-7EC28A12488A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6726C8FC-BFE7-44C7-A809-7EC28A12488A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CB11BC06-577E-4D9C-8A48-619DE9FF32D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB11BC06-577E-4D9C-8A48-619DE9FF32D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB11BC06-577E-4D9C-8A48-619DE9FF32D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB11BC06-577E-4D9C-8A48-619DE9FF32D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E91DB42C-A67F-4883-ABB1-4270DA121B09}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E91DB42C-A67F-4883-ABB1-4270DA121B09}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E91DB42C-A67F-4883-ABB1-4270DA121B09}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E91DB42C-A67F-4883-ABB1-4270DA121B09}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A5B5FB62-D03B-4BCF-A26B-421657316307}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A5B5FB62-D03B-4BCF-A26B-421657316307}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A5B5FB62-D03B-4BCF-A26B-421657316307}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A5B5FB62-D03B-4BCF-A26B-421657316307}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A9A9AF4B-4859-4134-BFF4-6ED798D9FD88}
+	EndGlobalSection
+EndGlobal

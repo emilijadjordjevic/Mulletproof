@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="15.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.17" />
+	<PackageReference Include="FirebaseAdmin" Version="2.4.0" />
+	<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MulletProof.ByStudents4Students.Common\MulletProof.ByStudents4Students.Common.csproj" />
+    <ProjectReference Include="..\MulletProof.ByStudents4Students.Domain\MulletProof.ByStudents4Students.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
